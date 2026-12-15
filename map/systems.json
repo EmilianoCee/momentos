@@ -194,7 +194,8 @@
       "id": "region-of-convergence",
       "title": "region of convergence",
       "essence": "The region of convergence is the set of s (or z) for which the transform's sum settles. It carries what the formula alone cannot say: whether the signal runs forwards or backwards in time, and whether the system is stable.",
-      "check": "Two different signals share the transform 1/(s + 1). What distinguishes them, and which one decays?"
+      "check": "Two different signals share the transform 1/(s + 1). What distinguishes them, and which one decays?",
+      "tools": ["systems/region-of-convergence.html"]
     },
     {
       "id": "poles-and-zeros",

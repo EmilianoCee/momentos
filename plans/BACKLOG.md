@@ -32,14 +32,12 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EE 120 | magnitude and phase (`magnitude-and-phase`) | 21.206 |
 | EE 120 | unit impulse (`unit-impulse`) | 18.808 |
 | EE 120 | symmetry and shifts in Fourier series (`fourier-symmetry`) | 17.901 |
-| EE 120 | region of convergence (`region-of-convergence`) | 17.572 |
 | EE 120 | time invariance (`time-invariance`) | 17.406 |
 | EE 120 | ideal filters (`ideal-filters`) | 17.066 |
 | EE 120 | FIR and IIR (`fir-iir`) | 16.444 |
 | EE 120 | differential equations as systems (`differential-equations-lti`) | 16.18 |
 | EE 120 | linearity (`system-linearity`) | 15.691 |
 | EE 120 | feedback (`feedback`) | 15.218 |
-| EE 120 | sampling theorem (`sampling-theorem`) | 15.002 |
 | EE 120 | signals as sums of impulses (`impulse-decomposition`) | 14.528 |
 | EE 120 | even and odd parts (`even-odd-parts`) | 14.506 |
 | EE 120 | poles and zeros (`poles-and-zeros`) | 13.163 |
@@ -48,12 +46,10 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EE 120 | second-order systems (`second-order-system`) | 12.694 |
 | EE 120 | DFT (`dft`) | 12.607 |
 | EE 120 | impulse train (`impulse-train`) | 12.583 |
-| EE 120 | aliasing (`aliasing`) | 12.489 |
 | EE 120 | low-pass, high-pass, band-pass, notch (`filter-types`) | 12.277 |
 | EE 120 | first-order systems (`first-order-system`) | 12.249 |
 | EE 120 | Parseval's relation (`parseval`) | 11.905 |
 | EE 120 | time and bandwidth trade off (`time-bandwidth`) | 11.87 |
-| EE 120 | reconstruction (`reconstruction`) | 11.861 |
 | EE 120 | z-transform (`z-transform`) | 11.764 |
 | EE 120 | Fourier transform in two dimensions (`fourier-transform-2d`) | 10.307 |
 | EE 120 | time shift is a phase ramp (`ft-time-shift`) | 9.282 |

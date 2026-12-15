@@ -1,0 +1,371 @@
+<!doctype html>
+<!--
+  Concept:      A sampled cosine is indistinguishable from exactly one cosine below half the sampling rate, so every
+                frequency folds into the band from 0 to fs/2, and a fold flips the sign of the phase.
+  Course:       EE 120 (aliasing, sampling theorem, reconstruction)
+  Play with:    The tone's frequency f0 as a fraction of the sampling rate fs, and its phase φ
+  Should click: The frequency axis folds like a paper strip at fs/2, fs, 3fs/2, …: going up past fs/2 the output comes
+                back down. A fold mirrors the cosine, so its phase changes sign; a whole wrap by fs changes nothing.
+  Checked:      10 check cases pass; the aliases were found independently by searching wraps and folds for the
+                cosine whose first 40 samples match (7 kHz at 10 kHz → 3 kHz, phase flipped; 13 kHz → 3 kHz, phase
+                kept). Looked at in light and dark at f0 = 0.7 fs, φ = 0.79 rad: the 0.3 fs output with φ = −0.79 rad
+                runs through all nine samples, and the dot sits on the fold line.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where a sampled tone lands · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  var { font-style: italic; font-family: var(--serif); }
+  .tone { color: var(--c1); } .alias { color: var(--c2); }
+  .axis { stroke: var(--line); stroke-width: 1; }
+  .tick { font: 11px var(--mono); fill: var(--ink-3); }
+  .in-line { stroke: var(--c1); stroke-width: 1.4; fill: none; }
+  .al-line { stroke: var(--c2); stroke-width: 2.6; fill: none; }
+  .dot { fill: var(--ink); }
+  .fold { stroke: var(--ink-3); stroke-width: 1.4; fill: none; }
+  .mirror { stroke: var(--grid); stroke-width: 1; }
+  .probe { stroke: var(--c1); stroke-width: 1.2; stroke-dasharray: 3 3; }
+  .hit { fill: var(--c2); }
+  .panel { font: 13px/1.5 var(--mono); }
+  .panel section { padding: 0 0 18px; margin: 0 0 16px; border-bottom: 1px solid var(--line); }
+  .panel section:last-child { border-bottom: 0; margin-bottom: 0; }
+  .row { display: flex; align-items: center; gap: 10px; color: var(--ink-2); margin: 0 0 10px; }
+  .row span { min-width: 64px; }
+  .row input[type="range"] { flex: 1; min-width: 0; }
+  .row output { min-width: 72px; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0; font-variant-numeric: tabular-nums; }
+  dt { color: var(--ink-3); white-space: nowrap; }
+  dd { margin: 0; text-align: right; }
+  .value { font: 400 22px/1.25 var(--serif); margin: 12px 0 4px; color: var(--c2); }
+  .explain { margin: 0; color: var(--ink-2); font: 14px/1.5 var(--serif); }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#aliasing">← map</a>
+  <span>signals / sampling</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>Where a sampled tone lands</h1>
+  <p class="lede">Sample a cosine and keep only the dots. Exactly one cosine below half the sampling rate passes
+  through all of them, and that one is what an ideal reconstruction gives back. Push the tone up past
+  <var>f</var><sub>s</sub>/2 and watch the output frequency come back down.</p>
+
+  <div class="bench">
+    <div>
+      <figure class="stage">
+        <svg id="wave" viewBox="0 0 720 250" role="img" aria-label="The input cosine, its samples, and the one slow cosine through the same samples"></svg>
+        <figcaption>Time, in sample periods <var>T</var> = 1/<var>f</var><sub>s</sub>. <span class="tone">The input
+        cos(2π<var>f</var><sub>0</sub><var>t</var> + φ)</span>; dots: its samples; <span class="alias">the output: the
+        cosine below <var>f</var><sub>s</sub>/2 through the same dots</span>.</figcaption>
+      </figure>
+      <figure class="stage" style="margin-top: 18px">
+        <svg id="fold" viewBox="0 0 720 200" role="img" aria-label="Output frequency against input frequency: a zig-zag that folds at every multiple of half the sampling rate"></svg>
+        <figcaption>The folding rule: output frequency against <span class="tone">input frequency</span>. The line
+        rises to <var>f</var><sub>s</sub>/2, folds back to 0 at <var>f</var><sub>s</sub>, and repeats.
+        <span class="alias">The dot is where your tone lands.</span></figcaption>
+      </figure>
+      <div class="controls">
+        <button type="button" id="reset">reset</button>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <section>
+        <h2>Set it</h2>
+        <div class="row"><span><var>f</var><sub>0</sub> / <var>f</var><sub>s</sub></span>
+          <input type="range" id="f0" min="0" max="2" step="0.01" aria-label="Tone frequency, as a fraction of the sampling rate">
+          <output id="out-f0"></output></div>
+        <div class="row"><span>φ</span>
+          <input type="range" id="phi" min="-3.14" max="3.14" step="0.01" aria-label="Tone phase, in radians">
+          <output id="out-phi"></output></div>
+      </section>
+      <section>
+        <h2>Right now</h2>
+        <dl>
+          <dt>input</dt><dd class="tone" id="v-in"></dd>
+          <dt>output</dt><dd class="alias" id="v-out"></dd>
+          <dt>for f<sub>s</sub> = 10 kHz</dt><dd id="v-khz"></dd>
+        </dl>
+        <p class="value" id="v-verdict"></p>
+        <p class="explain" id="v-why"></p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>The samples cannot tell <var>f</var><sub>0</sub> from <var>f</var><sub>0</sub> − <var>f</var><sub>s</sub>.</b>
+      Between two samples a tone at <var>f</var><sub>0</sub> turns <var>f</var><sub>0</sub>/<var>f</var><sub>s</sub> of
+      a full turn. A whole extra turn per sample lands on the same dots, so every frequency has a twin in the band
+      from −<var>f</var><sub>s</sub>/2 to <var>f</var><sub>s</sub>/2.</p>
+      <p><b>A negative twin is a mirrored cosine.</b> cos(−θ) = cos θ, so a twin at −0.3<var>f</var><sub>s</sub> with
+      phase φ is the same as +0.3<var>f</var><sub>s</sub> with phase −φ. That is the fold: past
+      <var>f</var><sub>s</sub>/2 the output frequency comes back down, and the phase changes sign.</p>
+      <p><b>Reconstruction picks the slow one.</b> An ideal low-pass at <var>f</var><sub>s</sub>/2 keeps the only
+      twin inside its band. The dots are right; the curve between them is the wrong one.</p>
+    </div>
+    <div>
+      <h2>Predict, then try</h2>
+      <ul>
+        <li>A 7 kHz tone is sampled at 10 kHz. What comes out, and what happens to its phase?
+          <details><summary>answer</summary><span>3 kHz. 7 − 10 = −3 kHz, a negative twin, so it folds: the
+          output is cos(2π·3000<var>t</var> − φ). Set <var>f</var><sub>0</sub>/<var>f</var><sub>s</sub> = 0.7 to see
+          it.</span></details></li>
+        <li>Now 13 kHz at the same 10 kHz. Does the phase flip this time?
+          <details><summary>answer</summary><span>No. 13 − 10 = +3 kHz: a whole wrap by <var>f</var><sub>s</sub>,
+          with no fold, so the output is cos(2π·3000<var>t</var> + φ). Set 1.3 to see it.</span></details></li>
+        <li>What comes out when <var>f</var><sub>0</sub> = <var>f</var><sub>s</sub> exactly?
+          <details><summary>answer</summary><span>A constant, cos φ. The tone turns exactly once between samples,
+          so every sample lands on the same point of the cycle.</span></details></li>
+        <li>Slide <var>f</var><sub>0</sub> slowly from 0.5<var>f</var><sub>s</sub> to <var>f</var><sub>s</sub>.
+          Which way does the output move?
+          <details><summary>answer</summary><span>Down, from <var>f</var><sub>s</sub>/2 to 0. Speeding the input up
+          slows the output down: the wagon wheel that turns backwards in a film.</span></details></li>
+      </ul>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#sampling-theorem">Sampling theorem</a>: keep every frequency below <var>f</var><sub>s</sub>/2 and nothing folds.</li>
+        <li><a href="../../index.html#reconstruction">Reconstruction</a>: the low-pass at <var>f</var><sub>s</sub>/2 is what picks the slow twin.</li>
+        <li><a href="../../index.html#dt-processing-of-ct">Digital filtering of analog signals</a>: a tone above <var>f</var><sub>s</sub>/2 reaches the digital filter at its folded frequency.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on
+// its own and compares it with the check cases below, so nothing in here may touch the DOM.
+// Frequencies are in hertz (or any one unit, the same for f0 and fs). Phases are in radians.
+var MATHS = (function () {
+  "use strict";
+
+  // the one cosine at or below fs/2 with the same samples as cos(2π f0 t + phi), sampled at fs.
+  // f0 is reduced by whole multiples of fs (no change); if what is left is above fs/2 it folds: f -> fs - f,
+  // phi -> -phi. At exactly fs/2 the samples only carry cos(phi); the phase kept here is then a convention.
+  function alias(f0, fs, phi) {
+    var r = ((f0 % fs) + fs) % fs;
+    if (r <= fs / 2) return { f: r, phi: phi, folded: false };
+    return { f: fs - r, phi: -phi, folded: true };
+  }
+
+  // the value of cos(2π f t + phi), t in seconds
+  function tone(f, phi, t) { return Math.cos(2 * Math.PI * f * t + phi); }
+
+  return { alias: alias, tone: tone };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  { "fn": "alias", "args": [7000, 10000, 0.5], "expect": { "f": 3000, "phi": -0.5, "folded": true }, "tol": 1e-9, "units": "Hz, rad", "tag": "typical", "note": "7 kHz sampled at 10 kHz folds to 3 kHz, and its 0.5 rad phase becomes −0.5 rad" },
+  { "fn": "alias", "args": [13000, 10000, 0.5], "expect": { "f": 3000, "phi": 0.5, "folded": false }, "tol": 1e-9, "units": "Hz, rad", "tag": "sign", "note": "13 kHz at 10 kHz wraps by one fs to +3 kHz: no fold, so the phase keeps its sign" },
+  { "fn": "alias", "args": [13000, 8000, 1], "expect": { "f": 3000, "phi": -1, "folded": true }, "tol": 1e-9, "units": "Hz, rad", "tag": "typical", "note": "13 kHz at 8 kHz: 13 − 8 = 5 kHz is above 4 kHz, so it folds to 3 kHz with phase −1 rad" },
+  { "fn": "alias", "args": [0.2, 1, 0.5], "expect": { "f": 0.2, "phi": 0.5, "folded": false }, "tol": 1e-12, "units": "fs, rad", "tag": "typical", "note": "below fs/2 nothing changes" },
+  { "fn": "alias", "args": [1.95, 1, -0.4], "expect": { "f": 0.05, "phi": 0.4, "folded": true }, "tol": 1e-9, "units": "fs, rad", "tag": "typical", "note": "1.95 fs: one wrap leaves 0.95 fs, which folds to 0.05 fs with the phase flipped" },
+  { "fn": "alias", "args": [1, 1, 0.6], "expect": { "f": 0, "phi": 0.6, "folded": false }, "tol": 1e-12, "units": "fs, rad", "tag": "breaks", "note": "f0 = fs: every sample hits the same point of the cycle, and the output is the constant cos(0.6)" },
+  { "fn": "alias", "args": [0.001, 1, 0], "expect": { "f": 0.001, "phi": 0, "folded": false }, "tol": 1e-12, "units": "fs", "tag": "limit-zero", "note": "a very slow tone is sampled many times per cycle and passes unchanged" },
+  { "fn": "alias", "args": [1000000.25, 1, 0], "expect": { "f": 0.25, "folded": false }, "tol": 1e-9, "units": "fs", "tag": "limit-infinity", "note": "a million and a quarter times fs lands on 0.25 fs, like any other wrap" },
+  { "fn": "tone", "args": [0.3, -0.5, 4], "expect": 0.7271487081590704, "tol": 1e-9, "units": "", "tag": "other", "note": "the 0.3 Hz output with phase −0.5 rad at t = 4 s matches the 0.7 Hz input with phase 0.5 rad at the same sample" },
+  { "fn": "tone", "args": [0.7, 0.5, 4], "expect": 0.7271487081590704, "tol": 1e-9, "units": "", "tag": "other", "note": "the 0.7 Hz input with phase 0.5 rad at the sample t = 4 s (fs = 1 Hz)" }
+]
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  function fmt(v, d) {
+    if (d === undefined) d = 2;
+    let s = (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (s === "-0") s = "0";
+    return s.replace("-", "−");
+  }
+
+  const START = { f0: 0.7, phi: 0.79 };
+  const st = Object.assign({}, START);
+  const FS = 1, NT = 8;                       // fs = 1 per sample period; show 8 periods
+
+  // ---- the wave
+  const wave = $("wave");
+  const wX = (t) => 24 + t / NT * 676, wY = (v) => 112 - v * 86;
+  S("line", { class: "axis", x1: 24, y1: wY(0), x2: 700, y2: wY(0) }, wave);
+  for (let n = 0; n <= NT; n++) S("text", { class: "tick", x: wX(n), y: 238, "text-anchor": "middle" }, wave).textContent = n + "T";
+  const inLine = S("path", { class: "in-line" }, wave);
+  const alLine = S("path", { class: "al-line" }, wave);
+  const dots = [];
+  for (let n = 0; n <= NT; n++) dots.push(S("circle", { class: "dot", r: 4.5, cx: wX(n) }, wave));
+
+  // ---- the folding rule
+  const fold = $("fold");
+  const fX = (f) => 30 + f / 2 * 660, fY = (g) => 170 - g / 0.5 * 140;
+  for (let k = 1; k <= 4; k++) S("line", { class: "mirror", x1: fX(k / 2), y1: 20, x2: fX(k / 2), y2: 170 }, fold);
+  S("line", { class: "axis", x1: 30, y1: 170, x2: 690, y2: 170 }, fold);
+  [[0, "0"], [0.5, "fs/2"], [1, "fs"], [1.5, "3fs/2"], [2, "2fs"]].forEach(([f, s]) =>
+    S("text", { class: "tick", x: fX(f), y: 190, "text-anchor": "middle" }, fold).textContent = s);
+  S("text", { class: "tick", x: 26, y: fY(0.5) + 4, "text-anchor": "end" }, fold).textContent = "fs/2";
+  const zig = [];
+  for (let i = 0; i <= 400; i++) { const f = 2 * i / 400; zig.push(fX(f).toFixed(1) + "," + fY(MATHS.alias(f, FS, 0).f).toFixed(1)); }
+  S("path", { class: "fold", d: "M" + zig.join("L") }, fold);
+  const probe = S("line", { class: "probe", y1: 20, y2: 170 }, fold);
+  const hit = S("circle", { class: "hit", r: 6 }, fold);
+
+  function render() {
+    $("f0").value = st.f0; $("phi").value = st.phi;
+    $("out-f0").textContent = fmt(st.f0) + " fs";
+    $("out-phi").textContent = fmt(st.phi) + " rad";
+    const a = MATHS.alias(st.f0, FS, st.phi);
+    const pts = (f, p) => { const out = []; for (let i = 0; i <= 1200; i++) { const t = NT * i / 1200; out.push(wX(t).toFixed(1) + "," + wY(MATHS.tone(f, p, t)).toFixed(1)); } return "M" + out.join("L"); };
+    inLine.setAttribute("d", pts(st.f0, st.phi));
+    alLine.setAttribute("d", pts(a.f, a.phi));
+    dots.forEach((d, n) => d.setAttribute("cy", wY(MATHS.tone(st.f0, st.phi, n))));
+    probe.setAttribute("x1", fX(st.f0)); probe.setAttribute("x2", fX(st.f0));
+    hit.setAttribute("cx", fX(st.f0)); hit.setAttribute("cy", fY(a.f));
+
+    $("v-in").textContent = fmt(st.f0) + " fs, φ = " + fmt(st.phi) + " rad";
+    $("v-out").textContent = fmt(a.f) + " fs, φ = " + fmt(a.phi) + " rad";
+    $("v-khz").textContent = fmt(st.f0 * 10, 1) + " kHz → " + fmt(a.f * 10, 1) + " kHz";
+    const edge = Math.abs(a.f - FS / 2) < 1e-9;
+    $("v-verdict").textContent = "cos(2π·" + fmt(a.f) + "fs·t " + (a.phi < 0 ? "− " : "+ ") + fmt(Math.abs(a.phi)) + ")";
+    $("v-why").textContent = edge ? "Exactly at fs/2 the samples alternate in sign and only carry cos φ: the phase is lost."
+      : a.folded ? "It folded past fs/2: the frequency came back down and the phase changed sign."
+      : st.f0 > FS / 2 ? "It wrapped by a whole multiple of fs: same dots, same phase."
+      : "Below fs/2 the tone is its own output.";
+  }
+
+  $("f0").addEventListener("input", (e) => { st.f0 = +e.target.value; render(); });
+  $("phi").addEventListener("input", (e) => { st.phi = +e.target.value; render(); });
+  $("reset").addEventListener("click", () => { Object.assign(st, START); render(); });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: st, set(next) { Object.assign(st, next); render(); } };
+  render();
+})();
+</script>
+</body>
+</html>

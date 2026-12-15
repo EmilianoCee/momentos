@@ -84,6 +84,9 @@ than L1. The rules are in [docs/levels.md](docs/levels.md), and why they are wha
 | [`circuits/kcl-kvl-resistors.html`](circuits/kcl-kvl-resistors.html) | Ohm's law, KCL, KVL, dividers, nodal analysis | Dots per second into a node equal dots per second out. Walking round a loop always returns to the height you started at. Dividers are those two rules applied once. |
 | [`maths/linear-algebra/vector-products.html`](maths/linear-algebra/vector-products.html) | dot product, projection, cross product | Both products come out of one right triangle: b split into a part along a and a part across a |
 | [`signals/complex-periodicity.html`](signals/complex-periodicity.html) | complex plane, Euler's formula, complex exponential, periodicity | Continuous time always closes the loop (T = 2π/ω). Discrete time closes it only if a whole number of steps makes a whole number of turns, and a whole extra turn per step changes nothing you can see. |
+| [`signals/sampling/aliasing.html`](signals/sampling/aliasing.html) | aliasing | The frequency axis folds like a paper strip at fs/2, fs, 3fs/2, …: going up past fs/2 the output comes back down. A fold mirrors the cosine, so its phase changes sign; a whole wrap by fs changes nothing. |
+| [`signals/sampling/sampling-copies.html`](signals/sampling/sampling-copies.html) | sampling theorem, aliasing, reconstruction | Overlapping copies add, and no filter can take them apart again. Above 2W there is a whole range of cutoffs that work, from W to ωs − W, and it shrinks to nothing as ωs comes down to 2W. |
+| [`systems/region-of-convergence.html`](systems/region-of-convergence.html) | region of convergence | A pole left of the strip gives a term that runs forward from t = 0, a pole right of it a term that runs backward, with a minus sign. Stable means the jω axis is strictly inside the strip, never on its edge. |
 <!-- tool-index:end -->
 
 ## Add a tool

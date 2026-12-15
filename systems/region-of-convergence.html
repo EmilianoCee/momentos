@@ -1,0 +1,423 @@
+<!doctype html>
+<!--
+  Concept:      One formula H(s) = 1/((s − p1)(s − p2)) is three different systems, one per strip between the poles.
+                The strip decides which way each term of h(t) runs in time, and so whether the system is causal and
+                whether it is stable.
+  Course:       EE 120 (Laplace transform, region of convergence, causality and stability from poles)
+  Play with:    The two poles p1 and p2 on the real axis, and which strip is the region of convergence
+  Should click: A pole left of the strip gives a term that runs forward from t = 0, a pole right of it a term that runs
+                backward, with a minus sign. Stable means the jω axis is strictly inside the strip, never on its edge.
+  Checked:      14 check cases pass; h(t) comes from a separate Python script whose Laplace integral over −40 s to
+                40 s matched 1/((s − p1)(s − p2)) at a point inside the strip, for poles −2, 1 in all three strips and
+                for −1, −2 in the right one. Looked at in light for poles −1, 2 (middle strip: stable, not causal) and
+                0, −1 (right strip: causal, not stable, pole on the axis), and in dark for −3, −1 (middle: neither).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One H(s), three systems · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  var { font-style: italic; font-family: var(--serif); }
+  .fwd { color: var(--c1); } .bwd { color: var(--c2); } .roc { color: var(--c3); }
+  .axis { stroke: var(--line); stroke-width: 1; }
+  .jw { stroke: var(--ink); stroke-width: 2.2; }
+  .tick { font: 11px var(--mono); fill: var(--ink-3); }
+  .name { font: italic 13px var(--serif); fill: var(--ink-2); }
+  .strip { fill: var(--c3); fill-opacity: 0.16; }
+  .strip.unstable { fill: var(--ink); fill-opacity: 0.06; }
+  .edge { stroke: var(--c3); stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .pole { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+  .h-fwd { stroke: var(--c1); stroke-width: 2.4; fill: none; }
+  .h-bwd { stroke: var(--c2); stroke-width: 2.4; fill: none; }
+  .divider { stroke: var(--line); stroke-width: 1; }
+  .panel { font: 13px/1.5 var(--mono); }
+  .panel section { padding: 0 0 18px; margin: 0 0 16px; border-bottom: 1px solid var(--line); }
+  .panel section:last-child { border-bottom: 0; margin-bottom: 0; }
+  .seg { display: flex; margin-bottom: 14px; }
+  .seg button { flex: 1; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 3px 0 0 3px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 3px 3px 0; }
+  .row { display: flex; align-items: center; gap: 10px; color: var(--ink-2); margin: 0 0 10px; }
+  .row span { min-width: 30px; }
+  .row input[type="range"] { flex: 1; min-width: 0; }
+  .row output { min-width: 60px; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0; font-variant-numeric: tabular-nums; }
+  dt { color: var(--ink-3); white-space: nowrap; }
+  dd { margin: 0; text-align: right; }
+  .value { font: 400 19px/1.35 var(--serif); margin: 12px 0 4px; }
+  .explain { margin: 0; color: var(--ink-2); font: 14px/1.5 var(--serif); }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../index.html#region-of-convergence">← map</a>
+  <span>systems</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>One <var>H</var>(<var>s</var>), three systems</h1>
+  <p class="lede">The formula 1/((<var>s</var> − <var>p</var><sub>1</sub>)(<var>s</var> − <var>p</var><sub>2</sub>))
+  does not say which system you have. The region of convergence does. Pick a strip between the poles and watch
+  each term of <var>h</var>(<var>t</var>) choose which way to run in time.</p>
+
+  <div class="bench">
+    <div>
+      <figure class="stage">
+        <svg id="stage" viewBox="0 0 760 300" role="img" aria-label="Left: the s-plane with the two poles and the chosen strip. Right: the impulse response h(t)"></svg>
+        <figcaption>Left: the <var>s</var>-plane, with the poles (×), the jω axis (bold) and <span class="roc">the
+        region of convergence</span>. Right: <var>h</var>(<var>t</var>), scaled to fit, with <span class="fwd">the part
+        for <var>t</var> ≥ 0</span> and <span class="bwd">the part for <var>t</var> &lt; 0</span>.</figcaption>
+      </figure>
+      <div class="controls">
+        <button type="button" id="reset">reset</button>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <section>
+        <h2>Set it</h2>
+        <div class="row"><span><var>p</var><sub>1</sub></span>
+          <input type="range" id="p1" min="-4" max="3" step="0.5" aria-label="First pole, in 1/s">
+          <output id="out-p1"></output></div>
+        <div class="row"><span><var>p</var><sub>2</sub></span>
+          <input type="range" id="p2" min="-4" max="3" step="0.5" aria-label="Second pole, in 1/s">
+          <output id="out-p2"></output></div>
+        <div class="seg" role="group" aria-label="Which strip is the region of convergence">
+          <button type="button" data-region="0">left</button>
+          <button type="button" data-region="1">between</button>
+          <button type="button" data-region="2">right</button>
+        </div>
+      </section>
+      <section>
+        <h2>Right now</h2>
+        <dl>
+          <dt>ROC</dt><dd class="roc" id="v-roc"></dd>
+          <dt>causal</dt><dd id="v-causal"></dd>
+          <dt>stable</dt><dd id="v-stable"></dd>
+        </dl>
+        <p class="value" id="v-h"></p>
+        <p class="explain" id="v-why"></p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>The strip is part of the answer.</b> Partial fractions split <var>H</var>(<var>s</var>) into
+      <var>A</var><sub>1</sub>/(<var>s</var> − <var>p</var><sub>1</sub>) + <var>A</var><sub>2</sub>/(<var>s</var> −
+      <var>p</var><sub>2</sub>). Each term has two possible time signals, one running forward and one running
+      backward, and the strip picks one for each.</p>
+      <p><b>Left of the strip runs forward, right of it runs backward.</b> A pole to the left gives
+      <var>A</var>e<sup><var>pt</var></sup><var>u</var>(<var>t</var>). A pole to the right gives
+      −<var>A</var>e<sup><var>pt</var></sup><var>u</var>(−<var>t</var>), minus sign included. So the rightmost strip
+      is the causal one, and the leftmost is the one that runs entirely backward.</p>
+      <p><b>Stable means the jω axis is strictly inside.</b> Then every term decays away from <var>t</var> = 0, and
+      the frequency response exists. A strip that only touches the axis, because a pole sits on it, is not stable.
+      A system is both causal and stable only when every pole is in the left half-plane.</p>
+    </div>
+    <div>
+      <h2>Predict, then try</h2>
+      <ul>
+        <li>Poles at −1 and 2. Which strip is stable? Is it causal?
+          <details><summary>answer</summary><span>The middle one, −1 &lt; Re <var>s</var> &lt; 2, because it holds
+          Re <var>s</var> = 0. It is not causal: the pole at 2 is to its right, so that term runs backward in time.
+          No strip here is both.</span></details></li>
+        <li>Move <var>p</var><sub>2</sub> to 0. Can any strip be stable now?
+          <details><summary>answer</summary><span>No. The jω axis now passes through a pole, so it is the edge of
+          two strips and inside none. That is the marginal case: a bounded input at the right frequency gives an
+          output that grows.</span></details></li>
+        <li>Poles at −3 and −1. Pick the middle strip. Is it stable, and what does <var>h</var> do for
+          <var>t</var> &lt; 0?
+          <details><summary>answer</summary><span>Not stable: the strip −3 &lt; Re <var>s</var> &lt; −1 lies left
+          of the axis. The pole at −1 is right of it, so its term is −½e<sup>−<var>t</var></sup><var>u</var>(−<var>t</var>),
+          which blows up as <var>t</var> → −∞.</span></details></li>
+        <li>Same poles, the right strip. Causal? Stable? What is <var>h</var>(0<sup>+</sup>)?
+          <details><summary>answer</summary><span>Both: every pole is left of the axis and the strip is the
+          rightmost. <var>h</var>(0<sup>+</sup>) = <var>A</var><sub>1</sub> + <var>A</var><sub>2</sub> = 0, since the
+          two residues are equal and opposite: the response starts from 0 with a kink, not a jump.</span></details></li>
+      </ul>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../index.html#laplace-transform">Laplace transform</a>: the strip is where its integral settles.</li>
+        <li><a href="../index.html#bibo-stability">BIBO stability</a>: for a rational <var>H</var>, stable is the same as the jω axis being inside the ROC.</li>
+        <li><a href="../index.html#causality">Causality</a>: causal is the same as the ROC being a right half-plane.</li>
+        <li><a href="../index.html#z-transform">z-transform</a>: the same picture with rings instead of strips, and the unit circle in place of the jω axis.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on
+// its own and compares it with the check cases below, so nothing in here may touch the DOM.
+// H(s) = 1/((s − p1)(s − p2)) with two different real poles, in 1/s. Time t in seconds.
+// The region of convergence is given by its number: 0 left of both poles, 1 between them, 2 right of both.
+var MATHS = (function () {
+  "use strict";
+
+  // the partial-fraction coefficients A1, A2 in H = A1/(s − p1) + A2/(s − p2), by cover-up
+  function residues(p1, p2) { return [1 / (p1 - p2), 1 / (p2 - p1)]; }
+
+  // the strip as lo < Re s < hi
+  function strip(p1, p2, region) {
+    var a = Math.min(p1, p2), b = Math.max(p1, p2);
+    return [{ lo: -Infinity, hi: a }, { lo: a, hi: b }, { lo: b, hi: Infinity }][region];
+  }
+
+  // causal: the strip is a right half-plane. stable: the jω axis (Re s = 0) is strictly inside.
+  function verdict(p1, p2, region) {
+    var r = strip(p1, p2, region);
+    return { causal: r.hi === Infinity, stable: r.lo < 0 && 0 < r.hi };
+  }
+
+  // h(t): a pole at or left of the strip's left edge gives A e^(pt) u(t); a pole right of it gives −A e^(pt) u(−t)
+  function h(t, p1, p2, region) {
+    var lo = strip(p1, p2, region).lo, A = residues(p1, p2), poles = [p1, p2], y = 0;
+    for (var i = 0; i < 2; i++) {
+      if (poles[i] <= lo) { if (t >= 0) y += A[i] * Math.exp(poles[i] * t); }
+      else if (t < 0) y += -A[i] * Math.exp(poles[i] * t);
+    }
+    return y;
+  }
+
+  return { residues: residues, strip: strip, verdict: verdict, h: h };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  { "fn": "residues", "args": [-2, 1], "expect": [-0.3333333333333333, 0.3333333333333333], "tol": 1e-12, "units": "1/s", "tag": "typical", "note": "poles −2 and 1 (1/s): cover-up gives A1 = 1/(−3), A2 = 1/3" },
+  { "fn": "strip", "args": [-2, 1, 1], "expect": { "lo": -2, "hi": 1 }, "tol": 1e-12, "units": "1/s", "tag": "typical", "note": "between the poles −2 and 1: −2 < Re s < 1" },
+  { "fn": "strip", "args": [-2, 1, 2], "expect": { "lo": 1, "hi": "Infinity" }, "tol": 1e-12, "units": "1/s", "tag": "limit-infinity", "note": "right of both poles: Re s > 1, open to the right" },
+  { "fn": "strip", "args": [-2, 1, 0], "expect": { "lo": "-Infinity", "hi": -2 }, "tol": 1e-12, "units": "1/s", "tag": "typical", "note": "left of both poles: Re s < −2" },
+  { "fn": "verdict", "args": [-2, 1, 1], "expect": { "causal": false, "stable": true }, "units": "", "tag": "typical", "note": "poles −2 and 1, middle strip: holds the jω axis, not a right half-plane" },
+  { "fn": "verdict", "args": [-2, 1, 2], "expect": { "causal": true, "stable": false }, "units": "", "tag": "typical", "note": "poles −2 and 1, right strip Re s > 1: causal, but the axis is outside" },
+  { "fn": "verdict", "args": [-1, -2, 2], "expect": { "causal": true, "stable": true }, "units": "", "tag": "typical", "note": "both poles left of the axis, right strip: causal and stable" },
+  { "fn": "verdict", "args": [0, -1, 2], "expect": { "causal": true, "stable": false }, "units": "", "tag": "breaks", "note": "a pole at s = 0: the strip Re s > 0 touches the jω axis but does not contain it, so not stable" },
+  { "fn": "h", "args": [1, -2, 1, 1], "expect": -0.0451117610788709, "tol": 1e-12, "units": "1/s", "tag": "typical", "note": "middle strip, t = 1 s: only the pole −2 runs forward, −(1/3) e^(−2)" },
+  { "fn": "h", "args": [-1, -2, 1, 1], "expect": -0.12262648039048078, "tol": 1e-12, "units": "1/s", "tag": "sign", "note": "middle strip, t = −1 s: the pole 1 runs backward with the minus sign, −(1/3) e^(−1)" },
+  { "fn": "h", "args": [0.5, -1, -2, 2], "expect": 0.2386512185411911, "tol": 1e-12, "units": "1/s", "tag": "typical", "note": "poles −1 and −2, causal: e^(−0.5) − e^(−1) at t = 0.5 s" },
+  { "fn": "h", "args": [-0.5, -1, -2, 2], "expect": 0, "tol": 1e-12, "units": "1/s", "tag": "limit-zero", "note": "causal: nothing before t = 0" },
+  { "fn": "h", "args": [40, -1, -2, 2], "expect": 0, "tol": 1e-12, "units": "1/s", "tag": "limit-infinity", "note": "causal and stable: by t = 40 s the response has died away" },
+  { "fn": "h", "args": [-1, -3, -1, 1], "expect": -1.3591409142295225, "tol": 1e-12, "units": "1/s", "tag": "breaks", "note": "poles −3 and −1, middle strip: −(1/2) e^(−t) for t < 0 grows backward, so this system is not stable" }
+]
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  function fmt(v, d) {
+    if (d === undefined) d = 2;
+    let s = (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (s === "-0") s = "0";
+    return s.replace("-", "−");
+  }
+
+  const START = { p1: -1, p2: 2, region: 1 };
+  const st = Object.assign({}, START);
+
+  // ---- s-plane on the left (x 0..300), h(t) on the right (x 330..750)
+  const svg = $("stage");
+  const sX = (x) => 16 + (x + 5) / 9 * 268, sY = (y) => 150 - y * 40;
+  const stripRect = S("rect", { class: "strip", y: 20, height: 260 }, svg);
+  const edgeL = S("line", { class: "edge", y1: 20, y2: 280 }, svg);
+  const edgeR = S("line", { class: "edge", y1: 20, y2: 280 }, svg);
+  S("line", { class: "axis", x1: 16, y1: sY(0), x2: 284, y2: sY(0) }, svg);
+  S("line", { class: "jw", x1: sX(0), y1: 20, x2: sX(0), y2: 280 }, svg);
+  S("text", { class: "name", x: sX(0) + 6, y: 34 }, svg).textContent = "jω";
+  S("text", { class: "name", x: 280, y: sY(0) - 8, "text-anchor": "end" }, svg).textContent = "Re s";
+  for (const x of [-4, -2, 2]) S("text", { class: "tick", x: sX(x), y: sY(0) + 18, "text-anchor": "middle" }, svg).textContent = fmt(x);
+  const poles = [0, 1].map(() => { const g = S("g", {}, svg); S("line", { class: "pole", x1: -7, y1: -7, x2: 7, y2: 7 }, g); S("line", { class: "pole", x1: -7, y1: 7, x2: 7, y2: -7 }, g); return g; });
+  S("line", { class: "divider", x1: 312, y1: 16, x2: 312, y2: 284 }, svg);
+
+  const hX = (t) => 336 + (t + 4) / 8 * 408, hY = (v) => 150 - v * 110;
+  S("line", { class: "axis", x1: 336, y1: hY(0), x2: 744, y2: hY(0) }, svg);
+  S("line", { class: "axis", x1: hX(0), y1: 24, x2: hX(0), y2: 276 }, svg);
+  for (const t of [-4, -2, 2, 4]) S("text", { class: "tick", x: Math.min(hX(t), 736), y: hY(0) + 18, "text-anchor": "middle" }, svg).textContent = fmt(t) + " s";
+  S("text", { class: "name", x: 744, y: hY(0) - 8, "text-anchor": "end" }, svg).textContent = "t";
+  S("text", { class: "name", x: hX(0) + 6, y: 34 }, svg).textContent = "h(t)";
+  const hBwd = S("path", { class: "h-bwd" }, svg), hFwd = S("path", { class: "h-fwd" }, svg);
+
+  function render() {
+    $("p1").value = st.p1; $("p2").value = st.p2;
+    $("out-p1").textContent = fmt(st.p1, 1) + " 1/s"; $("out-p2").textContent = fmt(st.p2, 1) + " 1/s";
+    document.querySelectorAll("[data-region]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.region === st.region)));
+    poles[0].setAttribute("transform", `translate(${sX(st.p1)},${sY(0)})`);
+    poles[1].setAttribute("transform", `translate(${sX(st.p2)},${sY(0)})`);
+    if (st.p1 === st.p2) {
+      stripRect.setAttribute("width", 0); edgeL.style.display = edgeR.style.display = "none";
+      hFwd.setAttribute("d", ""); hBwd.setAttribute("d", "");
+      $("v-roc").textContent = "—"; $("v-causal").textContent = "—"; $("v-stable").textContent = "—";
+      $("v-h").textContent = "";
+      $("v-why").textContent = "The two poles sit on top of each other. This page only does two different poles: move one.";
+      return;
+    }
+    const r = MATHS.strip(st.p1, st.p2, st.region), v = MATHS.verdict(st.p1, st.p2, st.region);
+    const xl = r.lo === -Infinity ? 16 : sX(r.lo), xr = r.hi === Infinity ? 284 : sX(r.hi);
+    stripRect.setAttribute("x", xl); stripRect.setAttribute("width", Math.max(0, xr - xl));
+    stripRect.setAttribute("class", "strip" + (v.stable ? "" : " unstable"));
+    edgeL.style.display = r.lo === -Infinity ? "none" : ""; edgeR.style.display = r.hi === Infinity ? "none" : "";
+    edgeL.setAttribute("x1", xl); edgeL.setAttribute("x2", xl); edgeR.setAttribute("x1", xr); edgeR.setAttribute("x2", xr);
+
+    const ts = []; for (let i = 0; i <= 800; i++) ts.push(-4 + 8 * i / 800);
+    const vals = ts.map((t) => MATHS.h(t, st.p1, st.p2, st.region));
+    const big = Math.max(1e-12, ...vals.map(Math.abs));
+    const line = (keep) => "M" + ts.map((t, i) => [t, vals[i]]).filter(([t]) => keep(t)).map(([t, y]) => hX(t).toFixed(1) + "," + hY(y / big).toFixed(1)).join("L");
+    hBwd.setAttribute("d", line((t) => t < 0)); hFwd.setAttribute("d", line((t) => t >= 0));
+
+    const S_ = (x) => x === Infinity ? "∞" : x === -Infinity ? "−∞" : fmt(x, 1);
+    $("v-roc").textContent = (r.lo === -Infinity ? "" : S_(r.lo) + " < ") + "Re s" + (r.hi === Infinity ? "" : " < " + S_(r.hi));
+    $("v-causal").textContent = v.causal ? "yes" : "no";
+    $("v-stable").textContent = v.stable ? "yes" : "no";
+    const A = MATHS.residues(st.p1, st.p2);
+    const term = (p, a, first) => {
+      const fwd = p <= r.lo, c = fwd ? a : -a;
+      const sign = c < 0 ? (first ? "−" : " − ") : (first ? "" : " + ");
+      const ex = p === 0 ? "" : "e<sup>" + (p === 1 ? "" : p === -1 ? "−" : fmt(p, 1)) + "<var>t</var></sup>";
+      const coef = Math.abs(Math.abs(c) - 1) < 1e-12 && ex ? "" : fmt(Math.abs(c));
+      return sign + coef + ex + "<var>u</var>(" + (fwd ? "<var>t</var>" : "−<var>t</var>") + ")";
+    };
+    $("v-h").innerHTML = "<var>h</var>(<var>t</var>) = " + term(st.p1, A[0], true) + term(st.p2, A[1], false);
+    const onAxis = r.lo === 0 || r.hi === 0;
+    $("v-why").textContent = v.stable
+      ? "The jω axis is inside the strip, so every term decays away from t = 0."
+      : onAxis ? "A pole sits on the jω axis: the axis is an edge of the strip, not inside it."
+      : "The jω axis is outside the strip, so one of the terms grows without bound, forward or backward in time.";
+  }
+
+  $("p1").addEventListener("input", (e) => { st.p1 = +e.target.value; render(); });
+  $("p2").addEventListener("input", (e) => { st.p2 = +e.target.value; render(); });
+  document.querySelectorAll("[data-region]").forEach((b) => b.addEventListener("click", () => { st.region = +b.dataset.region; render(); }));
+  $("reset").addEventListener("click", () => { Object.assign(st, START); render(); });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: st, set(next) { Object.assign(st, next); render(); } };
+  render();
+})();
+</script>
+</body>
+</html>

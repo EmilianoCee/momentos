@@ -5,6 +5,7 @@
       "title": "sampling theorem",
       "essence": "Sampling every T seconds copies the spectrum at every multiple of the sampling frequency. If the copies do not overlap, the original is still there, so sample faster than twice the highest frequency.",
       "check": "A signal has nothing above 3 kHz. What is the slowest sampling rate that loses nothing, and what goes wrong just below it?",
+      "tools": ["signals/sampling/sampling-copies.html"],
       "later": [
         {
           "course": "EE 123",
@@ -17,6 +18,7 @@
       "title": "aliasing",
       "essence": "When the copies overlap, a frequency above half the sampling rate lands on top of a lower one and cannot be told apart from it afterwards.",
       "check": "A 7 kHz tone is sampled at 10 kHz. What frequency does it appear as?",
+      "tools": ["signals/sampling/aliasing.html", "signals/sampling/sampling-copies.html"],
       "later": [
         {
           "course": "EE 123",
@@ -28,7 +30,8 @@
       "id": "reconstruction",
       "title": "reconstruction",
       "essence": "To get the signal back, keep one copy of the spectrum with a low-pass filter. In time, that is placing a sinc on every sample and adding them up.",
-      "check": "Between two samples, what decides the value of the rebuilt signal: its two neighbours only, or all the samples?"
+      "check": "Between two samples, what decides the value of the rebuilt signal: its two neighbours only, or all the samples?",
+      "tools": ["signals/sampling/sampling-copies.html"]
     },
     {
       "id": "zero-order-hold",
