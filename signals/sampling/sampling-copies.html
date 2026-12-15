@@ -1,0 +1,431 @@
+<!doctype html>
+<!--
+  Concept:      Sampling every T seconds copies the spectrum to every multiple of ωs = 2π/T. If the copies stay apart,
+                a low-pass filter cuts the middle one out and the signal comes back exactly.
+  Course:       EE 120 (sampling theorem, reconstruction, aliasing)
+  Play with:    The sampling rate ωs, the reconstruction filter's cutoff, and the shape of the spectrum
+  Should click: Overlapping copies add, and no filter can take them apart again. Above 2W there is a whole range of
+                cutoffs that work, from W to ωs − W, and it shrinks to nothing as ωs comes down to 2W.
+  Checked:      14 check cases pass; their values come from a separate Python script that adds up 101 copies by brute
+                force (triangle at ωs = 1.5W: 0.5 at 0.6W and 0.7 at 0.3W; box: 2 and 1). Looked at in light and dark
+                with the triangle at ωs = 3W (output matches the original, verdict "comes back exactly"), and with the
+                box at ωs = 1.5W (output 1 in the middle and 2 on the shoulders, verdict "aliased").
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sampling makes copies · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  var { font-style: italic; font-family: var(--serif); }
+  .orig { color: var(--c1); } .copy { color: var(--c3); } .out { color: var(--c2); }
+  .axis { stroke: var(--line); stroke-width: 1; }
+  .tick { font: 11px var(--mono); fill: var(--ink-3); }
+  .x-fill { fill: var(--c1); fill-opacity: 0.14; stroke: none; }
+  .x-line { stroke: var(--c1); stroke-width: 2; fill: none; stroke-linejoin: round; }
+  .c-line { stroke: var(--c3); stroke-width: 1.4; fill: none; stroke-linejoin: round; }
+  .o-line { stroke: var(--c2); stroke-width: 5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .lpf { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 5 4; fill: none; }
+  .lpf-label { font: 11px var(--mono); fill: var(--ink-3); }
+  .panel { font: 13px/1.5 var(--mono); }
+  .panel section { padding: 0 0 18px; margin: 0 0 16px; border-bottom: 1px solid var(--line); }
+  .panel section:last-child { border-bottom: 0; margin-bottom: 0; }
+  .seg { display: flex; margin-bottom: 14px; }
+  .seg button { flex: 1; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 3px 0 0 3px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 3px 3px 0; }
+  .row { display: flex; align-items: center; gap: 10px; color: var(--ink-2); margin: 0 0 10px; }
+  .row span { min-width: 74px; }
+  .row input[type="range"] { flex: 1; min-width: 0; }
+  .row output { min-width: 64px; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .tickbox { color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0; font-variant-numeric: tabular-nums; }
+  dt { color: var(--ink-3); white-space: nowrap; }
+  dd { margin: 0; text-align: right; }
+  .value { font: 400 24px/1.2 var(--serif); margin: 12px 0 4px; }
+  .explain { margin: 0; color: var(--ink-2); font: 14px/1.5 var(--serif); }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#sampling-theorem">← map</a>
+  <span>signals / sampling</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>Sampling makes copies</h1>
+  <p class="lede">Keep only the values <var>x</var>(<var>nT</var>) and the spectrum is copied to every multiple of
+  the sampling rate ω<sub>s</sub> = 2π/<var>T</var>. Getting the signal back means keeping one copy with a
+  low-pass filter. Watch what happens when the copies start to touch.</p>
+
+  <div class="bench">
+    <div>
+      <figure class="stage">
+        <svg id="stage" viewBox="0 0 720 300" role="img" aria-label="The spectrum, its copies at multiples of the sampling rate, the reconstruction filter and what it lets out"></svg>
+        <figcaption>Frequency ω in units of the band edge <var>W</var>. <span class="orig">X(ω), the original</span>;
+        <span class="copy">its copies at ±ω<sub>s</sub>, ±2ω<sub>s</sub>, …</span>; dashed: the low-pass filter (gain
+        <var>T</var>, so the copies' 1/<var>T</var> cancels); <span class="out">what comes out: every copy inside the filter, added</span>.</figcaption>
+      </figure>
+      <div class="controls">
+        <button type="button" id="reset">reset</button>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <section>
+        <h2>Set it</h2>
+        <div class="seg" role="group" aria-label="Shape of the spectrum">
+          <button type="button" data-shape="tri">triangle</button>
+          <button type="button" data-shape="box">box</button>
+        </div>
+        <div class="row"><span>ω<sub>s</sub> / <var>W</var></span>
+          <input type="range" id="ws" min="1" max="4" step="0.05" aria-label="Sampling rate, in units of W">
+          <output id="out-ws"></output></div>
+        <div class="row"><span>cutoff / <var>W</var></span>
+          <input type="range" id="wc" min="0.25" max="3" step="0.05" aria-label="Filter cutoff, in units of W">
+          <output id="out-wc"></output></div>
+        <label class="tickbox"><input type="checkbox" id="half"> <span>keep the cutoff at ω<sub>s</sub>/2</span></label>
+      </section>
+      <section>
+        <h2>Right now</h2>
+        <dl>
+          <dt>Nyquist rate</dt><dd>2<var>W</var></dd>
+          <dt>sampling rate</dt><dd id="v-ws"></dd>
+          <dt>cutoffs that work</dt><dd id="v-range"></dd>
+          <dt>output at ω = 0.6<var>W</var></dt><dd id="v-probe"></dd>
+        </dl>
+        <p class="value" id="v-verdict"></p>
+        <p class="explain" id="v-why"></p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>Sampling throws nothing away in frequency. It makes copies.</b> Between the samples the signal is
+      forgotten, and in the spectrum that turns into a copy of <var>X</var>(ω) at every multiple of ω<sub>s</sub>,
+      each scaled by 1/<var>T</var>. The original is still there, in the middle.</p>
+      <p><b>Overlap is the only thing that can go wrong.</b> A copy is 2<var>W</var> wide, so neighbours a distance
+      ω<sub>s</sub> apart stay clear exactly when ω<sub>s</sub> &gt; 2<var>W</var>. Where they overlap they add, and
+      after adding there is no way to tell which part came from which copy. That is aliasing.</p>
+      <p><b>The filter has room to spare.</b> Any cutoff from <var>W</var> (the top of the original) to
+      ω<sub>s</sub> − <var>W</var> (the bottom of the next copy) gives the signal back. ω<sub>s</sub>/2 is the usual
+      choice because it sits in the middle of that range.</p>
+    </div>
+    <div>
+      <h2>Predict, then try</h2>
+      <ul>
+        <li>Triangle, ω<sub>s</sub> = 1.5<var>W</var>, cutoff 0.75<var>W</var>. What height comes out at
+          ω = 0.6<var>W</var>?
+          <details><summary>answer</summary><span>0.5. The original gives 1 − 0.6 = 0.4, and the copy centred
+          at 1.5<var>W</var> reaches down and adds 0.1. Between 0.5<var>W</var> and 0.75<var>W</var> one edge
+          falls as fast as the other rises, so the output is flat at 0.5.</span></details></li>
+        <li>Same, with the box shape. What height comes out at 0.6<var>W</var>?
+          <details><summary>answer</summary><span>2. The box and its neighbour both have height 1 there, and
+          they add. The aliased part shows up as a step at the top of the band.</span></details></li>
+        <li>Set ω<sub>s</sub> = 3<var>W</var>. Which cutoffs still give the signal back? What happens to that
+          range as ω<sub>s</sub> comes down to 2<var>W</var>?
+          <details><summary>answer</summary><span>Any cutoff from <var>W</var> to 2<var>W</var>. The range is
+          [<var>W</var>, ω<sub>s</sub> − <var>W</var>], which shrinks to the single point <var>W</var> at
+          ω<sub>s</sub> = 2<var>W</var>. Real filters need room to roll off, so real systems sample faster than
+          2<var>W</var>.</span></details></li>
+        <li>Triangle, ω<sub>s</sub> = <var>W</var>. What does the output look like, and why?
+          <details><summary>answer</summary><span>Flat at 1 everywhere inside the filter. The triangles overlap
+          so much that their sum is a constant, and every trace of the shape is gone.</span></details></li>
+      </ul>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#aliasing">Aliasing</a>: what one frequency turns into when the copies overlap.</li>
+        <li><a href="../../index.html#reconstruction">Reconstruction</a>: the low-pass filter here is the sinc placed on every sample.</li>
+        <li><a href="../../index.html#impulse-train">Impulse train</a>: sampling is multiplying by one, and its transform is the comb that makes the copies.</li>
+        <li><a href="../../index.html#dt-processing-of-ct">Digital filtering of analog signals</a>: with the copies apart, a filter on the samples acts on the middle copy.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on
+// its own and compares it with the check cases below, so nothing in here may touch the DOM.
+// Frequencies are in any one unit (the page uses units of W). Spectrum heights are relative to X(0) = 1.
+var MATHS = (function () {
+  "use strict";
+
+  // the original spectrum: "tri" falls from 1 at ω = 0 to 0 at |ω| = W; "box" is 1 for |ω| < W
+  function spectrum(kind, w, W) {
+    var a = Math.abs(w) / W;
+    if (kind === "box") return a < 1 ? 1 : 0;
+    return Math.max(0, 1 - a);
+  }
+
+  // the sampled spectrum times T: the sum over every k of X(ω − kωs)
+  function copiesSum(kind, w, W, ws) {
+    var K = Math.ceil((Math.abs(w) + W) / ws) + 1, s = 0;
+    for (var k = -K; k <= K; k++) s += spectrum(kind, w - k * ws, W);
+    return s;
+  }
+
+  // what an ideal low-pass with gain T and cutoff wc lets out
+  function output(kind, w, W, ws, wc) {
+    return Math.abs(w) <= wc ? copiesSum(kind, w, W, ws) : 0;
+  }
+
+  // the cutoffs that give the signal back exactly, or null when the copies overlap
+  function cutoffRange(W, ws) {
+    return ws > 2 * W ? { lo: W, hi: ws - W } : null;
+  }
+
+  // is the output exactly the original?
+  function perfect(W, ws, wc) {
+    var r = cutoffRange(W, ws);
+    return r !== null && wc >= r.lo && wc <= r.hi;
+  }
+
+  return { spectrum: spectrum, copiesSum: copiesSum, output: output, cutoffRange: cutoffRange, perfect: perfect };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  { "fn": "copiesSum", "args": ["tri", 0.6, 1, 1.5], "expect": 0.5, "tol": 1e-12, "units": "", "tag": "typical", "note": "triangle, ωs = 1.5W, at ω = 0.6W: 0.4 from the original plus 0.1 from the copy at 1.5W" },
+  { "fn": "copiesSum", "args": ["tri", 0.3, 1, 1.5], "expect": 0.7, "tol": 1e-12, "units": "", "tag": "typical", "note": "triangle, ωs = 1.5W, at ω = 0.3W: no copy reaches below 0.5W, so the original 1 − 0.3 is untouched" },
+  { "fn": "copiesSum", "args": ["box", 0.6, 1, 1.5], "expect": 2, "tol": 1e-12, "units": "", "tag": "typical", "note": "box, ωs = 1.5W, at ω = 0.6W: the box and its neighbour both have height 1 and add" },
+  { "fn": "copiesSum", "args": ["box", 0.3, 1, 1.5], "expect": 1, "tol": 1e-12, "units": "", "tag": "typical", "note": "box, ωs = 1.5W, at ω = 0.3W: only the original" },
+  { "fn": "copiesSum", "args": ["tri", 0.3, 1, 1000], "expect": 0.7, "tol": 1e-12, "units": "", "tag": "limit-infinity", "note": "ωs = 1000W: the copies are far away and the middle is just X" },
+  { "fn": "copiesSum", "args": ["tri", 0.37, 1, 1], "expect": 1, "tol": 1e-12, "units": "", "tag": "breaks", "note": "triangle, ωs = W: the copies tile into a constant 1, and the shape is gone" },
+  { "fn": "copiesSum", "args": ["tri", 2.9, 1, 3], "expect": 0.9, "tol": 1e-12, "units": "", "tag": "other", "note": "triangle, ωs = 3W, at ω = 2.9W: inside the first copy, 1 − 0.1" },
+  { "fn": "output", "args": ["tri", 0.8, 1, 1.5, 0.75], "expect": 0, "tol": 1e-12, "units": "", "tag": "other", "note": "above the 0.75W cutoff nothing comes out" },
+  { "fn": "cutoffRange", "args": [1, 3], "expect": { "lo": 1, "hi": 2 }, "tol": 1e-12, "units": "W", "tag": "typical", "note": "ωs = 3W: any cutoff from W to 2W works" },
+  { "fn": "cutoffRange", "args": [1, 2.02], "expect": { "lo": 1, "hi": 1.02 }, "tol": 1e-9, "units": "W", "tag": "limit-zero", "note": "ωs just above 2W: the room for the cutoff shrinks toward zero" },
+  { "fn": "cutoffRange", "args": [1, 1.5], "expect": null, "units": "W", "tag": "breaks", "note": "ωs = 1.5W is below the Nyquist rate: no cutoff works" },
+  { "fn": "perfect", "args": [1, 3, 1.5], "expect": true, "units": "", "tag": "typical", "note": "ωs = 3W with the cutoff at ωs/2 = 1.5W gives x back" },
+  { "fn": "perfect", "args": [1, 3, 2.1], "expect": false, "units": "", "tag": "other", "note": "ωs = 3W but a cutoff of 2.1W lets in the bottom of the next copy" },
+  { "fn": "perfect", "args": [1, 2, 1], "expect": false, "units": "", "tag": "sign", "note": "ωs exactly 2W: the copies touch, and the theorem needs ωs strictly above 2W" }
+]
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  function fmt(v, d) {
+    if (d === undefined) d = 2;
+    let s = (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (s === "-0") s = "0";
+    return s.replace("-", "−");
+  }
+
+  // ---- state
+  const START = { shape: "tri", ws: 3, wc: 1.5, half: true };
+  const st = Object.assign({}, START);
+  const W = 1;
+
+  // ---- the figure: built once, then only reshaped
+  const svg = $("stage");
+  const XL = -4.5, XR = 4.5, YT = 2.3, PL = 20, PR = 700, PT = 18, PB = 262;
+  const X = (w) => PL + (w - XL) / (XR - XL) * (PR - PL);
+  const Y = (y) => PB - y / YT * (PB - PT);
+  S("line", { class: "axis", x1: PL, y1: Y(0), x2: PR, y2: Y(0) }, svg);
+  const copyLines = [];
+  for (let i = 0; i < 12; i++) copyLines.push(S("path", { class: "c-line" }, svg));
+  const xFill = S("path", { class: "x-fill" }, svg);
+  const xLine = S("path", { class: "x-line" }, svg);
+  const lpf = S("path", { class: "lpf" }, svg);
+  const lpfLabel = S("text", { class: "lpf-label", "text-anchor": "start" }, svg);
+  const oLine = S("path", { class: "o-line" }, svg);
+  svg.appendChild(xLine);                  // the original on top of the output: where they agree, blue runs inside orange
+  const ticks = [];
+  for (let i = 0; i < 7; i++) ticks.push(S("text", { class: "tick", "text-anchor": "middle", y: PB + 20 }, svg));
+
+  const N = 720;
+  const grid = Array.from({ length: N + 1 }, (_, i) => XL + (XR - XL) * i / N);
+  function shapePath(centre) {             // the outline of one copy, closed onto the axis
+    const pts = grid.filter((w) => Math.abs(w - centre) <= W).map((w) => [w, MATHS.spectrum(st.shape, w - centre, W)]);
+    if (!pts.length) return "";
+    const all = [[pts[0][0], 0]].concat(pts, [[pts[pts.length - 1][0], 0]]);
+    return "M" + all.map(([w, y]) => X(w).toFixed(1) + "," + Y(y).toFixed(1)).join("L");
+  }
+
+  function render() {
+    if (st.half) st.wc = st.ws / 2;
+    $("ws").value = st.ws; $("wc").value = st.wc; $("half").checked = st.half;
+    $("out-ws").textContent = fmt(st.ws) + "W";
+    $("out-wc").textContent = fmt(st.wc) + "W";
+    document.querySelectorAll("[data-shape]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.shape === st.shape)));
+
+    let i = 0;
+    for (let k = -6; k <= 6; k++) {
+      if (k === 0) continue;
+      copyLines[i++].setAttribute("d", shapePath(k * st.ws));
+    }
+    const mid = shapePath(0);
+    xFill.setAttribute("d", mid + "Z"); xLine.setAttribute("d", mid);
+    const wc = Math.min(st.wc, XR);
+    lpf.setAttribute("d", `M${X(-wc)},${Y(0)}L${X(-wc)},${Y(2.1)}L${X(wc)},${Y(2.1)}L${X(wc)},${Y(0)}`);
+    lpfLabel.setAttribute("x", X(wc) + 6); lpfLabel.setAttribute("y", Y(2.1) + 4);
+    lpfLabel.textContent = "low-pass, cutoff " + fmt(st.wc) + "W";
+    lpfLabel.setAttribute("text-anchor", X(wc) > PR - 150 ? "end" : "start");
+    if (X(wc) > PR - 150) lpfLabel.setAttribute("x", X(wc) - 6);
+    const inside = grid.filter((w) => Math.abs(w) <= st.wc);
+    oLine.setAttribute("d", "M" + inside.map((w) => X(w).toFixed(1) + "," + Y(MATHS.output(st.shape, w, W, st.ws, st.wc)).toFixed(1)).join("L"));
+
+    const marks = [[0, "0"], [W, "W"], [-W, "−W"], [st.ws, "ωs"], [-st.ws, "−ωs"], [2 * st.ws, "2ωs"], [-2 * st.ws, "−2ωs"]];
+    marks.forEach(([w, s], j) => {
+      const on = w >= XL && w <= XR && (Math.abs(w) < 1e-9 || Math.abs(Math.abs(w) - W) < 1e-9 || Math.abs(Math.abs(w) - W) > 0.25);
+      ticks[j].setAttribute("x", X(w)); ticks[j].textContent = on ? s : "";
+    });
+
+    const r = MATHS.cutoffRange(W, st.ws), ok = MATHS.perfect(W, st.ws, st.wc);
+    $("v-ws").textContent = fmt(st.ws) + "W";
+    $("v-range").textContent = r ? "W to " + fmt(r.hi) + "W" : "none";
+    $("v-probe").textContent = fmt(MATHS.output(st.shape, 0.6, W, st.ws, st.wc)) + " (X gives " + fmt(MATHS.spectrum(st.shape, 0.6, W)) + ")";
+    const verdict = $("v-verdict"), why = $("v-why");
+    if (ok) {
+      verdict.textContent = "x comes back exactly"; verdict.style.color = "var(--c1)";
+      why.textContent = "The copies are apart, and the cutoff sits between W and ωs − W.";
+    } else if (!r) {
+      verdict.textContent = "aliased"; verdict.style.color = "var(--c2)";
+      why.textContent = "ωs is not above 2W, so the copies overlap and add. No cutoff can undo that.";
+    } else {
+      verdict.textContent = "wrong cutoff"; verdict.style.color = "var(--c2)";
+      why.textContent = st.wc < W ? "The copies are apart, but the cutoff is below W, so it cuts the top off the original."
+                                  : "The copies are apart, but the cutoff is above ωs − W, so it lets in part of the next copy.";
+    }
+  }
+
+  // ---- interaction
+  document.querySelectorAll("[data-shape]").forEach((b) => b.addEventListener("click", () => { st.shape = b.dataset.shape; render(); }));
+  $("ws").addEventListener("input", (e) => { st.ws = +e.target.value; render(); });
+  $("wc").addEventListener("input", (e) => { st.wc = +e.target.value; st.half = false; render(); });
+  $("half").addEventListener("change", (e) => { st.half = e.target.checked; render(); });
+  $("reset").addEventListener("click", () => { Object.assign(st, START); render(); });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: st, set(next) { Object.assign(st, next); render(); } };
+  render();
+})();
+</script>
+</body>
+</html>
