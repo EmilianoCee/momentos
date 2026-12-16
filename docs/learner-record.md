@@ -24,8 +24,28 @@ A handle is lowercase letters, digits and hyphens. No names, no emails. Then fil
 | `levels.js` | generated | the same, for the map to colour topics by level |
 | `progress.md` | generated | the "where am I" report |
 | `notes/` | the learner | anything else. Nothing reads it. |
+| `workbook/` | the agent and the learner | chapters and worked past exams, with the scripts that check their numbers (below) |
 
 Never edit a generated file, and never edit `evidence.jsonl` by hand except to append a pasted block.
+
+## The workbook
+
+The workbook holds study material written for this one learner: chapters (short textbook sections aimed at an
+exam, written by the `write-chapter` skill) and worked past exams. It is private for the same reason as the rest
+of the record: it is pitched at one learner's exams, levels and schedule.
+
+```text
+learner/workbook/
+  README.md          the plan: schedule, time budgets, the chapter table, exams kept for timed runs
+  <course>/          one folder per course, such as ee120/
+    S01-<slug>.md    chapters: one letter for the course, two digits
+    real/            worked past exams and discussion sets, by identifier
+    img/             figures, each drawn by a script
+    checks/          one script per chapter and real set: every number in the text is asserted there
+```
+
+A workbook that already has a different layout keeps it. Nothing in it is evidence until the learner answers
+something and it is recorded with `python3 scripts/learner.py add`.
 
 ## profile.md
 

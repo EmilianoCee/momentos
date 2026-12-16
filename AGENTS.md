@@ -14,6 +14,7 @@ of the rules. `CLAUDE.md` only imports it.
 | teach or explain a topic | `prompts/learning-preprompt.md`, `learner/profile.md` | `record-evidence` when the session ends |
 | quiz: "quiz me EE 120", "quiz me convolution", "review" | `docs/quiz-protocol.md` | `quiz` |
 | prepare for an exam: "exam prep EE 105 FINAL" | `docs/quiz-protocol.md` | `exam-prep` |
+| write a study chapter: "write a chapter on sampling" | `templates/chapter.md`, `docs/learner-record.md` | `write-chapter` |
 | report progress: "where am I" | `docs/levels.md` | `where-am-i` |
 | start a record for a new learner, or place them | `docs/learner-record.md` | `onboard` |
 | record an evidence block pasted from a chat or a tool | `docs/learner-record.md` | `record-evidence` |
