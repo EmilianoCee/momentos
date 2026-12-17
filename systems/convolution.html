@@ -1,0 +1,729 @@
+<!doctype html>
+<!--
+  Concept:      Continuous-time convolution is the discrete-time picture with thin slices: each slice of x spawns a
+                scaled, shifted copy of h, and the copies pile up into y. Flip-and-slide reads that pile one t at a time.
+  Course:       EE 120 (convolution, LTI systems), EECS 16B
+  Play with:    Five pairs (FA25 Q1 among them), the start and width of each box, the instant t, and the number of
+                slices x is cut into
+  Should click: The area of x(τ)h(t − τ) is y(t); two boxes give a trapezoid whose ramps last the shorter width and
+                whose flat top lasts the difference of the widths; an impulse spawns one whole shifted copy.
+  Checked:      23 check cases pass; their values come from a separate Python script that integrates x(τ)h(t − τ)
+                numerically on a 6 µs grid (boxes, impulses, exponentials, FA25 Q1(a) and Q1(b), sliced inputs).
+                Looked at in light for FA25 Q1(a) (trapezoid on [1, 4] s), Q1(b) at t = 4.75 s (y = −3 s, picks −1
+                and −2) and box ∗ e^(−t) sliced 4 ways; in dark for equal boxes (triangle) and Q1(a). The arrow keys
+                move t by 0.1 s and 0.5 s, and an h width of 2 s turns Q1(a) into a triangle on [1, 5] s.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convolution, two ways of looking · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+  /* ---- this tool ---- */
+  var { font-style: italic; font-family: var(--serif); }
+  .xq { color: var(--c1); } .hq { color: var(--c2); } .yq { color: var(--c3); }
+  .axis { stroke: var(--line); stroke-width: 1; }
+  .gridl { stroke: var(--grid); stroke-width: 1; }
+  .tick { font: 11px var(--mono); fill: var(--ink-3); }
+  .name { font: italic 13px var(--serif); fill: var(--ink-2); }
+  .sig-x { stroke: var(--c1); stroke-width: 2.4; fill: none; stroke-linejoin: round; }
+  .sig-h { stroke: var(--c2); stroke-width: 2.4; fill: none; stroke-linejoin: round; }
+  .arr-x { stroke: var(--c1); fill: var(--c1); stroke-width: 2.4; }
+  .arr-h { stroke: var(--c2); fill: var(--c2); stroke-width: 2.4; }
+  .arr-y { stroke: var(--c3); fill: var(--c3); stroke-width: 2.4; }
+  .wlab { font: 11px var(--mono); }
+  .wlab.x { fill: var(--c1); } .wlab.h { fill: var(--c2); } .wlab.y { fill: var(--c3); }
+  .prod { fill: var(--c3); fill-opacity: 0.28; stroke: var(--c3); stroke-width: 1.2; }
+  .pick { fill: var(--c3); }
+  .slab { fill: var(--c1); fill-opacity: 0.10; stroke: var(--c1); stroke-width: 1; }
+  .slab.odd { fill-opacity: 0.22; }
+  .sig-y { stroke: var(--c3); stroke-width: 2.6; fill: none; stroke-linejoin: round; }
+  .sig-y.ghost { stroke-dasharray: 5 4; stroke-width: 2; }
+  .copy { stroke: var(--c2); stroke-width: 1; fill: none; stroke-opacity: 0.55; }
+  .stair { stroke: var(--c2); stroke-width: 2.4; fill: none; }
+  .tline { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; }
+  .tdot { fill: var(--c3); stroke: var(--surface); stroke-width: 2; }
+  .handle { fill: transparent; stroke: transparent; stroke-width: 1.5; cursor: ew-resize; outline: none; }
+  .handle:hover, .handle:focus-visible { stroke: var(--ink-2); stroke-dasharray: 3 3; }
+  .stage + .stage { margin-top: 14px; }
+  .panel { font: 13px/1.5 var(--mono); }
+  .panel section { padding: 0 0 16px; margin: 0 0 14px; border-bottom: 1px solid var(--line); }
+  .panel section:last-child { border-bottom: 0; margin-bottom: 0; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .seg { display: flex; margin-bottom: 12px; }
+  .seg button { flex: 1; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 3px 0 0 3px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 3px 3px 0; }
+  .row { display: flex; align-items: center; gap: 10px; color: var(--ink-2); margin: 0 0 8px; }
+  .row span { min-width: 62px; }
+  .row input[type="range"] { flex: 1; min-width: 0; }
+  .row output { min-width: 52px; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .row.off { opacity: 0.4; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0; font-variant-numeric: tabular-nums; }
+  dt { color: var(--ink-3); white-space: nowrap; }
+  dd { margin: 0; text-align: right; }
+  .value { font: 400 19px/1.35 var(--serif); margin: 10px 0 4px; }
+  .explain { margin: 0; color: var(--ink-2); font: 14px/1.5 var(--serif); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../index.html#convolution">← map</a>
+  <span>systems</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>Convolution, two ways of looking</h1>
+  <p class="lede">The output is a pile of copies of <span class="hq"><var>h</var></span>. In discrete time each
+  sample of <span class="xq"><var>x</var></span> spawns one scaled copy. In continuous time, cut
+  <span class="xq"><var>x</var></span> into thin slices: each slice spawns a thin copy, and the copies pile up into
+  <span class="yq"><var>y</var></span>. Flip-and-slide reads that same pile one instant at a time.</p>
+
+  <div class="bench">
+    <div>
+      <figure class="stage">
+        <svg id="top" viewBox="0 0 760 270" role="img" aria-label="The input x against tau, with h flipped and slid to t, or x cut into slices"></svg>
+        <figcaption id="cap-top"></figcaption>
+      </figure>
+      <figure class="stage">
+        <svg id="bot" viewBox="0 0 760 230" role="group" aria-label="The output y(t)"></svg>
+        <figcaption id="cap-bot"></figcaption>
+      </figure>
+      <div class="controls">
+        <button type="button" id="play">play</button>
+        <button type="button" id="reset">reset</button>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <section>
+        <h2>Pick a pair</h2>
+        <div class="btns" role="group" aria-label="Which x and h">
+          <button type="button" data-preset="q1a">FA25 Q1(a)</button>
+          <button type="button" data-preset="equal">equal boxes</button>
+          <button type="button" data-preset="q1b">FA25 Q1(b)</button>
+          <button type="button" data-preset="boxexp">box ∗ e<sup>−t</sup></button>
+          <button type="button" data-preset="expexp">e<sup>−t</sup> ∗ e<sup>−2t</sup></button>
+        </div>
+        <div class="seg" role="group" aria-label="How to look">
+          <button type="button" data-view="slide">flip and slide</button>
+          <button type="button" data-view="spawn">spawn copies</button>
+        </div>
+        <div class="row" id="row-xs"><span class="xq">x start</span>
+          <input type="range" id="xs" min="-3" max="4" step="0.5" aria-label="Start of the box in x, in seconds"><output id="o-xs"></output></div>
+        <div class="row" id="row-xw"><span class="xq">x width</span>
+          <input type="range" id="xw" min="0.5" max="4" step="0.5" aria-label="Width of the box in x, in seconds"><output id="o-xw"></output></div>
+        <div class="row" id="row-hs"><span class="hq">h start</span>
+          <input type="range" id="hs" min="-3" max="4" step="0.5" aria-label="Start of the box in h, in seconds"><output id="o-hs"></output></div>
+        <div class="row" id="row-hw"><span class="hq">h width</span>
+          <input type="range" id="hw" min="0.5" max="4" step="0.5" aria-label="Width of the box in h, in seconds"><output id="o-hw"></output></div>
+        <div class="seg" id="seg-n" role="group" aria-label="Number of slices" hidden>
+          <button type="button" data-n="2">2</button>
+          <button type="button" data-n="4">4</button>
+          <button type="button" data-n="8">8</button>
+          <button type="button" data-n="16">16</button>
+          <button type="button" data-n="64">64</button>
+        </div>
+      </section>
+      <section>
+        <h2>Right now</h2>
+        <dl>
+          <dt><span class="xq">x</span></dt><dd class="xq" id="v-x"></dd>
+          <dt><span class="hq">h</span></dt><dd class="hq" id="v-h"></dd>
+          <dt>t</dt><dd id="v-t"></dd>
+          <dt><span class="yq">y(t)</span></dt><dd class="yq" id="v-y"></dd>
+          <dt id="k-extra"></dt><dd id="v-extra"></dd>
+        </dl>
+        <p class="value" id="v-shape"></p>
+        <p class="explain" id="v-why"></p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>The same picture as discrete time.</b> Cut <span class="xq"><var>x</var></span> into slabs of width
+      Δ. A slab at τ is almost an impulse of weight <span class="xq"><var>x</var>(τ)</span>Δ, so it spawns a copy
+      of <span class="hq"><var>h</var></span> shifted to τ and scaled by that weight. Add the copies. As the slabs get
+      thinner the pile settles onto <span class="yq"><var>y</var></span>, and that limit is the integral
+      <span class="yq"><var>y</var>(<var>t</var>)</span> = ∫ <span class="xq"><var>x</var>(τ)</span>
+      <span class="hq"><var>h</var>(<var>t</var> − τ)</span> dτ.</p>
+      <p><b>Flip-and-slide is one column of the pile.</b> To get <span class="yq"><var>y</var></span> at one
+      instant <var>t</var>, ask how much each slab's copy reaches <var>t</var>. The slab at τ adds
+      <span class="xq"><var>x</var>(τ)</span><span class="hq"><var>h</var>(<var>t</var> − τ)</span>dτ. Seen as a
+      function of τ, <span class="hq"><var>h</var>(<var>t</var> − τ)</span> is <var>h</var> flipped and moved so
+      that its origin sits at τ = <var>t</var>. The shaded area of the product is
+      <span class="yq"><var>y</var>(<var>t</var>)</span>.</p>
+      <p><b>Two boxes make a trapezoid.</b> The output starts where the two starts add up, and ends where the two ends
+      add up. It ramps up for as long as the shorter box is wide, stays flat for the difference of the widths, then
+      ramps down. The flat top is the shorter width times the two heights. Equal widths leave no flat top: a
+      triangle.</p>
+      <p><b>An impulse spawns one whole copy.</b> <var>w</var>δ(<var>t</var> − <var>t</var><sub>0</sub>) in
+      <span class="hq"><var>h</var></span> gives <var>w</var><span class="xq"><var>x</var>(<var>t</var> −
+      <var>t</var><sub>0</sub>)</span>: shift and scale, with no integral. In flip-and-slide it samples
+      <span class="xq"><var>x</var></span> at the one point where it lands.</p>
+    </div>
+    <div>
+      <h2>Predict, then try</h2>
+      <ul>
+        <li>FA25 Q1(a): boxes 2 s and 1 s wide, on [2, 4] s and [−1, 0] s. Before you slide, say where
+          <var>y</var> starts and ends, and how high it gets.
+          <details><summary>answer</summary><span>From 1 s to 4 s. It ramps up for 1 s, stays flat at 1 s from
+          <var>t</var> = 2 s to 3 s, then ramps down. A trapezoid, not a triangle: the peak is the shorter width,
+          not the sum of anything.</span></details></li>
+        <li>Make the two widths equal. What happens to the flat top, and to the peak?
+          <details><summary>answer</summary><span>The flat top shrinks to zero length, so the trapezoid becomes a
+          triangle. The peak is the common width, the one instant when the boxes sit exactly on top of each
+          other.</span></details></li>
+        <li>FA25 Q1(b). What is <var>y</var> at <var>t</var> = 4.75 s?
+          <details><summary>answer</summary><span>−3 s. The trapezoid has ended at 4 s. The −δ(<var>t</var> − 1)
+          spawns a −1 copy of <var>x</var> on [3, 5] s, and the −2δ(<var>t</var> − 2.5) spawns a −2 copy on
+          [4.5, 6.5] s. At 4.75 s both are on: −1 − 2.</span></details></li>
+        <li>Spawn copies of e<sup>−t</sup> ∗ e<sup>−2t</sup> with 2 slices. Why is the staircase wrong, and about how
+          many slices before you cannot tell it from <var>y</var>? Then try box ∗ e<sup>−t</sup>: why is it right
+          with any number of slices?
+          <details><summary>answer</summary><span>Each slab treats a stretch of <var>x</var> as if it were all at its
+          middle height, and smears its copy over the slab's width. With 2 slabs of 2.5 s the pile is off by about
+          0.15 s against a peak of 0.25 s. With 16 slabs of 0.31 s the worst gap is about 0.01 s, and with 64 it is
+          under 0.002 s. A box is already flat, so cutting it into slabs
+          changes nothing.</span></details></li>
+      </ul>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../index.html#impulse-decomposition">Impulse decomposition</a>: the slices are this, made thin.</li>
+        <li><a href="../index.html#impulse-response">Impulse response</a>: the copy each slice spawns is <var>h</var>.</li>
+        <li><a href="../index.html#convolution-properties">Properties of convolution</a>: swap <var>x</var> and <var>h</var> and the pile is the same; an impulse just shifts.</li>
+        <li><a href="../index.html#bibo-stability">BIBO stability</a>: a bounded <var>x</var> gives a bounded pile when the area under |<var>h</var>| is finite.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on
+// its own and compares it with the check cases below, so nothing in here may touch the DOM.
+// A signal is a list of pieces, time in seconds, heights as pure numbers:
+//   { k: "box",   a, b, A }   height A on a ≤ t ≤ b
+//   { k: "exp",   t0, a, A }  A e^(−a(t − t0)) for t ≥ t0, rate a > 0 in 1/s
+//   { k: "delta", t0, A }     an impulse of weight A at t0
+// Convolution values are areas: height × height × seconds, written in s.
+var MATHS = (function () {
+  "use strict";
+
+  // the ordinary (non-impulse) part of a signal at time t
+  function value(sig, t) {
+    var y = 0;
+    for (var i = 0; i < sig.length; i++) {
+      var p = sig[i];
+      if (p.k === "box" && t >= p.a && t <= p.b) y += p.A;
+      else if (p.k === "exp" && t >= p.t0) y += p.A * Math.exp(-p.a * (t - p.t0));
+    }
+    return y;
+  }
+
+  // (p ∗ q)(t) for two ordinary pieces, exactly
+  function pair(p, q, t) {
+    if (p.k === "exp" && q.k === "box") { var s = p; p = q; q = s; }
+    if (p.k === "box" && q.k === "box") {
+      // overlap length of [a, b] with the flipped, shifted box [t − d, t − c]
+      return p.A * q.A * Math.max(0, Math.min(p.b, t - q.a) - Math.max(p.a, t - q.b));
+    }
+    if (p.k === "box" && q.k === "exp") {
+      // ∫ from a to min(b, t − t0) of e^(−α(t − t0 − τ)) dτ
+      var u = Math.min(p.b, t - q.t0);
+      if (u <= p.a) return 0;
+      var r = t - q.t0;
+      return p.A * q.A / q.a * (Math.exp(-q.a * (r - u)) - Math.exp(-q.a * (r - p.a)));
+    }
+    // exp ∗ exp, with s the time since both have started
+    var sx = t - p.t0 - q.t0;
+    if (sx < 0) return 0;
+    if (Math.abs(p.a - q.a) < 1e-12) return p.A * q.A * sx * Math.exp(-p.a * sx);
+    return p.A * q.A * (Math.exp(-q.a * sx) - Math.exp(-p.a * sx)) / (p.a - q.a);
+  }
+
+  // the ordinary part of (x ∗ h)(t). An impulse in one signal spawns a shifted, scaled copy of the other.
+  function conv(x, h, t) {
+    var y = 0, i, j;
+    for (i = 0; i < x.length; i++) {
+      for (j = 0; j < h.length; j++) {
+        var p = x[i], q = h[j];
+        if (p.k === "delta" && q.k === "delta") continue;
+        if (p.k === "delta") y += p.A * value([q], t - p.t0);
+        else if (q.k === "delta") y += q.A * value([p], t - q.t0);
+        else y += pair(p, q, t);
+      }
+    }
+    return y;
+  }
+
+  // the impulses in x ∗ h: an impulse against an impulse, weights multiplied, positions added
+  function convDeltas(x, h) {
+    var out = [];
+    for (var i = 0; i < x.length; i++) for (var j = 0; j < h.length; j++) {
+      if (x[i].k !== "delta" || h[j].k !== "delta") continue;
+      var t = x[i].t0 + h[j].t0, w = x[i].A * h[j].A, found = false;
+      for (var m = 0; m < out.length; m++) if (Math.abs(out[m].t - t) < 1e-12) { out[m].w += w; found = true; }
+      if (!found) out.push({ t: t, w: w });
+    }
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+
+  // the stretch of time the ordinary part covers; an exponential is cut after five time constants (below 1%)
+  function span(sig) {
+    var lo = Infinity, hi = -Infinity;
+    for (var i = 0; i < sig.length; i++) {
+      var p = sig[i];
+      if (p.k === "box") { lo = Math.min(lo, p.a); hi = Math.max(hi, p.b); }
+      if (p.k === "exp") { lo = Math.min(lo, p.t0); hi = Math.max(hi, p.t0 + 5 / p.a); }
+    }
+    return [lo, hi];
+  }
+
+  // x cut into n slabs of equal width, each at the height of x at its middle. Impulses are kept as they are.
+  function slices(sig, n) {
+    var w = span(sig), d = (w[1] - w[0]) / n, out = [];
+    for (var i = 0; i < n; i++) {
+      out.push({ k: "box", a: w[0] + i * d, b: w[0] + (i + 1) * d, A: value(sig, w[0] + (i + 0.5) * d) });
+    }
+    for (var j = 0; j < sig.length; j++) if (sig[j].k === "delta") out.push(sig[j]);
+    return out;
+  }
+
+  // the integrand of flip-and-slide: x(τ) times h flipped and moved to t
+  function product(x, h, t, tau) { return value(x, tau) * value(h, t - tau); }
+
+  // impulses in flip-and-slide: where each one lands on the τ axis, and what it picks up there
+  function picks(x, h, t) {
+    var out = [], i;
+    for (i = 0; i < h.length; i++) if (h[i].k === "delta") out.push({ tau: t - h[i].t0, w: h[i].A, v: h[i].A * value(x, t - h[i].t0) });
+    for (i = 0; i < x.length; i++) if (x[i].k === "delta") out.push({ tau: x[i].t0, w: x[i].A, v: x[i].A * value(h, t - x[i].t0) });
+    return out;
+  }
+
+  // two boxes: where the trapezoid starts and ends, how long each ramp and the flat top last, and its height
+  function boxShape(p, q) {
+    var wp = p.b - p.a, wq = q.b - q.a, short = Math.min(wp, wq);
+    return { start: p.a + q.a, end: p.b + q.b, ramp: short, flat: Math.abs(wp - wq), peak: p.A * q.A * short };
+  }
+
+  return { value: value, conv: conv, convDeltas: convDeltas, span: span, slices: slices,
+           product: product, picks: picks, boxShape: boxShape };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  {"fn": "conv", "args": [[{"k": "box", "a": 2, "b": 4, "A": 1}], [{"k": "box", "a": -1, "b": 0, "A": 1}], 1.5], "expect": 0.500004, "tol": 0.0001, "units": "s", "tag": "typical", "note": "boxes of height 1 on [2, 4] s and [−1, 0] s, at t = 1.5 s: half way up the first ramp"},
+  {"fn": "conv", "args": [[{"k": "box", "a": 2, "b": 4, "A": 1}], [{"k": "box", "a": -1, "b": 0, "A": 1}], 2.5], "expect": 0.999996, "tol": 0.0001, "units": "s", "tag": "typical", "note": "same boxes at t = 2.5 s: on the flat top, whose height is the shorter width, 1 s"},
+  {"fn": "conv", "args": [[{"k": "box", "a": 2, "b": 4, "A": 1}], [{"k": "box", "a": -1, "b": 0, "A": 1}], 0.9], "expect": 0.0, "tol": 0.0001, "units": "s", "tag": "limit-zero", "note": "same boxes at t = 0.9 s: before the starts add up (2 + (−1) = 1 s), so no overlap"},
+  {"fn": "conv", "args": [[{"k": "box", "a": 2, "b": 4, "A": 1}], [{"k": "box", "a": -1, "b": 0, "A": 1}, {"k": "delta", "t0": 1, "A": -1}, {"k": "delta", "t0": 2.5, "A": -2}], 4.75], "expect": -3.0, "tol": 0.0001, "units": "s", "tag": "sign", "note": "FA25 Q1(b): the box on [2, 4] s against [−1, 0] − δ(t − 1) − 2δ(t − 2.5), at t = 4.75 s: −1 and −2 copies overlap"},
+  {"fn": "conv", "args": [[{"k": "box", "a": 2, "b": 4, "A": 1}], [{"k": "box", "a": -1, "b": 0, "A": 1}, {"k": "delta", "t0": 1, "A": -1}, {"k": "delta", "t0": 2.5, "A": -2}], 3.5], "expect": -0.499996, "tol": 0.0001, "units": "s", "tag": "typical", "note": "FA25 Q1(b) at t = 3.5 s: the falling ramp (0.5) plus the −1 copy"},
+  {"fn": "conv", "args": [[{"k": "box", "a": 0, "b": 2, "A": 1}], [{"k": "exp", "t0": 0, "a": 1, "A": 1}], 1], "expect": 0.632123, "tol": 0.0001, "units": "s", "tag": "typical", "note": "a box on [0, 2] s against e^(−t)u(t) (rate 1 1/s), at t = 1 s: the charging curve 1 − e^(−1)"},
+  {"fn": "conv", "args": [[{"k": "box", "a": 0, "b": 2, "A": 1}], [{"k": "exp", "t0": 0, "a": 1, "A": 1}], 3], "expect": 0.318092, "tol": 0.0001, "units": "s", "tag": "typical", "note": "same, at t = 3 s: the box has passed, and what is left decays"},
+  {"fn": "conv", "args": [[{"k": "exp", "t0": 0, "a": 1, "A": 1}], [{"k": "exp", "t0": 0, "a": 2, "A": 1}], 1], "expect": 0.232545, "tol": 0.0001, "units": "s", "tag": "typical", "note": "e^(−t)u(t) against e^(−2t)u(t), at t = 1 s: e^(−1) − e^(−2)"},
+  {"fn": "conv", "args": [[{"k": "exp", "t0": 0, "a": 1, "A": 1}], [{"k": "exp", "t0": 0, "a": 1, "A": 1}], 2], "expect": 0.27067, "tol": 0.0001, "units": "s", "tag": "other", "note": "e^(−t)u(t) against itself, at t = 2 s: equal rates give t e^(−t)"},
+  {"fn": "conv", "args": [[{"k": "exp", "t0": 0, "a": 1, "A": 1}], [{"k": "exp", "t0": 0, "a": 2, "A": 1}], 40], "expect": 0.0, "tol": 0.0001, "units": "s", "tag": "limit-infinity", "note": "e^(−t)u(t) against e^(−2t)u(t), at t = 40 s: both have died away"},
+  {"fn": "conv", "args": [[{"k": "box", "a": 2, "b": 4, "A": 1}], [{"k": "delta", "t0": 1.5, "A": 2}], 4.0], "expect": 2.0, "tol": 0.0001, "units": "s", "tag": "typical", "note": "a box on [2, 4] s against 2δ(t − 1.5 s), at t = 4 s: a copy shifted by 1.5 s and doubled"},
+  {"fn": "conv", "args": [[{"k": "box", "a": 0.0, "b": 2.5, "A": 0.2865047968601901}, {"k": "box", "a": 2.5, "b": 5.0, "A": 0.023517745856009107}], [{"k": "box", "a": 0, "b": 1, "A": 1}], 1], "expect": 0.286505, "tol": 0.0001, "units": "s", "tag": "breaks", "note": "e^(−t)u(t) cut into 2 slabs of 2.5 s, against a box on [0, 1] s, at t = 1 s: 0.29 against the true 0.63. Two slices are too coarse"},
+  {"fn": "conv", "args": [[{"k": "box", "a": 0.0, "b": 0.078125, "A": 0.9616906016054253}, {"k": "box", "a": 0.078125, "b": 0.15625, "A": 0.8894184115759556}, {"k": "box", "a": 0.15625, "b": 0.234375, "A": 0.8225775623986646}, {"k": "box", "a": 0.234375, "b": 0.3125, "A": 0.7607598823626837}, {"k": "box", "a": 0.3125, "b": 0.390625, "A": 0.7035878743456275}, {"k": "box", "a": 0.390625, "b": 0.46875, "A": 0.6507124105818659}, {"k": "box", "a": 0.46875, "b": 0.546875, "A": 0.6018106006716945}, {"k": "box", "a": 0.546875, "b": 0.625, "A": 0.556583819812148}, {"k": "box", "a": 0.625, "b": 0.703125, "A": 0.514755885208607}, {"k": "box", "a": 0.703125, "b": 0.78125, "A": 0.47607136953123724}, {"k": "box", "a": 0.78125, "b": 0.859375, "A": 0.440294041117178}, {"k": "box", "a": 0.859375, "b": 0.9375, "A": 0.407205421393389}, {"k": "box", "a": 0.9375, "b": 1.015625, "A": 0.3766034507108804}, {"k": "box", "a": 1.015625, "b": 1.09375, "A": 0.34830125444308524}, {"k": "box", "a": 1.09375, "b": 1.171875, "A": 0.3221260018134028}, {"k": "box", "a": 1.171875, "b": 1.25, "A": 0.2979178504832066}, {"k": "box", "a": 1.25, "b": 1.328125, "A": 0.2755289704553164}, {"k": "box", "a": 1.328125, "b": 1.40625, "A": 0.2548226413322821}, {"k": "box", "a": 1.40625, "b": 1.484375, "A": 0.23567241741677974}, {"k": "box", "a": 1.484375, "b": 1.5625, "A": 0.21796135555570278}, {"k": "box", "a": 1.5625, "b": 1.640625, "A": 0.20158130101268698}, {"k": "box", "a": 1.640625, "b": 1.71875, "A": 0.18643222700816212}, {"k": "box", "a": 1.71875, "b": 1.796875, "A": 0.17242162389375282}, {"k": "box", "a": 1.796875, "b": 1.875, "A": 0.15946393423094812}, {"k": "box", "a": 1.875, "b": 1.953125, "A": 0.1474800303242793}, {"k": "box", "a": 1.953125, "b": 2.03125, "A": 0.1363967310184996}, {"k": "box", "a": 2.03125, "b": 2.109375, "A": 0.12614635480902928}, {"k": "box", "a": 2.109375, "b": 2.1875, "A": 0.11666630653668103}, {"k": "box", "a": 2.1875, "b": 2.265625, "A": 0.10789869514276741}, {"k": "box", "a": 2.265625, "b": 2.34375, "A": 0.09978998015036553}, {"k": "box", "a": 2.34375, "b": 2.421875, "A": 0.09229064471293419}, {"k": "box", "a": 2.421875, "b": 2.5, "A": 0.08535489323371559}, {"k": "box", "a": 2.5, "b": 2.578125, "A": 0.07894037170939774}, {"k": "box", "a": 2.578125, "b": 2.65625, "A": 0.07300790909028257}, {"k": "box", "a": 2.65625, "b": 2.734375, "A": 0.0675212780775444}, {"k": "box", "a": 2.734375, "b": 2.8125, "A": 0.06244697389685829}, {"k": "box", "a": 2.8125, "b": 2.890625, "A": 0.057754009697452716}, {"k": "box", "a": 2.890625, "b": 2.96875, "A": 0.05341372732716633}, {"k": "box", "a": 2.96875, "b": 3.046875, "A": 0.04939962232798375}, {"k": "box", "a": 3.046875, "b": 3.125, "A": 0.0456871820833645}, {"k": "box", "a": 3.125, "b": 3.203125, "A": 0.04225373612899232}, {"k": "box", "a": 3.203125, "b": 3.28125, "A": 0.039078317712849225}, {"k": "box", "a": 3.28125, "b": 3.359375, "A": 0.0361415357592144}, {"k": "box", "a": 3.359375, "b": 3.4375, "A": 0.03342545645472047}, {"k": "box", "a": 3.4375, "b": 3.515625, "A": 0.030913493733358156}, {"k": "box", "a": 3.515625, "b": 3.59375, "A": 0.028590307991662876}, {"k": "box", "a": 3.59375, "b": 3.671875, "A": 0.026441712415575188}, {"k": "box", "a": 3.671875, "b": 3.75, "A": 0.0244545863469489}, {"k": "box", "a": 3.75, "b": 3.828125, "A": 0.022616795160668897}, {"k": "box", "a": 3.828125, "b": 3.90625, "A": 0.020917116163098635}, {"k": "box", "a": 3.90625, "b": 3.984375, "A": 0.01934517005934727}, {"k": "box", "a": 3.984375, "b": 4.0625, "A": 0.01789135757085298}, {"k": "box", "a": 4.0625, "b": 4.140625, "A": 0.01654680081623014}, {"k": "box", "a": 4.140625, "b": 4.21875, "A": 0.015303289097415374}, {"k": "box", "a": 4.21875, "b": 4.296875, "A": 0.014153228760049095}, {"k": "box", "a": 4.296875, "b": 4.375, "A": 0.013089596821908864}, {"k": "box", "a": 4.375, "b": 4.453125, "A": 0.012105898086221019}, {"k": "box", "a": 4.453125, "b": 4.53125, "A": 0.011196125477957834}, {"k": "box", "a": 4.53125, "b": 4.609375, "A": 0.010354723360909018}, {"k": "box", "a": 4.609375, "b": 4.6875, "A": 0.009576553611518816}, {"k": "box", "a": 4.6875, "b": 4.765625, "A": 0.008856864242314539}, {"k": "box", "a": 4.765625, "b": 4.84375, "A": 0.008191260383321642}, {"k": "box", "a": 4.84375, "b": 4.921875, "A": 0.0075756774442599355}, {"k": "box", "a": 4.921875, "b": 5.0, "A": 0.007006356293632573}], [{"k": "box", "a": 0, "b": 1, "A": 1}], 1], "expect": 0.631786, "tol": 0.0001, "units": "s", "tag": "typical", "note": "the same with 64 slabs of 0.078 s: close to the true 1 − e^(−1) = 0.632"},
+  {"fn": "span", "args": [[{"k": "exp", "t0": 0, "a": 1, "A": 1}]], "expect": [0, 5.0], "tol": 1e-12, "units": "s", "tag": "other", "note": "e^(−t)u(t) is sliced from 0 s to 5 s, five time constants, where it has fallen below 1%"},
+  {"fn": "boxShape", "args": [{"k": "box", "a": 2, "b": 4, "A": 1}, {"k": "box", "a": -1, "b": 0, "A": 1}], "expect": {"start": 1.0, "end": 4.0, "ramp": 1.0, "flat": 1.0, "peak": 1.0}, "tol": 1e-09, "units": "s", "tag": "typical", "note": "widths 2 s and 1 s: support [1, 4] s, ramps of 1 s, a flat top 1 s long at height 1 s, a trapezoid"},
+  {"fn": "boxShape", "args": [{"k": "box", "a": 0, "b": 2, "A": 1}, {"k": "box", "a": 0, "b": 2, "A": 1}], "expect": {"start": 0.0, "end": 4.0, "ramp": 2.0, "flat": 0.0, "peak": 2.0}, "tol": 1e-09, "units": "s", "tag": "limit-zero", "note": "equal widths of 2 s: the flat top shrinks to nothing, a triangle of peak 2 s"},
+  {"fn": "boxShape", "args": [{"k": "box", "a": 0, "b": 1, "A": 2}, {"k": "box", "a": 0, "b": 3, "A": -1}], "expect": {"start": 0.0, "end": 4.0, "ramp": 1.0, "flat": 2.0, "peak": -2.0}, "tol": 1e-09, "units": "s", "tag": "sign", "note": "heights 2 and −1: the peak is the product of the heights times the shorter width, −2 s"},
+  {"fn": "convDeltas", "args": [[{"k": "delta", "t0": 1, "A": 2}], [{"k": "delta", "t0": -0.5, "A": 3}]], "expect": [{"t": 0.5, "w": 6}], "tol": 1e-12, "units": "", "tag": "typical", "note": "2δ(t − 1) against 3δ(t + 0.5): one impulse at 0.5 s of weight 6"},
+  {"fn": "convDeltas", "args": [[{"k": "box", "a": 2, "b": 4, "A": 1}], [{"k": "box", "a": -1, "b": 0, "A": 1}, {"k": "delta", "t0": 1, "A": -1}, {"k": "delta", "t0": 2.5, "A": -2}]], "expect": [], "tol": 1e-12, "units": "", "tag": "other", "note": "a box against anything: no impulse survives in the output"},
+  {"fn": "value", "args": [[{"k": "box", "a": -1, "b": 0, "A": 1}, {"k": "delta", "t0": 1, "A": -1}, {"k": "delta", "t0": 2.5, "A": -2}], -0.5], "expect": 1, "tol": 1e-12, "units": "", "tag": "typical", "note": "FA25 S3 at t = −0.5 s: the box part, height 1"},
+  {"fn": "product", "args": [[{"k": "box", "a": 2, "b": 4, "A": 1}], [{"k": "box", "a": -1, "b": 0, "A": 1}], 2.5, 3], "expect": 1.0, "tol": 1e-12, "units": "", "tag": "typical", "note": "x on [2, 4] s, h on [−1, 0] s, slid to t = 2.5 s: at τ = 3 s both are 1, so the product is 1"},
+  {"fn": "product", "args": [[{"k": "box", "a": 2, "b": 4, "A": 1}], [{"k": "box", "a": -1, "b": 0, "A": 1}], 2.5, 2.2], "expect": 0.0, "tol": 1e-12, "units": "", "tag": "limit-zero", "note": "same, at τ = 2.2 s: the flipped h has not reached there, so the product is 0"},
+  {"fn": "picks", "args": [[{"k": "box", "a": 2, "b": 4, "A": 1}], [{"k": "box", "a": -1, "b": 0, "A": 1}, {"k": "delta", "t0": 1, "A": -1}, {"k": "delta", "t0": 2.5, "A": -2}], 4.75], "expect": [{"tau": 3.75, "w": -1, "v": -1.0}, {"tau": 2.25, "w": -2, "v": -2.0}], "tol": 1e-12, "units": "", "tag": "sign", "note": "FA25 Q1(b) at t = 4.75 s: the flipped −δ lands at τ = 3.75 s and the flipped −2δ at τ = 2.25 s, each sampling x = 1"}
+]
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function fmt(v, d) {
+    if (d === undefined) d = 2;
+    let s = (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (s === "-0") s = "0";
+    return s.replace("-", "−");
+  }
+  function svgPoint(svg, e) {
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 0, y: 0 };
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    return { x: p.x, y: p.y };
+  }
+
+  // ---- the pairs. Each signal has at most one box, which the sliders move.
+  const box = (a, b, A) => ({ k: "box", a, b, A: A === undefined ? 1 : A });
+  const PRESETS = {
+    q1a:    { x: [box(2, 4)], h: [box(-1, 0)], t: 2.5, xn: "box on [2, 4] s", hn: "box on [−1, 0] s" },
+    equal:  { x: [box(0, 2)], h: [box(0, 2)], t: 1.5, xn: "box on [0, 2] s", hn: "box on [0, 2] s" },
+    q1b:    { x: [box(2, 4)], h: [box(-1, 0), { k: "delta", t0: 1, A: -1 }, { k: "delta", t0: 2.5, A: -2 }], t: 4.75,
+              xn: "box on [2, 4] s", hn: "box on [−1, 0] s − δ(t − 1) − 2δ(t − 2.5)" },
+    boxexp: { x: [box(0, 2)], h: [{ k: "exp", t0: 0, a: 1, A: 1 }], t: 1, xn: "box on [0, 2] s", hn: "e^(−t) u(t)" },
+    expexp: { x: [{ k: "exp", t0: 0, a: 1, A: 1 }], h: [{ k: "exp", t0: 0, a: 2, A: 1 }], t: 1, xn: "e^(−t) u(t)", hn: "e^(−2t) u(t)" }
+  };
+  const START = { preset: "q1a", view: "slide", n: 4 };
+  const st = { preset: START.preset, view: START.view, n: START.n, x: null, h: null, t: 0 };
+  function load(name) {
+    const P = PRESETS[name];
+    st.preset = name;
+    st.x = P.x.map((p) => Object.assign({}, p));
+    st.h = P.h.map((p) => Object.assign({}, p));
+    st.t = P.t;
+  }
+  const boxOf = (sig) => sig.find((p) => p.k === "box");
+  function describe(sig) {
+    return sig.map((p, i) => {
+      const sign = p.A < 0 ? (i ? " − " : "−") : (i ? " + " : "");
+      const a = Math.abs(p.A), c = a === 1 ? "" : fmt(a);
+      if (p.k === "box") return sign + (c ? c + "×" : "") + "box [" + fmt(p.a) + ", " + fmt(p.b) + "] s";
+      if (p.k === "delta") return sign + c + "δ(t " + (p.t0 < 0 ? "+ " : "− ") + fmt(Math.abs(p.t0)) + ")";
+      return sign + c + "e^(−" + (p.a === 1 ? "" : fmt(p.a)) + "t)u(t)";
+    }).join("");
+  }
+
+  // ---- shared time axis: −4 s to 8 s across both figures
+  const T0 = -4, T1 = 8;
+  const X = (t) => 40 + (t - T0) / (T1 - T0) * 700;
+  const tOf = (px) => T0 + (px - 40) / 700 * (T1 - T0);
+  const ts = []; for (let i = 0; i <= 1200; i++) ts.push(T0 + (T1 - T0) * i / 1200);
+
+  function axes(svg, zeroY, top, bottom, label) {
+    for (let t = T0; t <= T1; t++) S("line", { class: "gridl", x1: X(t), y1: top, x2: X(t), y2: bottom }, svg);
+    S("line", { class: "axis", x1: 40, y1: zeroY, x2: 740, y2: zeroY }, svg);
+    S("line", { class: "axis", x1: X(0), y1: top, x2: X(0), y2: bottom }, svg);
+    for (let t = T0; t <= T1; t += 2) if (t !== 0) S("text", { class: "tick", x: X(t), y: zeroY + 16, "text-anchor": "middle" }, svg).textContent = fmt(t) + " s";
+    S("text", { class: "name", x: 744, y: zeroY - 6, "text-anchor": "end" }, svg).textContent = label;
+  }
+  const pathOf = (vals, Y) => "M" + ts.map((t, i) => X(t).toFixed(1) + "," + Y(vals[i]).toFixed(1)).join("L");
+
+  // ---- top figure: against τ
+  const top = $("top");
+  const YT = (v) => 150 - v * 38;
+  axes(top, YT(0), 12, 262, "τ");
+  for (const v of [-2, -1, 1, 2, 3]) S("text", { class: "tick", x: X(0) - 6, y: YT(v) + 4, "text-anchor": "end" }, top).textContent = fmt(v);
+  const gSlabs = S("g", {}, top), prodPath = S("path", { class: "prod" }, top);
+  const xPath = S("path", { class: "sig-x" }, top), hPath = S("path", { class: "sig-h" }, top);
+  const gArrows = S("g", {}, top), gPicks = S("g", {}, top);
+  const tLineTop = S("line", { class: "tline", y1: 12, y2: 262 }, top);
+  const tLab = S("text", { class: "name", y: 26, "text-anchor": "middle" }, top);
+
+  function arrow(g, t, w, Y, cls, lab) {
+    const x = X(t), y0 = Y(0), y1 = Y(w), dir = w >= 0 ? 1 : -1;
+    S("line", { class: "arr-" + cls, x1: x, y1: y0, x2: x, y2: y1 + dir * 6 }, g);
+    S("path", { class: "arr-" + cls, d: `M${x - 5},${y1 + dir * 8}L${x},${y1}L${x + 5},${y1 + dir * 8}Z` }, g);
+    S("text", { class: "wlab " + cls, x: x + 6, y: y1 + (dir > 0 ? 10 : -2) }, g).textContent = lab;
+  }
+
+  // ---- bottom figure: the output against t
+  const bot = $("bot");
+  const B0 = 115;
+  let yScale = 40;
+  const YB = (v) => B0 - v * yScale;
+  axes(bot, B0, 10, 222, "t");
+  const gTicksB = S("g", {}, bot), gCopies = S("g", {}, bot);
+  const stairPath = S("path", { class: "stair" }, bot);
+  const yPath = S("path", { class: "sig-y" }, bot), gYArrows = S("g", {}, bot);
+  const tLineBot = S("line", { class: "tline", y1: 10, y2: 222 }, bot);
+  const tDot = S("circle", { class: "tdot", r: 5 }, bot);
+  const handle = S("rect", { class: "handle", y: 10, width: 26, height: 212, tabindex: 0, role: "slider",
+    "aria-label": "The instant t, in seconds", "aria-valuemin": T0, "aria-valuemax": T1 }, bot);
+
+  // ---- draw
+  function render() {
+    const P = PRESETS[st.preset];
+    document.querySelectorAll("[data-preset]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === st.preset)));
+    document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === st.view)));
+    document.querySelectorAll("[data-n]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.n === st.n)));
+    $("seg-n").hidden = st.view !== "spawn";
+    for (const [sig, s, w] of [[st.x, "xs", "xw"], [st.h, "hs", "hw"]]) {
+      const b = boxOf(sig);
+      $("row-" + s).classList.toggle("off", !b); $("row-" + w).classList.toggle("off", !b);
+      $(s).disabled = !b; $(w).disabled = !b;
+      if (b) { $(s).value = b.a; $(w).value = b.b - b.a; $("o-" + s).textContent = fmt(b.a) + " s"; $("o-" + w).textContent = fmt(b.b - b.a) + " s"; }
+      else { $("o-" + s).textContent = "—"; $("o-" + w).textContent = "—"; }
+    }
+
+    // output and its scale
+    const yv = ts.map((t) => MATHS.conv(st.x, st.h, t));
+    const yd = MATHS.convDeltas(st.x, st.h);
+    let big = Math.max(0.5, ...yv.map(Math.abs), ...yd.map((d) => Math.abs(d.w)));
+    let sv = null, copies = [];
+    if (st.view === "spawn") {
+      const sl = MATHS.slices(st.x, st.n);
+      let acc = ts.map(() => 0);
+      for (const piece of sl) {
+        const c = ts.map((t) => MATHS.conv([piece], st.h, t));
+        acc = acc.map((v, i) => v + c[i]);
+        copies.push(acc.slice());
+      }
+      sv = acc;
+      big = Math.max(big, ...sv.map(Math.abs));
+    }
+    yScale = 95 / big;
+    gTicksB.textContent = "";
+    const stepT = big > 2.5 ? 1 : 0.5;
+    for (let v = -Math.floor(big / stepT) * stepT; v <= big + 1e-9; v += stepT) if (Math.abs(v) > 1e-9)
+      S("text", { class: "tick", x: X(0) - 6, y: YB(v) + 4, "text-anchor": "end" }, gTicksB).textContent = fmt(v) + " s";
+
+    // top figure
+    gSlabs.textContent = ""; gArrows.textContent = ""; gPicks.textContent = "";
+    const xv = ts.map((t) => MATHS.value(st.x, t));
+    xPath.setAttribute("d", pathOf(xv, YT));
+    for (const p of st.x) if (p.k === "delta") arrow(gArrows, p.t0, p.A, YT, "x", "×" + fmt(p.A));
+    if (st.view === "slide") {
+      const hv = ts.map((tau) => MATHS.value(st.h, st.t - tau));
+      hPath.setAttribute("d", pathOf(hv, YT));
+      const pv = ts.map((tau) => MATHS.product(st.x, st.h, st.t, tau));
+      prodPath.setAttribute("d", pathOf(pv, YT) + `L${X(T1)},${YT(0)}L${X(T0)},${YT(0)}Z`);
+      for (const p of st.h) if (p.k === "delta") arrow(gArrows, st.t - p.t0, p.A, YT, "h", "×" + fmt(p.A));
+      for (const k of MATHS.picks(st.x, st.h, st.t)) if (k.v !== 0) S("circle", { class: "pick", cx: X(k.tau), cy: YT(k.v), r: 4.5 }, gPicks);
+      tLineTop.style.display = ""; tLab.style.display = "";
+      tLineTop.setAttribute("x1", X(st.t)); tLineTop.setAttribute("x2", X(st.t));
+      tLab.setAttribute("x", X(st.t)); tLab.textContent = "τ = t";
+    } else {
+      hPath.setAttribute("d", ""); prodPath.setAttribute("d", "");
+      MATHS.slices(st.x, st.n).forEach((p, i) => {
+        if (p.k !== "box") return;
+        const y0 = YT(0), y1 = YT(p.A);
+        S("rect", { class: "slab" + (i % 2 ? " odd" : ""), x: X(p.a), width: Math.max(0.5, X(p.b) - X(p.a)), y: Math.min(y0, y1), height: Math.abs(y1 - y0) }, gSlabs);
+      });
+      tLineTop.style.display = "none"; tLab.style.display = "none";
+    }
+
+    // bottom figure
+    gCopies.textContent = ""; gYArrows.textContent = "";
+    yPath.setAttribute("d", pathOf(yv, YB));
+    yPath.setAttribute("class", "sig-y" + (st.view === "spawn" ? " ghost" : ""));
+    for (const d of yd) arrow(gYArrows, d.t, d.w * yScale / 38, (v) => B0 - v * 38, "y", "×" + fmt(d.w));
+    if (st.view === "spawn") {
+      for (const c of copies.slice(0, -1)) S("path", { class: "copy", d: pathOf(c, YB) }, gCopies);
+      stairPath.setAttribute("d", pathOf(sv, YB));
+    } else stairPath.setAttribute("d", "");
+
+    const yt = MATHS.conv(st.x, st.h, st.t);
+    tLineBot.setAttribute("x1", X(st.t)); tLineBot.setAttribute("x2", X(st.t));
+    tDot.setAttribute("cx", X(st.t)); tDot.setAttribute("cy", YB(yt));
+    handle.setAttribute("x", X(st.t) - 13);
+    handle.setAttribute("aria-valuenow", st.t);
+    handle.setAttribute("aria-valuetext", "t = " + fmt(st.t) + " s, y = " + fmt(yt) + " s");
+
+    // read-outs
+    $("v-x").textContent = describe(st.x);
+    $("v-h").textContent = describe(st.h);
+    $("v-t").textContent = fmt(st.t) + " s";
+    $("v-y").textContent = fmt(yt, 3) + " s";
+    const bx = boxOf(st.x), bh = boxOf(st.h);
+    if (st.view === "spawn") {
+      const w = MATHS.span(st.x);
+      $("k-extra").textContent = "from " + st.n + " slabs";
+      $("v-extra").textContent = fmt(MATHS.conv(MATHS.slices(st.x, st.n), st.h, st.t), 3) + " s";
+      $("v-shape").textContent = st.n + " slabs, each " + fmt((w[1] - w[0]) / st.n, 3) + " s wide";
+      $("v-why").textContent = "Thin orange lines: the pile after each slab has added its copy of h. Bold orange: all " +
+        st.n + " copies added. Dashed teal: the true y. More slabs, closer fit.";
+    } else {
+      const pk = MATHS.picks(st.x, st.h, st.t).filter((k) => k.v !== 0);
+      $("k-extra").textContent = pk.length ? "impulses pick" : "";
+      $("v-extra").textContent = pk.map((k) => fmt(k.v) + " s at τ = " + fmt(k.tau) + " s").join(", ");
+      if (bx && bh && st.x.length === 1 && st.h.length === 1) {
+        const s = MATHS.boxShape(bx, bh);
+        $("v-shape").textContent = (s.flat === 0 ? "Triangle" : "Trapezoid") + " on [" + fmt(s.start) + ", " + fmt(s.end) + "] s";
+        $("v-why").textContent = "Ramps of " + fmt(s.ramp) + " s, the shorter width. Flat top " + fmt(s.flat) +
+          " s long, the difference of the widths, at height " + fmt(s.peak) + " s.";
+      } else {
+        $("v-shape").textContent = "";
+        $("v-why").textContent = "The shaded teal area is the product x(τ)h(t − τ). Its area, plus what each flipped impulse picks up, is y(t).";
+      }
+    }
+    $("cap-top").innerHTML = st.view === "slide"
+      ? "Against τ: <span class=\"xq\">x(τ)</span>, <span class=\"hq\">h(t − τ)</span> (h flipped, its origin at τ = t), and <span class=\"yq\">their product, shaded</span>. Dots: what each flipped impulse picks up."
+      : "Against τ: <span class=\"xq\">x cut into slabs</span>. Each slab spawns a copy of h, shifted to the slab and scaled by its area.";
+    $("cap-bot").innerHTML = "<span class=\"yq\">y(t)</span>. Drag the dashed line, or focus it and use ← → (0.1 s, with Shift 0.5 s).";
+  }
+
+  // ---- interaction
+  function setT(t) { st.t = clamp(Math.round(t * 100) / 100, T0, T1); render(); }
+  let dragging = false;
+  handle.addEventListener("pointerdown", (e) => { e.preventDefault(); dragging = true; try { handle.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } handle.focus({ preventScroll: true }); });
+  handle.addEventListener("pointermove", (e) => { if (dragging) setT(Math.round(tOf(svgPoint(bot, e).x) * 20) / 20); });
+  handle.addEventListener("pointerup", () => { dragging = false; });
+  handle.addEventListener("pointercancel", () => { dragging = false; });
+  bot.addEventListener("pointerdown", (e) => { if (e.target !== handle) { setT(Math.round(tOf(svgPoint(bot, e).x) * 20) / 20); handle.focus({ preventScroll: true }); } });
+  handle.addEventListener("keydown", (e) => {
+    const d = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: -1, ArrowUp: 1 }[e.key];
+    if (e.key === "Home") { e.preventDefault(); setT(T0); return; }
+    if (e.key === "End") { e.preventDefault(); setT(T1); return; }
+    if (!d) return;
+    e.preventDefault();
+    setT(st.t + d * (e.shiftKey ? 0.5 : 0.1));
+  });
+
+  function moveBox(sig, start, width) {
+    const b = boxOf(sig); if (!b) return;
+    if (start !== null) { const w = b.b - b.a; b.a = start; b.b = start + w; }
+    if (width !== null) b.b = b.a + width;
+    render();
+  }
+  $("xs").addEventListener("input", (e) => moveBox(st.x, +e.target.value, null));
+  $("xw").addEventListener("input", (e) => moveBox(st.x, null, +e.target.value));
+  $("hs").addEventListener("input", (e) => moveBox(st.h, +e.target.value, null));
+  $("hw").addEventListener("input", (e) => moveBox(st.h, null, +e.target.value));
+  document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => { stop(); load(b.dataset.preset); render(); }));
+  document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => { st.view = b.dataset.view; render(); }));
+  document.querySelectorAll("[data-n]").forEach((b) => b.addEventListener("click", () => { st.n = +b.dataset.n; render(); }));
+  $("reset").addEventListener("click", () => { stop(); st.view = START.view; st.n = START.n; load(START.preset); render(); });
+
+  // play: sweep t across the axis once. Under reduced motion each press jumps 1 s instead.
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let raf = 0, last = 0;
+  function stop() { if (raf) cancelAnimationFrame(raf); raf = 0; $("play").textContent = "play"; }
+  function step(now) {
+    const dt = last ? (now - last) / 1000 : 0; last = now;
+    st.t = st.t + dt * 1.2;
+    if (st.t >= T1) { st.t = T1; render(); stop(); return; }
+    render();
+    raf = requestAnimationFrame(step);
+  }
+  $("play").addEventListener("click", () => {
+    if (raf) { stop(); return; }
+    if (reduced.matches) { setT(st.t + 1 > T1 ? T0 : st.t + 1); return; }
+    if (st.t >= T1 - 0.01) st.t = T0;
+    last = 0; $("play").textContent = "pause"; raf = requestAnimationFrame(step);
+  });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: st, set(next) { stop(); if (next.preset) load(next.preset); Object.assign(st, Object.assign({}, next, { preset: st.preset })); render(); } };
+  load(START.preset);
+  render();
+})();
+</script>
+</body>
+</html>

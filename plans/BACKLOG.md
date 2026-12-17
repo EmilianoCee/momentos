@@ -37,7 +37,6 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EE 120 | frequency response in discrete time (`dt-frequency-response`) | 36.799 |
 | EE 120 | DTFT (`dtft`) | 34.496 |
 | EE 120 | causality (`causality`) | 32.801 |
-| EE 120 | convolution (`convolution`) | 32.618 |
 | EE 120 | state-space model (`state-space-model`) | 31.855 |
 | EE 120 | from state space to transfer function (`state-space-to-transfer-function`) | 31.855 |
 | EE 120 | Fourier transform (`fourier-transform`) | 31.625 |
@@ -73,7 +72,6 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EE 120 | spectrum of a periodic signal (`spectrum-of-periodic-signals`) | 7.181 |
 | EE 120 | inverse transforms by partial fractions (`inverse-by-partial-fractions`) | 7.156 |
 | EE 120 | shift, flip, scale (`signal-operations`) | 7.141 |
-| EE 120 | properties of convolution (`convolution-properties`) | 7.009 |
 | EE 120 | invertibility (`invertibility`) | 6.886 |
 | EE 120 | convolution becomes multiplication (`ft-convolution-property`) | 6.495 |
 | EE 120 | unit step (`unit-step`) | 6.463 |

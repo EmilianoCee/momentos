@@ -53,6 +53,7 @@
       "title": "convolution",
       "essence": "Flip one signal, slide it across the other, and at each shift record the area of their overlap. The output of an LTI system is its input convolved with h.",
       "check": "A 2 s wide pulse is convolved with a 5 s wide pulse. How wide is the result, what is its shape, and for how long is it flat?",
+      "tools": ["systems/convolution.html"],
       "later": [
         {
           "course": "EE 123",
@@ -64,7 +65,8 @@
       "id": "convolution-properties",
       "title": "properties of convolution",
       "essence": "The order does not matter, and a cascade of two systems is one system whose impulse response is h₁ ∗ h₂. Convolving with a shifted impulse just shifts.",
-      "check": "Two LTI systems are connected one after the other. Does swapping them change the output? What does that say about convolution?"
+      "check": "Two LTI systems are connected one after the other. Does swapping them change the output? What does that say about convolution?",
+      "tools": ["systems/convolution.html"]
     },
     {
       "id": "step-response",
