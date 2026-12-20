@@ -62,7 +62,6 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EE 120 | low-pass, high-pass, band-pass, notch (`filter-types`) | 12.277 |
 | EE 120 | Parseval's relation (`parseval`) | 11.905 |
 | EE 120 | time and bandwidth trade off (`time-bandwidth`) | 11.87 |
-| EE 120 | z-transform (`z-transform`) | 11.764 |
 | EE 120 | Fourier transform in two dimensions (`fourier-transform-2d`) | 10.307 |
 | EE 120 | time shift is a phase ramp (`ft-time-shift`) | 9.282 |
 | EE 120 | amplitude modulation (`amplitude-modulation`) | 8.321 |

@@ -1,0 +1,444 @@
+<!doctype html>
+<!--
+  Concept:      One formula H(z) = 1/((1 − p1 z⁻¹)(1 − p2 z⁻¹)) is three different systems, one per ring between the
+                poles. The ring decides which way each term of h[n] runs in time, and so whether the system is causal
+                and whether it is stable.
+  Course:       EE 120 (z-transform, region of convergence, causality and stability from poles)
+  Play with:    The two poles p1 and p2 on the real axis, and which ring is the region of convergence
+  Should click: A pole inside the ring gives a term that runs forward from n = 0, a pole outside it a term that runs
+                backward from n = −1, with a minus sign. Stable means the unit circle is strictly inside the ring,
+                never on its edge.
+  Checked:      16 check cases pass; they come from a separate Python script that builds h[n] by long division and
+                convolution, not partial fractions, and whose z-transform sum over n = −400 to 400 matched
+                1/((1 − p1/z)(1 − p2/z)) at a point inside every ring for poles (0.5, 2), (0.5, −0.8), (0.4, 0.8) and
+                (−0.6, 1.5). Looked at in light for 0.5, 1.5 between (stable, not causal), −0.6, 1.5 inside (neither,
+                alternating), 0.4, 0.8 between (neither) and 0.7, −0.7 (no ring: message), and in dark for 0.5, −0.8
+                outside (causal and stable, h[0] = 1) and 1, 0.5 outside (pole on the unit circle, not stable).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One H(z), three systems · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  var { font-style: italic; font-family: var(--serif); }
+  .fwd { color: var(--c1); } .bwd { color: var(--c2); } .roc { color: var(--c3); }
+  .axis { stroke: var(--line); stroke-width: 1; }
+  .uc { stroke: var(--ink); stroke-width: 2.2; fill: none; }
+  .tick { font: 11px var(--mono); fill: var(--ink-3); }
+  .name { font: italic 13px var(--serif); fill: var(--ink-2); }
+  .ring { fill: var(--c3); fill-opacity: 0.16; fill-rule: evenodd; }
+  .ring.unstable { fill: var(--ink); fill-opacity: 0.06; }
+  .edge { stroke: var(--c3); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+  .pole { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+  .zero { stroke: var(--ink); stroke-width: 1.6; fill: var(--surface); }
+  .zero-n { font: 10px var(--mono); fill: var(--ink-2); }
+  .stem-fwd { stroke: var(--c1); stroke-width: 2; } .dot-fwd { fill: var(--c1); }
+  .stem-bwd { stroke: var(--c2); stroke-width: 2; } .dot-bwd { fill: var(--c2); }
+  .divider { stroke: var(--line); stroke-width: 1; }
+  .panel { font: 13px/1.5 var(--mono); }
+  .panel section { padding: 0 0 18px; margin: 0 0 16px; border-bottom: 1px solid var(--line); }
+  .panel section:last-child { border-bottom: 0; margin-bottom: 0; }
+  .seg { display: flex; margin-bottom: 14px; }
+  .seg button { flex: 1; border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 3px 0 0 3px; margin-left: 0; }
+  .seg button:last-child { border-radius: 0 3px 3px 0; }
+  .row { display: flex; align-items: center; gap: 10px; color: var(--ink-2); margin: 0 0 10px; }
+  .row span { min-width: 30px; }
+  .row input[type="range"] { flex: 1; min-width: 0; }
+  .row output { min-width: 60px; text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; margin: 0; font-variant-numeric: tabular-nums; }
+  dt { color: var(--ink-3); white-space: nowrap; }
+  dd { margin: 0; text-align: right; }
+  .value { font: 400 19px/1.35 var(--serif); margin: 12px 0 4px; }
+  .explain { margin: 0; color: var(--ink-2); font: 14px/1.5 var(--serif); }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../index.html#region-of-convergence">← map</a>
+  <span>systems</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>One <var>H</var>(<var>z</var>), three systems</h1>
+  <p class="lede">The formula 1/((1 − <var>p</var><sub>1</sub><var>z</var><sup>−1</sup>)(1 −
+  <var>p</var><sub>2</sub><var>z</var><sup>−1</sup>)) does not say which system you have. The region of convergence
+  does, and in discrete time it is a ring round the origin, not a strip. Pick a ring between the poles and watch each
+  term of <var>h</var>[<var>n</var>] choose which way to run in time.</p>
+
+  <div class="bench">
+    <div>
+      <figure class="stage">
+        <svg id="stage" viewBox="0 0 760 300" role="img" aria-label="Left: the z-plane with the two poles, the unit circle and the chosen ring. Right: the impulse response h[n]"></svg>
+        <figcaption>Left: the <var>z</var>-plane, with the poles (×), the double zero at <var>z</var> = 0 (○), the unit
+        circle (bold) and <span class="roc">the region of convergence</span>. Right: <var>h</var>[<var>n</var>] for
+        <var>n</var> from −10 to 10 samples, scaled to fit, with <span class="fwd">the part for <var>n</var> ≥ 0</span>
+        and <span class="bwd">the part for <var>n</var> &lt; 0</span>.</figcaption>
+      </figure>
+      <div class="controls">
+        <button type="button" id="reset">reset</button>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <section>
+        <h2>Set it</h2>
+        <div class="row"><span><var>p</var><sub>1</sub></span>
+          <input type="range" id="p1" min="-1.5" max="1.5" step="0.1" aria-label="First pole, a real number">
+          <output id="out-p1"></output></div>
+        <div class="row"><span><var>p</var><sub>2</sub></span>
+          <input type="range" id="p2" min="-1.5" max="1.5" step="0.1" aria-label="Second pole, a real number">
+          <output id="out-p2"></output></div>
+        <div class="seg" role="group" aria-label="Which ring is the region of convergence">
+          <button type="button" data-region="0">inside</button>
+          <button type="button" data-region="1">between</button>
+          <button type="button" data-region="2">outside</button>
+        </div>
+      </section>
+      <section>
+        <h2>Right now</h2>
+        <dl>
+          <dt>ROC</dt><dd class="roc" id="v-roc"></dd>
+          <dt>causal</dt><dd id="v-causal"></dd>
+          <dt>stable</dt><dd id="v-stable"></dd>
+        </dl>
+        <p class="value" id="v-h"></p>
+        <p class="explain" id="v-why"></p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>The ring is part of the answer.</b> Partial fractions split <var>H</var>(<var>z</var>) into
+      <var>A</var><sub>1</sub>/(1 − <var>p</var><sub>1</sub><var>z</var><sup>−1</sup>) +
+      <var>A</var><sub>2</sub>/(1 − <var>p</var><sub>2</sub><var>z</var><sup>−1</sup>). Each term has two possible
+      sequences, one running forward and one running backward, and the ring picks one for each.</p>
+      <p><b>Inside the ring runs forward, outside it runs backward.</b> A pole inside the ring's inner circle gives
+      <var>A</var><var>p</var><sup><var>n</var></sup><var>u</var>[<var>n</var>]. A pole outside its outer circle gives
+      −<var>A</var><var>p</var><sup><var>n</var></sup><var>u</var>[−<var>n</var> − 1], minus sign included, and it
+      starts at <var>n</var> = −1, not at 0. So the region outside every pole is the causal one, and the disc inside
+      every pole is the one that runs entirely backward.</p>
+      <p><b>Stable means the unit circle is strictly inside.</b> The unit circle |<var>z</var>| = 1 plays the part
+      of the jω axis: on it <var>z</var> = e<sup>jω</sup>, and <var>H</var> there is the frequency response. A ring
+      that only touches the circle, because a pole sits on it, is not stable. A system is both causal and stable only
+      when every pole is inside the unit circle.</p>
+      <p><b>Distance from the origin is the decay; the sign is new.</b> A pole with |<var>p</var>| &lt; 1 shrinks the
+      term at every sample and one with |<var>p</var>| &gt; 1 grows it. A negative pole flips its sign at every
+      sample. No real pole in the <var>s</var>-plane does that: <var>z</var> = e<sup><var>sT</var></sup> never lands
+      on the negative real axis for a real <var>s</var>.</p>
+    </div>
+    <div>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../index.html#z-transform">z-transform</a>: the ring is where its sum settles.</li>
+        <li><a href="../index.html#region-of-convergence">Region of convergence</a>: the same picture in the <var>s</var>-plane, with strips. <var>z</var> = e<sup><var>sT</var></sup> maps the strip <var>a</var> &lt; Re <var>s</var> &lt; <var>b</var> onto the ring e<sup><var>aT</var></sup> &lt; |<var>z</var>| &lt; e<sup><var>bT</var></sup>.</li>
+        <li><a href="../index.html#bibo-stability">BIBO stability</a>: for a rational <var>H</var>(<var>z</var>), stable is the same as the unit circle being inside the region.</li>
+        <li><a href="../index.html#causality">Causality</a>: causal is the same as the region being the outside of a circle.</li>
+        <li><a href="../index.html#dt-frequency-response">Frequency response in discrete time</a>: it is <var>H</var>(e<sup>jω</sup>), so it exists only when the unit circle is in the region.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on
+// its own and compares it with the check cases below, so nothing in here may touch the DOM.
+// H(z) = 1/((1 − p1 z^−1)(1 − p2 z^−1)) with two real poles of different sizes. z and the poles are pure numbers,
+// n counts samples. The region of convergence is given by its number: 0 inside both poles (a disc), 1 between them
+// (a ring), 2 outside both.
+var MATHS = (function () {
+  "use strict";
+
+  // the partial-fraction coefficients A1, A2 in H = A1/(1 − p1 z^−1) + A2/(1 − p2 z^−1), by cover-up
+  function residues(p1, p2) { return [p1 / (p1 - p2), p2 / (p2 - p1)]; }
+
+  // the ring as lo < |z| < hi. Only the size of a pole sets it, not its sign.
+  function ring(p1, p2, region) {
+    var a = Math.min(Math.abs(p1), Math.abs(p2)), b = Math.max(Math.abs(p1), Math.abs(p2));
+    return [{ lo: 0, hi: a }, { lo: a, hi: b }, { lo: b, hi: Infinity }][region];
+  }
+
+  // causal: the region is the outside of a circle. stable: the unit circle |z| = 1 is strictly inside.
+  function verdict(p1, p2, region) {
+    var r = ring(p1, p2, region);
+    return { causal: r.hi === Infinity, stable: r.lo < 1 && 1 < r.hi };
+  }
+
+  // h[n], n an integer: a pole at or inside the ring's inner circle gives A p^n u[n];
+  // a pole outside it gives −A p^n u[−n − 1]
+  function h(n, p1, p2, region) {
+    var lo = ring(p1, p2, region).lo, A = residues(p1, p2), poles = [p1, p2], y = 0;
+    for (var i = 0; i < 2; i++) {
+      if (Math.abs(poles[i]) <= lo) { if (n >= 0) y += A[i] * Math.pow(poles[i], n); }
+      else if (n <= -1) y += -A[i] * Math.pow(poles[i], n);
+    }
+    return y;
+  }
+
+  return { residues: residues, ring: ring, verdict: verdict, h: h };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  {"fn": "residues", "args": [0.5, 2], "expect": [-0.3333333333333333, 1.3333333333333333], "tol": 1e-12, "units": "", "tag": "typical", "note": "poles 0.5 and 2: A1 = 1/(1 − 2/0.5) = −1/3, A2 = 1/(1 − 0.5/2) = 4/3"},
+  {"fn": "ring", "args": [0.5, -2, 1], "expect": {"lo": 0.5, "hi": 2}, "tol": 1e-12, "units": "", "tag": "typical", "note": "poles 0.5 and −2, the middle ring: 0.5 < |z| < 2. The sign of a pole does not move the ring"},
+  {"fn": "ring", "args": [0.5, -2, 0], "expect": {"lo": 0, "hi": 0.5}, "tol": 1e-12, "units": "", "tag": "limit-zero", "note": "inside both poles: the disc |z| < 0.5, which holds z = 0"},
+  {"fn": "ring", "args": [0.5, -2, 2], "expect": {"lo": 2, "hi": "Infinity"}, "tol": 1e-12, "units": "", "tag": "limit-infinity", "note": "outside both poles: |z| > 2, open to infinity"},
+  {"fn": "verdict", "args": [0.5, 2, 1], "expect": {"causal": false, "stable": true}, "units": "", "tag": "typical", "note": "poles 0.5 and 2, the ring 0.5 < |z| < 2 holds the unit circle but is not the outside of a circle"},
+  {"fn": "verdict", "args": [0.5, 2, 2], "expect": {"causal": true, "stable": false}, "units": "", "tag": "typical", "note": "poles 0.5 and 2, |z| > 2: causal, but the unit circle is outside the region"},
+  {"fn": "verdict", "args": [0.5, -0.8, 2], "expect": {"causal": true, "stable": true}, "units": "", "tag": "typical", "note": "both poles inside the unit circle, the outer region: causal and stable"},
+  {"fn": "verdict", "args": [1, 0.5, 2], "expect": {"causal": true, "stable": false}, "units": "", "tag": "breaks", "note": "a pole at z = 1: the region |z| > 1 touches the unit circle but does not hold it, so not stable"},
+  {"fn": "h", "args": [0, 0.5, -0.8, 2], "expect": 1.0, "tol": 1e-12, "units": "", "tag": "typical", "note": "causal, n = 0: h[0] = A1 + A2 = 1. In discrete time the response starts with a jump to 1"},
+  {"fn": "h", "args": [2, 0.5, -0.8, 2], "expect": 0.4900000000000001, "tol": 1e-12, "units": "", "tag": "typical", "note": "causal, n = 2: 0.5² + 0.5·(−0.8) + (−0.8)² = 0.49"},
+  {"fn": "h", "args": [3, 0.5, 2, 1], "expect": -0.041666666666666664, "tol": 1e-12, "units": "", "tag": "typical", "note": "middle ring, n = 3: only the pole 0.5 runs forward, −(1/3)(0.5)³"},
+  {"fn": "h", "args": [-1, 0.5, 2, 1], "expect": -0.6666666666666666, "tol": 1e-12, "units": "", "tag": "sign", "note": "middle ring, n = −1: the pole 2 runs backward with the minus sign, −(4/3)(2)^(−1)"},
+  {"fn": "h", "args": [0, 0.5, 2, 0], "expect": 0.0, "tol": 1e-12, "units": "", "tag": "sign", "note": "inside both poles: every term runs backward and starts at n = −1, so h[0] = 0"},
+  {"fn": "h", "args": [-5, 0.5, -0.8, 2], "expect": 0.0, "tol": 1e-12, "units": "", "tag": "limit-zero", "note": "causal: nothing before n = 0"},
+  {"fn": "h", "args": [100, 0.5, -0.8, 2], "expect": 1.2535606008212295e-10, "tol": 1e-09, "units": "", "tag": "limit-infinity", "note": "causal and stable: by n = 100 the response is below 1e−9"},
+  {"fn": "h", "args": [-3, 0.4, 0.8, 1], "expect": -3.906249999999999, "tol": 1e-12, "units": "", "tag": "breaks", "note": "poles 0.4 and 0.8, the middle ring: −2(0.8)^n for n < 0 grows backward, so this system is not stable"}
+]
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  function fmt(v, d) {
+    if (d === undefined) d = 2;
+    let s = (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (s === "-0") s = "0";
+    return s.replace("-", "−");
+  }
+
+  const START = { p1: 0.5, p2: 1.5, region: 1 };
+  const st = Object.assign({}, START);
+
+  // ---- z-plane on the left (x 16..284), h[n] on the right (x 336..744)
+  const svg = $("stage");
+  const CX = 150, CY = 150, K = 72;              // 72 px per unit of z
+  const zX = (x) => CX + x * K;
+  const circle = (r) => `M${CX - r},${CY}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0Z`;
+  const PLANE = "M16,20H284V280H16Z";
+  const clip = S("clipPath", { id: "plane" }, S("defs", {}, svg));
+  S("rect", { x: 16, y: 20, width: 268, height: 260 }, clip);
+  const ringPath = S("path", { class: "ring", "clip-path": "url(#plane)" }, svg);
+  const edgeIn = S("circle", { class: "edge", cx: CX, cy: CY }, svg);
+  const edgeOut = S("circle", { class: "edge", cx: CX, cy: CY, "clip-path": "url(#plane)" }, svg);
+  S("line", { class: "axis", x1: 16, y1: CY, x2: 284, y2: CY }, svg);
+  S("line", { class: "axis", x1: CX, y1: 20, x2: CX, y2: 280 }, svg);
+  S("circle", { class: "uc", cx: CX, cy: CY, r: K }, svg);
+  S("text", { class: "name", x: CX + 6, y: 34 }, svg).textContent = "Im z";
+  S("text", { class: "name", x: 282, y: CY + 24, "text-anchor": "end" }, svg).textContent = "Re z";
+  S("text", { class: "name", x: zX(0.71) + 4, y: CY - 0.71 * K - 4 }, svg).textContent = "|z| = 1";
+  for (const x of [-1, 1]) S("text", { class: "tick", x: zX(x) + (x < 0 ? -8 : 8), y: CY + 16, "text-anchor": "middle" }, svg).textContent = fmt(x);
+  S("circle", { class: "zero", cx: CX, cy: CY, r: 4.5 }, svg);
+  S("text", { class: "zero-n", x: CX + 5, y: CY - 7 }, svg).textContent = "(2)";
+  const poles = [0, 1].map(() => { const g = S("g", {}, svg); S("line", { class: "pole", x1: -7, y1: -7, x2: 7, y2: 7 }, g); S("line", { class: "pole", x1: -7, y1: 7, x2: 7, y2: -7 }, g); return g; });
+  S("line", { class: "divider", x1: 312, y1: 16, x2: 312, y2: 284 }, svg);
+
+  const N = 10;
+  const hX = (n) => 540 + n * 19.4, hY = (v) => 150 - v * 110;
+  S("line", { class: "axis", x1: 336, y1: hY(0), x2: 744, y2: hY(0) }, svg);
+  S("line", { class: "axis", x1: hX(0), y1: 24, x2: hX(0), y2: 276 }, svg);
+  for (const n of [-10, -5, 5, 10]) S("text", { class: "tick", x: hX(n), y: hY(0) + 18, "text-anchor": "middle" }, svg).textContent = fmt(n);
+  S("text", { class: "name", x: 744, y: hY(0) - 8, "text-anchor": "end" }, svg).textContent = "n";
+  S("text", { class: "name", x: hX(0) + 6, y: 34 }, svg).textContent = "h[n]";
+  const stems = [];
+  for (let n = -N; n <= N; n++) {
+    const side = n >= 0 ? "fwd" : "bwd";
+    stems.push({ n, line: S("line", { class: "stem-" + side, x1: hX(n), x2: hX(n), y1: hY(0) }, svg),
+                 dot: S("circle", { class: "dot-" + side, cx: hX(n), r: 3.2 }, svg) });
+  }
+
+  function render() {
+    $("p1").value = st.p1; $("p2").value = st.p2;
+    $("out-p1").textContent = fmt(st.p1, 1); $("out-p2").textContent = fmt(st.p2, 1);
+    document.querySelectorAll("[data-region]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.region === st.region)));
+    poles[0].setAttribute("transform", `translate(${zX(st.p1)},${CY})`);
+    poles[1].setAttribute("transform", `translate(${zX(st.p2)},${CY})`);
+
+    const why = st.p1 === 0 || st.p2 === 0
+      ? "A pole at z = 0 is cancelled by the zero there, so this H has only one pole. Move it off the origin."
+      : Math.abs(st.p1) === Math.abs(st.p2)
+      ? "The two poles are the same distance from the origin, so there is no ring between them. This page needs two different sizes: move one."
+      : "";
+    if (why) {
+      ringPath.setAttribute("d", ""); edgeIn.style.display = edgeOut.style.display = "none";
+      for (const s of stems) { s.line.style.display = s.dot.style.display = "none"; }
+      $("v-roc").textContent = "—"; $("v-causal").textContent = "—"; $("v-stable").textContent = "—";
+      $("v-h").textContent = "";
+      $("v-why").textContent = why;
+      return;
+    }
+
+    const r = MATHS.ring(st.p1, st.p2, st.region), v = MATHS.verdict(st.p1, st.p2, st.region);
+    ringPath.setAttribute("d", (r.hi === Infinity ? PLANE : circle(r.hi * K)) + (r.lo > 0 ? circle(r.lo * K) : ""));
+    ringPath.setAttribute("class", "ring" + (v.stable ? "" : " unstable"));
+    edgeIn.style.display = r.lo > 0 ? "" : "none"; edgeIn.setAttribute("r", r.lo * K);
+    edgeOut.style.display = r.hi === Infinity ? "none" : ""; edgeOut.setAttribute("r", r.hi === Infinity ? 0 : r.hi * K);
+
+    const vals = stems.map((s) => MATHS.h(s.n, st.p1, st.p2, st.region));
+    const big = Math.max(1e-12, ...vals.map(Math.abs));
+    stems.forEach((s, i) => {
+      const y = hY(vals[i] / big);
+      s.line.style.display = s.dot.style.display = "";
+      s.line.setAttribute("y2", y.toFixed(1)); s.dot.setAttribute("cy", y.toFixed(1));
+    });
+
+    const R = (x) => fmt(x, 1);
+    $("v-roc").textContent = r.lo === 0 ? "|z| < " + R(r.hi) : r.hi === Infinity ? "|z| > " + R(r.lo) : R(r.lo) + " < |z| < " + R(r.hi);
+    $("v-causal").textContent = v.causal ? "yes" : "no";
+    $("v-stable").textContent = v.stable ? "yes" : "no";
+    const A = MATHS.residues(st.p1, st.p2);
+    const term = (p, a, first) => {
+      const fwd = Math.abs(p) <= r.lo, c = fwd ? a : -a;
+      const sign = c < 0 ? (first ? "−" : " − ") : (first ? "" : " + ");
+      const pow = p === 1 ? "" : "(" + fmt(p, 1) + ")<sup><var>n</var></sup>";
+      const coef = Math.abs(Math.abs(c) - 1) < 1e-12 && pow ? "" : fmt(Math.abs(c));
+      return sign + coef + pow + "<var>u</var>[" + (fwd ? "<var>n</var>" : "−<var>n</var> − 1") + "]";
+    };
+    $("v-h").innerHTML = "<var>h</var>[<var>n</var>] = " + term(st.p1, A[0], true) + term(st.p2, A[1], false);
+    const onCircle = r.lo === 1 || r.hi === 1;
+    $("v-why").textContent = v.stable
+      ? "The unit circle is inside the ring, so every term dies away from n = 0, forward and backward."
+      : onCircle ? "A pole sits on the unit circle: the circle is an edge of the region, not inside it."
+      : "The unit circle is outside the region, so one of the terms grows without bound, forward or backward in time.";
+  }
+
+  $("p1").addEventListener("input", (e) => { st.p1 = +e.target.value; render(); });
+  $("p2").addEventListener("input", (e) => { st.p2 = +e.target.value; render(); });
+  document.querySelectorAll("[data-region]").forEach((b) => b.addEventListener("click", () => { st.region = +b.dataset.region; render(); }));
+  $("reset").addEventListener("click", () => { Object.assign(st, START); render(); });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: st, set(next) { Object.assign(st, next); render(); } };
+  render();
+})();
+</script>
+</body>
+</html>
