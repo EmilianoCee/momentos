@@ -9,7 +9,7 @@ the end. The summaries are ours and are kept modest: read the paper before leani
 | Step | What you do | Where it lives |
 |---|---|---|
 | 1. Find the level | get placed on the ladder for one topic, from evidence | your record, the `onboard` skill, the first questions of a quiz |
-| 2. Build the picture | see the idea move, predict before you look, explain it back | the map's `essence`, a tool's "Predict, then try", a teaching session |
+| 2. Build the picture | see the idea move, predict before you look, explain it back | the map's `essence`, a tool, `predict` questions, a teaching session |
 | 3. Practise | solve standard problems until the procedure is reliable | homework, a tool's practice mode, `compute` questions |
 | 4. Retrieve | answer from memory, with no notes and no hints | `quiz me`, the map's `check` questions |
 | 5. Space it out | come back after days, then weeks | `review`, the dates in your record |
@@ -27,9 +27,9 @@ to L5. A level is kept per topic because expertise is per topic.
 
 **2. Predict before you look, and explain it back.** Students who predicted the outcome of a physics
 demonstration before seeing it understood it better afterwards than students who only watched (Crouch, Fagen,
-Callan and Mazur, 2004). So every tool has "Predict, then try" prompts with the answers folded away, and
-prediction is the gate to L3. Students who explained worked examples to themselves, step by step, learned more
-from them than students who read them (Chi, Bassok, Lewis, Reimann and Glaser, 1989). So `explain` and `sketch`
+Callan and Mazur, 2004). So quizzes and workbook chapters ask `predict` questions before the answer is shown,
+and prediction is the gate to L3. Students who explained worked examples to themselves, step by step, learned
+more from them than students who read them (Chi, Bassok, Lewis, Reimann and Glaser, 1989). So `explain` and `sketch`
 questions ask for the reasoning in your own words, and L3 needs one of them.
 
 **3. Mix the practice.** When practice problems of different kinds are shuffled together instead of grouped by

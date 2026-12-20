@@ -14,9 +14,10 @@ the quality bar: `maths/linear-algebra/vector-products.html`, `signals/complex-p
 - **Colour is for quantities:** `--c1` to `--c4`, one colour per quantity, the same in the figure, the numbers and
   the prose. Controls stay neutral.
 - **Every tool has:** a `← map` link to its topic (`index.html#topic-id`, with the right number of `../`), a
-  light/dark button with `id="theme"`, a "What should click" section, a "Predict, then try" section with at least
-  three prompts whose answers are folded away in `<details>`, and a "Where this shows up" section whose links go
-  back to map topics.
+  light/dark button with `id="theme"`, a "What should click" section, and a "Where this shows up" section whose
+  links go back to map topics.
+- **No practice questions on the page.** A tool shows the idea; it does not quiz. Prediction and practice
+  questions go in the topic's rubric seeds, the quizzes and the workbook chapters (decision 0013).
 - **Keyboard works wherever the pointer does.** A draggable handle is focusable and moves with the arrow keys.
 - **Respect `prefers-reduced-motion`,** and do not redraw when nothing is moving.
 - **Writing:** plain, short sentences. The picture first, then the formula. Units on every number. `j` for the

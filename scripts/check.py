@@ -41,8 +41,8 @@ FLAGS = {"old-exams-only", "reader-only", "not-yet-assessed", "lab-only"}
 CASE_TAGS = {"typical", "limit-zero", "limit-infinity", "breaks", "sign", "other"}
 STUB_SECTIONS = {"tool": ["Concept", "Picture", "Interaction", "Misconception"],
                  "quiz-only": ["Concept", "Why no tool", "Misconception"]}
-FULL_SECTIONS = {"tool": ["Concept", "Picture", "Interaction", "Maths", "Check cases", "Predict, then try",
-                          "Misconceptions", "Quiz hooks", "Where this shows up", "Page text", "Acceptance checklist"],
+FULL_SECTIONS = {"tool": ["Concept", "Picture", "Interaction", "Maths", "Check cases", "Misconceptions",
+                          "Quiz hooks", "Where this shows up", "Page text", "Acceptance checklist"],
                  "quiz-only": ["Concept", "Why no tool", "Misconceptions", "Quiz hooks", "Where this shows up"]}
 VAGUE = re.compile(r"\b(etc\b\.?|and so on|maybe|perhaps|as appropriate|as needed|if desired|if you like|or similar|"
                    r"something like|TBD|to be decided|optionally|should probably)", re.I)
@@ -209,11 +209,9 @@ def check_tools(r):
 
         if 'id="theme"' not in text:
             r.error(f"{tool}: has no light/dark button (id=\"theme\").")
-        for heading in ("What should click", "Predict, then try", "Where this shows up"):
+        for heading in ("What should click", "Where this shows up"):
             if not re.search(r"<h2[^>]*>\s*" + re.escape(heading) + r"\s*</h2>", text):
                 r.error(f"{tool}: has no '{heading}' section.")
-        if len(re.findall(r"<details\b", text)) < 2:
-            r.warn(f"{tool}: fewer than two folded answers. A tool needs a few 'Predict, then try' prompts.")
 
         for pattern, what in ((r"\bfetch\s*\(", "fetch()"), (r'type="module"', "an ES module"),
                               (r"^\s*import\s[^;]*from\s", "an import statement"),

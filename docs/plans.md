@@ -69,15 +69,14 @@ A **full tool plan** has these sections, in this order.
 4. **Maths.** Every function on `MATHS`: its name and arguments with units, what it returns with units, the
    formula, the sign convention, the range it is valid in, and every approximation with the condition it needs.
 5. **Check cases.** A `json check-cases` block, and one line naming the reference script. See below.
-6. **Predict, then try.** At least three prompts, each with its answer, word for word as they go on the page.
-7. **Misconceptions.** The wrong ideas the tool targets, each with what the learner sees that contradicts it.
-8. **Quiz hooks.** For this concept: what an L2, an L3 and an L4 answer looks like, known missteps, and seeds for
+6. **Misconceptions.** The wrong ideas the tool targets, each with what the learner sees that contradicts it.
+7. **Quiz hooks.** For this concept: what an L2, an L3 and an L4 answer looks like, known missteps, and seeds for
    `predict`, `explain`, `limit` and `transfer` questions. The same content goes into `rubrics/<folder>.json`.
-9. **Where this shows up.** The map topics to link to, each with its one sentence, and the later courses where
+8. **Where this shows up.** The map topics to link to, each with its one sentence, and the later courses where
    the idea returns.
-10. **Page text.** The exact words: the header comment's `Concept`, `Course`, `Play with` and `Should click`
-    lines, the page title, the lede, each figure's caption, and the "What should click" paragraphs.
-11. **Acceptance checklist.** The list at the end of `plans/TEMPLATE.md`, unchanged.
+9. **Page text.** The exact words: the header comment's `Concept`, `Course`, `Play with` and `Should click`
+   lines, the page title, the lede, each figure's caption, and the "What should click" paragraphs.
+10. **Acceptance checklist.** The list at the end of `plans/TEMPLATE.md`, unchanged.
 
 A **full quiz-only plan** has `Concept`, `Why no tool`, `Misconceptions`, `Quiz hooks`, `Where this shows up`.
 

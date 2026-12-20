@@ -226,26 +226,6 @@
       A system is both causal and stable only when every pole is in the left half-plane.</p>
     </div>
     <div>
-      <h2>Predict, then try</h2>
-      <ul>
-        <li>Poles at −1 and 2. Which strip is stable? Is it causal?
-          <details><summary>answer</summary><span>The middle one, −1 &lt; Re <var>s</var> &lt; 2, because it holds
-          Re <var>s</var> = 0. It is not causal: the pole at 2 is to its right, so that term runs backward in time.
-          No strip here is both.</span></details></li>
-        <li>Move <var>p</var><sub>2</sub> to 0. Can any strip be stable now?
-          <details><summary>answer</summary><span>No. The jω axis now passes through a pole, so it is the edge of
-          two strips and inside none. That is the marginal case: a bounded input at the right frequency gives an
-          output that grows.</span></details></li>
-        <li>Poles at −3 and −1. Pick the middle strip. Is it stable, and what does <var>h</var> do for
-          <var>t</var> &lt; 0?
-          <details><summary>answer</summary><span>Not stable: the strip −3 &lt; Re <var>s</var> &lt; −1 lies left
-          of the axis. The pole at −1 is right of it, so its term is −½e<sup>−<var>t</var></sup><var>u</var>(−<var>t</var>),
-          which blows up as <var>t</var> → −∞.</span></details></li>
-        <li>Same poles, the right strip. Causal? Stable? What is <var>h</var>(0<sup>+</sup>)?
-          <details><summary>answer</summary><span>Both: every pole is left of the axis and the strip is the
-          rightmost. <var>h</var>(0<sup>+</sup>) = <var>A</var><sub>1</sub> + <var>A</var><sub>2</sub> = 0, since the
-          two residues are equal and opposite: the response starts from 0 with a kink, not a jump.</span></details></li>
-      </ul>
       <h2>Where this shows up</h2>
       <ul>
         <li><a href="../index.html#laplace-transform">Laplace transform</a>: the strip is where its integral settles.</li>

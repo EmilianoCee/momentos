@@ -104,5 +104,24 @@
       "limit": "A pulse made shorter and shorter than τ, with its area kept fixed: what does the response approach?",
       "transfer": "A pulse of width 3τ into a first-order system: write its response as the difference of two step responses."
     }
+  },
+  "region-of-convergence": {
+    "L1": "States that the region of convergence is where the transform's integral or sum settles, and that it is bounded by poles, with notes open.",
+    "L2": "Finds the possible regions for a rational H(s) or H(z), and inverts each term by partial fractions, choosing e^(pt)u(t) or −e^(pt)u(−t) (p^n u[n] or −p^n u[−n−1]) from where the pole sits relative to the region.",
+    "L3": "Explains why a pole left of the strip (inside the ring) runs forward and one right of it (outside the ring) runs backward, reads causality and stability straight off the picture, and says why a pole on the jω axis or the unit circle makes no region stable.",
+    "L4": "Works backwards from properties to the region, such as 'causal and stable' or 'two-sided and stable', says when no region has both, and carries the picture between s and z through z = e^(sT).",
+    "missteps": [
+      "takes the region to be the one that contains the poles",
+      "drops the minus sign on the backward term",
+      "starts the backward discrete-time term at n = 0 instead of n = −1",
+      "calls a region stable when the jω axis or the unit circle is only its edge",
+      "sets the z-plane ring by the poles' signed values instead of their distance from the origin"
+    ],
+    "seeds": {
+      "predict": "Two real poles on opposite sides of the jω axis (or of the unit circle): which region is stable, is it causal, and which term runs backward?",
+      "explain": "Why the rightmost strip, or the region outside every pole, is the only causal choice for a rational transform.",
+      "limit": "Slide one pole onto the jω axis (or the unit circle): what happens to every region's stability, and why is the edge not enough?",
+      "transfer": "A system is known to be stable and its impulse response is not zero for negative time: from that alone, which poles must lie where?"
+    }
   }
 }

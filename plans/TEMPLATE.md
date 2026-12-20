@@ -69,17 +69,6 @@ Computed by `<plans/checks/id.py>`. Copy this block into the tool unchanged.
 
 There is at least one case tagged `limit-zero`, one tagged `limit-infinity`, and one tagged `breaks`.
 
-## Predict, then try
-
-These go on the page word for word. The answer is folded away under "why".
-
-1. <A prediction to make before touching anything.>
-   Why: <the answer, in one or two sentences>.
-2. <...>
-   Why: <...>
-3. <...>
-   Why: <...>
-
 ## Misconceptions
 
 - <A wrong idea, as a learner would say it.> What the tool shows instead: <what they see that contradicts it>.
@@ -122,7 +111,7 @@ These go on the page word for word. The answer is folded away under "why".
 - [ ] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
 - [ ] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [ ] Every number on the page has its unit. `j` is the imaginary unit.
-- [ ] The page has a `← map` link to its topic, a light/dark button, "What should click", "Predict, then try" with the prompts above, and "Where this shows up" with links to the map.
+- [ ] The page has a `← map` link to its topic, a light/dark button, "What should click" and "Where this shows up" with links to the map, and no practice questions.
 - [ ] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.
 - [ ] The tool's path is in the `tools` of each of the plan's topics in `map/`, and the plan's status is `built`.
 - [ ] `python3 scripts/build.py` and `python3 scripts/check.py` pass, and the page was looked at in a browser in light and dark.
