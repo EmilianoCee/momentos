@@ -173,6 +173,20 @@ The owner's record exists and EE 120 is fully mapped. The user can run `onboard 
     `curricula/courses.json` (EE 113 to EE 192, EECS 126, 127, 149, 151, C106A, CS 170, 189, EE 221A, 240A).
     One line each on how it comes back.
 
+## Tool updates
+
+- [ ] **Custom signals in the convolution tool** (`systems/convolution.html`). Model: Opus to design, Sonnet to
+  build. Skills: `write-plan`, then `build-tool`. Not started; written down on 2026-12-16 at the learner's request.
+  - Today x(t) and h(t) come from five presets, and only one box in each can be moved. Let the learner build
+    their own instead, in two ways:
+    - **Type it in:** a short expression such as `u(t) - u(t-2) + 2*delta(t-3) + exp(-t)*u(t)`, parsed into the
+      tool's piece list (box, delta, exp, and a new triangle piece). Show an error when the text cannot be parsed.
+    - **Build it from parts:** a small palette of boxes, deltas and triangles to place on the axis, then drag
+      their edges, heights and weights, with the keyboard doing the same.
+  - Triangles need their own exact convolutions with every other piece, derived and checked against a limit
+    before they go in, with new check cases from an independent script.
+  - Done: the plan is `built`, the old presets still work, and the check cases cover each new piece pair.
+
 ## Finishing
 
 - [ ] **11. Final verification.** Model: Opus.
