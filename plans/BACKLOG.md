@@ -8,7 +8,7 @@ The order is fixed by the curricula: course tier first, then how heavily the pla
 | # | Plan | Status | Kind | Courses | Weight | Size |
 |---|---|---|---|---|---|---|
 | 1 | [Singular value decomposition](svd.md) | built | tool | EECS 127 | 46.695 | M |
-| 2 | [Duality: a wall or a price](lagrangian-duality.md) | planned | tool | EECS 127 | 44.736 | M |
+| 2 | [Duality: a wall or a price](lagrangian-duality.md) | built | tool | EECS 127 | 44.736 | M |
 | 3 | [Bode plot from poles and zeros](bode-plot.md) | built | tool | EE 105, EE 120 | 37.198 | M |
 | 4 | [The pn junction: charge, field and potential](pn-junction.md) | built | tool | EE 105 | 36.838 | L |
 | 5 | [A linear program and its shadow prices](linear-program.md) | built | tool | EECS 127 | 29.665 | M |

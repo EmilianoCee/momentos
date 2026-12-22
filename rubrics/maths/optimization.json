@@ -126,7 +126,7 @@
       "predict": "The limit is broken at the lowest point of the Lagrangian, and its price is doubled: which way does that point move, and can the limit be broken by more than before?",
       "explain": "Why every priced curve goes through the same point at the edge of the allowed region, whatever the price.",
       "limit": "The price of a limit goes to zero, and then to very large values: what does the priced problem care about at each end?",
-      "transfer": "An amplifier must have a gain of at least 100 and should take little power, but the search program can only make one number small: which number do you give it, and what are the units of its parts?"
+      "transfer": "A design program returns the amplifier with the least value of power minus c times gain, for any number c that you type in: how do you use it to find the least power with a gain of at least 100, what is the unit of c, and when will no c do?"
     }
   },
   "dual-problem": {
@@ -179,10 +179,10 @@
       "compares the answer with the floor at some price instead of the highest floor"
     ],
     "seeds": {
-      "predict": "The cost is a bowl except for a bulge far away from the wall: how do you find out from a sketch whether there is a gap?",
+      "predict": "The wall stands on the rising side of a bowl, and there is no gap. Far behind the wall, among the forbidden points, the cost is now pressed down into a deeper and deeper dip: what happens to the answer, and when does a gap open?",
       "explain": "Why a straight line that touches the cost at the wall and stays below it everywhere proves that there is no gap.",
       "limit": "The wall moves slowly from the first to the second point where one straight line touches the cost from below: how does the gap begin, grow and end?",
-      "transfer": "A pump wastes little at rest and at full flow and much in between, and must deliver half of its full flow on average: how would you run it, what does that save, and for which loss curves would it save nothing?"
+      "transfer": "A colleague sends a plan and calls it the cheapest there is, with one number for each limit and nothing else: how do you check the claim without solving the problem again, and how can the check fail although the claim is right?"
     }
   }
 }

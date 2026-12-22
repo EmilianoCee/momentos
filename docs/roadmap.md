@@ -159,8 +159,8 @@ The owner's record exists and EE 120 is fully mapped. The user can run `onboard 
     `maths/regression/ridge-lasso.html`), a linear program in the plane with its shadow prices (`linear-program`,
     `polyhedron-vertex`, `shadow-price`, `complementary-slackness`; built 2026-12-22:
     `maths/optimization/linear-program.html`), duality in one variable
-    (`lagrangian`, `dual-problem`, `weak-duality`, `strong-duality`; planned 2026-12-22: `plans/lagrangian-duality.md`),
-    and the KKT conditions as balanced pushes.
+    (`lagrangian`, `dual-problem`, `weak-duality`, `strong-duality`; built 2026-12-22:
+    `maths/optimization/lagrangian-duality.html`), and the KKT conditions as balanced pushes.
 - [ ] **13. Level descriptors for EECS 127** (`rubrics/`, one file per map folder), heaviest concepts first. Model: Sonnet,
   from a plan.
 
@@ -198,11 +198,11 @@ The owner's record exists and EE 120 is fully mapped. The user can run `onboard 
 The first slice is built: XP, rank, streak, daily and weekly challenges, unit and exam bosses, and the page
 (`docs/game.md`, decision 0015). What is left:
 
-- [ ] **14. Numeric drills that need no LLM.** Model: Opus to design, Sonnet to add more. A drill is a question with
-  random numbers whose answer a script computes and marks on the game's page. A right answer is recorded as `compute`,
-  aim 2, by `drill`, so drills can carry a topic to L2 and never past it.
-  - Each drill needs check cases, like a tool's maths block, and units on every number.
-  - Done: the ten heaviest topics of one course have a drill, and a topic can go from L0 to L2 in the page alone.
+- [x] **14. Numeric drills that need no LLM.** Done 2026-12-22: 44 drills on 22 topics, 17 of them in EECS 127, in
+  `drills/` (`docs/drills.md`, decision 0016). A topic can go from L0 to L2 in the page alone.
+- [ ] **16. More drills.** Model: Sonnet. Read `docs/drills.md`. Take the heaviest topics of a course that have none
+  (`python3 scripts/drill.py missing "EE 120"` lists them), two forms each. EE 120 has five and EE 105 has one.
+  - Done: the ten heaviest topics of EE 120 that have a number for an answer have a drill.
 - [ ] **15. Reviews passed early should not widen the gap.** Model: Opus. In `topic_state`, every answer at the held
   level moves the next review out, even several on one day: six L2 answers in one day put it 60 days away. Only a
   review that is due should do that. This changes `docs/levels.md` and needs a decision record and self-test cases.
@@ -223,7 +223,7 @@ The first slice is built: XP, rank, streak, daily and weekly challenges, unit an
 
 ## Finishing
 
-- [ ] **11. Final verification.** Model: Opus.
+- [ ] **17. Final verification.** Model: Opus.
   - Every check passes. Screenshots of the whole map and of three zoomed folders, in light and dark.
   - Read five plans picked at random as a builder with nothing else, and fix what is unclear.
   - Write the final report: what exists, numbers per course, what is left.

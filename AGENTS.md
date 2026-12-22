@@ -21,6 +21,7 @@ of the rules. `CLAUDE.md` only imports it.
 | record an evidence block pasted from a chat or a tool | `docs/learner-record.md` | `record-evidence` |
 | add a topic or a link to the map | `docs/map.md` | `add-topic` |
 | write a plan: "write the next plan" | `docs/plans.md`, `plans/BACKLOG.md` | `write-plan` |
+| add a drill: "add drills on convolution" | `docs/drills.md` | none: it ends with `python3 scripts/check.py drills` |
 | build a tool: "build the next tool" | `docs/tools.md`, the plan itself | `build-tool` |
 | add a course, or extend a curriculum | `docs/curricula.md` | `add-course` |
 | continue building the repo: "what's next", "carry on" | `docs/roadmap.md` | the skill the task names |
@@ -66,12 +67,13 @@ looks like. An agent that cannot load skills reads the file and follows it.
 | `game.html` | the game's page, served by `python3 scripts/game.py play`. It holds no rules. |
 | `map/<folder>.json` | the map's source: topics, and the links that lead to them. Format: `docs/map.md` |
 | `maths/`, `physics/`, `signals/`, `systems/`, `circuits/`, `devices/` | the tools, one folder per area of the map |
+| `drills/` | number questions that a script writes and marks, up to L2. Format: `docs/drills.md` |
 | `curricula/` | one JSON file per course, a generated readable view, and the course registry |
 | `rubrics/<folder>.json` | per-topic level descriptors and question seeds for quizzes |
 | `plans/` | one plan per tool, a reference script per plan in `plans/checks/`, and the generated backlog |
 | `prompts/` | the learning pre-prompt, and the quiz protocol for a chat with no repo access |
 | `templates/` | the starting point for a tool, and for a learner's record |
-| `scripts/` | `build.py`, `check.py`, `learner.py`, `game.py`, `assessed.py`, `sync-house-style.py`, `test-tools.js` |
+| `scripts/` | `build.py`, `check.py`, `learner.py`, `game.py`, `drill.py`, `assessed.py`, `sync-house-style.py`, `test-tools.js` |
 | `docs/` | the charter, the conventions, the decision records, and the roadmap of work left |
 | `learner/` | **not in the shared repo.** This checkout's learner record. |
 | `course-materials/`, `course-survey/` | **not in the shared repo.** Local course files and notes about them. |

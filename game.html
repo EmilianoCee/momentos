@@ -155,6 +155,18 @@
   .tasks .done .box { background: var(--c1); border-color: var(--c1); }
   .tasks .done .name { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 1px; }
   .tasks .how { grid-column: 2 / -1; }
+  .tasks .how { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+  .tasks .picture { grid-column: 2 / -1; margin: 4px 0 6px; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); }
+  button.mini { padding: 4px 8px; font-size: 11.5px; }
+
+  .drill { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); padding: 16px 18px; margin-bottom: 30px; }
+  .drill h2 { margin-bottom: 6px; }
+  .drill .ask { font-size: 19px; line-height: 1.6; max-width: none; margin: 0 0 14px; }
+  .drill .say { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .drill input { font: 17px/1.2 var(--mono); color: var(--ink); background: var(--bg); border: 1px solid var(--ink-3); border-radius: 3px; padding: 8px 10px; width: 190px; }
+  .drill .verdict { font-size: 24px; line-height: 1.25; margin: 0 0 8px; }
+  .grid { display: inline-grid; vertical-align: middle; gap: 0 14px; margin: 3px 4px; padding: 2px 9px; font-size: 0.94em; line-height: 1.4; text-align: right;
+    border: solid var(--ink-2); border-width: 0 1.5px; border-radius: 7px; font-variant-numeric: tabular-nums; }
   .tasks a, .rungs a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
   .tasks a:hover, .rungs a:hover { color: var(--accent); border-color: var(--accent); }
   .log { list-style: none; margin: 0; padding: 0; font-size: 15px; }
@@ -272,16 +284,27 @@
       else if (k === "style") el.style.cssText = attrs[k];
       else if (attrs[k] !== false && attrs[k] != null) el.setAttribute(k, attrs[k] === true ? "" : attrs[k]);
     }
-    for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid);
+    for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false) el.append(kid);
     return el;
   }
-  const put = (id, ...kids) => $(id).replaceChildren(...kids.flat().filter((k) => k != null && k !== false));
+  const put = (id, ...kids) => $(id).replaceChildren(...kids.flat(Infinity).filter((k) => k != null && k !== false));
   const count = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
   const pct = (x) => Math.round(100 * x) + "%";
   const topic = (id, title) => h("a", { href: "index.html#" + encodeURIComponent(id) }, title);
   const bar = (share, label) => h("div", { class: "track", role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(100 * share) }, h("i", { style: "width:" + 100 * share + "%" }));
 
-  let state = null, shown = "", course = null, armed = null, minutes = 30, busy = false;
+  // e^(−3t) becomes a superscript, and [1 2; 3 4] a grid. Everything else stays text.
+  function rich(text) {
+    return String(text).split(/(\^\([^()]+\)|\[[^\[\];]+(?:;[^\[\];]+)+\])/).map((part) => {
+      if (part.startsWith("^(")) return h("sup", {}, part.slice(2, -1));
+      if (!/^\[.*;.*\]$/.test(part)) return part;
+      const rows = part.slice(1, -1).split(";").map((row) => row.trim().split(/\s+/));
+      return h("span", { class: "grid", role: "img", "aria-label": "matrix with rows " + rows.map((x) => x.join(", ")).join("; "), style: "grid-template-columns:repeat(" + rows[0].length + ",auto)" },
+        rows.flat().map((x) => h("span", {}, x)));
+    });
+  }
+
+  let state = null, shown = "", course = null, armed = null, minutes = 30, busy = false, result = null, draft = { id: null, text: "", sure: null };
   try { minutes = +localStorage.getItem("momentos-minutes") || 30; } catch (_) { /* not remembered */ }
 
   // ---- talking to scripts/game.py
@@ -312,6 +335,7 @@
     shown = "";
   }
   function accept(next) {
+    if (next.result) { result = next.result; delete next.result; }
     const text = JSON.stringify(next);
     if (text === shown) return;                       // nothing moved, so nothing is redrawn
     const gained = state && shown ? next.rank.xp - state.rank.xp : 0;
@@ -348,10 +372,11 @@
     $("xp-today").textContent = s.xp_today;
     $("streak").textContent = s.streak.days;
     $("due").textContent = s.due;
-    const notes = s.problems.concat(s.streak.last_chance ? ["Yesterday was your rest day. One answer today keeps the streak."] : []);
+    // the page is read from disk at every visit, but the program keeps running as it was started
+    const notes = s.problems.concat("drill" in s ? [] : ["The game has been updated. Stop it with Ctrl-C and start it again to get the drills."],s.streak.last_chance ? ["Yesterday was your rest day. One answer today keeps the streak."] : []);
     $("note").hidden = !notes.length;
     $("note").textContent = notes.join(" ");
-    put("today", s.fight ? fight(s.fight) : [], s.checkin ? daily(s.checkin) : checkin(s));
+    today();
     put("side", weekly(s.weekly), recent(s.recent));
     put("exams", s.bosses.filter((b) => b.sort === "exam").map((b) => boss(b)));
     put("units", s.units.map((u) => {
@@ -360,11 +385,59 @@
     }));
   }
 
+  function today() {
+    const s = state, typing = document.activeElement && document.activeElement.id === "drill-text";
+    put("today", s.drill ? drill(s.drill) : result ? marked(result) : [], s.fight ? fight(s.fight) : [], s.checkin ? daily(s.checkin) : checkin(s));
+    if (typing && $("drill-text")) $("drill-text").focus();
+  }
+
+  // ---- drills: scripts/drill.py writes the question and marks the answer. This only shows them.
+
+  async function startDrill(id) {
+    result = null;
+    await act("/api/drill", { topic: id });
+    if ($("drill-text")) $("drill-text").focus();
+  }
+  async function sendDrill(text) {
+    await act("/api/answer", { text: text, confidence: draft.sure });
+    if (result && $("drill-done")) $("drill-done").focus();
+  }
+  function drill(d) {
+    if (draft.id !== d.id) draft = { id: d.id, text: "", sure: null };
+    const input = h("input", { id: "drill-text", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", maxlength: 60, "aria-label": "Your answer" + (d.unit ? " in " + d.unit : ""),
+      oninput: (e) => { draft.text = e.target.value; } });
+    input.value = draft.text;
+    const sure = (n) => h("button", { type: "button", class: "mini", "aria-pressed": String(draft.sure === n), onclick: (e) => {
+      draft.sure = draft.sure === n ? null : n;
+      [...e.target.parentNode.querySelectorAll("button")].forEach((b) => b.setAttribute("aria-pressed", String(b === e.target && draft.sure !== null)));
+    } }, n + "%");
+    return h("form", { class: "drill", onsubmit: (e) => { e.preventDefault(); if (draft.text.trim()) sendDrill(draft.text); else input.focus(); } },
+      h("h2", {}, "Drill: " + d.title),
+      h("p", { class: "ask" }, rich(d.ask)),
+      h("div", { class: "row", role: "group", "aria-label": "How sure are you?" }, h("span", { class: "small" }, "How sure are you?"), [10, 30, 50, 70, 90].map(sure)),
+      h("div", { class: "say" }, input, d.unit ? h("span", { class: "small" }, d.unit) : null, h("button", { type: "submit", class: "go" }, "answer"),
+        h("button", { type: "button", onclick: () => sendDrill(null) }, "I do not know")),
+      h("p", { class: "small", style: "margin:12px 0 0" }, "One try, from memory. 3/4, 2pi/3 and sqrt(5) are fine. Three figures are enough, but give a whole number exactly."));
+  }
+  function marked(r) {
+    const next = state.checkin && state.checkin.daily.find((x) => x.drill);
+    return h("section", { class: "drill", "aria-label": "Result" },
+      h("h2", {}, "Drill: " + r.title),
+      h("p", { class: "ask" }, rich(r.ask)),
+      h("p", { class: "verdict" }, r.right ? "Right: " + r.answer + "." : r.unsure ? "The answer is " + r.answer + "." : "Not right. The answer is " + r.answer + "."),
+      r.misstep ? h("p", {}, h("b", {}, "Where it went wrong. "), rich(r.misstep)) : null,
+      h("p", {}, rich(r.steps)),
+      h("p", { class: "small" }, r.said + (r.level > r.was ? " You are now at L" + r.level + " here." : r.level < r.was ? " This was a review, so the topic drops to L" + r.level + ". One right answer on a later day wins it back." : "")),
+      h("div", { class: "row", style: "margin-bottom:0" }, next ? h("button", { type: "button", class: "go", onclick: () => startDrill(next.topic) }, "next drill: " + next.title) : null,
+        h("button", { type: "button", id: "drill-done", onclick: () => { result = null; today(); } }, "done")));
+  }
+  const drillButton = (x) => x.drill && !state.drill ? h("button", { type: "button", class: "mini", "aria-label": "drill " + x.title, onclick: () => startDrill(x.topic || x.id) }, "drill it") : null;
+
   function checkin(s) {
     const pick = (n) => h("button", { type: "button", "aria-pressed": String(n === minutes), onclick: () => {
       minutes = n;
       try { localStorage.setItem("momentos-minutes", n); } catch (_) { /* not remembered */ }
-      put("today", s.fight ? fight(s.fight) : [], checkin(s));
+      today();
       [...document.querySelectorAll("#today [aria-pressed=true]")].forEach((b) => b.focus());
     } }, n + " min");
     return [
@@ -383,11 +456,12 @@
         h("span", { class: "box", role: "img", "aria-label": x.done ? "done" : "to do" }),
         h("span", { class: "name" }, topic(x.topic, x.title)),
         h("span", { class: "small num" }, x.minutes + " min"),
-        h("span", { class: "small how" }, (x.learn ? "learn it, then " : x.mode === "grow" ? "climb: " : "review: ") + x.kind + " at L" + x.aim))))
+        x.learn && !x.done && x.picture ? h("p", { class: "picture" }, rich(x.picture), (x.tools || []).map((p) => [" ", h("a", { href: encodeURI(p) }, "open the tool")])) : null,
+        h("span", { class: "small how" }, (x.learn ? "learn it, then " : x.mode === "grow" ? "climb: " : "review: ") + x.kind + " at L" + x.aim, drillButton(x)))))
         : h("p", {}, "Nothing to deal today: no review is due, and nothing in the course is short of its target."),
       left.length
-        ? h("div", { class: "row" }, h("button", { type: "button", class: "go", onclick: () => copy("play my challenges") }, "copy: play my challenges"),
-          h("span", { class: "small" }, count(left.length, "challenge") + ", about " + time + " min. Claude asks and grades. The score is worked out here."))
+        ? h("div", { class: "row" }, h("button", { type: "button", class: left.some((x) => x.drill) ? "" : "go", onclick: () => copy("play my challenges") }, "copy: play my challenges"),
+          h("span", { class: "small" }, count(left.length, "challenge") + ", about " + time + " min. " + (left.every((x) => x.drill) ? "All of it can be drilled here, or asked by Claude." : left.some((x) => x.drill) ? "Drill here what you can. Claude asks the rest." : "Claude asks and grades. The score is worked out here.")))
         : c.daily.length ? h("p", { style: "margin-top:12px" }, "All done for today. New challenges tomorrow.") : null,
     ];
   }
@@ -448,7 +522,7 @@
       : c.level < c.target ? h("em", { title: c.why }, "next: " + c.next) : null;
     return h("li", { class: shut ? "shut" : "" },
       h("span", { class: "steps", role: "img", "aria-label": "level " + c.level + " of " + c.target }, steps),
-      h("span", {}, topic(c.id, c.title), tail));
+      h("span", {}, topic(c.id, c.title), tail, c.drill && !state.drill ? [" ", drillButton(c)] : null));
   }
 
   // ---- the page's own controls

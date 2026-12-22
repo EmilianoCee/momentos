@@ -5,13 +5,15 @@
     python3 scripts/game.py status                      the same state, as text
     python3 scripts/game.py checkin --minutes 30        deal today's challenges (also --course "EE 120")
     python3 scripts/game.py fight ee-120-u1             start a boss fight
+    python3 scripts/game.py drill norm                  deal a drill, a question the script marks itself (see drill.py)
+    python3 scripts/game.py answer "3/4" --confidence 70   answer the open drill
     python3 scripts/game.py questions                   what is still to be answered today, as JSON for a quiz session
     python3 scripts/game.py check                       validate learner/game.jsonl
     python3 scripts/game.py selftest                    run the built-in scenarios for the game rules
 
 Two files, two jobs. learner/evidence.jsonl says what the learner showed: scripts/learner.py writes it, one graded
-answer per line. learner/game.jsonl says what the game dealt: a check-in, a weekly challenge, a fight. It has no
-field for a result. Everything on the scoreboard is worked out from the two, the same way every time, so no model
+answer per line. learner/game.jsonl says what the game dealt: a check-in, a weekly challenge, a fight, a drill. It has
+no field for a result. Everything on the scoreboard is worked out from the two, the same way every time, so no model
 ever awards a point. The rules are in docs/game.md. Standard library only.
 """
 
@@ -20,6 +22,7 @@ import datetime
 import json
 import math
 import os
+import random
 import sys
 import tempfile
 import threading
@@ -29,6 +32,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import drill as D  # noqa: E402
 import learner as L  # noqa: E402
 import momentos as m  # noqa: E402
 
@@ -114,8 +118,13 @@ def log_problems(entry, ids, renames):
             out.append("a fight needs its topics")
         else:
             out += [f"topic {t!r} is not on the map" for t in topics if m.resolve_id(str(t), renames) not in ids]
+    elif kind == "drill":
+        if not all(isinstance(entry.get(k), str) for k in ("id", "topic", "form")) or not isinstance(entry.get("seed"), int):
+            out.append("a drill needs an id, a topic, a form and a seed")
+        elif m.resolve_id(entry["topic"], renames) not in ids:
+            out.append(f"topic {entry['topic']!r} is not on the map")
     else:
-        out.append("type must be checkin, weekly or fight")
+        out.append("type must be checkin, weekly, fight or drill")
     return out
 
 
@@ -134,7 +143,7 @@ def read_log(folder, ids, renames, problems):
             continue
         bad = log_problems(entry, ids, renames) if isinstance(entry, dict) else ["must be a JSON object"]
         if not bad:
-            once = (entry["type"], iso_week(entry["date"]) if entry["type"] == "weekly" else entry["date"])
+            once = (entry["type"], iso_week(entry["date"]) if entry["type"] == "weekly" else entry["id"] if entry["type"] == "drill" else entry["date"])
             if once in seen:
                 bad.append(f"there is already a {entry['type']} for {once[1]}")
             if entry["date"] < last:
@@ -148,6 +157,8 @@ def read_log(folder, ids, renames, problems):
             entry["daily"] = [dict(c, topic=m.resolve_id(c["topic"], renames)) for c in entry["daily"]]
         elif entry["type"] == "fight":
             entry["topics"] = [m.resolve_id(t, renames) for t in entry["topics"]]
+        elif entry["type"] == "drill":
+            entry["topic"] = m.resolve_id(entry["topic"], renames)
         out.append(entry)
     return out
 
@@ -292,7 +303,7 @@ def replay(events, log, today):
             s = weekly_state(entry, facts)
             if s["done"]:
                 pay.append({"date": s["done_on"], "topic": None, "xp": WEEKLY_XP, "what": "weekly challenge"})
-        else:
+        elif entry["type"] == "fight":
             s = fight_state(entry, facts, today)
             fights.append(s)
             if s["status"] == "won" and entry["boss"] not in beaten:
@@ -463,6 +474,7 @@ class Game:
         self.problems = []
         self.log = read_log(folder, set(self.rec.topics), self.rec.renames, self.problems)
         self.play = replay(valid_events(self.rec), self.log, today)
+        self.drills = D.load()
 
     def entry(self, kind):
         same = (lambda d: iso_week(d) == iso_week(self.today)) if kind == "weekly" else (lambda d: d == self.today)
@@ -504,6 +516,78 @@ class Game:
         append_log(self.folder, [{"type": "fight", "date": self.today, "boss": boss_id, "title": found["title"], "sort": found["sort"],
                                   "minutes": MINUTES["transfer"] * len(topics), "topics": topics}], f"game: fight {boss_id}")
 
+    # ---- drills: dealt here, marked by scripts/drill.py, recorded like any other answer
+
+    def open_drill(self):
+        """Today's drill that has no answer yet, with its question, or None."""
+        answered = {e.get("session") for e in self.rec.events}
+        for e in reversed(self.log):
+            if e["type"] == "drill" and e["date"] == self.today and e["id"] not in answered and e["topic"] in self.drills:
+                if e["form"] in self.drills[e["topic"]]:
+                    return e, D.question(e["form"], e["seed"])
+        return None
+
+    def forms_left(self, tid):
+        """The topic's forms not yet dealt today, the longest unseen first."""
+        dealt = [e for e in self.log if e["type"] == "drill" and e["topic"] == tid]
+        today = {e["form"] for e in dealt if e["date"] == self.today}
+        seen = {e["form"]: n for n, e in enumerate(dealt)}
+        return sorted((f for f in self.drills.get(tid, []) if f not in today), key=lambda f: seen.get(f, -1))
+
+    def drillable(self, tid):
+        """Can a right answer at L2 move this topic today, and is there a form of question left?"""
+        st = self.rec.state(tid)
+        if st["regain"]:
+            moves = st["regain"] == D.AIM and st["last"] != self.today      # a lost level comes back on a later day
+        else:
+            moves = st["level"] < D.AIM or (st["level"] == D.AIM and st["due"])
+        return moves and bool(self.forms_left(tid))
+
+    def drill(self, tid):
+        self.can_write()
+        if self.open_drill():
+            raise GameError("There is a drill open. Answer it first, or say that you do not know.")
+        if tid not in self.drills:
+            raise GameError("There is no drill on that topic yet. Ask Claude for a question on it.")
+        if not self.drillable(tid):
+            raise GameError("A drill cannot move that topic today. Each form of question is asked once a day, and a drill goes no further than L2.")
+        n = 1 + sum(e["type"] == "drill" and e["date"] == self.today for e in self.log)
+        append_log(self.folder, [{"type": "drill", "date": self.today, "id": f"drill-{self.today}-{n}", "topic": tid,
+                                  "form": self.forms_left(tid)[0], "seed": random.SystemRandom().randrange(2 ** 31)}], f"game: drill {tid}")
+
+    def answer(self, text, confidence=None):
+        """Mark the open drill and record the evidence. text is None for "I do not know"."""
+        self.can_write()
+        found = self.open_drill()
+        if not found:
+            raise GameError("There is no drill open.")
+        entry, q = found
+        if confidence is not None and (isinstance(confidence, bool) or not isinstance(confidence, (int, float)) or not 0 <= confidence <= 100):
+            raise GameError("Confidence must be a number from 0 to 100.")
+        if text is None:
+            shows, misstep, said = 0, None, "Said: I do not know."
+        else:
+            try:
+                x = D.read_number(text)
+            except ValueError as err:
+                raise GameError(str(err)) from None                         # nothing is recorded for a typing mistake
+            shows, misstep = D.mark(q, x)
+            said = f"Answered {str(text).strip()}" + (f" {q.unit}." if q.unit else ".")
+        right = f"{D.num(q.answer)}{' ' + q.unit if q.unit else ''}"
+        event = {"date": self.today, "topic": entry["topic"], "kind": "compute", "aim": D.AIM, "shows": shows, "help": "none",
+                 "confidence": None if text is None else confidence, "asked": q.ask, "note": f"{said} The answer is {right}.",
+                 "misstep": misstep, "by": f"drill:{entry['form']}", "session": entry["id"]}
+        try:
+            L.append_events(self.folder, [event], self.today)
+        except SystemExit as err:
+            raise GameError(str(err)) from None
+        after = L.Record(self.folder, self.today)
+        L.write_generated(after)
+        L.commit(self.folder, f"evidence: {entry['topic']} (drill)")
+        return {"topic": entry["topic"], "title": self.rec.topics[entry["topic"]].get("title"), "ask": q.ask, "right": shows >= D.AIM,
+                "said": said, "answer": right, "misstep": misstep, "steps": q.steps, "unsure": text is None,
+                "level": after.state(entry["topic"])["level"], "was": self.rec.state(entry["topic"])["level"]}
+
     def questions(self):
         """What is still open today, in the shape of `learner.py next`, so the quiz loop runs unchanged."""
         fight = next((f for f in self.play["fights"] if f["status"] == "open"), None)
@@ -530,7 +614,8 @@ class Game:
             aim, kind, why = L.next_step(st)
             concepts[tid] = {"id": tid, "title": title(tid), "level": st["level"], "earned": st["earned"], "target": target,
                              "due": st["due"], "mastered": st["mastered"], "next": f"{kind} at L{aim}", "why": why,
-                             "needs": [title(p) for p in weak_foundations(rec, base, tid)] if st["level"] < READY_LEVEL else []}
+                             "needs": [title(p) for p in weak_foundations(rec, base, tid)] if st["level"] < READY_LEVEL else [],
+                             "drill": self.drillable(tid)}
         units = []
         for u in rec.curricula[course].get("units", []):
             mine = [m.resolve_id(c["topic"], rec.renames) for c in rec.curricula[course]["concepts"] if c.get("unit") == u["id"]]
@@ -538,13 +623,24 @@ class Game:
         listed = [dict({k: b[k] for k in ("id", "title", "sort", "xp", "date", "health", "open", "concepts", "at_target")},
                        beaten=play["beaten"].get(b["id"])) for b in bosses(rec, course)]
         fight = next((f for f in play["fights"] if f["date"] == self.today), None)
+        drill = self.open_drill()
+
+        def task(c):
+            """A challenge for the page: with the picture and the tools when it is new, and whether a drill settles it."""
+            t = rec.topics[c["topic"]]
+            return dict(c, title=title(c["topic"]), picture=t.get("essence") if c.get("learn") else None,
+                        tools=t.get("tools", []) if c.get("learn") else [],
+                        drill=not c["done"] and (c["kind"], c["aim"]) == ("compute", D.AIM) and self.drillable(c["topic"]))
+
         return {
             "today": self.today, "handle": rec.profile.get("handle"), "problems": self.problems + rec.problems,
             "rank": rank_of(play["xp"]), "xp_today": sum(p["xp"] for p in play["pay"] if p["date"] == self.today),
             "streak": play["streak"], "due": sum(st["due"] for st in rec.states.values()),
             "courses": courses_of(rec), "course": course,
             "checkin": {"minutes": checkin["minutes"], "course": checkin["course"],
-                        "daily": [dict(c, title=title(c["topic"])) for c in daily_state(checkin, play["facts"])]} if checkin else None,
+                        "daily": [task(c) for c in daily_state(checkin, play["facts"])]} if checkin else None,
+            "drill": {"id": drill[0]["id"], "topic": drill[0]["topic"], "title": title(drill[0]["topic"]), "ask": drill[1].ask,
+                      "unit": drill[1].unit} if drill else None,
             "weekly": weekly_state(weekly, play["facts"]) if weekly else None,
             "fight": dict({k: fight[k] for k in ("boss", "title", "minutes", "points", "need", "total", "status")},
                           questions=[{"title": title(t), "points": fight["answered"].get(t)} for t in fight["topics"]]) if fight else None,
@@ -556,7 +652,7 @@ class Game:
 # ------------------------------------------------------------------------------------------ the server
 
 class Handler(BaseHTTPRequestHandler):
-    """Serves the page, the map and the tools, and three small endpoints, to this machine only."""
+    """Serves the page, the map and the tools, and a few small endpoints, to this machine only."""
     folder, fixed_today, lock = None, None, threading.Lock()
 
     def log_message(self, *args):
@@ -582,7 +678,7 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         return self.headers.get("Host") in hosts and (origin is None or origin in {"http://" + h for h in hosts})
 
-    def answer(self, work):
+    def reply(self, work):
         try:
             with self.lock:
                 self.send(200, work())
@@ -595,7 +691,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         if url.path == "/api/state":
             course = parse_qs(url.query).get("course", [None])[0]
-            return self.answer(lambda: Game(self.folder, self.today()).state(course))
+            return self.reply(lambda: Game(self.folder, self.today()).state(course))
         path = unquote(url.path).lstrip("/") or "game.html"
         file = (m.ROOT / path).resolve()
         if path == "learner/levels.js":
@@ -619,15 +715,21 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(400, {"error": "The request was not a JSON object."})
 
         def work():
-            game = Game(self.folder, self.today())
+            game, result = Game(self.folder, self.today()), None
             if self.path == "/api/checkin":
                 game.checkin(body.get("minutes"), body.get("course"))
             elif self.path == "/api/fight":
                 game.fight(body.get("boss"))
+            elif self.path == "/api/drill":
+                game.drill(body.get("topic"))
+            elif self.path == "/api/answer":
+                if not isinstance(body.get("text"), (str, type(None))):
+                    raise GameError("The answer must be text.")
+                result = game.answer(body.get("text"), body.get("confidence"))
             else:
                 raise GameError("There is no such action.")
-            return Game(self.folder, self.today()).state(body.get("course"))
-        self.answer(work)
+            return dict(Game(self.folder, self.today()).state(body.get("course")), **({"result": result} if result else {}))
+        self.reply(work)
 
 
 def cmd_play(args, folder):
@@ -683,6 +785,18 @@ def cmd_fight(args, folder):
     Game(folder, args.today).fight(args.boss)
     f = Game(folder, args.today).state()["fight"]
     print(f"{f['title']}: {len(f['questions'])} transfer problems, {f['minutes']} minutes, no help. {f['need']} of {f['total']} points wins.")
+
+
+def cmd_drill(args, folder):
+    Game(folder, args.today).drill(args.topic)
+    print(Game(folder, args.today).open_drill()[1].ask)
+
+
+def cmd_answer(args, folder):
+    r = Game(folder, args.today).answer(None if args.text == "?" else args.text, args.confidence)
+    print(("Right. " if r["right"] else "Not right. ") + (r["misstep"] + " " if r["misstep"] else "") + f"The answer is {r['answer']}.")
+    print(r["steps"])
+    print(f"{r['topic']}: L{r['level']}.")
 
 
 def cmd_questions(args, folder):
@@ -785,6 +899,51 @@ def cmd_selftest(args, folder):
             (tmp / "evidence.jsonl").write_text("".join(json.dumps(dict(ev(d1, c["kind"], c["aim"], c["aim"], topic=c["topic"]), asked="q", note="n")) + "\n" for c in dealt), encoding="utf-8")
             cases.append(("answering them all completes the day", [c["done"] for c in Game(tmp, d1).state()["checkin"]["daily"]], [True] * len(dealt)))
 
+    # drills, on another empty record
+    topic = next(iter(D.load()), None)
+    if topic:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "profile.md").write_text("```json\n" + json.dumps({"schema": 1, "handle": "test", "started": d1, "courses": {}}) + "\n```\n", encoding="utf-8")
+            (tmp / "evidence.jsonl").write_text("", encoding="utf-8")
+
+            def refused(act):
+                try:
+                    act()
+                except GameError:
+                    return "refused"
+                return "allowed"
+
+            def level(day):
+                return Game(tmp, day).rec.state(topic)["level"]
+
+            def play(day, right=True):
+                Game(tmp, day).drill(topic)
+                g = Game(tmp, day)
+                return g.answer(repr(g.open_drill()[1].answer) if right else None, 80)
+
+            Game(tmp, d1).drill(topic)
+            g = Game(tmp, d1)
+            cases += [
+                ("a second drill waits for the first", refused(lambda: g.drill(topic)), "refused"),
+                ("a typing mistake is refused", refused(lambda: g.answer("three")), "refused"),
+                ("and records nothing", len(Game(tmp, d1).rec.events), 0),
+                ("the same question is there after a reload", Game(tmp, d1).open_drill()[1].ask, g.open_drill()[1].ask),
+                ("a right number shows L2", (g.answer(repr(g.open_drill()[1].answer), 80)["right"], level(d1)), (True, 1)),
+            ]
+            forms = {e["form"] for e in Game(tmp, d1).log}
+            play(d1)
+            cases += [
+                ("two right answers, to two forms of question, make L2", (level(d1), len({e["form"] for e in Game(tmp, d1).log} - forms)), (2, 1)),
+                ("a drill goes no further than L2", refused(lambda: Game(tmp, d1).drill(topic)), "refused"),
+                ("and is refused before the review is due", refused(lambda: Game(tmp, d2).drill(topic)), "refused"),
+                ("a drill passes the review when it is due", (play("2026-01-08")["level"], replay(valid_events(Game(tmp, "2026-01-08").rec), [], "2026-01-08")["facts"][-1]["review"]), (2, True)),
+                ("not knowing at a review costs the level", play("2026-01-15", right=False)["level"], 1),
+                ("which a drill cannot win back the same day", refused(lambda: Game(tmp, "2026-01-15").drill(topic)), "refused"),
+                ("but can the next", play("2026-01-16")["level"], 2),
+                ("the record and the log it leaves are valid", (Game(tmp, "2026-01-16").problems, L.read_events(tmp, []) and Game(tmp, "2026-01-16").rec.problems), ([], [])),
+            ]
+
     failed = [f"{name}: got {got!r}, expected {want!r}" for name, got, want in cases if got != want]
     for line in failed:
         print("  FAIL  " + line)
@@ -801,6 +960,8 @@ def main():
     s = sub.add_parser("status"); s.add_argument("--course")
     s = sub.add_parser("checkin"); s.add_argument("--minutes", type=int, default=30); s.add_argument("--course")
     s = sub.add_parser("fight"); s.add_argument("boss")
+    s = sub.add_parser("drill"); s.add_argument("topic")
+    s = sub.add_parser("answer"); s.add_argument("text", help='the answer, or "?" for "I do not know"'); s.add_argument("--confidence", type=float)
     for name in ("questions", "check", "selftest"):
         sub.add_parser(name)
     args = p.parse_args()
@@ -810,7 +971,7 @@ def main():
     folder = Path(args.dir or os.environ.get("MOMENTOS_LEARNER") or m.ROOT / "learner")
     if args.command != "selftest":
         L.need_record(folder)
-    commands = {"play": cmd_play, "status": cmd_status, "checkin": cmd_checkin, "fight": cmd_fight,
+    commands = {"play": cmd_play, "status": cmd_status, "checkin": cmd_checkin, "fight": cmd_fight, "drill": cmd_drill, "answer": cmd_answer,
                 "questions": cmd_questions, "check": cmd_check, "selftest": cmd_selftest}
     try:
         return commands[args.command](args, folder) or 0

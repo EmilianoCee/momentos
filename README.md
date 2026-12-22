@@ -69,6 +69,9 @@ That opens a page with your rank, XP, daily and weekly challenges, and a boss fo
 machine only. Every point is worked out from answers you gave, so nobody can hand you XP, and XP never changes a
 level. The rules are in [docs/game.md](docs/game.md).
 
+The page also deals drills: number questions that a script writes, marks and explains, with no LLM. They take a topic
+to L2. After that the questions ask for reasons, and those need a reader.
+
 ### The ladder
 
 Understanding belongs to a topic, not to a person, so a level is kept per topic.
@@ -106,6 +109,7 @@ than L1. The rules are in [docs/levels.md](docs/levels.md), and why they are wha
 | [`maths/linear-algebra/svd.html`](maths/linear-algebra/svd.html) | singular value decomposition, matrix norm, condition number | When Ax and Ap are at right angles, one is the longest arrow on the ellipse and the other the shortest, and their ratio is how much worse an error in y can get in x |
 | [`maths/linear-algebra/vector-products.html`](maths/linear-algebra/vector-products.html) | dot product, projection, cross product | Both products come out of one right triangle: b split into a part along a and a part across a |
 | [`maths/optimization/gradient-descent.html`](maths/optimization/gradient-descent.html) | gradient descent, step size and speed | One step size has to serve both axes: too long for the steep one and the path runs away, too short for the flat one and it crawls |
+| [`maths/optimization/lagrangian-duality.html`](maths/optimization/lagrangian-duality.html) | Lagrangian, dual problem, weak duality, strong duality | The price tilts the power curve about a pin at the wall. When some tilt makes the pin the lowest point there is no gap, and on a bulge no tilt does |
 | [`maths/optimization/linear-program.html`](maths/optimization/linear-program.html) | complementary slackness, shadow price, linear program, corners of a polyhedron | A shadow price is the slope of the best value against a limit: zero while there is room left, and good only until another wall takes over |
 | [`maths/regression/ridge-lasso.html`](maths/regression/ridge-lasso.html) | ridge regression, LASSO, why the 1-norm gives zeros, soft thresholding | A disc is met at an ordinary point and a diamond often at a corner, and a corner is where a coefficient is exactly zero |
 | [`signals/complex-periodicity.html`](signals/complex-periodicity.html) | complex plane, Euler's formula, complex exponential, periodicity | Continuous time always closes the loop (T = 2π/ω). Discrete time closes it only if a whole number of steps makes a whole number of turns, and a whole extra turn per step changes nothing you can see. |

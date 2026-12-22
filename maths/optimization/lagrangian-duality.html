@@ -1,0 +1,748 @@
+<!doctype html>
+<!--
+  Concept:      Put a price in place of a limit, and the lowest priced cost is a floor under the true answer. On a bowl the floor can reach the answer, a bulge can leave a gap
+  Course:       EECS 127 (Lagrangian, dual function, weak and strong duality)
+  Play with:    Drag the wall, drag the price, switch from one way to fly to two
+  Should click: The price tilts the power curve about a pin at the wall. When some tilt makes the pin the lowest point there is no gap, and on a bulge no tilt does
+  Plan:         plans/lagrangian-duality.md
+  Checked:      All 47 of the plan's check cases pass. The reference script searches speeds and prices one by one where the tool uses
+                formulas, and the maths block agrees with it on 28,272 random comparisons. In headless Chrome and in WebKit, the
+                engine of Safari: in all 2,808 settings of the wall, the price and the drone every live word and number and every
+                mark of the figures against the reference script, each control with mouse and keyboard events, and at 12 window
+                sizes above 560 px both top figures beside each other with their handles in view. Touch in Chrome only. In no
+                setting does a line or a card change its height at 390, 900 or 1280 px. No redraw at rest and no console errors.
+                Looked at in light and dark at 1280 px, and at 390, 720 and 800 px.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>duality: a wall or a price · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }      /* the curve tilts in one figure while the price moves in the other */
+  .bench { margin-top: 28px; }
+  var { font-style: italic; font-family: var(--serif); }
+  .c1 { color: var(--c1); } .c2 { color: var(--c2); } .c3 { color: var(--c3); } .c4 { color: var(--c4); }
+
+  .rule { stroke: var(--grid); stroke-width: 1; }
+  .rule.axis { stroke: var(--ink-3); }
+  .tick { font: 10px var(--mono); fill: var(--ink-3); }
+  .lbl { font: italic 16px var(--serif); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  .grip { fill: var(--surface); stroke-width: 2.4; }
+  .f1 { fill: var(--c1); } .f2 { fill: var(--c2); } .f3 { fill: var(--c3); } .f4 { fill: var(--c4); } .f0 { fill: var(--ink-2); }
+  .s1 { stroke: var(--c1); } .s2 { stroke: var(--c2); } .s3 { stroke: var(--c3); } .s4 { stroke: var(--c4); }
+
+  .side { fill: var(--c4); fill-opacity: 0.08; }
+  .wall { stroke-width: 2; }
+  .curve { fill: none; stroke-width: 2.6; stroke-linejoin: round; }
+  .curve.thin { stroke-width: 1.4; stroke-opacity: 0.6; }
+  .level { stroke-width: 2; }
+  .dash { stroke-width: 1.4; stroke-dasharray: 7 4; }
+  .speed { stroke-width: 1; stroke-opacity: 0.3; }
+  .speed.on { stroke-width: 1.8; stroke-opacity: 0.8; }
+  .reach { stroke-width: 1; stroke-dasharray: 2 4; }
+  .span { stroke: var(--ink-2); stroke-width: 1.4; }
+
+  .stage svg { touch-action: manipulation; }               /* a finger beside the handles scrolls the page */
+  .handle { fill: transparent; stroke: transparent; stroke-width: 1.5; cursor: grab; outline: none; }
+  .handle:hover, .handle:focus-visible { stroke: var(--ink-2); stroke-dasharray: 3 3; }
+  .handle.held { cursor: grabbing; }
+
+  .live { margin-bottom: 4px; font: 12.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+  .live.c2 { color: var(--c2); } .live.c3 { color: var(--c3); }
+  /* unseen copies of the longest words hold the height, so that nothing moves under the pointer */
+  .steady { display: grid; }
+  .steady > * { grid-area: 1 / 1; }
+  .steady > [aria-hidden] { visibility: hidden; }
+
+  .card { border-top: 1px solid var(--line); padding-top: 12px; font: 13px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
+  .card + .card { margin-top: 18px; }
+  .card h2 { margin: 0 0 6px; }
+  .card .big { font: 400 26px/1.2 var(--serif); }
+  .card p { margin: 4px 0 0; font: 15px/1.4 var(--serif); color: var(--ink-2); }
+  .part { display: inline-block; white-space: nowrap; }
+  aside { min-width: 0; }
+
+  @media (max-width: 1000px) {
+    .bench { grid-template-columns: minmax(0, 1fr); }
+    .twin .tick { font-size: 14px; }
+    .twin .lbl { font-size: 21px; }
+    .twin .handle { r: 21px; }
+  }
+  @media (max-width: 560px) {
+    .twin { grid-template-columns: 1fr; }
+    #string .tick { font-size: 18px; }
+    #string .lbl { font-size: 22px; }
+    #string .handle { r: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#lagrangian">← map</a>
+  <span>maths / optimization</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>Duality: a wall or a price</h1>
+  <p class="lede">A drone takes the least <b class="c1">power</b> at 10&nbsp;m/s. Hovering takes more, and flying faster takes more and more. It must make at
+  least a certain speed: that is a <b class="c4">wall</b>, and the least <span class="c1">power</span> that it allows is the <b class="c1">answer</b>. Now
+  take the <span class="c4">wall</span> away. Put a <b class="c2">price</b> on each m/s that is missing, and pay it back for each m/s to spare. What the
+  cheapest flight costs then, bill included, is a <b class="c3">floor</b> under the <span class="c1">answer</span>. How high can you lift the
+  <span class="c3">floor</span>?</p>
+
+  <div class="twin">
+    <figure class="stage">
+      <svg id="tilt" viewBox="0 0 520 420" role="group" aria-label="Power against speed: the power curve, the same curve tilted by the price about a pin at the wall, and the level of its lowest point"></svg>
+      <figcaption><span class="live c2 steady"><span aria-hidden="true">at 40&nbsp;W per m/s the drone picks 20&nbsp;m/s or 40&nbsp;m/s</span><span id="live-tilt"></span></span>The thin curve is the <span class="c1">power</span>: a bowl. With two ways to fly, on rotors or on wings, it is the lower of two bowls. The thick
+      curve is the <span class="c1">power</span> with the <span class="c2">price</span> added: a charge for each m/s below the <span class="c4">wall</span>,
+      and watts back for each m/s above it. The <span class="c2">price</span> tilts the curve about the <span class="c4">pin</span> at the
+      <span class="c4">wall</span>, because there it changes nothing. A tilted parabola is the same parabola, moved. So with one way to fly the thick curve
+      seems to slide. The drone picks the speed where the thick curve is lowest, and the height there is the <span class="c3">floor</span>. Drag the
+      <span class="c4">pin</span> to move the <span class="c4">wall</span>, or focus it and use the arrow keys. The <span class="c2">price</span> is the dot
+      in the next figure.</figcaption>
+    </figure>
+    <figure class="stage">
+      <svg id="floors" viewBox="0 0 520 420" role="group" aria-label="The floor against the price: a curve that bends down only, under the level line of the answer"></svg>
+      <figcaption><span class="live c3 steady"><span aria-hidden="true">floor −1144.5&nbsp;W, answer 100&nbsp;W</span><span id="live-floors"></span></span>The <span class="c3">floor</span> for every <span class="c2">price</span>. Each thin line is the <span class="c1">power</span> with the
+      <span class="c2">price</span> added at one steady speed. It starts at the <span class="c1">power</span> alone, and its slope is the speed that is
+      missing: it climbs when that speed is too slow, and falls when it is faster than it must be. At each <span class="c2">price</span> the
+      <span class="c3">floor</span> is the lowest of all such lines. The line of a speed that is picked now is drawn stronger. When the
+      <span class="c3">floor</span> lies lower than the figure shows, the dot waits at the lower edge. Drag the dot to change the
+      <span class="c2">price</span>, or focus it and use the arrow keys.</figcaption>
+    </figure>
+  </div>
+
+  <div class="controls">
+    <button type="button" id="one" aria-pressed="true">one way to fly</button>
+    <button type="button" id="two" aria-pressed="false">two ways to fly</button>
+    <button type="button" id="best">best price</button>
+    <button type="button" id="reset">reset</button>
+  </div>
+
+  <div class="bench">
+    <figure class="stage">
+      <svg id="string" viewBox="0 0 640 352" role="group" aria-label="Power against speed, not tilted: a straight line with the slope of the price touches the curve from below, and its height at the wall is the floor"></svg>
+      <figcaption><span class="live c2 steady"><span aria-hidden="true">58&nbsp;W more for each m/s, and −1144.5&nbsp;W at the wall</span><span id="live-string"></span></span>The same <span class="c3">floor</span> without the tilt. Leave the <span class="c1">power</span> curve alone and push a straight line up from below
+      until it touches. Its slope is the <span class="c2">price</span>. It is the level line of the <span class="c3">floor</span> in the first figure with
+      the tilt taken out, so it touches at the speed the drone picks. From there to the <span class="c4">wall</span> it climbs or falls by the bill, so its
+      height at the <span class="c4">wall</span> is the <span class="c3">floor</span>. With two ways to fly, the dashed string shows what a mix of 20&nbsp;m/s
+      and 40&nbsp;m/s takes on average. Drag the <span class="c4">pin</span>.</figcaption>
+    </figure>
+    <aside>
+      <div class="card">
+        <h2>with the wall</h2>
+        <div class="big c1" id="answer"></div>
+        <div class="steady"><span id="answer-at"></span></div>
+        <p class="steady"><span aria-hidden="true">Of the speeds that the wall allows, the slowest is the cheapest.</span><span aria-hidden="true">The cheapest speed of all is allowed. The wall is not touched.</span><span id="answer-why"></span></p>
+      </div>
+      <div class="card">
+        <h2>with the price</h2>
+        <div class="big c3" id="bill"></div>
+        <div class="steady"><span aria-hidden="true"><span class="part">1120.5&nbsp;W</span> <span class="part">− 38.5&nbsp;m/s × 42&nbsp;W per m/s</span></span><span id="bill-sum"></span></div>
+        <p class="steady"><span aria-hidden="true">20&nbsp;m/s and 40&nbsp;m/s are equally cheap at this price. The bill is for the first.</span><span id="bill-why"></span></p>
+      </div>
+      <div class="card">
+        <h2>between them</h2>
+        <div class="big" id="gap"></div>
+        <p class="steady"><span aria-hidden="true">No price lifts the floor higher: this is the gap. A mix of two speeds closes it. With 95&nbsp;% of the time at 40&nbsp;m/s and the rest at 20&nbsp;m/s the drone makes 39&nbsp;m/s and takes 1060&nbsp;W on average.</span><span id="gap-why"></span></p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>A wall or a price.</b> A <span class="c4">wall</span> forbids a speed. A <span class="c2">price</span> only charges for it, and pays back for
+      speed to spare. Why pay back? Because then the bill is one straight line in the speed, and all it does is tilt the <span class="c1">power</span>
+      curve. The <span class="c1">power</span> with the <span class="c2">price</span> added is called the Lagrangian. Right at the
+      <span class="c4">wall</span> nothing is missing and nothing is to spare, so no <span class="c2">price</span> moves that point. That is the
+      <span class="c4">pin</span>.</p>
+      <p><b>Every price of zero or more gives a floor.</b> The thick curve always goes through the <span class="c4">pin</span>, so its lowest point is never
+      above the <span class="c4">pin</span>. With the <span class="c4">wall</span> at 10&nbsp;m/s or more the <span class="c4">pin</span> is the
+      <span class="c1">answer</span>. Without the picture, and for every <span class="c4">wall</span>: the best speed that the <span class="c4">wall</span>
+      allows is still there when the <span class="c2">price</span> takes the <span class="c4">wall</span>'s place. It is not too slow, so such a
+      <span class="c2">price</span> never makes it more expensive, and the cheapest flight costs at most the <span class="c1">answer</span>. This is weak
+      duality, and it needs no bowl. The <span class="c1">power</span> at any allowed speed is a ceiling over the <span class="c1">answer</span>. So one
+      allowed speed and one <span class="c2">price</span> trap the <span class="c1">answer</span> between two numbers.</p>
+      <p><b>A price below zero spoils it.</b> It charges for speed to spare, and that can lift the lowest point above the <span class="c1">answer</span>.
+      With one way to fly and the <span class="c4">wall</span> at 2&nbsp;m/s, a <span class="c2">price</span> of −10&nbsp;W per m/s gives 555&nbsp;W, and the
+      <span class="c1">answer</span> is 500&nbsp;W. That is why the <span class="c2">price</span> in the second figure stops at zero.</p>
+      <p><b>Look for the highest floor.</b> While the <span class="c2">price</span> is too low the drone flies too slowly, and a higher
+      <span class="c2">price</span> lifts the <span class="c3">floor</span>. When the <span class="c2">price</span> is too high it flies faster than it
+      must, and a lower <span class="c2">price</span> lifts the <span class="c3">floor</span>. The search for the best <span class="c2">price</span> is
+      called the dual problem. It has no false tops. At each <span class="c2">price</span> the <span class="c3">floor</span> is the lowest of many straight
+      lines, one for each speed. As the <span class="c2">price</span> rises, another line becomes the lowest only if it climbs less. So the
+      <span class="c3">floor</span> curve only bends down, whatever the <span class="c1">power</span> curve looks like.</p>
+      <p><b>On a bowl the price does the work of the wall.</b> Take one way to fly and the <span class="c4">wall</span> at 30&nbsp;m/s. At that speed the
+      <span class="c1">power</span> climbs by 40&nbsp;W for each m/s. A <span class="c2">price</span> of 40&nbsp;W per m/s just balances that, so the tilted curve is
+      level at the <span class="c4">pin</span>. A tilted bowl is still a bowl, so its level point is its lowest point. The drone picks 30&nbsp;m/s by itself, and
+      the <span class="c3">floor</span> meets the <span class="c1">answer</span> at 900&nbsp;W. This is strong duality. In the third figure the line of that
+      <span class="c2">price</span> touches the curve right at the <span class="c4">wall</span>.</p>
+      <p><b>On a bulge it cannot.</b> Take two ways to fly and the <span class="c4">wall</span> at 30&nbsp;m/s. The <span class="c4">pin</span> sits where the
+      drone changes from rotors to wings, and there the curve bulges up. Tilt as you like: something beside the <span class="c4">pin</span> is always lower.
+      At 40&nbsp;W per m/s the drone jumps from 20 to 40&nbsp;m/s, past the <span class="c4">wall</span>. The highest <span class="c3">floor</span> is 700&nbsp;W and the
+      <span class="c1">answer</span> is 900&nbsp;W. The 200&nbsp;W between them are the duality gap. In the third figure no line can touch the curve at the
+      <span class="c4">wall</span> and stay under all of it. The best line touches at 20 and at 40&nbsp;m/s and passes 200&nbsp;W under the
+      <span class="c4">pin</span>.</p>
+      <p><b>What the gap is worth.</b> Let the same drone fly half of the time at 20&nbsp;m/s and half of the time at 40&nbsp;m/s. On average it makes 30&nbsp;m/s and
+      takes 700&nbsp;W, exactly the highest <span class="c3">floor</span>. So the gap is what it costs to have to keep one steady speed. On a bowl a mix never
+      takes less than the steady speed between, and there is no gap.</p>
+      <p><b>The whole curve counts.</b> With two ways to fly there is a gap for every <span class="c4">wall</span> between 20 and 40&nbsp;m/s, and for no other.
+      Put the <span class="c4">wall</span> at 25&nbsp;m/s and the <span class="c2">price</span> at 60&nbsp;W per m/s. The tilted curve is level at the
+      <span class="c4">pin</span>, and the <span class="c4">pin</span> is lower than everything near it. But 45&nbsp;m/s is lower still, so this
+      <span class="c3">floor</span> lies 400&nbsp;W under the <span class="c1">answer</span>. A slope of zero is not enough. The best
+      <span class="c2">price</span>, 40&nbsp;W per m/s, leaves a gap of 50&nbsp;W.</p>
+      <p><b>By hand.</b> One way to fly, the <span class="c4">wall</span> at 30&nbsp;m/s. With the speed <var>x</var> in m/s, the <span class="c2">price</span>
+      <var>λ</var> in W per m/s and powers in W, the thick curve is the Lagrangian <var>L</var> =&nbsp;500 +&nbsp;(<var>x</var>&nbsp;−&nbsp;10)²
+      +&nbsp;<var>λ</var>(30&nbsp;−&nbsp;<var>x</var>). First hold the <span class="c2">price</span>. <var>L</var> is a bowl in <var>x</var>, so its lowest point is where
+      the slope 2(<var>x</var>&nbsp;−&nbsp;10) −&nbsp;<var>λ</var> is zero: <var>x</var> =&nbsp;10 +&nbsp;<var>λ</var>/2. Put that back in and <var>x</var> is gone, which leaves the
+      <span class="c3">floor</span>: <var>g</var>(<var>λ</var>) =&nbsp;500 +&nbsp;20<var>λ</var> −&nbsp;<var>λ</var>²/4. Now look for the highest
+      <span class="c3">floor</span> among the <span class="c2">prices</span> of zero or more. The slope 20 −&nbsp;<var>λ</var>/2 is zero at <var>λ</var> =&nbsp;40,
+      and <var>g</var>(40) =&nbsp;900. The speed at that <span class="c2">price</span> is <var>x</var> =&nbsp;10 +&nbsp;40/2 =&nbsp;30. It is allowed and takes 900&nbsp;W, exactly
+      the <span class="c3">floor</span>, so nothing allowed can take less. With the <span class="c4">wall</span> at 5&nbsp;m/s the slope is −5 −&nbsp;<var>λ</var>/2,
+      which is zero only at a <span class="c2">price</span> below zero. That <span class="c2">price</span> does not count, and the best
+      <span class="c2">price</span> is zero.</p>
+      <p><b>By hand, with a gap.</b> With two ways to fly the <span class="c1">power</span> is the lower of 100 +&nbsp;2(<var>x</var>&nbsp;−&nbsp;10)² and 900
+      +&nbsp;2(<var>x</var>&nbsp;−&nbsp;30)². With the <span class="c4">wall</span> at 30&nbsp;m/s each bowl gives a <span class="c3">floor</span> of its own, 100
+      +&nbsp;20<var>λ</var> −&nbsp;<var>λ</var>²/8 and 900 −&nbsp;<var>λ</var>²/8, and the lower one counts. Up to <var>λ</var> =&nbsp;40 that is the first, which climbs. From
+      there on it is the second, which falls. So the highest <span class="c3">floor</span> is at <var>λ</var> =&nbsp;40: 700&nbsp;W.</p>
+      <p><b>Some floors are minus infinity.</b> Here every <span class="c2">price</span> has a lowest point, because the bowls bend up. A
+      <span class="c1">power</span> that climbs in a straight line is different. Say it is 5&nbsp;W for each m/s, no speed is below zero and the
+      <span class="c4">wall</span> stands at 30&nbsp;m/s: <var>L</var> =&nbsp;5<var>x</var> +&nbsp;<var>λ</var>(30&nbsp;−&nbsp;<var>x</var>) =&nbsp;30<var>λ</var>
+      +&nbsp;(5&nbsp;−&nbsp;<var>λ</var>)<var>x</var>. At a <span class="c2">price</span> above 5&nbsp;W per m/s every further m/s earns more than it takes, and <var>L</var>
+      falls without end. Such a <span class="c3">floor</span> is minus infinity and worth nothing, so those <span class="c2">prices</span> are ruled out.
+      The dual problem then has an extra limit, <var>λ</var> ≤&nbsp;5&nbsp;W per m/s. Up to that <span class="c2">price</span> nothing beats standing still, and the
+      <span class="c3">floor</span> is 30<var>λ</var>. So the highest <span class="c3">floor</span> is 150&nbsp;W, and that is the
+      <span class="c1">answer</span>.</p>
+      <p><b>In the course's letters.</b> The <span class="c1">power</span> is <var>f</var>₀(<var>x</var>) and the <span class="c4">wall</span> at
+      <var>b</var> is <var>f</var>₁(<var>x</var>) =&nbsp;<var>b</var> −&nbsp;<var>x</var> ≤&nbsp;0. The <span class="c1">power</span> with the
+      <span class="c2">price</span> added is <var>L</var>(<var>x</var>,&nbsp;<var>λ</var>) =&nbsp;<var>f</var>₀(<var>x</var>)
+      +&nbsp;<var>λ</var>&nbsp;<var>f</var>₁(<var>x</var>). The <span class="c3">floor</span> is the dual function, <var>g</var>(<var>λ</var>)
+      =&nbsp;min&nbsp;<var>L</var>(<var>x</var>,&nbsp;<var>λ</var>) over all <var>x</var>. The <span class="c1">answer</span> is <var>p</var>*
+      =&nbsp;min&nbsp;<var>f</var>₀(<var>x</var>) over the allowed <var>x</var>, and the highest <span class="c3">floor</span> is <var>d</var>*
+      =&nbsp;max&nbsp;<var>g</var>(<var>λ</var>) over <var>λ</var> ≥&nbsp;0. Weak duality says <var>d</var>* ≤&nbsp;<var>p</var>*, strong duality says <var>d</var>*
+      =&nbsp;<var>p</var>*, and the gap is <var>p</var>* −&nbsp;<var>d</var>*. A bowl is called convex. A curve that only bends down is called concave, and
+      <var>g</var> always is. Several limits get one <span class="c2">price</span> each, and the <span class="c2">price</span> of an equation may have
+      either sign. With a curved limit every point where <var>f</var>₁(<var>x</var>) =&nbsp;0 is a <span class="c4">pin</span>. Books often draw the third figure
+      with <var>b</var> −&nbsp;<var>x</var> across: the same picture, mirrored.</p>
+    </div>
+    <div>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#kkt-conditions">KKT conditions</a>: with no gap, the best price makes the tilted curve level at the best speed that the wall allows. So the slope of the power there equals the best price: two pushes in balance.</li>
+        <li><a href="../../index.html#complementary-slackness">Complementary slackness</a>: with no gap either the best speed stands right at the wall, or the best price is zero.</li>
+        <li><a href="../../index.html#shadow-price">Shadow price</a>: with no gap the best price is how fast the answer climbs when the wall moves up.</li>
+        <li><a href="../../index.html#slaters-condition">Slater's condition</a>: a straight wall and a bowl leave no gap. When the limit is a bowl too, such as <var>x</var>² −&nbsp;4 ≤&nbsp;0, one allowed point with room to spare is enough.</li>
+        <li><a href="../../index.html#convex-hull">Convex hull</a>: take two ways to fly, slide the wall up from 10&nbsp;m/s and press "best price" at each stop. In the third figure the floor then runs along the power curve, and along the string where the curve bulges. That is the lower edge of the hull of the curve.</li>
+        <li><a href="../../index.html#minimax-inequality">Who moves first</a>: name the price first and let the drone answer, or the other way round. Whoever moves second does no worse.</li>
+        <li><a href="../../index.html#fenchel-conjugate">Fenchel conjugate</a>: for each slope one straight line pushed up from below, as in the third figure.</li>
+        <li><a href="../../index.html#lp-duality">Dual of a linear program</a>: the same with a profit to be made large. There the prices give a ceiling in place of a floor.</li>
+        <li><a href="../../index.html#penalty-constraint-equivalence">A price or a budget</a>: a cap on the size of <var>x</var>, or a price on it. On a bowl the two give the same answers.</li>
+        <li>Later, CS 170: in a game where one side wins what the other loses, a gap can open when each must commit to one move. Mixing moves closes it.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// The power that two drones take, the bill that a price adds, and the floor under the answer. Plain functions, no DOM.
+// ways is "one" or "two", speeds in m/s, power in W, price in W per m/s.
+var MATHS = (function () {
+  "use strict";
+  const EPS = 1e-7;                                                    // two powers count as equal when they differ by less, in W
+  // for each bowl its best speed in m/s, its least power in W and its bend in W per (m/s)²
+  const WAYS = { one: [[10, 500, 1]], two: [[10, 100, 2], [30, 900, 2]] };
+
+  function power(ways, x) {
+    return Math.min(...WAYS[ways].map(([s, e, k]) => e + k * (x - s) * (x - s)));
+  }
+  function short(b, x) {
+    return b - x;
+  }
+  function priced(ways, b, price, x) {
+    return power(ways, x) + price * short(b, x);
+  }
+  // each bowl's lowest value of power − price · x, and where it is
+  function lows(ways, price) {
+    return WAYS[ways].map(([s, e, k]) => ({ x: s + price / (2 * k), low: e - price * s - (price * price) / (4 * k) }));
+  }
+  function speeds(ways, price) {
+    const all = lows(ways, price), least = Math.min(...all.map((p) => p.low));
+    return all.filter((p) => p.low - least < EPS).map((p) => p.x).sort((p, q) => p - q);
+  }
+  function floor(ways, b, price) {
+    return price * b + Math.min(...lows(ways, price).map((p) => p.low));
+  }
+  function answer(ways, b) {
+    const tries = [b, ...WAYS[ways].map((w) => w[0]).filter((s) => s > b)].sort((p, q) => p - q);
+    let best = tries[0];
+    for (const x of tries) if (power(ways, x) < power(ways, best) - EPS) best = x;
+    return { speed: best, power: power(ways, best) };
+  }
+  function tie(ways) {
+    const [p, q] = WAYS[ways];
+    if (!q) return null;
+    const price = (q[1] - p[1]) / (q[0] - p[0]);
+    return { price: price, speeds: speeds(ways, price) };
+  }
+  function highest(ways, b) {
+    const both = tie(ways), tries = [0, ...WAYS[ways].map(([s, , k]) => 2 * k * (b - s)).filter((p) => p > 0), ...(both ? [both.price] : [])].sort((p, q) => p - q);
+    let best = tries[0];
+    for (const p of tries) if (floor(ways, b, p) > floor(ways, b, best) + EPS) best = p;
+    return { price: best, floor: floor(ways, b, best) };
+  }
+  function mix(ways, b) {
+    const both = tie(ways);
+    if (!both || b <= both.speeds[0] || b >= both.speeds[1]) return null;
+    const [slow, fast] = both.speeds, share = (b - slow) / (fast - slow);
+    return { slow: slow, fast: fast, share: share, power: (1 - share) * power(ways, slow) + share * power(ways, fast) };
+  }
+  function under(ways, b, price, x) {
+    return floor(ways, b, price) + price * (x - b);
+  }
+  return { EPS, WAYS, power, priced, short, speeds, floor, answer, tie, highest, mix, under };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  {"fn": "power", "args": ["one", 30], "expect": 900, "tol": 1e-09, "units": "W", "tag": "typical", "note": "one way to fly, 30 m/s"},
+  {"fn": "power", "args": ["one", 0], "expect": 600, "tol": 1e-09, "units": "W", "tag": "other", "note": "one way to fly, hovering on the spot"},
+  {"fn": "power", "args": ["two", 20], "expect": 300, "tol": 1e-09, "units": "W", "tag": "typical", "note": "two ways to fly, 20 m/s: on the rotors"},
+  {"fn": "power", "args": ["two", 40], "expect": 1100, "tol": 1e-09, "units": "W", "tag": "typical", "note": "two ways to fly, 40 m/s: on the wings"},
+  {"fn": "power", "args": ["two", 28], "expect": 748, "tol": 1e-09, "units": "W", "tag": "other", "note": "two ways to fly, 28 m/s: still on the rotors"},
+  {"fn": "power", "args": ["two", 30], "expect": 900, "tol": 1e-09, "units": "W", "tag": "other", "note": "two ways to fly, 30 m/s: both ways take the same"},
+  {"fn": "priced", "args": ["one", 30, 20, 20], "expect": 800, "tol": 1e-09, "units": "W", "tag": "typical", "note": "20 m/s where 30 are asked for, at 20 W per m/s: 600 W of power and 200 W for the 10 m/s that are missing"},
+  {"fn": "priced", "args": ["one", 30, 20, 30], "expect": 900, "tol": 1e-09, "units": "W", "tag": "other", "note": "at the wall itself the price changes nothing: 900 W"},
+  {"fn": "priced", "args": ["one", 30, 20, 40], "expect": 1200, "tol": 1e-09, "units": "W", "tag": "sign", "note": "10 m/s to spare earn 200 W: 1400 W of power become 1200 W"},
+  {"fn": "priced", "args": ["two", 30, 40, 40], "expect": 700, "tol": 1e-09, "units": "W", "tag": "other", "note": "two ways, 10 m/s to spare at 40 W per m/s: 1100 W of power become 700 W"},
+  {"fn": "short", "args": [30, 20], "expect": 10, "tol": 1e-09, "units": "m/s", "tag": "typical", "note": "10 m/s too slow"},
+  {"fn": "short", "args": [30, 35], "expect": -5, "tol": 1e-09, "units": "m/s", "tag": "sign", "note": "5 m/s to spare come out below zero"},
+  {"fn": "speeds", "args": ["one", 20], "expect": [20], "tol": 1e-09, "units": "m/s", "tag": "typical", "note": "one way, 20 W per m/s: the drone picks 20 m/s"},
+  {"fn": "speeds", "args": ["one", 0], "expect": [10], "tol": 1e-09, "units": "m/s", "tag": "limit-zero", "note": "no price: the cheapest speed of all, 10 m/s"},
+  {"fn": "speeds", "args": ["two", 39], "expect": [19.75], "tol": 1e-09, "units": "m/s", "tag": "other", "note": "two ways, just below the price of the jump: on the rotors"},
+  {"fn": "speeds", "args": ["two", 40], "expect": [20, 40], "tol": 1e-09, "units": "m/s", "tag": "typical", "note": "two ways, 40 W per m/s: 20 m/s and 40 m/s are equally cheap"},
+  {"fn": "speeds", "args": ["two", 41], "expect": [40.25], "tol": 1e-09, "units": "m/s", "tag": "other", "note": "two ways, just above the price of the jump: on the wings"},
+  {"fn": "floor", "args": ["one", 30, 20], "expect": 800, "tol": 1e-09, "units": "W", "tag": "typical", "note": "the lowest priced power at 20 W per m/s, 100 W below the answer"},
+  {"fn": "floor", "args": ["one", 30, 40], "expect": 900, "tol": 1e-09, "units": "W", "tag": "typical", "note": "at 40 W per m/s the floor meets the answer"},
+  {"fn": "floor", "args": ["one", 30, 0], "expect": 500, "tol": 1e-09, "units": "W", "tag": "limit-zero", "note": "no price: the floor is the least power of all, 500 W"},
+  {"fn": "floor", "args": ["one", 30, 1000], "expect": -229500, "tol": 1e-09, "units": "W", "tag": "limit-infinity", "note": "a far too high price: a floor far below zero, true and useless"},
+  {"fn": "floor", "args": ["two", 30, 40], "expect": 700, "tol": 1e-09, "units": "W", "tag": "typical", "note": "two ways, at the price of the jump"},
+  {"fn": "floor", "args": ["two", 2, 58], "expect": -1144.5, "tol": 1e-09, "units": "W", "tag": "other", "note": "two ways, at least 2 m/s, 58 W per m/s: the drone picks 44.5 m/s, on the wings"},
+  {"fn": "floor", "args": ["one", 2, -10], "expect": 555, "tol": 1e-09, "units": "W", "tag": "sign", "note": "a price below zero: 555 W lies above the answer of 500 W, so it is no floor"},
+  {"fn": "answer", "args": ["one", 30], "expect": {"speed": 30, "power": 900}, "tol": 1e-09, "units": "m/s and W", "tag": "typical", "note": "at least 30 m/s: the slowest speed allowed is the cheapest"},
+  {"fn": "answer", "args": ["one", 5], "expect": {"speed": 10, "power": 500}, "tol": 1e-09, "units": "m/s and W", "tag": "other", "note": "at least 5 m/s: the wall is not touched"},
+  {"fn": "answer", "args": ["two", 30], "expect": {"speed": 30, "power": 900}, "tol": 1e-09, "units": "m/s and W", "tag": "other", "note": "two ways, at least 30 m/s: the same 900 W"},
+  {"fn": "answer", "args": ["two", 5], "expect": {"speed": 10, "power": 100}, "tol": 1e-09, "units": "m/s and W", "tag": "other", "note": "two ways, at least 5 m/s: the wall is not touched"},
+  {"fn": "answer", "args": ["two", 25], "expect": {"speed": 25, "power": 550}, "tol": 1e-09, "units": "m/s and W", "tag": "other", "note": "two ways, at least 25 m/s: the slowest speed allowed is the cheapest"},
+  {"fn": "answer", "args": ["two", 35], "expect": {"speed": 35, "power": 950}, "tol": 1e-09, "units": "m/s and W", "tag": "other", "note": "two ways, at least 35 m/s: on the wings"},
+  {"fn": "tie", "args": ["one"], "expect": null, "tol": 1e-09, "units": "", "tag": "other", "note": "one way: every price picks one speed"},
+  {"fn": "tie", "args": ["two"], "expect": {"price": 40, "speeds": [20, 40]}, "tol": 1e-09, "units": "W per m/s and m/s", "tag": "typical", "note": "two ways: the price at which the drone jumps, and the speeds on both sides"},
+  {"fn": "highest", "args": ["one", 30], "expect": {"price": 40, "floor": 900}, "tol": 1e-09, "units": "W per m/s and W", "tag": "typical", "note": "one way: the highest floor is the answer, 900 W"},
+  {"fn": "highest", "args": ["one", 5], "expect": {"price": 0, "floor": 500}, "tol": 1e-09, "units": "W per m/s and W", "tag": "limit-zero", "note": "a wall that is not touched has the best price 0"},
+  {"fn": "highest", "args": ["two", 30], "expect": {"price": 40, "floor": 700}, "tol": 1e-09, "units": "W per m/s and W", "tag": "breaks", "note": "two ways: the highest floor is 700 W and the answer is 900 W. No price does the work of the wall"},
+  {"fn": "highest", "args": ["two", 15], "expect": {"price": 20, "floor": 150}, "tol": 1e-09, "units": "W per m/s and W", "tag": "other", "note": "two ways, a wall below 20 m/s: no gap"},
+  {"fn": "highest", "args": ["two", 40], "expect": {"price": 40, "floor": 1100}, "tol": 1e-09, "units": "W per m/s and W", "tag": "other", "note": "two ways, a wall at 40 m/s: the gap has just closed"},
+  {"fn": "highest", "args": ["two", 5], "expect": {"price": 0, "floor": 100}, "tol": 1e-09, "units": "W per m/s and W", "tag": "other", "note": "two ways, a wall that is not touched: the best price is 0"},
+  {"fn": "highest", "args": ["two", 25], "expect": {"price": 40, "floor": 500}, "tol": 1e-09, "units": "W per m/s and W", "tag": "other", "note": "two ways, a wall at 25 m/s: the highest floor is 500 W and the answer is 550 W"},
+  {"fn": "highest", "args": ["two", 35], "expect": {"price": 40, "floor": 900}, "tol": 1e-09, "units": "W per m/s and W", "tag": "other", "note": "two ways, a wall at 35 m/s: the highest floor is 900 W and the answer is 950 W"},
+  {"fn": "mix", "args": ["two", 30], "expect": {"slow": 20, "fast": 40, "share": 0.5, "power": 700}, "tol": 1e-09, "units": "m/s, share of the time, W", "tag": "typical", "note": "half of the time at each speed: 30 m/s and 700 W on average"},
+  {"fn": "mix", "args": ["two", 25], "expect": {"slow": 20, "fast": 40, "share": 0.25, "power": 500}, "tol": 1e-09, "units": "m/s, share of the time, W", "tag": "other", "note": "a quarter of the time at 40 m/s: 25 m/s and 500 W on average"},
+  {"fn": "mix", "args": ["one", 30], "expect": null, "tol": 1e-09, "units": "", "tag": "other", "note": "one way: no mix beats one steady speed"},
+  {"fn": "mix", "args": ["two", 20], "expect": null, "tol": 1e-09, "units": "", "tag": "other", "note": "two ways, a wall at 20 m/s: the drone flies there steadily"},
+  {"fn": "under", "args": ["one", 30, 20, 20], "expect": 600, "tol": 1e-09, "units": "W", "tag": "typical", "note": "the line of slope 20 touches the power curve at 20 m/s, 600 W"},
+  {"fn": "under", "args": ["one", 30, 20, 30], "expect": 800, "tol": 1e-09, "units": "W", "tag": "typical", "note": "its height at the wall is the floor, 800 W"},
+  {"fn": "under", "args": ["two", 30, 40, 20], "expect": 300, "tol": 1e-09, "units": "W", "tag": "other", "note": "two ways, the line of slope 40 touches the power curve at 20 m/s, 300 W"}
+]
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const set = (el, attrs) => { for (const k in attrs) el.setAttribute(k, attrs[k]); };
+  const show = (el, on) => { el.style.display = on ? "" : "none"; };
+  function svgPoint(svg, e) {
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 0, y: 0 };
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    return { x: p.x, y: p.y };
+  }
+
+  // ------------------------------------------------------------ state: the way to fly, the wall in m/s, the price in W per m/s
+
+  const start = () => ({ ways: "one", b: 30, price: 20 });
+  const st = start();
+  const WALL = { lo: 2, hi: 40, step: 1, page: 5 }, PRICE = { lo: 0, hi: 70, step: 2, page: 10 };
+
+  // ------------------------------------------------------------ how numbers are written: every one is a multiple of 0.5
+
+  function num(v) {
+    const r = Math.round(2 * v) / 2;                       // takes off the last bits, nothing else
+    return (r < 0 ? "−" : "") + (Number.isInteger(r) ? Math.abs(r) : Math.abs(r).toFixed(1));
+  }
+  const NB = "\u00a0";                                     // the space that joins a number and its unit
+  const watts = (v) => num(v) + NB + "W", pace = (v) => num(v) + NB + "m/s", rate = (v) => watts(v) + " per m/s";
+
+  // ------------------------------------------------------------ drawing helpers. A place is [x, y] in the figure's own px
+
+  const px = (v) => v.toFixed(2);
+  const segment = (el, a, b) => set(el, { x1: px(a[0]), y1: px(a[1]), x2: px(b[0]), y2: px(b[1]) });
+  const spot = (el, p) => set(el, { cx: px(p[0]), cy: px(p[1]) });
+  const put = (el, x, y) => set(el, { x: px(x), y: px(y) });
+  const line = (parent, cls) => S("line", { class: cls }, parent);
+  const dot = (parent, k, r) => S("circle", { class: "f" + k, r: r }, parent);
+  function write(svg, cls, text, anchor, x, y) {
+    const el = S("text", { class: cls, "text-anchor": anchor }, svg);
+    el.textContent = text;
+    if (x !== undefined) put(el, x, y);
+    return el;
+  }
+  const tick = (svg, text, anchor, x, y) => write(svg, "tick", text, anchor, x, y);
+  const label = (svg, k, text, anchor) => write(svg, "lbl f" + k, text, anchor);
+  const curve = (el, f, height, hi) => {
+    const list = [];
+    for (let v = 0; v <= hi; v += 0.5) list.push(px(f.X(v)) + "," + px(f.Y(height(v))));
+    el.setAttribute("points", list.join(" "));
+  };
+  // up to two marks, one for each place
+  const strew = (els, places) => els.forEach((el, i) => { show(el, i < places.length); if (i < places.length) spot(el, places[i]); });
+
+  // a figure: its scales X and Y, from the quantities to its px, and its frame, the box from (x0, y0) to (x1, y1).
+  // What is drawn into a group of inside() is cut off outside the frame.
+  function figure(id, X, Y, x0, y0, x1, y1) {
+    const svg = $(id);
+    S("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }, S("clipPath", { id: id + "-frame" }, S("defs", {}, svg)));
+    return { svg: svg, X: X, Y: Y, x0: x0, y0: y0, x1: x1, y1: y1, inside: () => S("g", { "clip-path": "url(#" + id + "-frame)" }, svg) };
+  }
+  // the numbers along both axes and the lines that go with them. Upright lines only when asked for
+  function axes(f, across, powers, upright) {
+    const rule = (zero, a, b) => segment(line(f.svg, zero ? "rule axis" : "rule"), a, b);
+    for (const v of across) {
+      if (upright) rule(v === 0, [f.X(v), f.y0], [f.X(v), f.y1]);
+      tick(f.svg, num(v), "middle", f.X(v), f.y1 + 18);
+    }
+    for (const w of powers) {
+      rule(w === 0, [f.x0, f.Y(w)], [f.x1, f.Y(w)]);
+      tick(f.svg, num(w), "end", f.x0 - 8, f.Y(w) + 3);
+    }
+  }
+  // the wall of a figure and the side that it forbids. Returns what moves them
+  function wallIn(f) {
+    const side = S("rect", { class: "side", x: f.x0, y: f.y0, height: f.y1 - f.y0 }, f.svg), wall = line(f.svg, "wall s4");
+    return (b) => { set(side, { width: px(f.X(b) - f.x0) }); segment(wall, [f.X(b), f.y0], [f.X(b), f.y1]); };
+  }
+  function handle(f, name, range) {
+    return S("circle", { class: "handle", r: 17, tabindex: 0, role: "slider", "aria-label": name, "aria-valuemin": range.lo, "aria-valuemax": range.hi }, f.svg);
+  }
+  const SPEEDS = [0, 10, 20, 30, 40, 50], POWERS = [-300, 0, 300, 600, 900, 1200, 1500];
+
+  // ------------------------------------------------------------ figure 1: power against speed, tilted by the price
+
+  const tilt = figure("tilt", (v) => 52 + 9 * v, (w) => 320 - 0.2 * w, 52, 20, 502, 380);
+  axes(tilt, SPEEDS, POWERS, true);
+  tick(tilt.svg, "speed, m/s", "end", 502, 415);
+  tick(tilt.svg, "power, W", "start", 52, 12);
+  const tWall = wallIn(tilt), tIn = tilt.inside();
+  const tPower = S("polyline", { class: "curve thin s1" }, tIn), tPriced = S("polyline", { class: "curve s2" }, tIn), tFloor = line(tIn, "level s3");
+  const tAnswer = line(tilt.svg, "dash s1"), tIn2 = tilt.inside(), tPicks = [dot(tIn2, 3, 6), dot(tIn2, 3, 6)], tBest = dot(tilt.svg, 1, 6);
+  const tPin = S("circle", { class: "grip s4", r: 7 }, tilt.svg), tMeet = dot(tilt.svg, 3, 4);
+  const tWallName = label(tilt.svg, 4, "wall", "start"), tAnswerName = label(tilt.svg, 1, "answer", "end"), tFloorName = label(tilt.svg, 3, "floor", "end");
+  const tHandle = handle(tilt, "Wall, the least speed", WALL);
+  function drawTilt(now) {
+    const { ways, b, price } = st, { X, Y } = tilt, best = [X(now.answer.speed), Y(now.answer.power)], level = Y(now.floor);
+    tWall(b);
+    curve(tPower, tilt, (v) => MATHS.power(ways, v), 50);
+    curve(tPriced, tilt, (v) => MATHS.priced(ways, b, price, v), 50);
+    segment(tFloor, [X(now.picks[0]), level], [502, level]);
+    segment(tAnswer, best, [502, best[1]]);
+    strew(tPicks, now.picks.map((v) => [X(v), level]));
+    strew([tBest], b < now.answer.speed ? [best] : []);
+    for (const el of [tPin, tHandle]) spot(el, [X(b), Y(MATHS.power(ways, b))]);
+    strew([tMeet], now.gap === 0 ? [best] : []);
+    put(tWallName, X(b) + 8, 372);
+    put(tAnswerName, 498, best[1] - 8);
+    show(tFloorName, now.floor >= -300);
+    put(tFloorName, 498, level + (now.floor < -180 ? -12 : 24));
+  }
+
+  // ------------------------------------------------------------ figure 2: the floor against the price
+
+  const floors = figure("floors", (p) => 52 + 6.4 * p, tilt.Y, 52, 20, 500, 380);
+  axes(floors, [0, 10, 20, 30, 40, 50, 60, 70], POWERS, true);
+  tick(floors.svg, "price, W per m/s", "end", 500, 415);
+  tick(floors.svg, "power, W", "start", 52, 12);
+  const STEADY = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
+  const fIn = floors.inside(), fSteady = STEADY.map(() => line(fIn, "speed s2")), fPicks = [line(fIn, "speed on s2"), line(fIn, "speed on s2")];
+  const fAnswer = line(floors.svg, "dash s1"), fIn2 = floors.inside(), fCurve = S("polyline", { class: "curve s3" }, fIn2), fReach = line(fIn2, "reach s3");
+  const fSpan = line(fIn2, "span"), fDot = dot(floors.svg, 2, 7);
+  const fAnswerName = label(floors.svg, 1, "answer", "start"), fFloorName = label(floors.svg, 3, "floor", "start"), fGapName = label(floors.svg, 0, "gap", "middle");
+  const fHandle = handle(floors, "Price", PRICE);
+  function drawFloors(now) {
+    const { ways, b, price } = st, { X, Y } = floors, x = X(price), level = Y(now.floor), top = Y(now.answer.power);
+    const speed = (el, v) => segment(el, [X(0), Y(MATHS.priced(ways, b, 0, v))], [X(70), Y(MATHS.priced(ways, b, 70, v))]);
+    STEADY.forEach((v, i) => speed(fSteady[i], v));
+    fPicks.forEach((el, i) => { show(el, i < now.picks.length); if (i < now.picks.length) speed(el, now.picks[i]); });
+    segment(fAnswer, [52, top], [500, top]);
+    curve(fCurve, floors, (p) => MATHS.floor(ways, b, p), 70);
+    segment(fReach, [52, level], [x, level]);
+    show(fSpan, now.gap > 0);
+    segment(fSpan, [x, level], [x, top]);
+    for (const el of [fDot, fHandle]) spot(el, [x, now.floor < -300 ? 380 : level]);
+    put(fAnswerName, 60, top - 12);
+    put(fFloorName, 60, Y(MATHS.floor(ways, b, 0)) + 40);
+    show(fGapName, now.gap > 0 && price === now.highest.price);
+    put(fGapName, x, top - 12);
+  }
+
+  // ------------------------------------------------------------ figure 3: a straight line held under the power curve
+
+  const string = figure("string", (v) => 56 + 11.2 * v, (w) => 302 - 0.16 * w, 56, 20, 616, 302);
+  axes(string, SPEEDS, POWERS.slice(1), false);
+  tick(string.svg, "speed, m/s", "end", 616, 343);
+  tick(string.svg, "power, W", "start", 12, 14);
+  const sWall = wallIn(string), sIn = string.inside();
+  const sPower = S("polyline", { class: "curve s1" }, sIn), sUnder = line(sIn, "level s2"), sString = line(string.svg, "dash s1");
+  const sBest = dot(string.svg, 1, 6), sPicks = [dot(string.svg, 2, 5), dot(string.svg, 2, 5)], sFloor = dot(string.inside(), 3, 6);
+  const sPin = S("circle", { class: "grip s4", r: 7 }, string.svg), sFloorTop = dot(string.inside(), 3, 4);
+  const sAnswerName = label(string.svg, 1, "answer", "end"), sFloorName = label(string.svg, 3, "floor", "start");
+  const sHandle = handle(string, "Wall, the least speed", WALL);
+  function drawString(now) {
+    const { ways, b, price } = st, { X, Y } = string, on = (v) => [X(v), Y(MATHS.power(ways, v))], tie = MATHS.tie(ways), best = on(now.answer.speed);
+    sWall(b);
+    curve(sPower, string, (v) => MATHS.power(ways, v), 50);
+    segment(sUnder, [X(0), Y(MATHS.under(ways, b, price, 0))], [X(50), Y(MATHS.under(ways, b, price, 50))]);
+    show(sString, tie !== null);
+    if (tie) segment(sString, on(tie.speeds[0]), on(tie.speeds[1]));
+    const early = b < now.answer.speed;                    // the wall is not touched: the answer lies to the right of the pin
+    strew([sBest], early ? [best] : []);
+    strew(sPicks, now.picks.map(on));
+    for (const el of [sFloor, sFloorTop]) spot(el, [X(b), Y(now.floor)]);
+    for (const el of [sPin, sHandle]) spot(el, on(b));
+    set(sAnswerName, { "text-anchor": early ? "start" : "end" });
+    put(sAnswerName, best[0] + (early ? 12 : -12), best[1] - (early ? 16 : 10));
+    show(sFloorName, now.floor >= 160);
+    put(sFloorName, X(b) + 12, Y(now.floor) + 24);
+  }
+
+  // ------------------------------------------------------------ the numbers under the figures and in the cards
+
+  const tint = (k, text) => `<span class="c${k}">${text}</span>`;
+  function words(now) {
+    const { ways, b, price } = st, x = now.picks[0], short = MATHS.short(b, x), mix = MATHS.mix(ways, b);
+    return {
+      "live-tilt": `at ${rate(price)} the drone picks ${now.picks.map(pace).join(" or ")}`,
+      "live-floors": `floor ${watts(now.floor)}, ${tint(1, "answer " + watts(now.answer.power))}`,
+      "live-string": `${watts(price)} more for each m/s, and ${tint(3, watts(now.floor) + " at the wall")}`,
+      "answer": watts(now.answer.power),
+      "answer-at": "at " + pace(now.answer.speed),
+      "answer-why": b > 10 ? "Of the speeds that the wall allows, the slowest is the cheapest."
+        : b === 10 ? "The wall stands at the cheapest speed of all." : "The cheapest speed of all is allowed. The wall is not touched.",
+      "bill": watts(now.floor),
+      "bill-sum": `<span class="part">${tint(1, watts(MATHS.power(ways, x)))}</span> <span class="part">${short < 0 ? "−" : "+"} ${pace(Math.abs(short))} × ${tint(2, rate(price))}</span>`,
+      "bill-why": now.picks.length > 1 ? `${now.picks.map(pace).join(" and ")} are equally cheap at this price. The bill is for the first.`
+        : short > 0 ? `The drone picks ${pace(x)}. That is ${pace(short)} too slow.`
+        : short < 0 ? `The drone picks ${pace(x)}. That is ${pace(-short)} more than it must.` : `The drone picks ${pace(x)} by itself. It needs no wall.`,
+      "gap": watts(now.gap),
+      "gap-why": price < now.highest.price ? "A higher price lifts the floor." : price > now.highest.price ? "A lower price lifts the floor."
+        : now.gap === 0 ? "The floor meets the answer. There is no gap."
+        : "No price lifts the floor higher: this is the gap. A mix of two speeds closes it. "
+          + `With ${Math.round(100 * mix.share)}${NB}% of the time at ${pace(mix.fast)} and the rest at ${pace(mix.slow)} the drone makes ${pace(b)} and takes ${watts(mix.power)} on average.`
+    };
+  }
+
+  function draw() {
+    const { ways, b, price } = st;
+    const now = { answer: MATHS.answer(ways, b), picks: MATHS.speeds(ways, price), floor: MATHS.floor(ways, b, price), highest: MATHS.highest(ways, b) };
+    now.gap = now.answer.power - now.floor;
+    drawTilt(now); drawFloors(now); drawString(now);
+    const text = words(now);
+    for (const id in text) $(id).innerHTML = text[id];
+    for (const el of [tHandle, sHandle]) set(el, { "aria-valuenow": b, "aria-valuetext": b + " metres per second" });
+    set(fHandle, { "aria-valuenow": price, "aria-valuetext": price + " watts per metre per second, floor " + num(now.floor) + " watts" });
+    for (const w of ["one", "two"]) $(w).setAttribute("aria-pressed", String(w === ways));
+  }
+
+  // ------------------------------------------------------------ changing the state
+
+  function change(o) {
+    if (Object.keys(o).every((k) => st[k] === o[k])) return;
+    Object.assign(st, o);
+    draw();
+  }
+  const held = (v, r) => clamp(Math.round(v / r.step) * r.step, r.lo, r.hi);
+  const setWall = (v) => change({ b: held(v, WALL) }), setPrice = (v) => change({ price: held(v, PRICE) });
+
+  // follow the pointer from a press on the handle until it is let go. A press that does not move only gives the focus
+  function follow(el, move) {
+    let id = null, from = null;
+    const end = (e) => { if (e.pointerId === id) { id = null; el.classList.remove("held"); } };
+    el.addEventListener("pointerdown", (e) => {
+      if ((id !== null && id !== e.pointerId) || e.button !== 0) return;
+      e.preventDefault();
+      id = e.pointerId;
+      from = [e.clientX, e.clientY];
+      el.classList.add("held");
+      try { el.setPointerCapture(id); } catch (_) { /* fine without capture */ }
+      el.focus({ preventScroll: true });
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== id || (from && e.clientX === from[0] && e.clientY === from[1])) return;
+      if (e.buttons === 0) { end(e); return; }             // it was let go where the page could not see it
+      from = null;
+      move(svgPoint(el.ownerSVGElement, e));
+    });
+    for (const how of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(how, end);
+    el.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });      // a finger on a handle drags it and does not scroll
+  }
+  // the keys that move a handle. All others, and the browser's own shortcuts, are left to the browser
+  function keys(el, value, r, go) {
+    el.addEventListener("keydown", (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const by = { ArrowRight: r.step, ArrowUp: r.step, ArrowLeft: -r.step, ArrowDown: -r.step, PageUp: r.page, PageDown: -r.page }[e.key];
+      if (by) go(value() + by); else if (e.key === "Home") go(r.lo); else if (e.key === "End") go(r.hi); else return;
+      e.preventDefault();
+    });
+  }
+  // only the place across counts
+  for (const [el, f] of [[tHandle, tilt], [sHandle, string]]) {
+    follow(el, (p) => setWall((p.x - f.X(0)) / (f.X(1) - f.X(0))));
+    keys(el, () => st.b, WALL, setWall);
+  }
+  follow(fHandle, (p) => setPrice((p.x - floors.X(0)) / (floors.X(1) - floors.X(0))));
+  keys(fHandle, () => st.price, PRICE, setPrice);
+
+  $("one").addEventListener("click", () => change({ ways: "one" }));
+  $("two").addEventListener("click", () => change({ ways: "two" }));
+  $("best").addEventListener("click", () => change({ price: MATHS.highest(st.ways, st.b).price }));
+  $("reset").addEventListener("click", () => change(start()));
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: st, set: (o) => { Object.assign(st, o); draw(); } };
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -14,6 +14,7 @@ Sections:
   plans      plans/*.md: fields, sections, vague words, check cases against their reference script
   curricula  curricula/*.json and the course registry
   rubrics    rubrics/<folder>.json
+  drills     drills/*.py: both routes to every answer agree, over many random questions
   skills     .claude/skills/*/SKILL.md, and the paths that instruction files point at
   docs       links between markdown files resolve
   learner    templates/learner/, and learner/ if this checkout has one
@@ -755,10 +756,23 @@ def check_leaks(r, run=12):
     r.note(f"compared {len(files)} tracked files with course-materials/ ({hits} overlaps)")
 
 
+# ------------------------------------------------------------------------------------------ drills
+
+def check_drills(r):
+    done = subprocess.run([sys.executable, str(ROOT / "scripts" / "drill.py"), "selftest"], capture_output=True, text=True)
+    lines = (done.stdout.strip() or done.stderr.strip() or "no output").splitlines()
+    if done.returncode != 0:
+        for line in lines:
+            r.error("drill.py selftest: " + line.strip())
+    else:
+        r.note(lines[-1])
+
+
 # ------------------------------------------------------------------------------------------ run it
 
 SECTIONS = [("generated", check_generated), ("map", check_map), ("tools", check_tools), ("style", check_style),
             ("tests", check_tests), ("plans", check_plans), ("curricula", check_curricula), ("rubrics", check_rubrics),
+            ("drills", check_drills),
             ("skills", check_skills), ("docs", check_docs), ("learner", check_learner), ("personal", check_personal),
             ("leaks", check_leaks)]
 

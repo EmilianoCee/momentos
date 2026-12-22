@@ -90,25 +90,29 @@
       "id": "lagrangian",
       "title": "Lagrangian",
       "essence": "Replace each wall by a price: crossing it costs, and staying inside earns. For most convex problems the right prices do the work of the walls.",
-      "check": "One price is zero. What does the priced problem care about that wall? And why must the price on an inequality never be negative?"
+      "check": "One price is zero. What does the priced problem care about that wall? And why must the price on an inequality never be negative?",
+      "tools": ["maths/optimization/lagrangian-duality.html"]
     },
     {
       "id": "dual-problem",
       "title": "dual problem",
       "essence": "For any set of prices, the lowest priced cost is a floor under the true answer. The dual problem looks for the prices that give the highest floor.",
-      "check": "For some prices the lowest priced cost is minus infinity. What is that floor worth, and what does it turn into in the dual problem?"
+      "check": "For some prices the lowest priced cost is minus infinity. What is that floor worth, and what does it turn into in the dual problem?",
+      "tools": ["maths/optimization/lagrangian-duality.html"]
     },
     {
       "id": "weak-duality",
       "title": "weak duality",
       "essence": "Every floor lies below every allowed point. So one allowed point and one set of prices trap the true answer between two numbers.",
-      "check": "An allowed point costs 10 and some prices give a floor of 9.5. How far from the best can your point be?"
+      "check": "An allowed point costs 10 and some prices give a floor of 9.5. How far from the best can your point be?",
+      "tools": ["maths/optimization/lagrangian-duality.html"]
     },
     {
       "id": "strong-duality",
       "title": "strong duality",
       "essence": "The highest floor meets the lowest allowed point, and the gap closes. Most convex problems do this. Others can leave a gap.",
-      "check": "The highest floor is 7 and the best allowed point costs 8. What does that tell you about the problem?"
+      "check": "The highest floor is 7 and the best allowed point costs 8. What does that tell you about the problem?",
+      "tools": ["maths/optimization/lagrangian-duality.html"]
     },
     {
       "id": "slaters-condition",

@@ -10,7 +10,7 @@ The game decides what is asked. You ask it and grade it, exactly as in a quiz. A
 ## Steps
 
 1. **Is there a record?** If `learner/profile.md` does not exist, say so, offer the `onboard` skill, and stop.
-2. **Get the questions:** `python3 scripts/game.py questions`. An open boss fight comes first, then today's challenges.
+2. **Get the questions:** `python3 scripts/game.py questions`. An open boss fight comes first, then today's challenges. One that the learner has already settled as a drill on the page is not listed.
 3. **If `checked_in` is false,** ask how many minutes the learner has, and run `python3 scripts/game.py checkin --minutes <n>`. Then repeat step 2.
 4. **If they ask for a fight and none is open,** run `python3 scripts/game.py status` to list the bosses, let the learner choose, and run `python3 scripts/game.py fight <boss-id>`. If the script refuses, give its reason. Do not work around it.
 5. **Run the loop of the `quiz` skill,** steps 3 to 8: the order given, one fresh question at a time, a confidence first, no hint before an answer, and each answer recorded with `python3 scripts/learner.py add` before the next question. Use the `kind` and `aim` of the item: a different kind does not complete the challenge.

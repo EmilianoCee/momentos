@@ -20,7 +20,7 @@ A handle is lowercase letters, digits and hyphens. No names, no emails. Then fil
 |---|---|---|
 | `profile.md` | the learner | a small JSON block, then free prose about how they learn |
 | `evidence.jsonl` | `scripts/learner.py` | one graded answer per line, oldest first, append only. The record of truth. |
-| `game.jsonl` | `scripts/game.py` | what the game dealt: check-ins, weekly challenges, fights. Never a result. See [game.md](game.md). |
+| `game.jsonl` | `scripts/game.py` | what the game dealt: check-ins, weekly challenges, fights, drills. Never a result. See [game.md](game.md). |
 | `state.json` | generated | every topic's level, next review and what is missing for the next level |
 | `levels.js` | generated | the same, for the map to colour topics by level |
 | `progress.md` | generated | the "where am I" report |
@@ -86,7 +86,7 @@ have done, what they work with, and what they want from an explanation.
 | `asked` | one line | what was asked, in the session's own words |
 | `note` | one line | the reasoning, not just right or wrong |
 | `misstep` | one line, or null | the first step where the reasoning went wrong |
-| `by` | text | who graded: `claude-code`, `chat`, `tool:<path>` |
+| `by` | text | who graded: `claude-code`, `chat`, `tool:<path>`, `drill:<form>` |
 | `session` | text, optional | groups the answers of one sitting |
 
 A self-rating is `{"date": ..., "topic": ..., "kind": "self", "shows": 3}`. It never counts for more than L1.

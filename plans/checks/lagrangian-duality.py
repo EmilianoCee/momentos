@@ -97,6 +97,8 @@ for ways in ("one", "two"):
             assert b - max(picks[p + 1]) <= g[p + 1] - g[p] <= b - min(picks[p]), "the slope of the floors is the shortfall"
             assert priced(ways, b, p, b) == power(ways, b), "at the wall the price changes nothing"
             assert floor(ways, b, p) == under(ways, b, p, b)
+            assert all(priced(ways, b, 0, x) == power(ways, x) and priced(ways, b, p + 1, x) - priced(ways, b, p, x) == b - x for x in (0, 20, 45)), "a thin line starts at the power alone, and its slope is the speed that is missing"
+            assert all(floor(ways, b, p) - (priced(ways, b, p, x) - power(ways, x)) == under(ways, b, p, x) for x in (0, 20, 45)), "the level line of the floor less the bill is the line of the third figure"
             assert all(floor(ways, b, p) - power(ways, x) == p * (b - x) for x in picks[p]), "from the touching point to the wall the line changes by the bill"
             assert all(floor(ways, b, p) <= priced(ways, b, p, x) for x in range(0, 51, 5)), "the floor curve runs below every thin line"
             assert priced(ways, b, p, at) <= least, "a price never makes the best allowed speed more expensive"
@@ -110,15 +112,23 @@ for ways in ("one", "two"):
             assert (near[0] - near[1]) * 2 == best, "with no gap the best price is the slope of the answer against the wall"
         assert top == (power(ways, max(b, 10)) if least == top else 40 * b - 500), "the highest floor runs along the power curve, and along the string"
 assert max((answer("two", b)[1] - highest("two", b)[1], b) for b in LIMITS) == (200, 30)
+assert all(answer("two", b)[1] == highest("two", b)[1] for b in (0, 1, *range(41, 51))), "no gap for walls outside the controls either: only between 20 and 40 m/s"
+assert highest("two", 25) == (40, 500) and answer("two", 25)[1] - 500 == 50, "the wall at 25 m/s: the best price leaves a gap of 50 W"
+assert all((100 + 2 * (x - 10) ** 2 < 900 + 2 * (x - 30) ** 2) == (x < 30) for x in grid()) and 100 + 2 * 20 ** 2 == 900, "the drone changes from rotors to wings at 30 m/s"
+assert priced("one", 30, 40, 30) == min(priced("one", 30, 40, x) for x in grid(40)) and priced("one", 30, 40, 29) == priced("one", 30, 40, 31), "at 40 W per m/s the tilted bowl is level and lowest at the pin"
 assert floor("one", 2, -10) > answer("one", 2)[1], "a price below zero gives no floor"
 assert priced("one", 2, -10, 10) == 580 > power("one", 10), "because it charges the best allowed speed for the speed to spare"
-assert all(floor("one", b, 2 * (b - 10)) > answer("one", b)[1] for b in range(2, 10)), "by hand with a wall below 10 m/s: the slope is zero at a price below zero, and the value there is no floor"
+assert all(floor("one", b, 2 * (b - 10)) > max(floor("one", b, 2 * (b - 10) - 1), floor("one", b, 2 * (b - 10) + 1), answer("one", b)[1]) for b in range(2, 10)), "a wall below 10 m/s: the slope is zero at a price below zero, and the value there is no floor"
+assert all(floor("one", 5, p) == 500 - 5 * p - Q(p * p, 4) for p in range(-20, 71)) and 2 * (5 - 10) == -10, "by hand with the wall at 5 m/s: the slope is -5 - price/2, zero only at -10"
+bowls = [(100 + 20 * p - Q(p * p, 8), 900 - Q(p * p, 8)) for p in range(0, 90)]
+assert all(floor("two", 30, p) == min(bowls[p]) for p in range(0, 90)) and highest("two", 30) == (40, 700), "by hand with a gap: each bowl gives a floor of its own, and the lower one counts"
+assert all(bowls[p][0] < bowls[p][1] and bowls[p][0] < bowls[p + 1][0] for p in range(0, 40)), "up to 40 W per m/s that is the first, which climbs"
+assert all(bowls[p][1] < bowls[p][0] and bowls[p][1] < bowls[p - 1][1] for p in range(41, 90)), "from there on it is the second, which falls"
 assert [priced("two", 25, 60, x) for x in (24, 25, 26, 45)] == [552, 550, 552, 150] and speeds("two", 60) == [45], "level at the pin, and still not the lowest point"
 assert answer("two", 25)[1] == 550 and floor("two", 25, 60) == 150
 assert all(priced("one", 30, p, x) - priced("one", 30, p, 10 + Q(p, 2)) == power("one", x - Q(p, 2)) - 500 for p in (0, 7, 20, 40) for x in grid()), "a tilted parabola is the same parabola, moved"
-assert all(5 * x + 5 * (30 - x) == 150 for x in grid()) and all(5 * x + p * (30 - x) >= 30 * p for p in range(0, 6) for x in grid()), "a straight power of 5 W per m/s: up to that price the floor is 30 times the price"
+assert all(min((5 * x + p * (30 - x), x) for x in grid()) == (30 * p, 0) for p in range(0, 6)), "a straight power of 5 W per m/s: up to that price nothing beats standing still, and the floor is 30 times the price"
 assert all((5 * (x + 1) + p * (29 - x)) - (5 * x + p * (30 - x)) == 5 - p < 0 for p in (6, 7, 70) for x in grid()), "above it every further m/s earns more than it takes, without end"
-assert power("one", 31) - power("one", 30) == 41, "about 40 W for the next m/s"
 assert all(floor("one", 30, p) == 500 + 20 * p - Q(p * p, 4) and speeds("one", p) == [10 + Q(p, 2)] for p in range(0, 90)), "the calculation by hand on the page"
 assert all((ways == "one" or 2 * v == int(2 * v)) and 2 * floor(ways, 7, p) == int(2 * floor(ways, 7, p))
            for ways in ("one", "two") for p in range(0, 71, 2) for v in speeds(ways, p)), "for even prices every number is a multiple of 0.5"
@@ -173,6 +183,7 @@ case("answer", ["one", 5], named(("speed", "power"), answer("one", 5)), "m/s and
 case("answer", ["two", 30], named(("speed", "power"), answer("two", 30)), "m/s and W", "other", "two ways, at least 30 m/s: the same 900 W")
 case("answer", ["two", 5], named(("speed", "power"), answer("two", 5)), "m/s and W", "other", "two ways, at least 5 m/s: the wall is not touched")
 case("answer", ["two", 25], named(("speed", "power"), answer("two", 25)), "m/s and W", "other", "two ways, at least 25 m/s: the slowest speed allowed is the cheapest")
+case("answer", ["two", 35], named(("speed", "power"), answer("two", 35)), "m/s and W", "other", "two ways, at least 35 m/s: on the wings")
 case("tie", ["one"], None, "", "other", "one way: every price picks one speed")
 case("tie", ["two"], {"price": Q(40), "speeds": speeds("two", 40)}, "W per m/s and m/s", "typical", "two ways: the price at which the drone jumps, and the speeds on both sides")
 case("highest", ["one", 30], named(("price", "floor"), highest("one", 30)), "W per m/s and W", "typical", "one way: the highest floor is the answer, 900 W")
@@ -182,6 +193,7 @@ case("highest", ["two", 15], named(("price", "floor"), highest("two", 15)), "W p
 case("highest", ["two", 40], named(("price", "floor"), highest("two", 40)), "W per m/s and W", "other", "two ways, a wall at 40 m/s: the gap has just closed")
 case("highest", ["two", 5], named(("price", "floor"), highest("two", 5)), "W per m/s and W", "other", "two ways, a wall that is not touched: the best price is 0")
 case("highest", ["two", 25], named(("price", "floor"), highest("two", 25)), "W per m/s and W", "other", "two ways, a wall at 25 m/s: the highest floor is 500 W and the answer is 550 W")
+case("highest", ["two", 35], named(("price", "floor"), highest("two", 35)), "W per m/s and W", "other", "two ways, a wall at 35 m/s: the highest floor is 900 W and the answer is 950 W")
 for b in (30, 25):
     least, (u, v) = mixed("two", b)
     case("mix", ["two", b], {"slow": u, "fast": v, "share": Q(b - u, v - u), "power": least}, "m/s, share of the time, W", "typical" if b == 30 else "other",
