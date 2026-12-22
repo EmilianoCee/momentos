@@ -1,0 +1,90 @@
+{
+  "topics": [
+    {
+      "id": "convex-set",
+      "title": "convex set",
+      "essence": "A set with no dents and no holes: the straight line between any two of its points stays inside.",
+      "check": "Two discs overlap. Is the part they share convex? Is the shape made of both of them convex?"
+    },
+    {
+      "id": "convex-hull",
+      "title": "convex hull",
+      "essence": "Stretch a rubber band round a set of points and let go. What it encloses is every weighted average of those points.",
+      "check": "You add a point that is already inside the band. What changes? What if the new point is outside?"
+    },
+    {
+      "id": "hyperplane-halfspace",
+      "title": "hyperplanes and half-spaces",
+      "essence": "aᵀx = b is a flat wall at right angles to a. It cuts space in two, and the sign of aᵀx − b tells you which side you are on.",
+      "check": "You double b and leave a alone. What happens to the wall? What if you double both?"
+    },
+    {
+      "id": "separating-hyperplane",
+      "title": "separating hyperplane",
+      "essence": "If two convex sets do not meet, a flat wall fits between them. So when a target is out of reach there is a wall that proves it.",
+      "check": "Draw two shapes that do not meet and that no straight line can separate. What property must at least one of them lack?"
+    },
+    {
+      "id": "cones",
+      "title": "cones",
+      "essence": "A set made of whole rays: if it holds x, it holds every positive multiple of x. The two that matter most here are the ice-cream cone |x| ≤ t and the positive semidefinite matrices.",
+      "check": "Slice the ice-cream cone |x| ≤ t at height t = 2 and again at t = 4. How do the slices compare, and why?"
+    },
+    {
+      "id": "convex-function",
+      "title": "convex function",
+      "essence": "A function shaped like a bowl: a straight line between two points of its graph never passes below the graph. So averaging inputs first never gives more than averaging the outputs.",
+      "check": "Someone draws one chord, finds it above the graph, and says the function is convex. What is wrong with that, and what would one bad chord prove?"
+    },
+    {
+      "id": "epigraph",
+      "title": "epigraph",
+      "essence": "Fill in everything on and above the graph. The function is convex exactly when the filled region is a convex set, so facts about sets become facts about functions.",
+      "check": "At every point you take the larger of two convex functions. What happens to the two filled regions, and why is the result convex?"
+    },
+    {
+      "id": "first-order-convexity",
+      "title": "tangents stay below",
+      "essence": "A convex function lies on or above every one of its tangent planes. So one value and one gradient put a floor under the whole function.",
+      "check": "At some point a convex function has the value 5 and a zero gradient. What can you say about its value everywhere else?"
+    },
+    {
+      "id": "second-order-convexity",
+      "title": "curvature never negative",
+      "essence": "A twice-differentiable function on a convex set of inputs is convex exactly when its Hessian is positive semidefinite everywhere: no direction ever bends downwards.",
+      "check": "A function has Hessian eigenvalues 3 and 0 at every point. Is it convex, and could it have more than one lowest point?"
+    },
+    {
+      "id": "convexity-preserving-operations",
+      "title": "building convex functions",
+      "essence": "Add convex functions, scale them by positive numbers, take the larger of them, or feed them Ax + b, and they stay convex. Most proofs of convexity are a short recipe of this kind.",
+      "check": "f and g are convex. Which of f + g, f − g and the larger of f and g must be convex, and how can the other fail?"
+    },
+    {
+      "id": "perspective-function",
+      "title": "perspective of a function",
+      "essence": "Scale the input down by t and the output up by t, to get t·f(x/t). If f is convex the result is convex in x and t together: its graph is made of rays, like a cone.",
+      "check": "Take f(x) = x². What is its perspective, and how does it grow along a ray where x and t grow together?"
+    }
+  ],
+  "links": [
+    { "from": "convex-set", "to": "convex-hull", "why": "The hull is the smallest convex set that holds the points." },
+    { "from": "dot-product", "to": "hyperplane-halfspace", "why": "The wall is all the points whose dot product with a has one fixed value." },
+    { "from": "hyperplane-halfspace", "to": "convex-set", "why": "Half-spaces are convex, and so is anything cut out by many of them at once." },
+    { "from": "hyperplane-halfspace", "to": "separating-hyperplane", "why": "One set lies on each side of the wall, so the sign of aᵀx − b tells them apart." },
+    { "from": "convex-set", "to": "separating-hyperplane", "why": "With no dents, the closest pair of points gives a wall that neither set crosses." },
+    { "from": "projection", "to": "separating-hyperplane", "why": "The segment between the closest pair is the normal of the wall, just as the leftover is at right angles in a projection." },
+    { "from": "convex-set", "to": "cones", "why": "A cone with no dents is the setting in which \"greater than zero\" makes sense for vectors and matrices." },
+    { "from": "positive-semidefinite", "to": "cones", "why": "Adding or scaling up PSD matrices gives PSD matrices, so together they form a convex cone." },
+    { "from": "convex-set", "to": "epigraph", "why": "The test for a set, applied to the region above a graph, is the test for a function." },
+    { "from": "epigraph", "to": "convex-function", "why": "A chord above the graph is a segment that stays inside the filled region." },
+    { "from": "convex-function", "to": "first-order-convexity", "why": "Shrink a chord to nothing and it becomes a tangent, which ends up below the graph." },
+    { "from": "taylor-approximation", "to": "first-order-convexity", "why": "The first-order copy of a convex function is a floor under it everywhere, not only nearby." },
+    { "from": "hessian", "to": "second-order-convexity", "why": "The Hessian holds the curvature in every direction, and convex means none of it is negative." },
+    { "from": "positive-semidefinite", "to": "second-order-convexity", "why": "The test on the Hessian is that it is positive semidefinite at every point." },
+    { "from": "convex-function", "to": "convexity-preserving-operations", "why": "Each rule is checked once against the chord test and then used for free." },
+    { "from": "epigraph", "to": "convexity-preserving-operations", "why": "The larger of two functions has the overlap of their filled regions, and an overlap of convex sets is convex." },
+    { "from": "convexity-preserving-operations", "to": "perspective-function", "why": "It is one more operation that keeps convexity, and it turns x² into x²/t." },
+    { "from": "cones", "to": "perspective-function", "why": "Its filled region is the cone made by drawing rays from the origin through the original region." }
+  ]
+}

@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import momentos as m  # noqa: E402
 
 SURVEY = m.ROOT / "course-survey"
-KIND = {"FINAL": 0, "MT3": 1, "MT2": 2, "MT1": 3, "MT": 3, "MTP": 4}
+KIND = {"FINAL": 0, "MT3": 1, "MT2": 2, "MT1": 3, "MT": 3, "MTP": 4, "QUIZ": 3}
 
 
 def rows_for(course):
@@ -49,7 +49,7 @@ def rows_for(course):
 def order(ident):
     a = m.parse_assessed(ident)
     k = a["kind"]
-    rank = KIND.get(k, 5 if k.startswith(("HW", "PSET", "DIS")) else 6)
+    rank = KIND.get(k.rstrip("0123456789") if k.startswith("QUIZ") else k, 5 if k.startswith(("HW", "PSET", "DIS")) else 6)
     return (-a["year"], 0 if a["term"].startswith("FA") else 1, rank, k, a["item"])
 
 

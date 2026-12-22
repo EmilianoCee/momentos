@@ -60,14 +60,15 @@ A concept:
 | `topic` | the id of its topic on the map. One concept is one topic. |
 | `unit` | the unit it belongs to |
 | `target` | the level to reach: 4 or 3 (5 only by choice) |
-| `assessed` | where it is assessed: term, assessment, item. `FA24 MT1 Q3`, `FA26 HW4 Q2`, `FA26 DIS3 Q1`, `FA25 LAB4a 3.1`, `FA26 MTP A3`, or just `FA25 FINAL` when the item is not known. |
+| `assessed` | where it is assessed: term, assessment, item. `FA24 MT1 Q3`, `SP26 QUIZ2 Q1a`, `FA26 HW4 Q2`, `FA26 DIS3 Q1`, `FA25 LAB4a 3.1`, `FA26 MTP A3`, or just `FA25 FINAL` when the item is not known. |
 | `flags` | `old-exams-only` (examined only before the course's present form), `reader-only` (in the text, never assessed), `not-yet-assessed` (in scope, no item yet this term), `lab-only` |
 
 ## Weight
 
 How heavily a concept is assessed is computed, not entered (`concept_weight` in `scripts/momentos.py`):
 
-- an exam item counts 1, halved for every 4 years between it and the scope term;
+- an exam item (a midterm, a final or an in-class quiz) counts 1, halved for every 4 years between it and the scope
+  term;
 - a homework, discussion, lab or practice item counts 0.5 in the scope term, and 0.25, aged the same way, in any
   other term.
 

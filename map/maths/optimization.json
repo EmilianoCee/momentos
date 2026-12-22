@@ -1,0 +1,292 @@
+{
+  "topics": [
+    {
+      "id": "unconstrained-quadratic",
+      "title": "shapes of a quadratic",
+      "essence": "xᵀAx − 2bᵀx is a bowl, a trough, or something that falls forever. A bowl has one lowest point. A trough has a whole line of them if its floor is level, and none if its floor slopes.",
+      "check": "A is PSD with one zero eigenvalue. What must be true of b along that eigenvector for a lowest point to exist?"
+    },
+    {
+      "id": "gradient-descent",
+      "title": "gradient descent",
+      "essence": "Stand on the surface, step downhill along the negative gradient, and repeat. The steps get shorter by themselves as the ground levels out.",
+      "check": "The valley is long and narrow. Why does the path zigzag instead of heading straight for the bottom?"
+    },
+    {
+      "id": "gd-convergence",
+      "title": "step size and speed",
+      "essence": "On a quadratic bowl, each axis multiplies its own error by a fixed factor every step. The steepest axis sets the largest safe step, and the flattest one sets how long you wait.",
+      "check": "The curvatures along the two axes are 1 and 100. You use nearly the largest safe step. How much of the error along the flat axis is left after one step?"
+    },
+    {
+      "id": "strong-convexity-and-smoothness",
+      "title": "between two bowls",
+      "essence": "Strong convexity fits a shallow bowl under the function, and smoothness fits a steep one over it, touching at the same point. The closer the two bowls, the faster descent goes.",
+      "check": "x⁴ has a single lowest point. Why can no bowl be fitted underneath it there, and what does that do to gradient descent near the bottom?"
+    },
+    {
+      "id": "stochastic-gradient-descent",
+      "title": "stochastic gradient descent",
+      "essence": "Step along the slope of one data point at a time instead of all of them. Each step is cheap and points downhill only on average, so the path jitters.",
+      "check": "You stand exactly at the minimum of the total error. Why does the next step usually move you off it, and how do shrinking steps help?"
+    },
+    {
+      "id": "projected-gradient-descent",
+      "title": "projected gradient descent",
+      "essence": "Take a downhill step. If it leaves the allowed set, drop to the nearest point of the set, and repeat.",
+      "check": "The path comes to rest on the edge of the set, where the gradient is not zero. Which way does the gradient point, compared with the edge?"
+    },
+    {
+      "id": "newtons-method",
+      "title": "Newton's method",
+      "essence": "Fit a bowl with the slope and the curvature found where you stand, then jump to its lowest point. On a true quadratic bowl one jump is enough.",
+      "check": "The function is x⁴ and you stand at x = 3. Where does one jump take you, and why is it not the bottom?"
+    },
+    {
+      "id": "coordinate-descent",
+      "title": "coordinate descent",
+      "essence": "Minimize along one axis, then along the next, and go round again. Every move is parallel to an axis, so the path is a staircase.",
+      "check": "A long thin valley runs along the diagonal. What do the steps look like, and what if the valley ran along an axis?"
+    },
+    {
+      "id": "optimization-problem",
+      "title": "optimization problem",
+      "essence": "A region of allowed points and a height over each one: find the lowest. The lowest height is one number, but it may be reached at many points, at one, or at none.",
+      "check": "You remove a constraint from a minimization. Can the best value go up? Can it stay the same?"
+    },
+    {
+      "id": "infimum-vs-minimum",
+      "title": "approached but never reached",
+      "essence": "The infimum is the height a function sinks towards, and the minimum is a height it reaches. e^(−x) sinks towards 0 as x grows and never arrives.",
+      "check": "What height does 1/x sink towards for x > 0, and which x gives it?"
+    },
+    {
+      "id": "convex-problem",
+      "title": "convex problem",
+      "essence": "A bowl over a region with no dents. If no nearby point is lower then no point anywhere is, so being stuck means being done.",
+      "check": "The region is convex but the function has two dips: what can go wrong? Now the function is a bowl but the region has a dent: what can go wrong?"
+    },
+    {
+      "id": "problem-transformations",
+      "title": "rewriting a problem",
+      "essence": "Pass the objective through an increasing function, or swap the variables for ones you can turn back, and the best point is still the best. The best value may change.",
+      "check": "You minimize a distance by minimizing its square. What stays the same, what changes, and why is the second problem nicer?"
+    },
+    {
+      "id": "epigraph-reformulation",
+      "title": "lids and slack variables",
+      "essence": "Put a lid t over an awkward term and push the lid down instead. At the optimum the lid rests on the term, so |x| or a maximum becomes a few straight constraints.",
+      "check": "Why does a lid t over |x| end up touching it? What would happen if the problem rewarded a large t?"
+    },
+    {
+      "id": "active-constraints",
+      "title": "active constraints",
+      "essence": "A wall you are leaning on at the best point. Moving it can move the answer of a convex problem. Moving a wall you do not touch, a little, changes nothing.",
+      "check": "A convex problem has ten constraints, and two are active at the best point. You delete the other eight. Does the answer change?"
+    },
+    {
+      "id": "lagrangian",
+      "title": "Lagrangian",
+      "essence": "Replace each wall by a price: crossing it costs, and staying inside earns. For most convex problems the right prices do the work of the walls.",
+      "check": "One price is zero. What does the priced problem care about that wall? And why must the price on an inequality never be negative?"
+    },
+    {
+      "id": "dual-problem",
+      "title": "dual problem",
+      "essence": "For any set of prices, the lowest priced cost is a floor under the true answer. The dual problem looks for the prices that give the highest floor.",
+      "check": "For some prices the lowest priced cost is minus infinity. What is that floor worth, and what does it turn into in the dual problem?"
+    },
+    {
+      "id": "weak-duality",
+      "title": "weak duality",
+      "essence": "Every floor lies below every allowed point. So one allowed point and one set of prices trap the true answer between two numbers.",
+      "check": "An allowed point costs 10 and some prices give a floor of 9.5. How far from the best can your point be?"
+    },
+    {
+      "id": "strong-duality",
+      "title": "strong duality",
+      "essence": "The highest floor meets the lowest allowed point, and the gap closes. Most convex problems do this. Others can leave a gap.",
+      "check": "The highest floor is 7 and the best allowed point costs 8. What does that tell you about the problem?"
+    },
+    {
+      "id": "slaters-condition",
+      "title": "Slater's condition",
+      "essence": "If a convex problem has one allowed point strictly inside every curved constraint, the gap is zero. One point with room to spare is enough.",
+      "check": "You must stay in both of two discs, and they touch at a single point. Is there a point with room to spare, and what may go wrong?"
+    },
+    {
+      "id": "minimax-inequality",
+      "title": "who moves first",
+      "essence": "In min max the minimizer commits first and the maximizer answers. Moving second is never a disadvantage, so min max is at least max min.",
+      "check": "In rock, paper, scissors you must show your hand first. How does that compare with your opponent showing first, and which of the two is min max if you want the score low?"
+    },
+    {
+      "id": "kkt-conditions",
+      "title": "KKT conditions",
+      "essence": "At the best point, the downhill pull of the objective is balanced by pushes from the walls. A wall only pushes back into the allowed region, and a wall you do not touch does not push.",
+      "check": "The best point is in the corner between two walls. Draw the downhill arrow and the two pushes. What must be true of their directions?"
+    },
+    {
+      "id": "complementary-slackness",
+      "title": "complementary slackness",
+      "essence": "For each limit, either there is no room left or its price is zero. Nobody pays for a limit they are not touching.",
+      "check": "One price comes out positive. What do you know about its constraint at the best point? If a price is zero, what do you know?"
+    },
+    {
+      "id": "shadow-price",
+      "title": "shadow price",
+      "essence": "A multiplier is what one more unit of a limited thing is worth: loosen that limit slightly and the best value improves at that rate.",
+      "check": "Flour has a shadow price of $3 per kilogram and sugar $0 per kilogram. Which would you buy more of, and why is $3 the wrong price for a truckload?"
+    },
+    {
+      "id": "fenchel-conjugate",
+      "title": "Fenchel conjugate",
+      "essence": "For each slope, push a straight line up from below until it touches the graph, and record how far below zero it meets the vertical axis. Those lines rebuild a convex function.",
+      "check": "For f(x) = |x|, which slopes have a line that stays under the whole graph? What happens to a steeper one?"
+    },
+    {
+      "id": "linear-program",
+      "title": "linear program",
+      "essence": "A flat slope over a region with flat walls. Slide the level line as far as it will go. If the region is bounded, the last place it touches includes a corner.",
+      "check": "The level line is parallel to one of the walls. How many best points can there be, and is a corner still among them?"
+    },
+    {
+      "id": "polyhedron-vertex",
+      "title": "corners of a polyhedron",
+      "essence": "A corner is where enough flat walls cross to pin you to one point. Every point of a bounded polyhedron is an average of its corners, and an average never beats the best of them.",
+      "check": "In three dimensions, how many walls does it take to pin a corner? What does it mean if four pass through it?"
+    },
+    {
+      "id": "lp-duality",
+      "title": "dual of a linear program",
+      "essence": "The dual prices the resources instead of choosing the products. Each side's constraints become the other side's variables, and taking the dual twice brings you back.",
+      "check": "A linear program has 3 variables and 1000 constraints. What does its dual have, and what does each dual variable stand for?"
+    },
+    {
+      "id": "quadratic-program",
+      "title": "quadratic program",
+      "essence": "A bowl over a region with flat walls. The best point is the bottom of the bowl if it is allowed. If not, it is where the growing level ellipses first touch the region, corner or not.",
+      "check": "The bottom of the bowl is outside the region. How would you find the best point by growing ellipses, and must it be a corner?"
+    },
+    {
+      "id": "qcqp",
+      "title": "quadratic constraints",
+      "essence": "A bowl over a region with curved walls. The problem stays convex when you must be inside the ellipsoids, and stops being convex when you must be outside one.",
+      "check": "You must stay outside a disc. Draw two allowed points that show the set is not convex. What does that cost you?"
+    },
+    {
+      "id": "socp",
+      "title": "second-order cone program",
+      "essence": "Every constraint says that the length of some vector is at most a straight-line expression. That covers shortest paths, worst-case distances and every convex quadratic problem.",
+      "check": "You want the shortest path through three gates. Where do lengths appear in the problem, and why is their sum not a quadratic objective?"
+    },
+    {
+      "id": "semidefinite-program",
+      "title": "semidefinite program",
+      "essence": "The unknown is a symmetric matrix that must stay positive semidefinite, so none of its eigenvalues may go below zero. Linear and second-order cone programs are special cases.",
+      "check": "A 2 × 2 matrix has 1 in both diagonal places and x in the other two. For which x is it positive semidefinite, and which eigenvalue decides?"
+    },
+    {
+      "id": "optimization-modelling",
+      "title": "from words to a problem",
+      "essence": "Name what you can choose, write what you want as one number, and write each limit as a constraint. Much of the skill is choosing variables that keep the rest simple.",
+      "check": "A factory must meet demand at the least cost. What are the variables, the objective and the constraints, and which of them did you have to assume?"
+    },
+    {
+      "id": "problem-taxonomy",
+      "title": "ladder of problem classes",
+      "essence": "Linear, convex quadratic, quadratically constrained, second-order cone, semidefinite: each class contains the one before. Put a problem in the smallest class that holds it.",
+      "check": "The objective is the length of Ax − b, not squared, with linear constraints. Which class is it in, and what does squaring the length change?"
+    },
+    {
+      "id": "support-vector-machine",
+      "title": "support vector machine",
+      "essence": "Find the widest empty street between two groups of points. Only the points on the kerb hold it in place, and the rest could move away or vanish.",
+      "check": "You delete a point far from the street. What changes? What may change if you delete one on the kerb?"
+    },
+    {
+      "id": "soft-margin-svm",
+      "title": "soft-margin SVM",
+      "essence": "Let some points stand in the street, and charge for how far in they are. The rate C decides between a wide street and few trespassers.",
+      "check": "C goes from very small to very large. What happens to the width of the street, and to the points standing in it?"
+    },
+    {
+      "id": "matrix-game",
+      "title": "matrix games",
+      "essence": "One player picks a row, the other a column, and one pays the other. If both may mix their choices at random, it no longer matters who commits first: their two problems are dual linear programs.",
+      "check": "In matching pennies, why is a fixed choice bad for either player, and what do you lose by announcing that you will flip a fair coin?"
+    }
+  ],
+  "links": [
+    { "from": "positive-semidefinite", "to": "unconstrained-quadratic", "why": "Whether A is PSD decides whether the surface has a floor at all." },
+    { "from": "range-nullspace", "to": "unconstrained-quadratic", "why": "A trough has a lowest point only if b has no part along the directions A sends to zero." },
+    { "from": "gradient", "to": "gradient-descent", "why": "The negative gradient is the steepest way down from where you stand." },
+    { "from": "gradient-descent", "to": "gd-convergence", "why": "On a quadratic the update multiplies the error by a fixed matrix, so the whole path can be predicted." },
+    { "from": "difference-equations", "to": "gd-convergence", "why": "Along each axis the error obeys e[n+1] = (1 − ηλ)e[n], a first-order difference equation." },
+    { "from": "condition-number", "to": "gd-convergence", "why": "The steepest curvature over the flattest sets how slow the slowest axis must be." },
+    { "from": "gd-convergence", "to": "strong-convexity-and-smoothness", "why": "The two bowls play the part that the smallest and largest curvature play for a quadratic." },
+    { "from": "second-order-convexity", "to": "strong-convexity-and-smoothness", "why": "It puts a lowest and a highest value on the curvature, instead of only asking that it is not negative." },
+    { "from": "gradient-descent", "to": "stochastic-gradient-descent", "why": "Replace the full gradient by the gradient of one randomly chosen term." },
+    { "from": "gradient-descent", "to": "projected-gradient-descent", "why": "Add one move after each step: back to the nearest allowed point." },
+    { "from": "projection", "to": "projected-gradient-descent", "why": "Dropping to the nearest allowed point is a projection, now onto a set instead of a line." },
+    { "from": "taylor-approximation", "to": "newtons-method", "why": "Each jump goes to the lowest point of the second-order copy." },
+    { "from": "gradient-descent", "to": "newtons-method", "why": "Newton's step is the gradient step corrected for how much each direction curves." },
+    { "from": "gradient-descent", "to": "coordinate-descent", "why": "Move along one axis at a time, but go all the way to the lowest point on it." },
+    { "from": "optimization-problem", "to": "infimum-vs-minimum", "why": "The best value can exist even when no allowed point attains it." },
+    { "from": "optimization-problem", "to": "convex-problem", "why": "Ask that the objective be a bowl and that the allowed region have no dents." },
+    { "from": "convex-function", "to": "convex-problem", "why": "The objective must be a convex function." },
+    { "from": "convex-set", "to": "convex-problem", "why": "The allowed region must be a convex set." },
+    { "from": "first-order-optimality", "to": "convex-problem", "why": "In a convex problem with no walls, level ground is enough to know you are done." },
+    { "from": "optimization-problem", "to": "problem-transformations", "why": "The same choice can be written in many ways, and some are much easier to solve." },
+    { "from": "epigraph", "to": "epigraph-reformulation", "why": "Minimizing f is the same as finding the lowest point of the region above its graph." },
+    { "from": "problem-transformations", "to": "epigraph-reformulation", "why": "It is the rewrite that trades an awkward objective for a new variable and more constraints." },
+    { "from": "optimization-problem", "to": "active-constraints", "why": "At the best point some constraints hold with equality, and those are the ones that matter." },
+    { "from": "active-constraints", "to": "lagrangian", "why": "The Lagrangian replaces each wall you might lean on by a price." },
+    { "from": "lagrangian", "to": "dual-problem", "why": "Minimize the Lagrangian over x and you get a floor for each set of prices." },
+    { "from": "infimum-vs-minimum", "to": "dual-problem", "why": "The floor is an infimum, so it can be a height that no x reaches, or minus infinity." },
+    { "from": "minimax-inequality", "to": "weak-duality", "why": "Weak duality is this inequality with x and the prices as the two players." },
+    { "from": "dual-problem", "to": "weak-duality", "why": "Each value of the dual function is a floor, so the highest one still lies below the answer." },
+    { "from": "weak-duality", "to": "strong-duality", "why": "Weak duality always holds, and strong duality is the case where the two sides are equal." },
+    { "from": "convex-problem", "to": "slaters-condition", "why": "Slater's condition is only a promise about convex problems." },
+    { "from": "slaters-condition", "to": "strong-duality", "why": "Room to spare inside the curved walls rules out a gap in a convex problem." },
+    { "from": "separating-hyperplane", "to": "strong-duality", "why": "The best prices are the slope of a wall that separates what can be achieved from anything better." },
+    { "from": "first-order-optimality", "to": "kkt-conditions", "why": "With walls, level ground becomes balanced ground: gradient plus pushes adds up to zero." },
+    { "from": "strong-duality", "to": "kkt-conditions", "why": "With no gap and smooth functions, the best point and the best prices must satisfy all the conditions." },
+    { "from": "lagrangian", "to": "kkt-conditions", "why": "The balance of pushes is the gradient of the Lagrangian set to zero." },
+    { "from": "active-constraints", "to": "complementary-slackness", "why": "It says the same thing with prices: a wall you do not touch has price zero." },
+    { "from": "strong-duality", "to": "complementary-slackness", "why": "If the gap is zero, every product of a price and the room left must be zero too." },
+    { "from": "complementary-slackness", "to": "kkt-conditions", "why": "It is the condition that says which walls may push." },
+    { "from": "strong-duality", "to": "shadow-price", "why": "With no gap, the best price is the slope of the best value as the limit moves." },
+    { "from": "hyperplane-halfspace", "to": "fenchel-conjugate", "why": "Each line held under the graph bounds a half-space, and the conjugate records where each line sits." },
+    { "from": "first-order-convexity", "to": "fenchel-conjugate", "why": "A convex function is the highest of all its tangents, so knowing the tangents is knowing the function." },
+    { "from": "fenchel-conjugate", "to": "dual-problem", "why": "When the constraints are linear, the dual function can be written with the conjugate of the objective." },
+    { "from": "convex-problem", "to": "linear-program", "why": "It is the simplest convex problem: everything in it is flat." },
+    { "from": "hyperplane-halfspace", "to": "linear-program", "why": "The allowed region is an overlap of half-spaces, and the level sets are parallel walls." },
+    { "from": "hyperplane-halfspace", "to": "polyhedron-vertex", "why": "A corner is a point where enough walls cross." },
+    { "from": "convex-hull", "to": "polyhedron-vertex", "why": "A bounded polyhedron is the convex hull of its corners." },
+    { "from": "polyhedron-vertex", "to": "linear-program", "why": "It is enough to look at the corners, because some corner is always among the best points of a bounded region." },
+    { "from": "dual-problem", "to": "lp-duality", "why": "The dual of a linear program is again a linear program." },
+    { "from": "linear-program", "to": "lp-duality", "why": "Prices on the constraints of one linear program are the variables of another." },
+    { "from": "shadow-price", "to": "lp-duality", "why": "The dual variables are the worth of one more unit of each resource." },
+    { "from": "unconstrained-quadratic", "to": "quadratic-program", "why": "Add flat walls to a quadratic bowl." },
+    { "from": "linear-program", "to": "quadratic-program", "why": "Keep the flat walls and let the objective curve." },
+    { "from": "quadratic-program", "to": "qcqp", "why": "Let the walls curve too." },
+    { "from": "cones", "to": "socp", "why": "Each constraint puts a vector and its bound inside an ice-cream cone." },
+    { "from": "qcqp", "to": "socp", "why": "A convex quadratic constraint is a bound on the length of a vector, so it fits in a cone." },
+    { "from": "norm", "to": "socp", "why": "Every constraint is a bound on a 2-norm." },
+    { "from": "positive-semidefinite", "to": "semidefinite-program", "why": "The one constraint is that a matrix stays positive semidefinite." },
+    { "from": "socp", "to": "semidefinite-program", "why": "A cone constraint can be written as a matrix that must stay positive semidefinite." },
+    { "from": "optimization-problem", "to": "optimization-modelling", "why": "It gives the three things to find in the words: what you choose, what you want, and what limits you." },
+    { "from": "epigraph-reformulation", "to": "optimization-modelling", "why": "Worst cases and absolute values in the words turn into lids." },
+    { "from": "linear-program", "to": "problem-taxonomy", "why": "It is the smallest class on the ladder." },
+    { "from": "socp", "to": "problem-taxonomy", "why": "It holds the convex quadratic classes and sits inside the semidefinite one." },
+    { "from": "separating-hyperplane", "to": "support-vector-machine", "why": "Of all the walls that separate the two groups, it picks the one with the most room on each side." },
+    { "from": "quadratic-program", "to": "support-vector-machine", "why": "Widest street means shortest normal vector, a quadratic objective, with one flat constraint for each point." },
+    { "from": "complementary-slackness", "to": "support-vector-machine", "why": "Only points on the kerb can have a price above zero, so only they shape the wall." },
+    { "from": "support-vector-machine", "to": "soft-margin-svm", "why": "Give each point a slack variable for how far in it stands, and charge for it." },
+    { "from": "epigraph-reformulation", "to": "soft-margin-svm", "why": "The charge is the larger of zero and the distance in, so a lid turns it into flat constraints." },
+    { "from": "lp-duality", "to": "matrix-game", "why": "The row player's best mix and the column player's best mix are dual linear programs." },
+    { "from": "minimax-inequality", "to": "matrix-game", "why": "With random mixes allowed, the two sides of the inequality are equal." },
+    { "from": "error-norms", "to": "epigraph-reformulation", "why": "Absolute error and worst-case error have kinks, and lids turn them into linear programs." }
+  ]
+}

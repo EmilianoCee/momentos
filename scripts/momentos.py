@@ -226,8 +226,8 @@ def load_curricula(problems=None):
     return out
 
 
-ASSESSED = re.compile(r"^(FA|SP|SU)(\d\d) (MT\d?|FINAL|HW\d+|DIS\d+|PSET\d+|LAB[0-9a-z]+(?:-PRE)?|MTP)(?: (.+))?$")
-EXAM_KINDS = ("MT", "FINAL")
+ASSESSED = re.compile(r"^(FA|SP|SU)(\d\d) (MT\d?|QUIZ\d*|FINAL|HW\d+|DIS\d+|PSET\d+|LAB[0-9a-z]+(?:-PRE)?|MTP)(?: (.+))?$")
+EXAM_KINDS = ("MT", "QUIZ", "FINAL")
 
 
 def parse_assessed(text):
@@ -251,7 +251,7 @@ def concept_weight(concept, curriculum, exam_kind=None):
     An exam item counts 1, halved for every 4 years of age. A homework, discussion, lab or practice
     item counts 0.5 in the scope term and 0.25 (aged the same way) in any other term.
     Returns (weight, exam_weight). With exam_kind ("MT1", "FINAL", ...), only matching exam items count:
-    a FINAL counts every exam, "MT" counts every midterm.
+    a FINAL counts every exam, "MT" counts every midterm, "QUIZ2" counts quizzes of that number and unnumbered midterms.
     """
     now = scope_year(curriculum)
     scope = curriculum.get("scope_term")

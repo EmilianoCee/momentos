@@ -12,7 +12,7 @@
       "title": "projection",
       "essence": "The shadow one vector casts on another. Any b splits into a part along a and a part across it.",
       "check": "You double the length of a. What happens to the shadow of b on a, and what happens to a·b?",
-      "tools": ["maths/linear-algebra/vector-products.html"]
+      "tools": ["maths/linear-algebra/vector-products.html", "maths/linear-algebra/least-squares.html"]
     },
     {
       "id": "cross-product",
@@ -38,6 +38,143 @@
       "title": "eigenvectors",
       "essence": "The directions a matrix only stretches and never turns.",
       "check": "A matrix turns every vector by 90°. Can it have a real eigenvector? What would that vector have to do?"
+    },
+    {
+      "id": "norm",
+      "title": "norm",
+      "essence": "A rule for length. The set of vectors of length 1 shows the rule: a circle for the 2-norm, a diamond for the 1-norm, a square for the ∞-norm.",
+      "check": "Point a vector along an axis, then turn it to 45° while keeping its 2-norm at 1. What happens to its 1-norm and to its ∞-norm, and why?",
+      "later": [
+        { "course": "EE 121", "how": "How easily noise turns one symbol into another depends on the distance between their points in the constellation." }
+      ]
+    },
+    {
+      "id": "cauchy-schwarz",
+      "title": "Cauchy-Schwarz",
+      "essence": "A dot product can never beat the product of the two lengths, because a shadow is never longer than the vector that casts it. It ties only when the two are parallel.",
+      "check": "x has length 3 and y has length 2. What are the largest and the smallest x·y can be, and how do the vectors point in each case?"
+    },
+    {
+      "id": "dual-norm",
+      "title": "dual norm",
+      "essence": "How far a vector y reaches, measured by its dot product with the best vector in a unit ball. The 1-norm and the ∞-norm are each other's dual, and the 2-norm is its own.",
+      "check": "Push a line with normal y outwards until it last touches the square |x₁| ≤ 1, |x₂| ≤ 1. Where does it touch, and why does that make the answer |y₁| + |y₂|?"
+    },
+    {
+      "id": "least-squares",
+      "title": "least squares",
+      "essence": "No mix of the columns of A reaches y, so take the closest point they can reach. What is left over is then at right angles to every column.",
+      "check": "You add one more column to A, any column. Can the leftover get longer? Why?",
+      "tools": ["maths/linear-algebra/least-squares.html"]
+    },
+    {
+      "id": "gram-schmidt-qr",
+      "title": "Gram-Schmidt and QR",
+      "essence": "Take the vectors one at a time, remove the shadow on the directions you already have, and scale what is left to length 1. R is the record of what was removed, so A = QR.",
+      "check": "The third vector lies in the plane of the first two. What does the procedure leave at that step, and what does that tell you?"
+    },
+    {
+      "id": "orthonormal-matrix",
+      "title": "orthonormal matrix",
+      "essence": "Its columns have length 1 and stand at right angles, so it turns or flips space without stretching it. Lengths and angles survive, and when it is square the transpose undoes it.",
+      "check": "You multiply both Ax and y by the same square orthonormal matrix. What happens to the length of Ax − y, and to the best x?"
+    },
+    {
+      "id": "range-nullspace",
+      "title": "range and null space",
+      "essence": "The range is everything a matrix can produce. The null space is everything it sends to zero, so two inputs that differ by a null-space vector give the same output.",
+      "check": "Ax = b has two different solutions. What does that say about the null space, and how many solutions are there in all?"
+    },
+    {
+      "id": "rank-nullity",
+      "title": "rank and nullity",
+      "essence": "Every input dimension is either kept or lost. The number kept is the rank, the number lost is the size of the null space, and together they count the columns.",
+      "check": "A matrix has 3 rows and 5 columns. At least how many independent directions must it send to zero, and why?"
+    },
+    {
+      "id": "orthogonal-complement",
+      "title": "orthogonal complement",
+      "essence": "Everything at right angles to a subspace. The null space and the row space of a matrix are such a pair, so every input splits into a part the matrix sees and a part it cannot.",
+      "check": "Ax = 0. What is the angle between x and each row of A, and where does that put x?",
+      "tools": ["maths/linear-algebra/least-squares.html"]
+    },
+    {
+      "id": "minimum-norm-solution",
+      "title": "minimum-norm solution",
+      "essence": "With more unknowns than equations the solutions fill a line or a plane. The shortest one is where a perpendicular from the origin lands, and it has no null-space part.",
+      "check": "You add a null-space vector to the shortest solution. What happens to Ax, and what happens to the length?"
+    },
+    {
+      "id": "spectral-theorem",
+      "title": "spectral theorem",
+      "essence": "A symmetric matrix is pure stretching along axes that stand at right angles. Turn to those axes, scale each one by its eigenvalue, and turn back: A = QΛQᵀ.",
+      "check": "A 2 × 2 symmetric matrix has eigenvalues 3 and 1. What shape does it make of the unit circle, and what is the angle between that shape's axes?"
+    },
+    {
+      "id": "rayleigh-quotient",
+      "title": "Rayleigh quotient",
+      "essence": "Walk x round the unit circle and watch xᵀAx for a symmetric A. It swings between the smallest and the largest eigenvalue, and reaches each one at its eigenvector.",
+      "check": "A is symmetric with eigenvalues 5 and −2. Can xᵀAx be zero for a unit vector x? Where would you look?"
+    },
+    {
+      "id": "positive-semidefinite",
+      "title": "positive semidefinite",
+      "essence": "A symmetric matrix whose surface xᵀAx never dips below zero. It is a bowl, or a trough where an eigenvalue is zero, and no direction from the origin leads downhill.",
+      "check": "One eigenvalue of a PSD matrix is zero. What does the surface xᵀAx look like along that eigenvector?"
+    },
+    {
+      "id": "matrix-square-root",
+      "title": "matrix square root",
+      "essence": "Take the square root of each stretch and leave the axes alone: applied twice, it gives back the PSD matrix A. It also turns xᵀAx into a plain squared length.",
+      "check": "B is the square root of a PSD matrix A. Why is xᵀAx the same number as |Bx|², and why would a negative eigenvalue spoil it?"
+    },
+    {
+      "id": "pca",
+      "title": "principal components",
+      "essence": "Centre a cloud of data points, then find the direction along which it spreads most. Keeping that one direction is also what loses the least squared distance.",
+      "check": "You forget to centre a cloud that sits far from the origin. Which way does the first direction point, and why is that not what you wanted?"
+    },
+    {
+      "id": "svd",
+      "title": "singular value decomposition",
+      "essence": "Every matrix is a turn, a stretch along the axes, and another turn, where either turn may also flip. The unit circle becomes an ellipse whose half-axes are the singular values.",
+      "check": "A 2 × 2 matrix has singular values 3 and 0. What does it make of the unit circle, and what is its rank?"
+    },
+    {
+      "id": "pseudo-inverse",
+      "title": "pseudo-inverse",
+      "essence": "Undo each stretch that can be undone, and send the rest to zero. It gives a least-squares answer, and when there are many it gives the shortest.",
+      "check": "A has a singular value of exactly zero. What does the pseudo-inverse do with that direction, and why does it not divide?"
+    },
+    {
+      "id": "matrix-norm",
+      "title": "matrix norm",
+      "essence": "How big a matrix is. The spectral norm is its largest stretch, and the Frobenius norm is the root of the sum of all the stretches squared. Both come straight from the singular values.",
+      "check": "A matrix has singular values 3 and 4. What are its spectral norm and its Frobenius norm, and when would the two be equal?"
+    },
+    {
+      "id": "low-rank-approximation",
+      "title": "low-rank approximation",
+      "essence": "Write a matrix as a sum of rank-one layers, largest singular value first. Keep the first k layers, and no other matrix of rank k is closer.",
+      "check": "The singular values are 10, 9 and 0.1. How much is lost by keeping one layer, and by keeping two?"
+    },
+    {
+      "id": "power-iteration",
+      "title": "power iteration",
+      "essence": "Multiply by a matrix again and again, rescaling each time. The direction whose eigenvalue is largest in size outgrows the rest, and the vector turns towards it.",
+      "check": "The two largest eigenvalues are 5 and 4.9. Does it still work, and how fast compared with 5 and 1?"
+    },
+    {
+      "id": "trace",
+      "title": "trace",
+      "essence": "The sum of the diagonal, which is also the sum of the eigenvalues. A product can be cycled inside it, tr(AB) = tr(BA), and tr(AᵀB) is the dot product of two matrices.",
+      "check": "You turn a symmetric matrix to new axes at right angles, and its diagonal entries change. What about them does not change, and why?"
+    },
+    {
+      "id": "condition-number",
+      "title": "condition number",
+      "essence": "The longest stretch divided by the shortest. When the ellipse is long and thin, a small error in y can become a large error in the x you solve for.",
+      "check": "A matrix scales one axis by 100 and the other by 1. Along which axis does an error in y do more harm to the x you solve for?"
     }
   ],
   "links": [
@@ -45,6 +182,51 @@
     { "from": "projection", "to": "cross-product", "why": "The part of b that projection leaves behind, the part across a, is exactly what the cross product measures." },
     { "from": "cross-product", "to": "determinant", "why": "In two dimensions a × b is det[a b]: the signed area of the parallelogram on a and b." },
     { "from": "determinant", "to": "linear-systems", "why": "A non-zero determinant means the columns still span the space, so Ax = b has exactly one answer." },
-    { "from": "determinant", "to": "eigenvectors", "why": "Eigenvalues are the λ that make det(A − λI) vanish." }
+    { "from": "determinant", "to": "eigenvectors", "why": "Eigenvalues are the λ that make det(A − λI) vanish." },
+    { "from": "dot-product", "to": "norm", "why": "The 2-norm of x is the square root of x·x: length is a dot product with itself." },
+    { "from": "dot-product", "to": "cauchy-schwarz", "why": "|x·y| = |x||y||cos θ|, and a cosine is never bigger than 1." },
+    { "from": "projection", "to": "cauchy-schwarz", "why": "The shadow of y on x has length |x·y|/|x|, and a shadow is never longer than y." },
+    { "from": "norm", "to": "dual-norm", "why": "The dual norm is a maximum over the unit ball of the first norm, so each ball defines another norm." },
+    { "from": "cauchy-schwarz", "to": "dual-norm", "why": "Cauchy-Schwarz is the case where the ball is round, and it says the 2-norm is its own dual." },
+    { "from": "projection", "to": "least-squares", "why": "The best Ax is the shadow of y on the space the columns span." },
+    { "from": "norm", "to": "least-squares", "why": "Closest means the smallest 2-norm of Ax − y." },
+    { "from": "linear-systems", "to": "least-squares", "why": "When b is off the span of the columns there is no solution, and least squares is what to ask for instead." },
+    { "from": "projection", "to": "gram-schmidt-qr", "why": "Each step subtracts the shadow on the directions already built." },
+    { "from": "gram-schmidt-qr", "to": "least-squares", "why": "With A = QR the least-squares problem becomes Rx = Qᵀy, solved from the bottom row up." },
+    { "from": "gram-schmidt-qr", "to": "orthonormal-matrix", "why": "The directions it produces are the columns of Q." },
+    { "from": "dot-product", "to": "orthonormal-matrix", "why": "QᵀQ = I says that every pair of columns has dot product 0 and each column has length 1." },
+    { "from": "linear-systems", "to": "range-nullspace", "why": "Ax = b can be solved exactly when b is in the range, and the null space is the freedom left over." },
+    { "from": "range-nullspace", "to": "rank-nullity", "why": "Rank is the dimension of the range, and nullity is the dimension of the null space." },
+    { "from": "range-nullspace", "to": "orthogonal-complement", "why": "Ax = 0 says that x is at right angles to every row, so the null space is the complement of the row space." },
+    { "from": "orthogonal-complement", "to": "rank-nullity", "why": "Two complements fill the whole space, so their dimensions add up to the number of columns." },
+    { "from": "orthogonal-complement", "to": "least-squares", "why": "The leftover lies in the complement of the range, which is what AᵀAx = Aᵀy says." },
+    { "from": "orthogonal-complement", "to": "minimum-norm-solution", "why": "Remove the null-space part of any solution and what stays, the row-space part, is the shortest one." },
+    { "from": "eigenvectors", "to": "spectral-theorem", "why": "For a symmetric matrix the eigenvectors can be chosen at right angles, and there are enough of them to fill the space." },
+    { "from": "orthonormal-matrix", "to": "spectral-theorem", "why": "The turn to the eigenvector axes and back is an orthonormal matrix and its transpose." },
+    { "from": "spectral-theorem", "to": "rayleigh-quotient", "why": "In the eigenvector axes xᵀAx is an average of the eigenvalues, so it stays between the extremes." },
+    { "from": "spectral-theorem", "to": "positive-semidefinite", "why": "In the eigenvector axes xᵀAx is a sum of λ times a square, so it is never negative exactly when no λ is." },
+    { "from": "spectral-theorem", "to": "matrix-square-root", "why": "Keep the axes and take the root of each eigenvalue." },
+    { "from": "positive-semidefinite", "to": "matrix-square-root", "why": "No eigenvalue is negative, so every root is real." },
+    { "from": "rayleigh-quotient", "to": "pca", "why": "The spread along a unit direction u is uᵀCu, with C the covariance matrix, so the best u is the top eigenvector." },
+    { "from": "projection", "to": "pca", "why": "A data point's score is its shadow on the direction, and the least total distance goes with the most spread." },
+    { "from": "spectral-theorem", "to": "svd", "why": "The right singular vectors are the eigenvectors of AᵀA, and the singular values are the roots of its eigenvalues." },
+    { "from": "orthonormal-matrix", "to": "svd", "why": "The two turns in the decomposition are orthonormal matrices." },
+    { "from": "determinant", "to": "svd", "why": "For a square matrix the product of the singular values is the size of the determinant: the area of the ellipse over that of the circle." },
+    { "from": "svd", "to": "pca", "why": "The right singular vectors of the centred data matrix are the principal directions." },
+    { "from": "svd", "to": "pseudo-inverse", "why": "Swap the two turns and invert each non-zero stretch." },
+    { "from": "minimum-norm-solution", "to": "pseudo-inverse", "why": "The pseudo-inverse leaves no null-space part, which is what makes its answer the shortest." },
+    { "from": "least-squares", "to": "pseudo-inverse", "why": "With independent columns the pseudo-inverse is the least-squares formula, and it still works when they are dependent." },
+    { "from": "svd", "to": "matrix-norm", "why": "The largest singular value is the spectral norm, and the root of the sum of their squares is the Frobenius norm." },
+    { "from": "norm", "to": "matrix-norm", "why": "The spectral norm is the largest value of |Ax| over vectors x of length 1." },
+    { "from": "svd", "to": "low-rank-approximation", "why": "Each singular value comes with a rank-one layer, and cutting the sum short leaves the largest layers." },
+    { "from": "matrix-norm", "to": "low-rank-approximation", "why": "Closest is measured in a matrix norm, and the error is made of the singular values that were dropped." },
+    { "from": "eigenvectors", "to": "power-iteration", "why": "Along an eigenvector each multiplication only scales, so the largest scale wins." },
+    { "from": "state-modes", "to": "power-iteration", "why": "It is the free response of x[n+1] = Ax[n], where the mode with the largest |λ| dominates in the end." },
+    { "from": "eigenvectors", "to": "trace", "why": "The eigenvalues of a matrix add up to its trace." },
+    { "from": "trace", "to": "matrix-norm", "why": "tr(AᵀA) is the sum of all the squared entries, which is the Frobenius norm squared." },
+    { "from": "svd", "to": "condition-number", "why": "It is the largest singular value over the smallest: how thin the ellipse is." },
+    { "from": "linear-systems", "to": "condition-number", "why": "Solving Ax = y divides by each stretch, so a small stretch magnifies whatever error lies along it." },
+    { "from": "hessian", "to": "positive-semidefinite", "why": "At a minimum the ground may curve up or stay flat but never curve down, which is what positive semidefinite says of the Hessian." },
+    { "from": "unconstrained-quadratic", "to": "least-squares", "why": "|Ax − y|² is a quadratic that can never fall forever, because a square has a floor." }
   ]
 }

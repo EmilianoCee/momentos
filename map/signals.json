@@ -144,6 +144,8 @@
     { "from": "amplitude-modulation", "to": "quadrature-modulation", "why": "It is amplitude modulation done twice in the same band, on two carriers." },
     { "from": "signal-inner-product", "to": "quadrature-modulation", "why": "Cosine and sine at the same frequency have zero inner product over a period, which is what keeps the messages apart." },
     { "from": "amplitude-modulation", "to": "frequency-division-multiplexing", "why": "Each message is moved to its own carrier." },
-    { "from": "filter-types", "to": "frequency-division-multiplexing", "why": "A band-pass filter selects one of the side-by-side spectra." }
+    { "from": "filter-types", "to": "frequency-division-multiplexing", "why": "A band-pass filter selects one of the side-by-side spectra." },
+    { "from": "cauchy-schwarz", "to": "correlation", "why": "It is why a signal matches itself best: no shifted copy can give a larger correlation than the unshifted one." },
+    { "from": "orthonormal-matrix", "to": "orthogonal-expansion", "why": "An orthogonal expansion reads off coordinates the way Qᵀ does: one inner product per direction." }
   ]
 }

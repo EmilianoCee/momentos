@@ -1,0 +1,182 @@
+{
+  "course": "EECS 127",
+  "tier": 1,
+  "scope_term": "SP26",
+  "built_from": [
+    "Homework 1 to 14 of Spring 2026, which define the current scope",
+    "One version of each of the four Spring 2026 quizzes",
+    "13 past exams from Spring 2019 to Spring 2024, tagged part by part",
+    "The course reader, Spring 2024 edition",
+    "The Spring 2026 course calendar and syllabus"
+  ],
+  "notes": [
+    "Spring 2026 had no midterm: four short quizzes in discussion with no notes (20%), participation (15%) and a final (65%). Homework carried no marks. A later term may differ.",
+    "All four Spring 2026 quizzes in the survey repeat a homework problem of that term: homework 2, 3, 6 and 9. The homework is the best preparation for them.",
+    "Quizzes count as exam items here (see docs/decisions/0014-quizzes-are-exam-items.md).",
+    "The exams from 2019 to 2024 followed midterms, so their finals say little about units 1 to 5. With no midterm, a final may give the linear algebra more room.",
+    "The Fenchel conjugate is in the Spring 2026 calendar but in none of the homework, quizzes or exams seen, so it is flagged not-yet-assessed.",
+    "LASSO is written both with and without a factor 1/2 on the squared error. With it the soft threshold is λ, without it λ/2. Check which one a question uses.",
+    "Discussions are not included: they were not available when this was built."
+  ],
+  "sources": [
+    {
+      "title": "Course page and calendar, Spring 2026",
+      "url": "https://eecs127.github.io/",
+      "accessed": "2026-12-21"
+    },
+    {
+      "title": "Syllabus, Spring 2026",
+      "url": "https://eecs127.github.io/syllabus/",
+      "accessed": "2026-12-21"
+    },
+    {
+      "title": "Catalog entry",
+      "url": "https://undergraduate.catalog.berkeley.edu/courses/1063022",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "outline": [
+    "Weeks 1 to 2: least squares, norms, Gram-Schmidt and QR, the four subspaces, symmetric matrices",
+    "Weeks 3 to 5: principal components, the SVD, vector calculus, low-rank approximation, ridge regression",
+    "Week 6: convex sets and functions",
+    "Weeks 7 to 8: gradient descent and stochastic gradient descent",
+    "Weeks 8 to 11: weak and strong duality, the KKT conditions, the Fenchel conjugate",
+    "Weeks 12 to 13: linear, quadratic and second-order cone programs, the 1-norm and LASSO, Newton's method",
+    "Week 14: support vector machines"
+  ],
+  "units": [
+    {
+      "id": "u1",
+      "title": "Norms and least squares"
+    },
+    {
+      "id": "u2",
+      "title": "Subspaces and QR"
+    },
+    {
+      "id": "u3",
+      "title": "Symmetric matrices and the SVD"
+    },
+    {
+      "id": "u4",
+      "title": "Vector calculus"
+    },
+    {
+      "id": "u5",
+      "title": "Ridge regression and its relatives"
+    },
+    {
+      "id": "u6",
+      "title": "Convexity"
+    },
+    {
+      "id": "u7",
+      "title": "Descent methods"
+    },
+    {
+      "id": "u8",
+      "title": "Duality and the KKT conditions"
+    },
+    {
+      "id": "u9",
+      "title": "Problem classes: LP, QP, SOCP"
+    },
+    {
+      "id": "u10",
+      "title": "Sparsity, support vector machines and games"
+    }
+  ],
+  "concepts": [
+    {"topic": "dot-product", "unit": "u1", "target": 4, "assessed": ["SP26 HW1 Q3a", "SP24 MT Q11c", "SP23 FINAL Q5b", "SP20 FINAL Q6b"]},
+    {"topic": "cauchy-schwarz", "unit": "u1", "target": 4, "assessed": ["SP26 HW3 Q1a", "SP26 HW3 Q1b", "SP26 HW5 Q1a", "SP26 HW7 Q5b", "SP24 FINAL Q10c", "SP24 FINAL Q14c", "SP24 MT Q10"]},
+    {"topic": "norm", "unit": "u1", "target": 4, "assessed": ["SP26 HW1 Q3a", "SP26 HW13 Q3b", "SP26 HW3 Q1a", "SP26 HW3 Q1b", "SP26 HW5 Q5b", "SP26 HW5 Q5c", "SP24 FINAL Q14a", "SP24 FINAL Q14c", "SP24 FINAL Q14d", "SP24 FINAL Q9b", "SP24 MT Q10", "SP24 MT Q5a", "FA23 FINAL Q6a", "FA23 FINAL Q6b", "SP23 FINAL Q11", "SP23 FINAL Q9a", "SP23 MT Q13c", "SP23 MT Q5a", "FA22 MT Q3a", "FA22 MT Q5b", "SP20 FINAL Q9a", "SP20 FINAL Q9b", "SP20 FINAL Q9c", "SP20 FINAL Q9d", "SP19 FINAL Q10b"]},
+    {"topic": "dual-norm", "unit": "u1", "target": 4, "assessed": ["SP26 HW12 Q3b", "SP23 MT Q13a", "SP23 MT Q13b", "SP23 MT Q13c", "SP20 FINAL Q9d", "SP19 FINAL Q10b"]},
+    {"topic": "projection", "unit": "u1", "target": 4, "assessed": ["SP26 HW3 Q3g", "SP26 HW4 Q3e", "SP26 HW5 Q4a", "SP26 HW5 Q4b", "SP26 HW6 Q4c", "SP24 FINAL Q5b", "SP24 MT Q11c", "SP20 MT Q4c", "SP20 MT Q5a", "SP19 MT2 Q3c", "SP19 MT1 Q5c"]},
+    {"topic": "linear-systems", "unit": "u1", "target": 4, "assessed": ["SP26 HW1 Q5a", "SP26 HW2 Q4b", "SP26 HW2 Q4c", "FA23 MT Q6a", "FA23 MT Q6b", "SP23 FINAL Q13d", "FA22 MT Q9a"]},
+    {"topic": "least-squares", "unit": "u1", "target": 4, "assessed": ["SP26 HW1 Q4a", "SP26 HW1 Q4b", "SP26 HW1 Q4c", "SP26 HW12 Q4b", "SP26 HW5 Q2c", "SP26 HW5 Q2d", "SP26 HW7 Q4d", "SP26 HW7 Q4e", "SP26 HW7 Q6c", "FA23 FINAL Q4a", "FA23 FINAL Q4b", "FA23 FINAL Q4c", "FA22 MT Q9d", "SP20 FINAL Q6a", "SP20 FINAL Q6c", "SP20 MT Q4b", "SP20 MT Q4c", "SP19 MT1 Q5a", "SP19 MT1 Q5b", "SP19 MT1 Q5c", "SP19 MT1 Q5d", "SP19 MT1 Q5e"]},
+    {"topic": "error-norms", "unit": "u1", "target": 4, "assessed": ["SP26 HW12 Q4a", "SP26 HW12 Q4c", "SP26 HW13 Q3b", "SP26 HW13 Q3d", "SP26 HW13 Q3e", "SP26 HW14 Q1a", "SP26 HW14 Q1b"]},
+    {"topic": "gram-schmidt-qr", "unit": "u2", "target": 4, "assessed": ["SP26 HW1 Q3b", "SP26 HW2 Q1c", "SP26 HW2 Q4a", "SP26 HW2 Q4b", "SP26 HW2 Q4c", "SP26 HW6 Q1d", "FA23 MT Q9c", "FA23 MT Q9d", "FA22 MT Q3b", "FA22 MT Q7e", "SP20 MT Q4a", "SP20 MT Q4b", "SP20 MT Q4c", "SP19 MT1 Q5c", "SP19 MT1 Q5d", "SP19 MT1 Q5e"]},
+    {"topic": "orthonormal-matrix", "unit": "u2", "target": 4, "assessed": ["SP26 HW1 Q3b", "SP26 HW2 Q4b", "SP26 HW4 Q4a", "SP26 HW6 Q1a", "FA23 MT Q9a", "FA23 MT Q9d", "SP23 MT Q9a", "FA22 MT Q3a", "FA22 MT Q3b", "FA22 MT Q9c", "SP20 MT Q3b", "SP20 MT Q4b", "SP19 MT1 Q5b"]},
+    {"topic": "range-nullspace", "unit": "u2", "target": 4, "assessed": ["SP26 QUIZ2 Q1b", "SP26 QUIZ2 Q1c", "SP26 HW1 Q5a", "SP26 HW1 Q5b", "SP26 HW1 Q6a", "SP26 HW1 Q6b", "SP26 HW1 Q6c", "SP26 HW2 Q1a", "SP26 HW2 Q1b", "SP26 HW3 Q5b", "SP26 HW3 Q5c", "SP26 HW5 Q2a", "SP26 HW5 Q2b", "SP26 HW5 Q2d", "SP26 HW7 Q4b", "SP26 HW7 Q4c", "SP26 HW8 Q2b", "SP26 HW9 Q2b", "SP26 HW9 Q2d", "SP26 HW9 Q2f", "FA23 MT Q4a", "FA23 MT Q4b", "FA23 MT Q4c", "FA23 MT Q6b", "SP23 FINAL Q7a", "SP23 FINAL Q7b", "SP23 MT Q9b", "FA22 MT Q7d", "FA22 MT Q7e", "SP20 FINAL Q8d", "SP20 MT Q6b", "SP20 MT Q6d", "SP20 MT Q6f", "SP19 FINAL Q10a", "SP19 MT1 Q3b", "SP19 MT1 Q3c"]},
+    {"topic": "rank-nullity", "unit": "u2", "target": 4, "assessed": ["SP26 QUIZ2 Q1c", "SP26 HW1 Q5b", "SP26 HW11 Q2b", "SP26 HW2 Q1d", "SP26 HW3 Q5c", "SP24 MT Q9b", "FA23 MT Q4b", "FA23 MT Q4c", "SP23 FINAL Q13c", "SP23 MT Q9a", "SP23 MT Q9b", "FA22 MT Q9a", "SP19 MT1 Q3a"]},
+    {"topic": "orthogonal-complement", "unit": "u2", "target": 4, "assessed": ["SP26 HW2 Q1a", "SP26 HW2 Q1b", "SP26 HW2 Q1c", "SP26 HW2 Q1d", "SP26 HW5 Q2b", "FA23 MT Q6c", "FA22 MT Q7e", "SP20 FINAL Q6b", "SP19 MT1 Q3c"]},
+    {"topic": "minimum-norm-solution", "unit": "u2", "target": 4, "assessed": ["SP26 HW5 Q2e", "FA23 MT Q6c", "FA22 MT Q9b", "FA22 MT Q9e"]},
+    {"topic": "determinant", "unit": "u3", "target": 4, "assessed": ["SP26 HW2 Q5a", "SP26 HW2 Q5b", "SP26 HW2 Q5c", "SP26 HW3 Q4d"]},
+    {"topic": "eigenvectors", "unit": "u3", "target": 4, "assessed": ["SP26 QUIZ1 Q1a", "SP26 QUIZ1 Q1b", "SP26 HW2 Q2", "SP26 HW2 Q3", "SP26 HW3 Q2a", "SP26 HW3 Q2b", "SP26 HW3 Q2c", "SP26 HW6 Q5e", "SP20 FINAL Q8c", "SP19 MT2 Q7c"]},
+    {"topic": "spectral-theorem", "unit": "u3", "target": 4, "assessed": ["SP26 QUIZ1 Q1a", "SP26 QUIZ1 Q1b", "SP26 HW2 Q2", "SP26 HW2 Q3", "SP26 HW3 Q4a", "SP26 HW3 Q4c", "SP26 HW4 Q3c", "SP26 HW6 Q5a", "SP24 FINAL Q8c", "SP24 MT Q4a", "SP24 MT Q9a", "SP23 MT Q10a", "SP23 MT Q10b", "SP23 MT Q11", "FA22 FINAL Q12b", "FA22 FINAL Q12c", "FA22 MT Q7b", "SP19 MT1 Q4a", "SP19 MT1 Q4b", "SP19 MT1 Q4c", "SP19 MT1 Q4d"]},
+    {"topic": "rayleigh-quotient", "unit": "u3", "target": 4, "assessed": ["SP26 HW3 Q3h", "SP26 HW4 Q3a", "SP26 HW5 Q3a", "SP26 HW5 Q5a", "SP26 HW6 Q4b", "SP23 MT Q11", "SP23 MT Q7a", "FA22 MT Q8", "SP20 MT Q3a", "SP19 FINAL Q9b", "SP19 MT1 Q6a"]},
+    {"topic": "positive-semidefinite", "unit": "u3", "target": 4, "assessed": ["SP26 HW3 Q4a", "SP26 HW6 Q4b", "SP26 HW6 Q5a", "SP26 HW6 Q5b", "SP26 HW6 Q5c", "SP26 HW6 Q5d", "SP26 HW6 Q5e", "SP26 HW7 Q3b", "SP26 HW7 Q4a", "SP26 HW8 Q3", "SP26 HW9 Q2a", "SP26 HW9 Q2b", "SP26 HW9 Q2c", "SP26 HW9 Q2d", "SP24 MT Q6", "SP24 MT Q9a", "SP24 MT Q9b", "SP23 FINAL Q13b", "SP23 FINAL Q7a", "SP23 FINAL Q7b", "SP23 MT Q10a", "SP23 MT Q10b", "FA22 FINAL Q12d", "FA22 MT Q7b", "FA22 MT Q8", "SP20 FINAL Q5b", "SP20 MT Q6a", "SP20 MT Q6b", "SP20 MT Q6c", "SP20 MT Q6d", "SP19 FINAL Q10a", "SP19 FINAL Q9a", "SP19 MT2 Q3b", "SP19 MT1 Q7a"]},
+    {"topic": "matrix-square-root", "unit": "u3", "target": 4, "assessed": ["SP26 HW3 Q4b", "SP26 HW6 Q5c", "SP26 HW6 Q5d", "SP24 MT Q9a", "FA22 MT Q8"]},
+    {"topic": "trace", "unit": "u3", "target": 4, "assessed": ["SP26 HW5 Q1a", "SP26 HW5 Q1b", "SP26 HW8 Q3", "FA23 FINAL Q6a", "FA23 FINAL Q8", "SP23 MT Q13a", "SP23 MT Q13b", "SP19 MT1 Q4a", "SP19 MT1 Q7b"]},
+    {"topic": "svd", "unit": "u3", "target": 4, "assessed": ["SP26 QUIZ2 Q1a", "SP26 QUIZ2 Q1b", "SP26 QUIZ2 Q1c", "SP26 QUIZ2 Q1d", "SP26 HW3 Q2d", "SP26 HW3 Q4b", "SP26 HW3 Q4c", "SP26 HW3 Q4d", "SP26 HW3 Q5a", "SP26 HW3 Q5b", "SP26 HW3 Q5c", "SP26 HW3 Q5d", "SP26 HW4 Q4a", "SP26 HW4 Q4b", "SP26 HW5 Q1b", "SP26 HW5 Q2a", "SP26 HW5 Q2b", "SP26 HW5 Q3a", "SP26 HW6 Q1c", "SP26 HW6 Q5e", "SP26 HW8 Q1c", "SP26 HW8 Q1d", "SP24 FINAL Q4", "SP24 MT Q11b", "SP24 MT Q11d", "SP24 MT Q11e", "SP24 MT Q4a", "SP24 MT Q4b", "SP24 MT Q9b", "FA23 FINAL Q6b", "FA23 MT Q5", "FA23 MT Q6a", "FA23 MT Q6b", "FA23 MT Q6c", "FA23 MT Q9c", "SP23 MT Q13a", "SP23 MT Q13b", "SP23 MT Q4a", "FA22 FINAL Q7", "FA22 MT Q6", "FA22 MT Q7a", "FA22 MT Q7c", "FA22 MT Q7d", "FA22 MT Q9b", "FA22 MT Q9c", "FA22 MT Q9d", "SP20 FINAL Q6c", "SP20 MT Q5c", "SP19 FINAL Q7c", "SP19 FINAL Q8b", "SP19 FINAL Q8c", "SP19 MT1 Q3a", "SP19 MT1 Q3b", "SP19 MT1 Q3c", "SP19 MT1 Q3d", "SP19 MT1 Q6b"]},
+    {"topic": "pca", "unit": "u3", "target": 4, "assessed": ["SP26 HW3 Q3a", "SP26 HW3 Q3b", "SP26 HW3 Q3c", "SP26 HW3 Q3d", "SP26 HW3 Q3e", "SP26 HW3 Q3f", "SP26 HW3 Q3g", "SP26 HW3 Q3h", "SP26 HW4 Q3a", "SP26 HW4 Q3b", "SP26 HW4 Q3c", "SP26 HW4 Q3d", "SP26 HW4 Q3e", "SP26 HW4 Q3f", "SP26 HW5 Q4b", "SP26 HW5 Q4d", "SP24 MT Q11a", "SP24 MT Q11b", "SP24 MT Q11c", "SP23 MT Q11", "SP20 MT Q3a", "SP20 MT Q3b", "SP20 MT Q5a", "SP20 MT Q5b", "SP20 MT Q5c", "SP19 MT1 Q6a", "SP19 MT1 Q6b"]},
+    {"topic": "matrix-norm", "unit": "u3", "target": 4, "assessed": ["SP26 HW5 Q1a", "SP26 HW5 Q1b", "SP26 HW5 Q1c", "SP26 HW5 Q3a", "SP26 HW5 Q3b", "SP26 HW5 Q5a", "SP26 HW5 Q5b", "SP26 HW5 Q5c", "SP24 MT Q10", "FA23 FINAL Q6a", "FA23 FINAL Q6b", "FA23 FINAL Q8", "FA23 MT Q9a", "SP23 MT Q13a", "SP23 MT Q13b", "SP23 MT Q13c", "SP23 MT Q13d", "SP23 MT Q4b", "FA22 FINAL Q12b", "FA22 FINAL Q12c", "FA22 MT Q3b", "SP20 MT Q5a", "SP19 FINAL Q8a", "SP19 FINAL Q8c", "SP19 MT2 Q4b", "SP19 MT1 Q3d"]},
+    {"topic": "low-rank-approximation", "unit": "u3", "target": 4, "assessed": ["SP26 HW1 Q6c", "SP26 HW5 Q4c", "SP26 HW5 Q4d", "SP26 HW6 Q1a", "SP26 HW6 Q1b", "SP26 HW6 Q1c", "SP26 HW6 Q1d", "FA23 MT Q9a", "FA23 MT Q9b", "FA23 MT Q9c", "FA23 MT Q9d", "SP23 MT Q4b", "FA22 FINAL Q7", "FA22 MT Q6", "SP20 MT Q5b", "SP20 MT Q5c"]},
+    {"topic": "pseudo-inverse", "unit": "u3", "target": 4, "assessed": ["SP26 HW5 Q2d", "SP26 HW5 Q2e", "SP26 HW9 Q2f", "FA23 MT Q6a", "FA22 MT Q9b", "SP20 MT Q6f"]},
+    {"topic": "power-iteration", "unit": "u3", "target": 4, "assessed": ["SP26 HW3 Q2c", "FA22 MT Q7a", "FA22 MT Q7b", "FA22 MT Q7c"]},
+    {"topic": "gradient", "unit": "u4", "target": 4, "assessed": ["SP26 HW4 Q1b", "SP26 HW4 Q1c", "SP26 HW7 Q5a", "SP26 HW7 Q5b", "SP24 MT Q8a", "FA23 MT Q8a", "FA23 MT Q8b", "SP23 MT Q12a", "SP23 MT Q7a", "FA22 MT Q4a", "SP19 MT1 Q7b"]},
+    {"topic": "level-sets", "unit": "u4", "target": 4, "assessed": ["SP26 HW10 Q2a", "SP26 HW11 Q4a", "SP26 HW3 Q4a", "SP26 HW4 Q1c", "SP24 FINAL Q8a", "SP23 MT Q5b", "FA22 FINAL Q4b"]},
+    {"topic": "directional-derivative", "unit": "u4", "target": 4, "assessed": ["SP26 HW7 Q5a", "SP26 HW7 Q5b"]},
+    {"topic": "jacobian", "unit": "u4", "target": 4, "assessed": ["SP26 HW4 Q1a", "SP24 MT Q8b", "SP23 MT Q7b"]},
+    {"topic": "multivariable-chain-rule", "unit": "u4", "target": 4, "assessed": ["SP26 HW4 Q1a", "SP26 HW4 Q1b", "SP26 HW4 Q2a", "SP26 HW4 Q2b", "SP26 HW4 Q2c", "SP26 HW4 Q2d", "SP24 FINAL Q13", "SP24 MT Q8a", "FA23 MT Q8b"]},
+    {"topic": "hessian", "unit": "u4", "target": 4, "assessed": ["SP26 HW4 Q1b", "SP24 MT Q8a", "FA23 MT Q8a", "FA22 MT Q4b", "SP20 MT Q1a", "SP19 MT1 Q4d"]},
+    {"topic": "taylor-approximation", "unit": "u4", "target": 4, "assessed": ["SP26 HW4 Q1c", "SP26 HW7 Q5a"]},
+    {"topic": "first-order-optimality", "unit": "u4", "target": 4, "assessed": ["SP26 HW13 Q4b", "SP26 HW13 Q4c", "SP26 HW5 Q2c", "SP26 HW7 Q3d", "SP26 HW8 Q1a", "SP26 HW9 Q2a", "SP24 FINAL Q8b", "FA23 FINAL Q10", "SP23 MT Q12b", "FA22 FINAL Q5a", "FA22 FINAL Q9b", "SP20 FINAL Q3a", "SP20 MT Q2a", "SP20 MT Q6a", "SP19 FINAL Q7a"]},
+    {"topic": "unconstrained-quadratic", "unit": "u4", "target": 4, "assessed": ["SP26 HW13 Q1a", "SP26 HW7 Q4a", "SP26 HW7 Q4b", "SP26 HW7 Q4c", "SP26 HW7 Q4d", "SP26 HW7 Q4e", "SP26 HW9 Q2a", "SP26 HW9 Q2b", "SP26 HW9 Q2c", "SP26 HW9 Q2d", "SP23 FINAL Q7a", "SP23 FINAL Q7b", "SP20 MT Q6a", "SP20 MT Q6b", "SP20 MT Q6c", "SP20 MT Q6d", "SP19 FINAL Q10a"]},
+    {"topic": "condition-number", "unit": "u5", "target": 4, "assessed": ["SP26 HW13 Q1c", "SP26 HW13 Q1d", "SP26 HW13 Q1e", "SP26 HW5 Q3b", "SP26 HW8 Q1e", "SP24 FINAL Q8a"]},
+    {"topic": "ridge-regression", "unit": "u5", "target": 4, "assessed": ["SP26 HW13 Q4e", "SP26 HW13 Q4f", "SP26 HW13 Q5d", "SP26 HW7 Q6d", "SP26 HW8 Q1a", "SP26 HW8 Q1b", "SP26 HW8 Q1g", "SP24 MT Q11d", "SP24 MT Q11e", "SP23 MT Q12b", "SP19 FINAL Q7a", "SP19 FINAL Q7b", "SP19 FINAL Q7c"]},
+    {"topic": "tikhonov-regularization", "unit": "u5", "target": 4, "assessed": ["SP26 HW12 Q4b", "SP23 MT Q12a", "SP23 MT Q12b", "SP19 MT1 Q7b", "SP19 MT1 Q7c"]},
+    {"topic": "pc-regression", "unit": "u5", "target": 4, "assessed": ["SP24 MT Q11d", "SP24 MT Q11e"], "flags": ["not-yet-assessed"]},
+    {"topic": "mle-map-regression", "unit": "u5", "target": 3, "assessed": ["SP26 HW7 Q1c"]},
+    {"topic": "convex-set", "unit": "u6", "target": 4, "assessed": ["SP26 HW6 Q2b", "SP26 HW6 Q2c", "SP26 HW6 Q2d", "SP26 HW6 Q4a", "SP26 HW6 Q4b", "SP26 HW6 Q4c", "SP26 HW7 Q3a", "SP26 HW7 Q3b", "SP26 HW8 Q2a", "SP26 HW8 Q2c", "SP24 MT Q6", "FA23 FINAL Q7b", "SP23 MT Q6", "FA22 MT Q5a", "SP20 FINAL Q8a", "SP20 MT Q1b", "SP19 FINAL Q8b", "SP19 MT2 Q3a", "SP19 MT2 Q3b", "SP19 MT2 Q3c"]},
+    {"topic": "convex-hull", "unit": "u6", "target": 4, "assessed": ["SP26 HW7 Q3c", "SP23 MT Q8d"]},
+    {"topic": "hyperplane-halfspace", "unit": "u6", "target": 4, "assessed": ["SP26 QUIZ3 Q1c", "SP26 HW11 Q2a", "SP26 HW11 Q2b", "SP26 HW11 Q2c", "SP26 HW11 Q2d", "SP26 HW11 Q2e", "SP26 HW6 Q2b", "SP26 HW6 Q2c", "SP24 FINAL Q5a", "SP24 FINAL Q5b", "SP23 FINAL Q5a", "SP23 FINAL Q5b", "SP23 MT Q5a", "SP23 MT Q5b", "FA22 FINAL Q4a", "FA22 FINAL Q4b", "SP20 FINAL Q4a", "SP19 FINAL Q3"]},
+    {"topic": "separating-hyperplane", "unit": "u6", "target": 4, "assessed": ["SP26 HW11 Q5", "SP26 HW14 Q4b", "FA23 FINAL Q15b"]},
+    {"topic": "cones", "unit": "u6", "target": 4, "assessed": ["SP26 HW8 Q3", "FA23 FINAL Q14b", "FA23 FINAL Q14c", "FA23 FINAL Q9a", "FA23 FINAL Q9b"]},
+    {"topic": "convex-function", "unit": "u6", "target": 4, "assessed": ["SP26 HW12 Q1c", "SP26 HW13 Q5a", "SP26 HW7 Q1a", "SP26 HW7 Q1b", "SP26 HW7 Q1d", "SP26 HW7 Q2a", "SP24 FINAL Q10a", "SP24 MT Q5a", "SP24 MT Q5b", "FA23 FINAL Q11a", "FA23 MT Q7a", "FA23 MT Q7b", "SP23 FINAL Q4a", "SP23 FINAL Q4b", "SP23 MT Q13d", "SP23 MT Q8a", "FA22 FINAL Q8a", "FA22 MT Q5a", "FA22 MT Q5b", "SP20 MT Q1a", "SP20 MT Q1c", "SP19 FINAL Q3", "SP19 FINAL Q8a", "SP19 MT2 Q4a", "SP19 MT2 Q4b", "SP19 MT2 Q6a"]},
+    {"topic": "epigraph", "unit": "u6", "target": 4, "assessed": ["SP20 MT Q1b"], "flags": ["old-exams-only"]},
+    {"topic": "first-order-convexity", "unit": "u6", "target": 4, "assessed": ["SP26 QUIZ3 Q1a", "SP26 HW6 Q3a", "FA23 FINAL Q13", "SP23 FINAL Q13f"]},
+    {"topic": "second-order-convexity", "unit": "u6", "target": 4, "assessed": ["SP26 HW10 Q4a", "SP26 HW6 Q2a", "SP26 HW7 Q1b", "SP26 HW7 Q1c", "SP26 HW7 Q1d", "SP24 FINAL Q10a", "SP24 MT Q5a", "FA23 FINAL Q11a", "FA23 MT Q7a", "SP23 FINAL Q4a", "SP23 MT Q8a", "SP20 MT Q1a", "SP19 MT2 Q4a"]},
+    {"topic": "convexity-preserving-operations", "unit": "u6", "target": 4, "assessed": ["SP26 QUIZ3 Q1a", "SP26 QUIZ3 Q1b", "SP26 QUIZ3 Q1c", "SP26 HW10 Q1a", "SP26 HW13 Q3a", "SP26 HW6 Q2a", "SP26 HW6 Q2d", "SP26 HW6 Q3a", "SP26 HW6 Q3c", "SP26 HW6 Q4c", "SP24 MT Q5b", "FA23 MT Q7b", "SP23 FINAL Q4b", "FA22 MT Q5a", "FA22 MT Q5b", "SP20 MT Q1c", "SP19 FINAL Q3", "SP19 FINAL Q5a"]},
+    {"topic": "perspective-function", "unit": "u6", "target": 4, "assessed": ["SP26 QUIZ3 Q1b", "SP26 QUIZ3 Q1c", "SP26 HW6 Q3b", "SP26 HW6 Q3c"]},
+    {"topic": "gradient-descent", "unit": "u7", "target": 4, "assessed": ["SP26 HW13 Q2", "SP26 HW7 Q6a", "SP26 HW7 Q6c", "SP26 HW8 Q1b", "SP26 HW8 Q1f", "SP24 FINAL Q8b", "SP24 MT Q7", "FA23 FINAL Q13", "FA23 FINAL Q4b", "SP23 FINAL Q6b", "SP23 MT Q8b", "SP23 MT Q8c", "SP23 MT Q8d", "FA22 MT Q9d", "FA22 MT Q9e", "SP20 MT Q2a", "SP20 MT Q2b", "SP19 MT2 Q7a"]},
+    {"topic": "gd-convergence", "unit": "u7", "target": 4, "assessed": ["SP26 HW13 Q1d", "SP26 HW13 Q1e", "SP26 HW7 Q6a", "SP26 HW7 Q6b", "SP26 HW7 Q6c", "SP26 HW7 Q6d", "SP26 HW8 Q1b", "SP26 HW8 Q1c", "SP26 HW8 Q1d", "SP26 HW8 Q1e", "SP26 HW8 Q1g", "SP24 FINAL Q8b", "SP24 FINAL Q8c", "SP24 FINAL Q8d", "SP24 MT Q7", "SP23 MT Q8b", "FA22 MT Q9e", "SP20 MT Q2b", "SP19 MT2 Q7a", "SP19 MT2 Q7b", "SP19 MT2 Q7c"]},
+    {"topic": "strong-convexity-and-smoothness", "unit": "u7", "target": 4, "assessed": ["FA23 FINAL Q13"], "flags": ["not-yet-assessed"]},
+    {"topic": "stochastic-gradient-descent", "unit": "u7", "target": 4, "assessed": ["SP26 HW8 Q1f", "SP26 HW8 Q1h", "SP26 HW8 Q1i"]},
+    {"topic": "projected-gradient-descent", "unit": "u7", "target": 3, "assessed": [], "flags": ["reader-only"]},
+    {"topic": "newtons-method", "unit": "u7", "target": 4, "assessed": ["SP26 HW13 Q1a", "SP26 HW13 Q2", "SP24 FINAL Q13", "FA23 FINAL Q4c", "SP23 FINAL Q6a", "SP23 FINAL Q6b", "FA22 FINAL Q12a", "FA22 FINAL Q12d", "FA22 FINAL Q12e", "SP20 FINAL Q3b", "SP19 FINAL Q6"]},
+    {"topic": "coordinate-descent", "unit": "u7", "target": 4, "assessed": ["SP26 HW13 Q1b", "SP26 HW13 Q1c"]},
+    {"topic": "optimization-problem", "unit": "u8", "target": 4, "assessed": ["SP26 HW9 Q1a", "SP24 FINAL Q9c", "SP23 MT Q5a", "FA22 FINAL Q5a", "FA22 FINAL Q6b", "SP19 FINAL Q9c"]},
+    {"topic": "infimum-vs-minimum", "unit": "u8", "target": 4, "assessed": ["SP26 HW10 Q3c", "SP26 HW10 Q4b", "SP26 HW10 Q4c"]},
+    {"topic": "convex-problem", "unit": "u8", "target": 4, "assessed": ["SP26 QUIZ4 Q1c", "SP26 HW10 Q2a", "SP26 HW10 Q3a", "SP26 HW10 Q4a", "SP26 HW10 Q5a", "SP26 HW13 Q3a", "SP26 HW7 Q2b", "SP26 HW7 Q3d", "SP26 HW8 Q2d", "SP26 HW9 Q4c", "SP24 FINAL Q12a", "FA23 FINAL Q8", "SP23 FINAL Q8a", "FA22 FINAL Q8b", "SP20 FINAL Q8a", "SP19 FINAL Q4", "SP19 FINAL Q5a", "SP19 MT2 Q6a"]},
+    {"topic": "problem-transformations", "unit": "u8", "target": 4, "assessed": ["SP26 HW13 Q4a", "SP26 HW9 Q3a", "SP26 HW9 Q3b", "SP24 FINAL Q10b", "SP24 FINAL Q7b", "SP23 FINAL Q9a", "FA22 FINAL Q6a", "FA22 FINAL Q6c", "FA22 FINAL Q6d"]},
+    {"topic": "epigraph-reformulation", "unit": "u8", "target": 4, "assessed": ["SP26 HW11 Q1", "SP26 HW11 Q4c", "SP26 HW12 Q1a", "SP26 HW12 Q1d", "SP26 HW12 Q2a", "SP26 HW12 Q3a", "SP26 HW12 Q4a", "SP26 HW13 Q3c", "SP26 HW14 Q1a", "SP26 HW14 Q1b", "SP24 FINAL Q12b", "SP24 FINAL Q9a", "FA23 FINAL Q12c", "FA23 FINAL Q14a", "SP23 FINAL Q9b", "FA22 FINAL Q12e", "FA22 FINAL Q8b", "SP20 FINAL Q5a", "SP19 FINAL Q11b", "SP19 FINAL Q4", "SP19 FINAL Q5b"]},
+    {"topic": "active-constraints", "unit": "u8", "target": 4, "assessed": ["SP26 HW10 Q2a", "SP26 HW10 Q3a", "SP26 HW11 Q3b", "SP26 HW14 Q2h", "SP26 HW14 Q4a", "SP26 HW7 Q3d", "SP26 HW9 Q3b", "SP24 FINAL Q10b", "SP24 FINAL Q6b", "FA23 FINAL Q10", "FA23 FINAL Q15a", "FA22 FINAL Q11g", "FA22 FINAL Q4c", "FA22 FINAL Q9c", "SP20 FINAL Q4b", "SP19 MT2 Q5e"]},
+    {"topic": "lagrangian", "unit": "u8", "target": 4, "assessed": ["SP26 QUIZ4 Q1a", "SP26 QUIZ4 Q1b", "SP26 HW10 Q1b", "SP26 HW10 Q5b", "SP26 HW14 Q2d", "SP26 HW14 Q2e", "SP26 HW8 Q5a", "SP26 HW9 Q2e", "SP26 HW9 Q3c", "SP26 HW9 Q3d", "SP26 HW9 Q4a", "SP26 HW9 Q4b", "SP26 HW9 Q5a", "SP24 FINAL Q11a", "SP24 FINAL Q7a", "FA23 FINAL Q11b", "SP23 FINAL Q8b", "FA22 FINAL Q11c", "FA22 FINAL Q11d", "FA22 FINAL Q5c", "SP20 FINAL Q8b", "SP20 MT Q6e", "SP19 FINAL Q7b", "SP19 MT2 Q6b"]},
+    {"topic": "dual-problem", "unit": "u8", "target": 4, "assessed": ["SP26 QUIZ4 Q1b", "SP26 QUIZ4 Q1c", "SP26 HW10 Q3c", "SP26 HW10 Q4b", "SP26 HW10 Q4c", "SP26 HW10 Q4d", "SP26 HW12 Q3b", "SP26 HW12 Q3c", "SP26 HW14 Q2g", "SP26 HW8 Q4", "SP26 HW8 Q5b", "SP26 HW8 Q5c", "SP26 HW9 Q2f", "SP26 HW9 Q3d", "SP26 HW9 Q4b", "SP26 HW9 Q4c", "SP26 HW9 Q5a", "SP26 HW9 Q5b", "SP24 FINAL Q7a", "SP24 FINAL Q7b", "FA23 FINAL Q5a", "FA23 FINAL Q5b", "SP23 FINAL Q8b", "SP23 FINAL Q8c", "FA22 FINAL Q11f", "FA22 FINAL Q5c", "SP20 FINAL Q8b", "SP20 FINAL Q9d", "SP20 FINAL Q9e", "SP20 MT Q6f", "SP19 FINAL Q10b", "SP19 FINAL Q7b", "SP19 FINAL Q9d", "SP19 MT2 Q5a", "SP19 MT2 Q6b"]},
+    {"topic": "weak-duality", "unit": "u8", "target": 4, "assessed": ["SP26 HW8 Q4", "SP26 HW9 Q1b", "FA23 FINAL Q5e", "SP20 FINAL Q9c", "SP20 FINAL Q9e", "SP20 FINAL Q9f", "SP19 MT2 Q5d"]},
+    {"topic": "minimax-inequality", "unit": "u8", "target": 4, "assessed": ["SP26 HW12 Q3b", "SP26 HW9 Q1b", "FA23 FINAL Q12b", "SP20 FINAL Q9d", "SP19 FINAL Q11a"]},
+    {"topic": "strong-duality", "unit": "u8", "target": 4, "assessed": ["SP26 HW10 Q1b", "SP26 HW10 Q1c", "SP26 HW10 Q2b", "SP26 HW10 Q3c", "SP26 HW10 Q4d", "SP26 HW10 Q4e", "SP26 HW13 Q5c", "SP26 HW14 Q2b", "SP26 HW14 Q2c", "SP26 HW9 Q3e", "SP24 FINAL Q11b", "FA23 FINAL Q5c", "FA23 FINAL Q5d", "FA23 FINAL Q5e", "SP23 FINAL Q8a", "FA22 FINAL Q11b", "FA22 FINAL Q5b", "FA22 FINAL Q5c", "SP20 FINAL Q8c", "SP20 FINAL Q9f", "SP19 MT2 Q5c", "SP19 MT2 Q5d", "SP19 MT2 Q6c"]},
+    {"topic": "slaters-condition", "unit": "u8", "target": 4, "assessed": ["SP26 HW10 Q2b", "SP26 HW10 Q3b", "SP26 HW10 Q4e", "SP26 HW13 Q5c", "SP26 HW14 Q2b", "SP26 HW9 Q3e", "SP24 FINAL Q11b", "FA23 FINAL Q5d", "FA23 FINAL Q5e", "FA23 FINAL Q7a", "FA23 FINAL Q7b", "FA23 FINAL Q7c", "SP23 FINAL Q8a", "FA22 FINAL Q5b"]},
+    {"topic": "kkt-conditions", "unit": "u8", "target": 4, "assessed": ["SP26 HW10 Q2c", "SP26 HW10 Q3b", "SP26 HW10 Q5c", "SP26 HW10 Q5d", "SP26 HW10 Q5e", "SP26 HW14 Q2c", "SP26 HW14 Q2f", "SP26 HW14 Q3b", "SP26 HW9 Q3f", "SP24 FINAL Q11c", "FA23 FINAL Q11b", "SP23 FINAL Q10b", "SP23 FINAL Q12a", "FA22 FINAL Q11b", "FA22 FINAL Q11e", "FA22 FINAL Q9d", "SP20 FINAL Q8c", "SP19 FINAL Q12b", "SP19 MT2 Q5b", "SP19 MT2 Q6c"]},
+    {"topic": "complementary-slackness", "unit": "u8", "target": 4, "assessed": ["SP26 HW10 Q5d", "SP26 HW10 Q5e", "SP26 HW14 Q2i", "SP26 HW14 Q3a", "SP24 FINAL Q11c", "SP24 FINAL Q6b", "FA23 FINAL Q11b", "SP23 FINAL Q12a", "SP23 FINAL Q12b", "FA22 FINAL Q9d", "SP20 FINAL Q8d", "SP19 FINAL Q12a", "SP19 MT2 Q5e"]},
+    {"topic": "shadow-price", "unit": "u8", "target": 4, "assessed": ["SP26 HW10 Q1a", "SP26 HW10 Q1b", "SP26 HW10 Q1c", "SP26 HW10 Q1d", "SP24 FINAL Q6b"]},
+    {"topic": "fenchel-conjugate", "unit": "u8", "target": 3, "assessed": [], "flags": ["not-yet-assessed"]},
+    {"topic": "linear-program", "unit": "u9", "target": 4, "assessed": ["SP26 HW11 Q1", "SP26 HW11 Q3a", "SP26 HW11 Q3b", "SP26 HW11 Q4a", "SP26 HW11 Q4b", "SP26 HW11 Q4c", "SP26 HW11 Q4e", "SP26 HW12 Q1a", "SP26 HW12 Q4a", "SP26 HW12 Q4c", "SP26 HW12 Q6", "SP26 HW14 Q1a", "SP26 HW14 Q1b", "SP26 HW8 Q5a", "SP24 FINAL Q6a", "FA23 FINAL Q12a", "FA23 FINAL Q12c", "FA23 FINAL Q5c", "SP23 FINAL Q10a", "SP23 FINAL Q10b", "SP23 FINAL Q11", "SP23 FINAL Q12a", "SP23 FINAL Q12b", "FA22 FINAL Q4a", "FA22 FINAL Q4c", "SP20 FINAL Q4a", "SP20 FINAL Q4b", "SP19 FINAL Q11b"]},
+    {"topic": "polyhedron-vertex", "unit": "u9", "target": 4, "assessed": ["SP26 HW11 Q3a", "SP26 HW11 Q3b", "SP26 HW11 Q4d", "SP26 HW11 Q4e", "SP24 FINAL Q6a", "FA23 FINAL Q12a", "SP23 FINAL Q10a", "SP23 FINAL Q11", "FA22 FINAL Q4a", "FA22 FINAL Q4c", "SP20 FINAL Q4a"]},
+    {"topic": "lp-duality", "unit": "u9", "target": 4, "assessed": ["SP26 HW8 Q5b", "SP26 HW8 Q5c", "SP26 HW9 Q5a", "SP26 HW9 Q5b", "SP24 FINAL Q6b", "FA23 FINAL Q5c", "SP23 FINAL Q10b"]},
+    {"topic": "quadratic-program", "unit": "u9", "target": 4, "assessed": ["SP26 QUIZ4 Q1a", "SP26 QUIZ4 Q1b", "SP26 QUIZ4 Q1c", "SP26 HW12 Q1b", "SP26 HW12 Q1d", "SP26 HW12 Q6", "SP26 HW13 Q3c", "SP26 HW14 Q2a", "SP26 HW14 Q2h", "SP26 HW9 Q4a", "SP26 HW9 Q4b", "SP26 HW9 Q4c", "SP24 FINAL Q7a", "SP24 FINAL Q7b", "FA23 FINAL Q4a", "SP23 FINAL Q9a", "SP23 FINAL Q9b", "FA22 FINAL Q11a", "FA22 FINAL Q11g", "FA22 FINAL Q9a", "FA22 FINAL Q9b", "FA22 FINAL Q9c", "SP20 FINAL Q5b"]},
+    {"topic": "qcqp", "unit": "u9", "target": 4, "assessed": ["SP26 HW12 Q6", "SP23 FINAL Q8a", "SP23 FINAL Q8b"]},
+    {"topic": "socp", "unit": "u9", "target": 4, "assessed": ["SP26 HW12 Q1b", "SP26 HW12 Q2a", "SP26 HW12 Q2b", "SP26 HW12 Q3a", "SP26 HW12 Q3b", "SP26 HW12 Q3c", "SP26 HW12 Q6", "SP24 FINAL Q12a", "SP24 FINAL Q12b", "FA23 FINAL Q14a", "FA23 FINAL Q14b", "FA23 FINAL Q14c", "FA22 FINAL Q8b", "SP20 FINAL Q5a", "SP19 FINAL Q5b"]},
+    {"topic": "semidefinite-program", "unit": "u9", "target": 4, "assessed": ["SP24 MT Q6", "SP20 FINAL Q8b", "SP19 FINAL Q9d"], "flags": ["not-yet-assessed"]},
+    {"topic": "optimization-modelling", "unit": "u9", "target": 4, "assessed": ["SP26 HW12 Q2a", "SP26 HW12 Q2b", "SP26 HW12 Q4a", "SP26 HW12 Q5a", "SP24 FINAL Q9a", "SP24 FINAL Q9b", "SP23 FINAL Q11", "SP20 FINAL Q6a", "SP20 FINAL Q6c"]},
+    {"topic": "problem-taxonomy", "unit": "u9", "target": 4, "assessed": ["SP26 HW12 Q1b", "SP26 HW12 Q1c", "SP26 HW12 Q6", "SP26 HW14 Q2a", "FA23 FINAL Q4a", "FA22 FINAL Q11a", "FA22 FINAL Q9a"]},
+    {"topic": "lasso", "unit": "u10", "target": 4, "assessed": ["SP26 HW12 Q1d", "SP26 HW12 Q5a", "SP26 HW12 Q5b", "SP26 HW12 Q5c", "SP26 HW13 Q4a", "SP26 HW13 Q4b", "SP26 HW13 Q4c", "SP26 HW13 Q4f", "SP26 HW13 Q5d", "SP24 FINAL Q14a", "SP24 FINAL Q14b", "SP24 FINAL Q14c", "SP24 FINAL Q14d", "FA23 FINAL Q10", "FA23 FINAL Q14a", "FA22 FINAL Q10"]},
+    {"topic": "l1-sparsity", "unit": "u10", "target": 4, "assessed": ["SP26 HW12 Q5a", "SP26 HW12 Q5c", "SP26 HW13 Q4d", "SP26 HW13 Q4e", "SP26 HW13 Q4f", "SP26 HW13 Q5e", "SP26 HW3 Q1b", "SP24 FINAL Q14d", "FA22 FINAL Q10", "SP20 FINAL Q7a", "SP20 FINAL Q7b"]},
+    {"topic": "soft-thresholding", "unit": "u10", "target": 4, "assessed": ["SP26 HW13 Q4b", "SP26 HW13 Q4c", "SP26 HW13 Q4d", "FA22 FINAL Q10"]},
+    {"topic": "penalty-constraint-equivalence", "unit": "u10", "target": 4, "assessed": ["SP26 HW13 Q5a", "SP26 HW13 Q5b", "SP26 HW13 Q5c", "SP26 HW13 Q5d", "SP26 HW13 Q5e"]},
+    {"topic": "support-vector-machine", "unit": "u10", "target": 4, "assessed": ["SP26 HW14 Q2i", "SP26 HW14 Q3c", "SP26 HW14 Q4a", "SP26 HW14 Q4b", "FA23 FINAL Q15a", "FA23 FINAL Q15b", "SP19 FINAL Q12c"]},
+    {"topic": "soft-margin-svm", "unit": "u10", "target": 4, "assessed": ["SP26 HW14 Q2a", "SP26 HW14 Q2e", "SP26 HW14 Q2f", "SP26 HW14 Q2g", "SP26 HW14 Q3a", "SP26 HW14 Q3b", "SP26 HW14 Q3c", "SP23 FINAL Q9b", "FA22 FINAL Q11a", "FA22 FINAL Q11d", "FA22 FINAL Q11e", "FA22 FINAL Q11f", "SP19 FINAL Q12a", "SP19 FINAL Q12b", "SP19 FINAL Q12c"]},
+    {"topic": "matrix-game", "unit": "u10", "target": 4, "assessed": ["FA23 FINAL Q12a", "FA23 FINAL Q12b", "FA23 FINAL Q12c", "SP19 FINAL Q11a", "SP19 FINAL Q11b"], "flags": ["not-yet-assessed"]}
+  ]
+}

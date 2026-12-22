@@ -1,0 +1,708 @@
+<!doctype html>
+<!--
+  Concept:      Every line you could fit is a point in a plane, and the best one is right under y, where the leftover is at right angles to the plane
+  Course:       EECS 127 (least squares and projection, weeks 1 and 2)
+  Play with:    Drag the three readings, set the intercept and the slope, change the times, turn the three-dimensional view
+  Should click: If the leftover leans towards a column, moving that way shortens it, so the shortest one is at right angles to every column
+  Plan:         plans/least-squares.md
+  Checked:      All 20 of the plan's check cases pass. The reference script finds the best line from the plane's normal, and
+                the normal equations and a search over other lines agree with it. In headless Chrome, with real mouse and
+                keyboard events: every control over its range, the move to the best line and its immediate form under reduced
+                motion, no redraw at rest, no console errors, and no broken number in 60 extreme states. Looked at in light
+                and dark at 1200 px, and in light at 390 px.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>least squares · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  .pair.top { margin-top: 0; }
+  .bench.low { margin-top: 28px; }
+  var { font-style: italic; font-family: var(--serif); }
+  .cy { color: var(--c1); } .cx { color: var(--c2); } .ce { color: var(--c3); } .ca { color: var(--c4); }
+
+  .grid line { stroke: var(--grid); stroke-width: 1; }
+  .grid .axis { stroke: var(--line); }
+  .tick { font: 10px var(--mono); fill: var(--ink-3); }
+  .corner-name { font: italic 10px var(--serif); fill: var(--ink-3); }
+  .num { font: 11px var(--mono); fill: var(--c1); }
+  .lbl { font: italic 16px var(--serif); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+  .miss-name { font: italic 13px var(--serif); fill: var(--c3); }
+  .len { font: 11px var(--mono); }
+  .fy { fill: var(--c1); } .fx { fill: var(--c2); } .fe { fill: var(--c3); } .fa { fill: var(--c4); }
+
+  .fit { stroke: var(--c2); stroke-width: 2.4; }
+  .miss { stroke: var(--c3); stroke-width: 4; }
+  .box { stroke: var(--line); stroke-width: 1; }
+  .plane { fill: var(--c4); fill-opacity: 0.1; stroke: var(--c4); stroke-opacity: 0.5; stroke-width: 1; }
+  .plane.thin { stroke-opacity: 1; stroke-width: 1.6; }
+  .path { stroke: var(--c4); stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+  .drop { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  .best { fill: var(--surface); stroke: var(--c2); stroke-width: 1.6; }
+  .square { fill: none; stroke: var(--ink-2); stroke-width: 1; }
+  .shaft { stroke-width: 2.4; }
+  .sy { stroke: var(--c1); } .sx { stroke: var(--c2); } .se { stroke: var(--c3); stroke-width: 3; } .sa { stroke: var(--c4); }
+  .floor { stroke: var(--c4); stroke-width: 1.6; }
+  .up { stroke: var(--c3); stroke-width: 1.6; stroke-dasharray: 5 4; }
+  .scale { stroke: var(--ink-3); stroke-width: 1; }
+
+  .handle { fill: transparent; stroke: transparent; stroke-width: 1.5; cursor: ns-resize; outline: none; }
+  .handle:hover, .handle:focus-visible { stroke: var(--ink-2); stroke-dasharray: 3 3; }
+  #space { cursor: grab; }
+  #space.grab { cursor: grabbing; }
+  #space:focus-visible { outline-offset: -4px; }
+
+  .controls .name { font: 12px/1 var(--mono); color: var(--ink-3); margin-right: 4px; }
+  .controls output { color: var(--ink); min-width: 104px; font-variant-numeric: tabular-nums; }
+  .controls label.first { margin-left: 0; }
+
+  .read { font: 13px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
+  .read .rows { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin-bottom: 16px; }
+  .read .rows span:nth-child(even) { text-align: right; }
+  .card { border-top: 1px solid var(--line); padding: 12px 0 14px; }
+  .card h2 { margin: 0 0 6px; }
+  .card h2 var { text-transform: none; letter-spacing: 0; font-size: 13px; }
+  .card .big { font: 400 34px/1.1 var(--serif); margin-bottom: 6px; }
+  .card .dot { font: 400 20px/1.25 var(--serif); }
+  .card p { margin: 4px 0 0; color: var(--ink-2); font: 15px/1.4 var(--serif); }
+  @media (max-width: 560px) {
+    .tick, .corner-name, .num, .len { font-size: 15px; }
+    .miss-name { font-size: 18px; }
+    .lbl { font-size: 21px; }
+  }
+  .verdict { border-top: 1px solid var(--line); margin: 0; padding-top: 12px; color: var(--ink); font: 16px/1.4 var(--serif); }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#least-squares">← map</a>
+  <span>maths / linear-algebra</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>Least squares</h1>
+  <p class="lede">Three readings, and a straight line that cannot go through all of them. Stack the three readings into one
+  arrow, <b class="cy"><var>y</var></b>. Every line you could draw is a point in <span class="ca">a flat plane</span>, and the best
+  line is the point right under <b class="cy"><var>y</var></b>. What is left over, <b class="ce"><var>e</var></b>, stands square to that plane.</p>
+
+  <div class="pair top">
+    <figure class="stage">
+      <svg id="data" viewBox="0 0 520 420" role="group" aria-label="Three readings in volts against time in seconds, the line you have set, and the upright miss from the line to each reading"></svg>
+      <figcaption>Drag a <span class="cy">reading</span> up or down, or focus it and use the arrow keys. The upright bars are the
+      three <span class="ce">misses, e₁, e₂ and e₃</span>.</figcaption>
+    </figure>
+    <figure class="stage">
+      <svg id="space" viewBox="0 0 520 420" role="img" tabindex="0" aria-label="The readings as one arrow in three dimensions. Arrow keys turn the view."></svg>
+      <figcaption>The same readings and the same line, with one axis for each reading. The <span class="ca">shaded plane</span> is every
+      line you could draw. Drag to turn it, or use the arrow keys. Lengths look shorter when they point towards you.</figcaption>
+    </figure>
+  </div>
+
+  <div class="controls" role="group" aria-label="Times of the three readings">
+    <span class="name">times</span>
+    <button type="button" data-t="1,2,3">1, 2, 3 s</button>
+    <button type="button" data-t="0,1,4">0, 1, 4 s</button>
+    <button type="button" data-t="2,2,2">all at 2 s</button>
+  </div>
+  <div class="controls">
+    <label class="first">intercept <input type="range" id="x1" min="-4" max="8" step="0.05" aria-label="Intercept x₁, in volts"> <output id="out-x1" for="x1"></output></label>
+    <label class="first">slope <input type="range" id="x2" min="-2" max="2" step="0.05" aria-label="Slope x₂, in volts per second"> <output id="out-x2" for="x2"></output></label>
+  </div>
+  <div class="controls">
+    <button type="button" id="go">go to the best line</button>
+    <button type="button" id="back">turn the view back</button>
+    <button type="button" id="reset">reset</button>
+    <label><input type="checkbox" id="keep"> keep the best line</label>
+  </div>
+
+  <div class="bench low">
+    <figure class="stage">
+      <svg id="cut" viewBox="0 0 640 300" role="img" aria-label="A right triangle: the shortest leftover stands upright on the plane, and your leftover is the slanted side"></svg>
+      <figcaption>A cut through the picture above, at true length. The slanted side is <span class="ce">your leftover</span> and the
+      dashed side is the shortest one. They are the same only when your line is the best line.</figcaption>
+    </figure>
+
+    <aside class="read">
+      <div class="rows">
+        <span class="cy">y</span><span class="cy" id="r-y"></span>
+        <span class="cx">Ax</span><span class="cx" id="r-ax"></span>
+        <span class="ce">e = y − Ax</span><span class="ce" id="r-e"></span>
+      </div>
+      <div class="card">
+        <h2>leftover |<var>e</var>|</h2>
+        <div class="big ce" id="r-len"></div>
+        <div id="r-sq"></div>
+        <div id="r-min"></div>
+        <div id="r-ang"></div>
+      </div>
+      <div class="card">
+        <h2><var>e</var> against <var>a₁</var>, the ones</h2>
+        <div class="dot ce" id="r-d1"></div>
+        <p id="r-s1"></p>
+      </div>
+      <div class="card">
+        <h2><var>e</var> against <var>a₂</var>, the times</h2>
+        <div class="dot ce" id="r-d2"></div>
+        <p id="r-s2"></p>
+      </div>
+      <p class="verdict" id="r-verdict" hidden></p>
+    </aside>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>Three misses are one arrow.</b> In the data plot <var class="ce">e</var> is three upright bars. Give each reading its own axis
+      and the three bars become one arrow, from <var class="cx">Ax</var> to <var class="cy">y</var>. Making the sum of the squared bars small is making that
+      arrow short: |<var>e</var>|² = <var>e</var><sub>1</sub>² + <var>e</var><sub>2</sub>² + <var>e</var><sub>3</sub>².</p>
+      <p><b>Every line is a point in a plane.</b> <var class="cx">Ax</var> is <var>x</var><sub>1</sub> steps along <var class="ca">a</var><sub>1</sub> and
+      <var>x</var><sub>2</sub> steps along <var class="ca">a</var><sub>2</sub>. All the lines there are fill a <span class="ca">flat plane</span> through the origin, and
+      nothing else. If <var class="cy">y</var> is off the plane, no line goes through the three readings.</p>
+      <p><b>Shortest means at right angles.</b> Go to any point of the plane other than the one right under <var class="cy">y</var>, and
+      <var class="ce">e</var> is the long side of a right triangle whose upright side is the shortest leftover. The long side is always longer.
+      So the best leftover is the one that meets the plane at 90°.</p>
+      <p><b>Two checks, one for each column.</b> To be at right angles to the plane, <var class="ce">e</var> only has to be at right angles to
+      <var class="ca">a</var><sub>1</sub> and to <var class="ca">a</var><sub>2</sub>. <var>a</var><sub>1</sub>·<var>e</var> = 0 says the misses add up to zero.
+      <var>a</var><sub>2</sub>·<var>e</var> = 0 says they still do when each is weighted by its time. Written together that is
+      <var>A</var><sup>T</sup>(<var>y</var> − <var>Ax</var>) = 0, or <var>A</var><sup>T</sup><var>Ax</var> = <var>A</var><sup>T</sup><var>y</var>. The two columns lean
+      towards each other, so putting one check right disturbs the other. That is why the two equations are solved together.</p>
+      <p><b>What is left cannot be explained.</b> <var class="cy">y</var> splits into two parts at right angles: <var class="cx">Ax</var>, which the
+      columns can make, and <var class="ce">e</var>, which none of them can help with. To do better you need a new column that leans
+      towards <var class="ce">e</var>.</p>
+      <p><b>When the columns agree.</b> Put all three readings at 2 s and <var class="ca">a</var><sub>2</sub> points the same way as
+      <var class="ca">a</var><sub>1</sub>. The plane shrinks to a line. There is still a closest point, but many pairs of intercept and slope
+      reach it, and <var>A</var><sup>T</sup><var>A</var> cannot be inverted.</p>
+    </div>
+    <div>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#projection">Projection</a>: with one column, this is the shadow of <var>y</var> on a line. With two, the shadow falls on a plane.</li>
+        <li><a href="../../index.html#orthogonal-complement">Orthogonal complement</a>: <var>e</var> lives on the line at right angles to the plane, the part of <var>y</var> that no column can reach.</li>
+        <li><a href="../../index.html#gram-schmidt-qr">Gram-Schmidt and QR</a>: replace <var>a</var><sub>1</sub> and <var>a</var><sub>2</sub> by perpendicular arrows in the same plane, and the two checks no longer affect each other.</li>
+        <li><a href="../../index.html#condition-number">Condition number</a>: when the columns are nearly parallel, a small change in <var>y</var> moves <var>x</var> a long way.</li>
+        <li><a href="../../index.html#ridge-regression">Ridge regression</a>: the same picture with a price on the length of <var>x</var>, for when the columns are nearly parallel.</li>
+        <li><a href="../../index.html#error-norms">Choosing the error measure</a>: squaring the misses is a choice, and it is why one bad reading pulls so hard.</li>
+        <li><a href="../../index.html#fourier-series">Fourier series</a>: a signal in place of <var>y</var> and harmonics in place of the columns. The harmonics are already at right angles.</li>
+        <li>Later, EECS 126: the best linear estimate of one random variable from another is this picture, with the average of a product as the dot product.</li>
+        <li>Later, CS 189: linear regression is this picture with one column for each feature and one axis for each data point.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on
+// its own and compares it with the check cases below, so nothing in here may touch the DOM.
+// t: three times in s. y: three readings in V. x: [intercept in V, slope in V/s]. e: three misses in V.
+var MATHS = (function () {
+  "use strict";
+  const RAD = Math.PI / 180;
+
+  // Ax: the line's height at the three times, in V
+  function fitted(t, x) { return t.map((s) => x[0] + x[1] * s); }
+
+  // e = y − Ax, in V. Positive when the reading is above the line.
+  function leftover(t, y, x) { const f = fitted(t, x); return y.map((v, i) => v - f[i]); }
+
+  // length of a list of three numbers, in the same unit
+  function norm(v) { return Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); }
+
+  // Aᵀe = [a₁·e in V, a₂·e in V·s]. Positive: raise the line, turn it up.
+  function columnDots(t, e) { return [e[0] + e[1] + e[2], t[0] * e[0] + t[1] * e[1] + t[2] * e[2]]; }
+
+  // the x that solves AᵀAx = Aᵀy. When the three times are equal any slope will do, and `slope` is kept.
+  function bestFit(t, y, slope) {
+    const tm = (t[0] + t[1] + t[2]) / 3, ym = (y[0] + y[1] + y[2]) / 3;
+    let s = 0, p = 0;
+    for (let i = 0; i < 3; i++) { s += (t[i] - tm) * (t[i] - tm); p += (t[i] - tm) * (y[i] - ym); }
+    const unique = s >= 1e-9, x2 = unique ? p / s : slope, x = [ym - x2 * tm, x2];
+    return { x: x, unique: unique, fit: fitted(t, x), leftover: leftover(t, y, x) };
+  }
+
+  // the right triangle: |e|² = height² + along², in V, and the angle between e and the plane in degrees
+  function split(t, y, x) {
+    const b = bestFit(t, y, x[1]), f = fitted(t, x);
+    const e = norm(leftover(t, y, x)), height = norm(b.leftover), along = norm(f.map((v, i) => v - b.fit[i]));
+    return { e: e, height: height, along: along, angle: e < 1e-9 ? null : Math.atan2(height, along) / RAD };
+  }
+
+  // the corners of the plane of a₁ and a₂ inside the box from 0 to size on every axis, in V
+  function reach(t, size) {
+    const lo = Math.min(t[0], t[1], t[2]), hi = Math.max(t[0], t[1], t[2]);
+    if (hi - lo < 1e-9) return [[0, 0, 0], [size, size, size]];
+    const q = t.map((s) => size * (s - lo) / (hi - lo));
+    return [[0, 0, 0], q, [size, size, size], q.map((v) => size - v)];
+  }
+
+  // where the point p is drawn, in V to the right of and above where the centre is drawn; angles in degrees
+  function view(p, yaw, pitch, centre) {
+    const d = p.map((v, i) => v - centre[i]), a = yaw * RAD, b = pitch * RAD;
+    const front = d[0] * Math.sin(a) + d[2] * Math.cos(a);
+    return { right: d[0] * Math.cos(a) - d[2] * Math.sin(a), up: d[1] * Math.cos(b) - front * Math.sin(b) };
+  }
+
+  return { fitted: fitted, leftover: leftover, norm: norm, columnDots: columnDots, bestFit: bestFit, split: split, reach: reach, view: view };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  {"fn": "fitted", "args": [[1, 2, 3], [1.5, 0.75]], "expect": [2.25, 3, 3.75], "tol": 1e-09, "units": "V", "tag": "typical", "note": "the starting line, 1.5 V + 0.75 V/s · t, at 1, 2 and 3 s"},
+  {"fn": "leftover", "args": [[1, 2, 3], [0.5, 4, 1.5], [1.5, 0.75]], "expect": [-1.75, 1, -2.25], "tol": 1e-09, "units": "V", "tag": "sign", "note": "readings 0.5, 4 and 1.5 V against the starting line: a reading above the line leaves a positive miss, one below it a negative miss"},
+  {"fn": "norm", "args": [[-1.75, 1, -2.25]], "expect": 3.020761493398643, "tol": 1e-09, "units": "V", "tag": "typical", "note": "the length of the starting leftover: √9.125 V = 3.02 V"},
+  {"fn": "columnDots", "args": [[1, 2, 3], [-1.75, 1, -2.25]], "expect": [-3, -6.5], "tol": 1e-09, "units": "V, V·s", "tag": "sign", "note": "the starting leftover against the two columns: −3 V says lower the line, −6.5 V·s says turn it down"},
+  {"fn": "bestFit", "args": [[1, 2, 3], [0.5, 4, 1.5], 0.75], "expect": {"x": [1, 0.5], "unique": true, "fit": [1.5, 2, 2.5], "leftover": [-1, 2, -1]}, "tol": 1e-09, "units": "V, V/s", "tag": "typical", "note": "readings 0.5, 4 and 1.5 V at 1, 2 and 3 s: the best line is 1 V + 0.5 V/s · t, with misses −1, 2 and −1 V. It goes through none of the readings"},
+  {"fn": "columnDots", "args": [[1, 2, 3], [-1, 2, -1]], "expect": [0, 0], "tol": 1e-09, "units": "V, V·s", "tag": "typical", "note": "the best line's leftover: zero against both columns, so it stands at right angles to the plane"},
+  {"fn": "columnDots", "args": [[1, 2, 3], [-1.5, 2, -0.5]], "expect": [0, 1], "tol": 1e-09, "units": "V, V·s", "tag": "other", "note": "a flat line at the mean, 2 V: the misses add up to zero, but 1 V·s against the times says it still has to turn up"},
+  {"fn": "split", "args": [[1, 2, 3], [0.5, 4, 1.5], [1.5, 0.75]], "expect": {"e": 3.020761493398643, "height": 2.449489742783178, "along": 1.7677669529663689, "angle": 54.18247435555642}, "tol": 1e-09, "units": "V, degrees", "tag": "typical", "note": "the starting line: |e| = 3.02 V is the long side of a right triangle with sides 2.45 V (up from the plane) and 1.77 V (along it), and meets the plane at 54.2°"},
+  {"fn": "split", "args": [[1, 2, 3], [0.5, 4, 1.5], [1, 0.5]], "expect": {"e": 2.449489742783178, "height": 2.449489742783178, "along": 0.0, "angle": 90.0}, "tol": 1e-09, "units": "V, degrees", "tag": "typical", "note": "the best line: nothing along the plane, |e| = √6 V = 2.45 V, at 90° to it"},
+  {"fn": "bestFit", "args": [[1, 2, 3], [1, 2, 3], 0], "expect": {"x": [0, 1], "unique": true, "fit": [1, 2, 3], "leftover": [0, 0, 0]}, "tol": 1e-09, "units": "V, V/s", "tag": "limit-zero", "note": "readings that already lie on a line: y is in the plane and nothing is left over"},
+  {"fn": "split", "args": [[1, 2, 3], [1, 2, 3], [0, 1]], "expect": {"e": 0.0, "height": 0.0, "along": 0.0, "angle": null}, "tol": 1e-09, "units": "V, degrees", "tag": "limit-zero", "note": "the line through all three readings: e has no length, so it has no angle"},
+  {"fn": "bestFit", "args": [[0, 1, 4], [0.5, 4, 1.5], 0.75], "expect": {"x": [2, 0], "unique": true, "fit": [2, 2, 2], "leftover": [-1.5, 2, -0.5]}, "tol": 1e-09, "units": "V, V/s", "tag": "typical", "note": "the same readings at 0, 1 and 4 s: the plane has tilted, and the best line is flat at 2 V"},
+  {"fn": "bestFit", "args": [[0, 1, 1000000], [0.5, 4, 1.5], 0], "expect": {"x": [2.24999949999825, -7.49997749997e-07], "unique": true, "fit": [2.24999949999825, 2.2499987500005, 1.50000175000125], "leftover": [-1.74999949999825, 1.7500012499995, -1.7500012499995e-06]}, "tol": 1e-06, "units": "V, V/s", "tag": "limit-infinity", "note": "the third reading taken a million seconds later: the line is pinned to it (its miss is about −2×10⁻⁶ V) and the first two share a miss of 1.75 V each"},
+  {"fn": "bestFit", "args": [[2, 2, 2], [0.5, 4, 1.5], 0.75], "expect": {"x": [0.5, 0.75], "unique": false, "fit": [2, 2, 2], "leftover": [-1.5, 2, -0.5]}, "tol": 1e-09, "units": "V, V/s", "tag": "breaks", "note": "all three readings at 2 s: the columns point the same way and AᵀA cannot be inverted. The best Ax is still (2, 2, 2) V, but any slope reaches it; this keeps 0.75 V/s"},
+  {"fn": "bestFit", "args": [[2, 2, 2], [0.5, 4, 1.5], 0], "expect": {"x": [2, 0], "unique": false, "fit": [2, 2, 2], "leftover": [-1.5, 2, -0.5]}, "tol": 1e-09, "units": "V, V/s", "tag": "breaks", "note": "the same readings with the slope kept at 0 V/s: a different x, the same Ax and the same leftover"},
+  {"fn": "bestFit", "args": [[1, 2, 3], [1, 2, 0], 0], "expect": {"x": [2, -0.5], "unique": true, "fit": [1.5, 1, 0.5], "leftover": [-0.5, 1, -0.5]}, "tol": 1e-09, "units": "V, V/s", "tag": "other", "note": "readings 1, 2, 3 V with the last one wrongly noted as 0 V: the slope turns from +1 to −0.5 V/s. One bad reading moves the whole line"},
+  {"fn": "reach", "args": [[1, 2, 3], 4], "expect": [[0, 0, 0], [0, 2, 4], [4, 4, 4], [4, 2, 0]], "tol": 1e-09, "units": "V", "tag": "typical", "note": "where the plane for 1, 2 and 3 s cuts the box from 0 to 4 V: four corners, in order round the edge"},
+  {"fn": "reach", "args": [[2, 2, 2], 4], "expect": [[0, 0, 0], [4, 4, 4]], "tol": 1e-09, "units": "V", "tag": "breaks", "note": "all times equal: the plane has shrunk to the box's diagonal, a line"},
+  {"fn": "view", "args": [[2, 4, 2], -30, 22, [2, 2, 2]], "expect": {"right": 0.0, "up": 1.8543677091335748}, "tol": 1e-09, "units": "V", "tag": "sign", "note": "2 V up the reading-2 axis from the centre is drawn straight up, foreshortened to 1.85 V"},
+  {"fn": "view", "args": [[4, 2, 2], -30, 22, [2, 2, 2]], "expect": {"right": 1.7320508075688774, "up": 0.37460659341591196}, "tol": 1e-09, "units": "V", "tag": "sign", "note": "2 V along the reading-1 axis is drawn to the right and slightly up: that axis points away from the viewer"}
+]
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const set = (el, attrs) => { for (const k in attrs) el.setAttribute(k, attrs[k]); };
+  const show = (el, on) => { el.style.display = on ? "" : "none"; };
+  // a number with a fixed count of decimals, a real minus sign, and no "−0.00"
+  function fix(v, d) {
+    const s = v.toFixed(d);
+    return (Number(s) === 0 ? s.replace("-", "") : s).replace("-", "−");
+  }
+  const V2 = (v) => fix(v, 2) + " V";
+  const triple = (v) => "(" + v.map((c) => fix(c, 2)).join(", ") + ") V";
+  function svgPoint(svg, e) {
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 0, y: 0 };
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    return { x: p.x, y: p.y };
+  }
+
+  // ------------------------------------------------------------ state
+
+  const start = () => ({ t: [1, 2, 3], y: [0.5, 4, 1.5], x: [1.5, 0.75], keep: false, yaw: -30, pitch: 22 });
+  const st = start();
+  const best = () => MATHS.bestFit(st.t, st.y, st.x[1]);
+
+  // ------------------------------------------------------------ figure 1: the readings and the line
+
+  const data = $("data");
+  const X = (t) => 56 + 106 * t, Y = (v) => 320 - 60 * v;
+  const grid = S("g", { class: "grid" }, data);
+  for (let s = 0; s <= 4; s++) {
+    S("line", { x1: X(s), x2: X(s), y1: 20, y2: 380, class: s === 0 ? "axis" : "" }, grid);
+    S("text", { x: X(s), y: 394, "text-anchor": "middle", class: "tick" }, data).textContent = String(s);
+  }
+  for (let v = -1; v <= 5; v++) {
+    S("line", { x1: 56, x2: 480, y1: Y(v), y2: Y(v), class: v === 0 ? "axis" : "" }, grid);
+    S("text", { x: 48, y: Y(v) + 3, "text-anchor": "end", class: "tick" }, data).textContent = fix(v, 0);
+  }
+  S("text", { x: 56, y: 13, class: "tick" }, data).textContent = "reading y (V)";
+  S("text", { x: 500, y: 410, "text-anchor": "end", class: "tick" }, data).textContent = "time t (s)";
+  S("rect", { x: 40, y: 20, width: 480, height: 360 }, S("clipPath", { id: "plot" }, S("defs", {}, data)));
+  const inPlot = S("g", { "clip-path": "url(#plot)" }, data);
+  const line = S("line", { class: "fit", x1: X(0), x2: X(4) }, inPlot);
+  const misses = [0, 1, 2].map(() => S("line", { class: "miss" }, inPlot));
+  const fits = [0, 1, 2].map(() => S("circle", { class: "fx", r: 3.5 }, inPlot));
+  const missNames = [0, 1, 2].map((i) => { const el = S("text", { class: "miss-name" }, inPlot); el.textContent = "e" + "₁₂₃"[i]; return el; });
+  const dots = [0, 1, 2].map(() => S("circle", { class: "fy", r: 7 }, data));
+  const nums = [0, 1, 2].map((i) => { const el = S("text", { class: "num" }, data); el.textContent = String(i + 1); return el; });
+  const sideNote = S("text", { x: 268, y: 372, "text-anchor": "middle", class: "tick" }, data);
+  sideNote.textContent = "all three at 2 s, drawn side by side";
+  const handles = [0, 1, 2].map((i) => S("circle", {
+    class: "handle", r: 17, tabindex: 0, role: "slider", "aria-orientation": "vertical",
+    "aria-valuemin": 0, "aria-valuemax": 4, "aria-label": "Reading " + (i + 1) + ", in volts"
+  }, data));
+
+  function drawData(f) {
+    const same = st.t[0] === st.t[1] && st.t[1] === st.t[2];
+    set(line, { y1: Y(st.x[0]), y2: Y(st.x[0] + st.x[1] * 4) });
+    show(sideNote, same);
+    for (let i = 0; i < 3; i++) {
+      const px = X(st.t[i]) + (same ? (i - 1) * 36 : 0), py = Y(st.y[i]), pf = Y(f[i]), left = st.t[i] !== 0;
+      set(misses[i], { x1: px, x2: px, y1: pf, y2: py });
+      set(fits[i], { cx: px, cy: pf });
+      set(missNames[i], { x: px + 8, y: (pf + py) / 2 + 4 });
+      show(missNames[i], Math.abs(st.y[i] - f[i]) >= 0.35);
+      set(dots[i], { cx: px, cy: py });
+      set(nums[i], { x: px + (left ? -12 : 12), y: py - 9, "text-anchor": left ? "end" : "start" });
+      set(handles[i], { cx: px, cy: py, "aria-valuenow": st.y[i],
+        "aria-valuetext": "reading " + (i + 1) + ": " + fix(st.y[i], 1) + " V at " + st.t[i] + " s" });
+    }
+  }
+
+  // ------------------------------------------------------------ figure 2: one axis for each reading
+
+  const space = $("space");
+  const at = (p) => { const v = MATHS.view(p, st.yaw, st.pitch, [2, 2, 2]); return [260 + 56 * v.right, 210 - 56 * v.up]; };
+  const segment = (el, a, b) => set(el, { x1: a[0].toFixed(2), y1: a[1].toFixed(2), x2: b[0].toFixed(2), y2: b[1].toFixed(2) });
+  const points = (list) => list.map((p) => p[0].toFixed(2) + "," + p[1].toFixed(2)).join(" ");
+  const write = (el, a, dx, dy) => set(el, { x: (a[0] + dx).toFixed(2), y: (a[1] + dy).toFixed(2) });
+  const mix = (a, b, k) => a.map((v, i) => v + k * b[i]);           // a + k b
+
+  const edges = [];
+  for (let i = 0; i < 3; i++) for (const u of [0, 4]) for (const w of [0, 4]) {
+    const a = [0, 0, 0], j = (i + 1) % 3, k = (i + 2) % 3;
+    a[j] = u; a[k] = w;
+    const b = a.slice(); b[i] = 4;
+    edges.push({ el: S("line", { class: "box" }, space), a: a, b: b });
+  }
+  const corners = [["0", [0, 0, 0], -8, 12], ["reading 1 = 4 V", [4, 0, 0], 0, 16], ["reading 2 = 4 V", [0, 4, 0], 0, -8], ["reading 3 = 4 V", [0, 0, 4], 0, 16]]
+    .map((c) => { const el = S("text", { class: "corner-name", "text-anchor": "middle" }, space); el.textContent = c[0]; return { el: el, p: c[1], dx: c[2], dy: c[3] }; });
+  const plane = S("polygon", { class: "plane" }, space);
+  const path = S("polyline", { class: "path" }, space);
+  function arrow(kind, fill) { return { shaft: S("line", { class: "shaft " + kind }, space), head: S("polygon", { class: fill }, space) }; }
+  function aim(arr, a, b) {                                          // an arrow from a to b, in screen px
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), on = len >= 1;
+    show(arr.shaft, on); show(arr.head, on);
+    if (!on) return;
+    const ux = dx / len, uy = dy / len, h = Math.min(11, len), w = h * 0.42, base = [b[0] - ux * h, b[1] - uy * h];
+    segment(arr.shaft, a, base);
+    arr.head.setAttribute("points", points([b, [base[0] - uy * w, base[1] + ux * w], [base[0] + uy * w, base[1] - ux * w]]));
+  }
+  const label = (text, fill) => { const el = S("text", { class: "lbl " + fill, "text-anchor": "middle" }, space); el.textContent = text; return el; };
+  const vA1 = arrow("sa", "fa"), vA2 = arrow("sa", "fa");
+  const drop = S("line", { class: "drop" }, space), foot = S("circle", { class: "best", r: 4.5 }, space);
+  const square = S("polyline", { class: "square" }, space);
+  const vAx = arrow("sx", "fx"), vE = arrow("se", "fe"), vY = arrow("sy", "fy");
+  const nA1 = label("a₁", "fa"), nA2 = label("a₂", "fa"), nAx = label("Ax", "fx"), nE = label("e", "fe"), nY = label("y", "fy");
+
+  function drawSpace(f, b, s) {
+    for (const g of edges) segment(g.el, at(g.a), at(g.b));
+    for (const c of corners) write(c.el, at(c.p), c.dx, c.dy);
+    const O = at([0, 0, 0]), region = MATHS.reach(st.t, 4), y = at(st.y), ax = at(f), bf = at(b.fit);
+    plane.setAttribute("points", points(region.map(at)));
+    plane.classList.toggle("thin", region.length === 2);
+    const along1 = [st.x[0], st.x[0], st.x[0]];
+    path.setAttribute("points", points([O, at(along1), ax]));
+    aim(vA1, O, at([1, 1, 1])); write(nA1, at([1, 1, 1]), 0, 18);
+    aim(vA2, O, at(st.t)); write(nA2, at(st.t), 0, 20);
+    segment(drop, y, bf); set(foot, { cx: bf[0].toFixed(2), cy: bf[1].toFixed(2) });
+    show(square, s.height >= 0.4);
+    if (s.height >= 0.4) {
+      const away = f.map((v, i) => v - b.fit[i]);
+      const w = s.along < 0.05 ? [1, 1, 1].map((v) => v / MATHS.norm([1, 1, 1])) : away.map((v) => v / s.along);
+      const n = b.leftover.map((v) => v / s.height), p = mix(b.fit, w, 0.3);
+      square.setAttribute("points", points([at(p), at(mix(p, n, 0.3)), at(mix(b.fit, n, 0.3))]));
+    }
+    aim(vAx, O, ax); write(nAx, ax, 16, 14);
+    aim(vE, ax, y); write(nE, [(ax[0] + y[0]) / 2, (ax[1] + y[1]) / 2], 14, 4); show(nE, s.e >= 0.4);
+    aim(vY, O, y); write(nY, y, 0, -10);
+  }
+
+  // ------------------------------------------------------------ figure 3: the cut, at true length
+
+  const cut = $("cut"), FX = 120, FY = 236;
+  S("line", { class: "floor", x1: 30, x2: 620, y1: FY, y2: FY }, cut);
+  const floorName = S("text", { class: "len fa", x: 620, y: 276, "text-anchor": "end" }, cut);
+  const up = S("line", { class: "up", x1: FX, x2: FX, y1: FY }, cut);
+  const slant = S("line", { class: "shaft se", y1: FY, x2: FX }, cut);
+  const right = S("path", { class: "square", d: "M" + (FX + 12) + " " + FY + "v-12h-12" }, cut);
+  const upName = S("text", { class: "len fe", x: 110, "text-anchor": "end" }, cut);
+  const slantName = S("text", { class: "len fe" }, cut);
+  const alongName = S("text", { class: "len fx", y: 254, "text-anchor": "middle" }, cut);
+  const cutY = S("circle", { class: "fy", cx: FX, r: 6 }, cut);
+  S("circle", { class: "best", cx: FX, cy: FY, r: 4.5 }, cut);
+  const cutAx = S("circle", { class: "fx", cy: FY, r: 5 }, cut);
+  const bar = S("line", { class: "scale", x1: 30, y1: 282, y2: 282 }, cut);
+  const barName = S("text", { class: "tick", y: 286 }, cut);
+  barName.textContent = "1 V";
+
+  function drawCut(b, s) {
+    const k = s.along > 460 / 60 ? 460 / s.along : 60;               // px per volt, the same both ways
+    const top = FY - k * s.height, x = FX + k * s.along;
+    floorName.textContent = b.unique ? "every line you could draw: the plane, seen edge-on" : "every line you could draw: now a line, not a plane";
+    set(up, { y2: top }); set(slant, { x1: x, y2: top }); set(cutY, { cy: top }); set(cutAx, { cx: x });
+    show(right, k * s.height > 20);
+    set(upName, { y: (FY + top) / 2 + 4 }); upName.textContent = V2(s.height); show(upName, s.height >= 0.4);
+    set(slantName, { x: (x + FX) / 2 + 12, y: (FY + top) / 2 - 12 }); slantName.textContent = "|e| = " + V2(s.e);
+    set(alongName, { x: (x + FX) / 2 }); alongName.textContent = V2(s.along);
+    set(bar, { x2: 30 + k }); set(barName, { x: 36 + k });
+  }
+
+  // ------------------------------------------------------------ the numbers
+
+  function verdicts(d) {
+    const pick = (v, low, high, none) => (v < -0.005 ? low : v > 0.005 ? high : none);
+    $("r-s1").textContent = pick(d[0], "The misses add up to less than zero: lower the line.", "The misses add up to more than zero: raise the line.",
+      "The misses add up to zero: raising or lowering the line does not help.");
+    $("r-s2").textContent = pick(d[1], "Weighted by time, the misses add up to less than zero: turn the line down.",
+      "Weighted by time, the misses add up to more than zero: turn the line up.", "Weighted by time, the misses add up to zero: turning the line does not help.");
+    return Math.abs(d[0]) <= 0.005 && Math.abs(d[1]) <= 0.005;
+  }
+
+  function drawNumbers(f, b, s) {
+    const e = MATHS.leftover(st.t, st.y, st.x), d = MATHS.columnDots(st.t, e);
+    $("r-y").textContent = triple(st.y);
+    $("r-ax").textContent = triple(f);
+    $("r-e").textContent = triple(e);
+    $("r-len").textContent = V2(s.e);
+    $("r-sq").textContent = "|e|² = e₁² + e₂² + e₃² = " + fix(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], 2) + " V²";
+    $("r-min").textContent = "shortest possible: " + V2(s.height);
+    $("r-ang").textContent = s.angle === null ? "e is zero: the line goes through all three readings" : "angle between e and the plane: " + fix(s.angle, 1) + "°";
+    $("r-d1").textContent = "a₁·e = " + V2(d[0]);
+    $("r-d2").textContent = "a₂·e = " + fix(d[1], 2) + " V·s";
+    const done = verdicts(d), v = $("r-verdict");
+    v.hidden = !done;
+    if (done) v.textContent = b.unique ? "e is at right angles to both columns. No line does better."
+      : "e is at right angles to both columns, but they point the same way: every line through " + V2(b.fit[0]) + " at 2 s does equally well.";
+    $("x1").value = st.x[0]; $("x2").value = st.x[1];
+    $("out-x1").textContent = "x₁ = " + V2(st.x[0]);
+    $("out-x2").textContent = "x₂ = " + fix(st.x[1], 2) + " V/s";
+    $("keep").checked = st.keep;
+    for (const el of document.querySelectorAll("[data-t]")) el.setAttribute("aria-pressed", String(el.dataset.t === st.t.join(",")));
+  }
+
+  // ------------------------------------------------------------ drawing: only after a change, once a frame
+
+  let due = 0, whole = true;
+  function render() {
+    due = 0;
+    const f = MATHS.fitted(st.t, st.x), b = best(), s = MATHS.split(st.t, st.y, st.x);
+    drawSpace(f, b, s);
+    if (whole) { drawData(f); drawCut(b, s); drawNumbers(f, b, s); }
+    whole = false;
+  }
+  function draw(all) {
+    whole = whole || all;
+    if (!due) due = requestAnimationFrame(render);
+  }
+
+  // ------------------------------------------------------------ the move to the best line
+
+  let moving = 0;
+  function stop() { if (moving) cancelAnimationFrame(moving); moving = 0; }
+  function goBest() {
+    stop();
+    const from = st.x.slice(), to = best().x;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { st.x = to; draw(true); return; }
+    let t0 = null;
+    const step = (now) => {
+      if (t0 === null) t0 = now;
+      const u = clamp((now - t0) / 600, 0, 1), k = u * u * (3 - 2 * u);
+      st.x = u >= 1 ? to : [from[0] + k * (to[0] - from[0]), from[1] + k * (to[1] - from[1])];
+      moving = u >= 1 ? 0 : requestAnimationFrame(step);
+      draw(true);
+    };
+    moving = requestAnimationFrame(step);
+  }
+
+  // ------------------------------------------------------------ interaction
+
+  function dataChanged() { if (st.keep) st.x = best().x; draw(true); }
+  function setReading(i, v) {
+    stop();
+    const next = clamp(Math.round(v * 10) / 10, 0, 4);
+    if (next === st.y[i] && !st.keep) return;
+    st.y = st.y.slice(); st.y[i] = next;
+    dataChanged();
+  }
+  handles.forEach((h, i) => {
+    let held = false;
+    h.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      held = true; stop();
+      try { h.setPointerCapture(e.pointerId); } catch (_) { /* fine without capture */ }
+      h.focus({ preventScroll: true });
+    });
+    h.addEventListener("pointermove", (e) => { if (held) setReading(i, (320 - svgPoint(data, e).y) / 60); });
+    h.addEventListener("pointerup", () => { held = false; });
+    h.addEventListener("pointercancel", () => { held = false; });
+    h.addEventListener("keydown", (e) => {
+      const next = { ArrowUp: st.y[i] + 0.1, ArrowDown: st.y[i] - 0.1, PageUp: st.y[i] + 0.5, PageDown: st.y[i] - 0.5, Home: 0, End: 4 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      setReading(i, next);
+    });
+  });
+
+  function turn(dx, dy) {                                           // as if dragged by dx, dy px
+    stop();
+    st.yaw -= 0.5 * dx;
+    st.pitch = clamp(st.pitch + 0.5 * dy, -30, 85);
+    draw(false);
+  }
+  let last = null;
+  space.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    last = { x: e.clientX, y: e.clientY };
+    space.classList.add("grab");
+    try { space.setPointerCapture(e.pointerId); } catch (_) { /* fine without capture */ }
+    space.focus({ preventScroll: true });
+  });
+  space.addEventListener("pointermove", (e) => {
+    if (!last) return;
+    turn(e.clientX - last.x, e.clientY - last.y);
+    last = { x: e.clientX, y: e.clientY };
+  });
+  const letGo = () => { last = null; space.classList.remove("grab"); };
+  space.addEventListener("pointerup", letGo);
+  space.addEventListener("pointercancel", letGo);
+  space.addEventListener("keydown", (e) => {
+    const by = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    turn(by[0], by[1]);
+  });
+
+  for (const el of document.querySelectorAll("[data-t]")) el.addEventListener("click", () => {
+    stop();
+    st.t = el.dataset.t.split(",").map(Number);
+    dataChanged();
+  });
+  ["x1", "x2"].forEach((id, i) => $(id).addEventListener("input", (e) => {
+    stop();
+    st.x = st.x.slice(); st.x[i] = Number(e.target.value);
+    st.keep = false;
+    draw(true);
+  }));
+  $("go").addEventListener("click", goBest);
+  $("keep").addEventListener("change", (e) => {
+    stop();
+    st.keep = e.target.checked;
+    if (st.keep) goBest(); else draw(true);
+  });
+  $("back").addEventListener("click", () => { stop(); st.yaw = start().yaw; st.pitch = start().pitch; draw(false); });
+  $("reset").addEventListener("click", () => { stop(); Object.assign(st, start()); draw(true); });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: st, set: (o) => { stop(); Object.assign(st, o); draw(true); } };
+  render();
+})();
+</script>
+</body>
+</html>

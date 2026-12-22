@@ -182,6 +182,8 @@
     { "from": "ft-multiplication-property", "to": "windowing", "why": "Multiplying by a window convolves the spectrum with the window's transform." },
     { "from": "rect-and-sinc", "to": "windowing", "why": "The simplest window is a rectangle, so each line becomes a sinc." },
     { "from": "windowing", "to": "dft", "why": "Taking N samples is windowing, so every DFT shows a smeared spectrum." },
-    { "from": "fourier-transform", "to": "fourier-transform-2d", "why": "The same decomposition, with a wave vector in place of a single frequency." }
+    { "from": "fourier-transform", "to": "fourier-transform-2d", "why": "The same decomposition, with a wave vector in place of a single frequency." },
+    { "from": "least-squares", "to": "fourier-series", "why": "Cutting a Fourier series short gives the closest signal that uses only those harmonics, because each coefficient is a projection." },
+    { "from": "orthonormal-matrix", "to": "parseval", "why": "Parseval is the same fact for signals: changing to orthonormal axes does not change the length." }
   ]
 }

@@ -57,7 +57,7 @@ File a topic under the kind of thing it is a statement about, never under the co
 
 | Folder | A topic belongs here when it is about | Subfolders |
 |---|---|---|
-| `maths` | something that needs no physical quantity to state | `linear-algebra`, `complex-numbers`, `calculus`, `multivariable`, `discrete`, `probability` |
+| `maths` | something that needs no physical quantity to state | `linear-algebra`, `complex-numbers`, `calculus`, `multivariable`, `convexity`, `optimization`, `regression`, `discrete`, `probability` |
 | `physics` | a law of nature | `mechanics`, `thermodynamics`, `electromagnetism`, `waves-optics`, `modern` |
 | `signals` | functions of time or of an index, and ways to represent them | `fourier`, `sampling` |
 | `systems` | things that turn signals into signals | `control` |

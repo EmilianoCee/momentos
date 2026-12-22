@@ -289,6 +289,7 @@
     { "from": "differential-pair", "to": "harmonic-distortion", "why": "The pair's S-shaped transfer curve is odd, so its even harmonics cancel." },
     { "from": "square-law", "to": "harmonic-distortion", "why": "A single square law has a square term, which makes the second harmonic." },
     { "from": "boltzmann-factor", "to": "amplifier-noise", "why": "Thermal noise carries kT of power per hertz, the same kT that sets the thermal voltage." },
-    { "from": "amplifier-two-port", "to": "amplifier-noise", "why": "Noise is referred to the input by dividing the output noise by the gain." }
+    { "from": "amplifier-two-port", "to": "amplifier-noise", "why": "Noise is referred to the input by dividing the output noise by the gain." },
+    { "from": "taylor-approximation", "to": "small-signal-analysis", "why": "The small-signal model is the first-order copy of a device's curve at its operating point." }
   ]
 }

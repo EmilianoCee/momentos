@@ -1,0 +1,64 @@
+{
+  "topics": [
+    {
+      "id": "gradient",
+      "title": "gradient",
+      "essence": "An arrow at every point of a landscape, pointing straight uphill. Its length is the slope that way, and it crosses the contour lines at right angles.",
+      "check": "The contour lines crowd together on one side of a hill. How does the gradient arrow there compare with the one on the gentle side?"
+    },
+    {
+      "id": "level-sets",
+      "title": "level sets",
+      "essence": "The contour lines of a function: all the points with the same value. Their spacing shows how steep it is, and their shape shows which directions matter.",
+      "check": "The level sets of x₁² + 100x₂² are ellipses. Which way are they long, and in which direction does the function change fastest?"
+    },
+    {
+      "id": "jacobian",
+      "title": "Jacobian",
+      "essence": "Zoom in on a function from vectors to vectors until it looks straight. The matrix you see is the Jacobian: one row per output, one column per input.",
+      "check": "A function takes in 3 numbers and gives out 2. What shape is its Jacobian, and what does the second column tell you?"
+    },
+    {
+      "id": "hessian",
+      "title": "Hessian",
+      "essence": "How the gradient changes as you move: the curvature of a function in every direction at once. Its eigenvalues are the curvatures along its own axes.",
+      "check": "The gradient is zero at a point, and the Hessian there has eigenvalues 2 and −1. What does the surface look like?"
+    },
+    {
+      "id": "multivariable-chain-rule",
+      "title": "chain rule for vectors",
+      "essence": "A small change passes through a chain of functions by multiplying Jacobians. Worked from the output backwards, the same rule gives a neural network all its gradients in one pass.",
+      "check": "In a long chain, every step has a derivative of about 0.1. What happens to the gradient at the first step, and why?"
+    },
+    {
+      "id": "taylor-approximation",
+      "title": "Taylor approximation",
+      "essence": "Stand at one point and copy the function: first its slope, then its curvature as well. The copy is good nearby and gets worse with distance.",
+      "check": "You copy a quadratic function to second order. How far can you walk before the copy is wrong?"
+    },
+    {
+      "id": "directional-derivative",
+      "title": "directional derivative",
+      "essence": "The slope you feel when you walk in one chosen direction. It is the shadow of the gradient on that direction.",
+      "check": "The gradient has length 4 and you walk at 60° to it. What slope do you feel, and which way would you walk to feel none?"
+    },
+    {
+      "id": "first-order-optimality",
+      "title": "level ground at a minimum",
+      "essence": "At a minimum with no walls the ground is level, so the gradient is zero. In a convex landscape any level point is the bottom; elsewhere it may be a top or a saddle.",
+      "check": "The lowest point of a function on the interval from 1 to 2 is at 1. Does its slope have to be zero there?"
+    }
+  ],
+  "links": [
+    { "from": "level-sets", "to": "gradient", "why": "Moving along a level line changes nothing, so the gradient has no part along it." },
+    { "from": "dot-product", "to": "directional-derivative", "why": "The slope along a unit vector u is the dot product of u with the gradient." },
+    { "from": "gradient", "to": "directional-derivative", "why": "All the slopes at a point come from one arrow." },
+    { "from": "cauchy-schwarz", "to": "gradient", "why": "No unit direction gives a larger dot product with the gradient than the gradient's own, so it is the steepest way up." },
+    { "from": "gradient", "to": "jacobian", "why": "Each row of a Jacobian is the gradient of one output, laid on its side." },
+    { "from": "jacobian", "to": "hessian", "why": "The Hessian is the Jacobian of the gradient." },
+    { "from": "jacobian", "to": "multivariable-chain-rule", "why": "Two linear maps in a row multiply, so the Jacobian of a composition is a product of Jacobians." },
+    { "from": "gradient", "to": "taylor-approximation", "why": "The first-order copy is the value plus the gradient dotted with the step." },
+    { "from": "hessian", "to": "taylor-approximation", "why": "The second-order copy adds half the step times the Hessian times the step." },
+    { "from": "gradient", "to": "first-order-optimality", "why": "If the gradient were not zero, a small step against it would go lower." }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "topics": [
+    {
+      "id": "ridge-regression",
+      "title": "ridge regression",
+      "essence": "Least squares with a price on the size of x. Directions the data barely sees are shrunk towards zero, and directions it sees well are hardly touched.",
+      "check": "The price λ goes from zero to very large. Where does the solution start, where does it end, and which directions shrink first?"
+    },
+    {
+      "id": "tikhonov-regularization",
+      "title": "Tikhonov regularization",
+      "essence": "Put a spring on every residual and on every coordinate, each with its own stiffness and rest point. The solution is where all the springs balance.",
+      "check": "One sensor is ten times noisier than the others. What should happen to the spring on its residual, and what does that do to the fit?"
+    },
+    {
+      "id": "pc-regression",
+      "title": "principal component regression",
+      "essence": "Fit with only the k directions in which the data varies most, and drop the rest. Ridge closes the same gate gradually; this one shuts it.",
+      "check": "A direction with a tiny singular value is dropped. What does the fit lose, and what does it stop amplifying?"
+    },
+    {
+      "id": "mle-map-regression",
+      "title": "fitting as the likeliest guess",
+      "essence": "If the noise is Gaussian, the likeliest x is the least-squares one. Add a Gaussian belief that x is near zero, and the best guess becomes ridge regression.",
+      "check": "Your belief about x gets vaguer: its spread grows very large. Which way does the ridge price move, and what do you end up with?",
+      "later": [
+        { "course": "EE 121", "how": "The receiver decides which symbol was sent by the same two rules, maximum likelihood and maximum a posteriori." }
+      ]
+    },
+    {
+      "id": "error-norms",
+      "title": "choosing the error measure",
+      "essence": "Fit one number to a list of data. Squared error gives the mean, absolute error gives the median, and worst-case error gives the midpoint of the two extremes.",
+      "check": "One data point is typed wrong and becomes 1000 times too large. Which of the three answers hardly moves, and why?"
+    },
+    {
+      "id": "lasso",
+      "title": "LASSO",
+      "essence": "Least squares with a price on the 1-norm of x. The pull towards zero does not fade as a coefficient shrinks, so weak coefficients reach exactly zero.",
+      "check": "A coefficient is already tiny. How hard does ridge pull on it, how hard does LASSO, and which one finishes the job?"
+    },
+    {
+      "id": "l1-sparsity",
+      "title": "why the 1-norm gives zeros",
+      "essence": "Grow the error ellipses until they touch the allowed region. A diamond is often met at a corner, where some coordinates are zero. A disc has no corners.",
+      "check": "Tilt the ellipses a little. What happens to the touching point on a disc, and what happens to one at a corner of a diamond?"
+    },
+    {
+      "id": "soft-thresholding",
+      "title": "soft thresholding",
+      "essence": "Slide a number towards zero by a fixed amount, and stop if it gets there. LASSO does this to each coefficient when the features are uncorrelated.",
+      "check": "The inputs are 5, 1 and −3 and the threshold is 2. What comes out, and how is that different from deleting the small ones?"
+    },
+    {
+      "id": "penalty-constraint-equivalence",
+      "title": "a price or a budget",
+      "essence": "For a convex problem, charging for the size of x and capping its size trace out the same solutions. The price that matches a cap is the multiplier of that cap.",
+      "check": "You tighten the cap on the size of x. Which way does the matching price move, and what is it when the cap is not touched?"
+    }
+  ],
+  "links": [
+    { "from": "least-squares", "to": "ridge-regression", "why": "It is least squares plus a price λ on the squared length of x." },
+    { "from": "svd", "to": "ridge-regression", "why": "Along each singular direction the answer is σ/(σ² + λ) times the data, close to 1/σ only when σ is large." },
+    { "from": "condition-number", "to": "ridge-regression", "why": "Adding λ to every eigenvalue of AᵀA lifts the small ones most, so the ellipse gets rounder." },
+    { "from": "ridge-regression", "to": "tikhonov-regularization", "why": "Give each coordinate its own price and a rest point other than zero." },
+    { "from": "pca", "to": "pc-regression", "why": "The directions kept are the first principal components." },
+    { "from": "ridge-regression", "to": "pc-regression", "why": "Both turn down the weakly seen directions, one by a gradual factor and one by a cut." },
+    { "from": "ridge-regression", "to": "mle-map-regression", "why": "The ridge price is the noise variance divided by the variance of the belief about x." },
+    { "from": "least-squares", "to": "mle-map-regression", "why": "The logarithm of a Gaussian is minus a square, so the most likely fit has the least squared error." },
+    { "from": "norm", "to": "error-norms", "why": "Each norm of the leftover is a different idea of a good fit." },
+    { "from": "least-squares", "to": "error-norms", "why": "Squared error is one choice among several, and the one that lets a single bad point pull hardest." },
+    { "from": "ridge-regression", "to": "lasso", "why": "Swap the squared 2-norm for the 1-norm and the pull towards zero stops fading." },
+    { "from": "norm", "to": "l1-sparsity", "why": "The corners of the 1-norm ball lie on the axes, where the other coordinates are zero." },
+    { "from": "level-sets", "to": "l1-sparsity", "why": "The answer is where a growing level ellipse first touches the ball." },
+    { "from": "l1-sparsity", "to": "lasso", "why": "The corners are why a LASSO answer tends to use only a few coefficients." },
+    { "from": "lasso", "to": "soft-thresholding", "why": "With uncorrelated features the problem splits into one small problem per coefficient, and each one ends in a slide and a stop." },
+    { "from": "lagrangian", "to": "penalty-constraint-equivalence", "why": "Pricing a cap instead of enforcing it is what a Lagrangian does." },
+    { "from": "penalty-constraint-equivalence", "to": "l1-sparsity", "why": "It lets a price on the 1-norm be drawn as a diamond that x must stay inside." },
+    { "from": "strong-duality", "to": "penalty-constraint-equivalence", "why": "With no gap, some price gives exactly the answer that the cap gives." }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "least-squares": {
+    "L1": "States that least squares picks the x that makes |Ax − y| smallest, and recognises AᵀAx = Aᵀy with notes open.",
+    "L2": "Writes A and y for a line fit, forms AᵀAx = Aᵀy and solves it correctly for x and the residual.",
+    "L3": "Explains the normal equations as \"the leftover is at right angles to every column\"; sketches y above the plane of the columns; predicts what an extra column or a moved reading does to the leftover.",
+    "L4": "Sets up a least-squares problem that is not presented as one; says when x is not unique and what is still unique; says when squared error is the wrong measure.",
+    "missteps": [
+      "says the residual is at right angles to y or to x",
+      "inverts AᵀA without checking that the columns are independent",
+      "leaves out the column of ones when the line has an intercept",
+      "swaps the shapes of A and x, with one row for each unknown"
+    ],
+    "seeds": {
+      "predict": "A fit gets one more column, which happens to be a mix of the columns it has: what happens to the residual, and to x?",
+      "explain": "Why solving AᵀAx = Aᵀy gives the smallest residual, using a picture and no derivatives.",
+      "limit": "Two columns made more and more alike: what happens to the best Ax, and what happens to x?",
+      "transfer": "A curved law that becomes a line after a change of variables: write A, x and y, and say what is no longer being minimized."
+    }
+  },
+  "projection": {
+    "L1": "States that the projection of b on a is the part of b along a, and recognises the formula (a·b/a·a)a.",
+    "L2": "Computes the projection of a vector on a line, and on a plane from two given columns.",
+    "L3": "Explains why the closest point is the one with a perpendicular leftover, using the right triangle with any other point; says that projecting twice changes nothing.",
+    "L4": "Projects on a space of signals or functions; chooses perpendicular axes to make the work easy; knows that adding the shadows on two columns fails when the columns are not perpendicular.",
+    "missteps": [
+      "adds the shadows on two columns that are not at right angles",
+      "forgets to divide by the squared length of the column",
+      "gives the leftover when asked for the projection"
+    ],
+    "seeds": {
+      "predict": "A vector is projected on a plane, and the result is projected on the same plane again: what changes?",
+      "explain": "Why no other point of the plane can be closer than the foot of the perpendicular.",
+      "limit": "A vector slowly turned until it is at right angles to the plane: what happens to its projection and to its leftover?",
+      "transfer": "The constant that is closest to a list of numbers, seen as a projection on the vector of ones."
+    }
+  },
+  "orthogonal-complement": {
+    "L1": "States that the orthogonal complement of a subspace is every vector at right angles to all of it.",
+    "L2": "Finds a basis for the complement of a given span by solving Aᵀz = 0, and gives its dimension.",
+    "L3": "Sketches the plane with its normal line; splits a vector into one part in each; explains why the dimensions add up to the whole.",
+    "L4": "Uses the split to prove a claim, such as that AᵀA and A have the same null space; moves between \"the null space of Aᵀ\" and \"the complement of the range\" without being told to.",
+    "missteps": [
+      "takes the complement to be everything outside the subspace, not only what is at right angles to it",
+      "checks one column instead of all of them",
+      "mixes up the null space of A with that of Aᵀ, which lives in the space of y"
+    ],
+    "seeds": {
+      "predict": "A plane in three dimensions gets a third independent column: what is left of its complement?",
+      "explain": "Why a vector that is at right angles to each column is at right angles to everything the columns can reach.",
+      "limit": "A subspace that grows one dimension at a time until it is the whole space: what happens to its complement?",
+      "transfer": "Show that a residual carries no information that the columns could still use."
+    }
+  }
+}

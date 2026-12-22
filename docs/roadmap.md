@@ -144,6 +144,22 @@ The owner's record exists and EE 120 is fully mapped. The user can run `onboard 
   - `assessed` from `python3 scripts/assessed.py "EE 128" <tags> --tier 2`, scope `FA26`.
   - Done: the file curricula/ee-128.json exists and passes. Then tasks 2 to 4 apply to it, after tier 1.
 
+## Tier 1: EECS 127
+
+- [x] **11. EECS 127 topics and curriculum.** Model: Opus. Skills: `add-topic`, `add-course`. Local inputs: yes.
+  - Done 2026-12-21: 86 new topics and `curricula/eecs-127.json`, 91 concepts. The local notes start at
+    `course-survey/eecs127-notes.md`, which also lists errors in the course reader to keep out of plans and tools.
+- [ ] **12. Plans and tools for EECS 127, in teaching order.** Model: Opus for plans, Sonnet for building. Skills:
+  `write-plan`, `build-tool`.
+  - First three: least squares as a projection (`least-squares`, `projection`, `orthogonal-complement`; built
+    2026-12-21: `maths/linear-algebra/least-squares.html`); the SVD of
+    a 2 × 2 matrix (`svd`, `matrix-norm`, `condition-number`); gradient descent on a quadratic bowl
+    (`gradient-descent`, `gd-convergence`).
+  - Then: ridge against LASSO, a linear program in the plane with its shadow prices, duality in one variable, and the
+    KKT conditions as balanced pushes.
+- [ ] **13. Level descriptors for EECS 127** (`rubrics/`, one file per map folder), heaviest concepts first. Model: Sonnet,
+  from a plan.
+
 ## Tier 3: EECS 16B
 
 - [ ] **8. EECS 16B curriculum.** Model: Opus. Local inputs: yes (`course-survey/eecs16b-hw-notes.md`,
