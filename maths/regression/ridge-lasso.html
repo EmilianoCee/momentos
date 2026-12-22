@@ -1,0 +1,680 @@
+<!doctype html>
+<!--
+  Concept:      Ridge's pull towards zero fades as a coefficient gets small, and LASSO's does not, so ridge only shrinks while LASSO makes some coefficients exactly zero
+  Course:       EECS 127 (ridge regression, LASSO, why the 1-norm gives zeros)
+  Play with:    Drag the least-squares answer, raise the price, make the two columns overlap
+  Should click: A disc is met at an ordinary point and a diamond often at a corner, and a corner is where a coefficient is exactly zero
+  Plan:         plans/ridge-lasso.md
+  Checked:      All 35 of the plan's check cases pass. The reference script builds a real A and y, solves ridge from its equations and
+                finds LASSO by stepping downhill, and the maths block agrees with it on 25,716 random comparisons. In headless
+                Chrome, with real mouse and keyboard events: every control to both ends of its range, the words for each kind of
+                answer, and in 720 settings the answer on its ring and on the edge of its budget, with no better point in the
+                budget. No redraw at rest and no console errors. Looked at in light and dark at 1200 px, and in light at 390 px.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ridge against LASSO · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  .pair.top { margin-top: 0; }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 28px; }
+  var { font-style: italic; font-family: var(--serif); }
+  .cr { color: var(--c1); } .cl { color: var(--c2); } .cx { color: var(--c3); } .cp { color: var(--c4); } .c0 { color: var(--ink-2); }
+
+  .tick { font: 10px var(--mono); fill: var(--ink-3); }
+  .lbl { font: italic 16px var(--serif); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  .fr { fill: var(--c1); } .fl { fill: var(--c2); } .fx { fill: var(--c3); } .fp { fill: var(--c4); } .fi2 { fill: var(--ink-2); }
+  .sr { stroke: var(--c1); } .sl { stroke: var(--c2); } .sx { stroke: var(--c3); } .sp { stroke: var(--c4); }
+  .rule { stroke: var(--line); stroke-width: 1; }
+  .rule.faint { stroke: var(--grid); }
+  .rule.zero { stroke: var(--ink-3); }
+  .budget { fill-opacity: 0.14; stroke-width: 1.6; }
+  .route { fill: none; stroke-width: 1.6; stroke-opacity: 0.55; stroke-linejoin: round; }
+  .ring { fill: none; stroke: var(--c3); stroke-width: 1; stroke-opacity: 0.4; }
+  .ring.last { stroke-width: 1.6; stroke-opacity: 1; }
+  .curve { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  .curve.two { stroke-dasharray: 6 4; }
+  .stop { stroke-width: 2; }
+  .now { stroke-width: 1.4; }
+  .dot { stroke-width: 1.8; }
+  .dot.two { fill: var(--surface); }
+  .band { fill: var(--c4); fill-opacity: 0.1; }
+  .free { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 3 4; }
+  .pull { stroke-width: 1.4; stroke-dasharray: 2 3; }
+
+  .handle { fill: transparent; stroke: transparent; stroke-width: 1.5; cursor: grab; outline: none; }
+  .handle:hover, .handle:focus-visible { stroke: var(--ink-2); stroke-dasharray: 3 3; }
+  #prices { cursor: ew-resize; }
+  .handle.held { cursor: grabbing; }
+
+  .live { display: block; font: 12.5px/1.5 var(--mono); margin-bottom: 4px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .live.cr { color: var(--c1); } .live.cl { color: var(--c2); } .live.cp { color: var(--c4); }
+  .live span span { white-space: nowrap; }
+  .controls label.first { margin-left: 0; margin-right: 18px; }
+  .controls output { min-width: 4ch; font-variant-numeric: tabular-nums; }
+
+  .card { border-top: 1px solid var(--line); padding-top: 12px; font: 13px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
+  .card h2 { margin: 0 0 6px; }
+  .card .big { font: 400 26px/1.2 var(--serif); }
+  .card p { margin: 4px 0 8px; font: 15px/1.4 var(--serif); color: var(--ink-2); }
+
+  @media (max-width: 860px) {
+    .trio { grid-template-columns: 1fr; gap: 18px; }
+  }
+  @media (max-width: 560px) {
+    .tick { font-size: 15px; }
+    .lbl { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#ridge-regression">← map</a>
+  <span>maths / regression</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>Ridge against LASSO</h1>
+  <p class="lede">Least squares alone would answer <b class="cx"><var>x̂</var></b>. Now charge for the size of the answer, at the price <b class="cp">λ</b>, and
+  it moves towards zero. <b class="cr">Ridge</b> charges for the squared length of x. <b class="cl">LASSO</b> charges for |<var>x</var><sub>1</sub>| + |<var>x</var><sub>2</sub>|. The bills look
+  alike, but ridge makes the numbers smaller, and LASSO makes some of them exactly zero.</p>
+
+  <div class="pair top">
+    <figure class="stage">
+      <svg id="disc" viewBox="0 0 520 360" role="group" aria-label="Ridge in the plane of x₁ and x₂: rings of equal misfit around the least-squares answer x̂, touching a disc around zero"></svg>
+      <figcaption><span class="live cr" id="live-disc"></span>Ridge. Around <span class="cx">x̂</span> the misfit grows ring by ring. The answer is where a ring
+      first touches the disc. Drag <span class="cx">x̂</span>, or focus it and use the arrow keys.</figcaption>
+    </figure>
+    <figure class="stage">
+      <svg id="diamond" viewBox="0 0 520 360" role="group" aria-label="LASSO in the plane of x₁ and x₂: rings of equal misfit around the least-squares answer x̂, touching a diamond around zero"></svg>
+      <figcaption><span class="live cl" id="live-diamond"></span>LASSO. The same rings, and a diamond in place of the disc. Its corners are on the axes, where one
+      of the numbers is zero.</figcaption>
+    </figure>
+  </div>
+
+  <div class="controls">
+    <label class="first"><span>price <span class="cp">λ</span></span> <input type="range" id="lam" min="0" max="4" step="0.05"> <output class="cp" id="out-lam" for="lam"></output></label>
+    <label class="first"><span>overlap ρ</span> <input type="range" id="rho" min="-0.9" max="0.9" step="0.1"> <output class="c0" id="out-rho" for="rho"></output></label>
+    <button type="button" id="reset">reset</button>
+  </div>
+
+  <div class="pair">
+    <figure class="stage">
+      <svg id="prices" viewBox="0 0 520 320" role="img" aria-label="The two coefficients of ridge and of LASSO against the price λ. Ridge's curves flatten out, LASSO's are straight pieces that end at zero"></svg>
+      <figcaption><span class="live cp" id="live-prices"></span>The two coefficients at every price: x₁ solid, x₂ dashed. The short upright marks are where LASSO
+      reaches zero. Drag to set <span class="cp">λ</span>.</figcaption>
+    </figure>
+    <figure class="stage">
+      <svg id="gate" viewBox="0 0 520 320" role="img" aria-label="What a coefficient becomes against what the data asks of it: a line through zero for ridge, and for LASSO two lines with a flat part at zero between them"></svg>
+      <figcaption><span class="live"><span id="live-g0"><span>x₁:</span> <span class="cr"></span>, <span class="cl"></span></span><br><span id="live-g1"><span>x₂:</span> <span class="cr"></span>, <span class="cl"></span></span></span>What each price
+      does to one coefficient: x₁ filled, x₂ hollow. The dotted lines show how far it has been pulled. Inside the shaded band LASSO gives exactly zero.</figcaption>
+    </figure>
+  </div>
+
+  <div class="trio">
+    <div class="card">
+      <h2>ridge</h2>
+      <div class="big cr" id="c-ridge"></div>
+      <p id="c-ridge-say"></p>
+    </div>
+    <div class="card">
+      <h2>LASSO</h2>
+      <div class="big cl" id="c-lasso"></div>
+      <p id="c-lasso-say"></p>
+    </div>
+    <div class="card">
+      <h2>when LASSO reaches zero</h2>
+      <div class="big cp" id="c-zero"></div>
+      <div id="c-zero-other"></div>
+      <p id="c-zero-say"></p>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>One pull fades, the other does not.</b> <span class="cr">Ridge</span> charges ½<span class="cp">λ</span>x² for a number x, so it pulls back with
+      <span class="cp">λ</span>x. The smaller the number, the weaker the pull. <span class="cl">LASSO</span> charges <span class="cp">λ</span>|x| and pulls back with
+      <span class="cp">λ</span>, however small the number is. That is why only <span class="cl">LASSO</span> can finish the job.</p>
+      <p><b>Slide and stop.</b> With no overlap each number is on its own. At a price of 1, <span class="cr">ridge</span> divides both by 2: 2.5 becomes 1.25 and 0.8
+      becomes 0.40. <span class="cl">LASSO</span> slides both by 1: 2.5 becomes 1.5, and 0.8 gets to zero on the way. There it stops, because on the other side of zero
+      the pull would turn round.</p>
+      <p><b>The corner.</b> Charging a price gives the same answers as setting a budget. So let the rings grow until one touches the region that the budget allows. A
+      <span class="cr">disc</span> has no corners, and the touching point is nearly always one where both numbers are in use. A <span class="cl">diamond</span> has corners that
+      stick out, and they are on the axes. Drag <span class="cx"><var>x̂</var></span> about: with no overlap and a price of 1, <span class="cl">LASSO</span> has a zero for more
+      than half of the places it can be.</p>
+      <p><b>Near copies: ridge shares.</b> Set the overlap to 0.9. The two columns now say almost the same thing. The data knows <var>x</var><sub>1</sub> + <var>x</var><sub>2</sub> well and hardly knows
+      <var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>, so the rings are long and thin. At a price of 1, <span class="cr">ridge</span> keeps 66% of the sum and 9% of the difference. The two numbers end up nearly
+      equal, at 1.16 and 1.00.</p>
+      <p><b>Near copies: LASSO chooses.</b> With the same overlap, <span class="cl">LASSO</span> keeps both until the price is 1.52. Then it drops <var>x</var><sub>2</sub>, and <var>x</var><sub>1</sub> carries the
+      load for both. At a price of 2 the data still pulls on <var>x</var><sub>2</sub> with 1.95. So a zero does not say that <var>x</var><sub>2</sub> is useless. It says that <var>x</var><sub>2</sub> is not worth its price beside <var>x</var><sub>1</sub>.</p>
+      <p><b>The two ends.</b> At a price of zero both answers are <span class="cx"><var>x̂</var></span>. As the price grows, <span class="cr">ridge</span> comes closer and closer to
+      zero and does not stop there at any price. <span class="cl">LASSO</span> is at zero from a finite price on: the strongest pull that the data has when x is zero, which is
+      2.50 at the start.</p>
+      <p><b>Mind the ½.</b> Here the misfit is ½|Ax − y|². Many books leave the ½ out and still charge <span class="cp">λ</span>(|<var>x</var><sub>1</sub>| + |<var>x</var><sub>2</sub>|). Then <span class="cl">LASSO</span>
+      slides by <span class="cp">λ</span>/2, and every price in this tool has to be doubled. For <span class="cr">ridge</span> nothing changes, as long as both terms lose their ½.</p>
+    </div>
+    <div>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#least-squares">Least squares</a>: the answer with no price, and the centre of the rings.</li>
+        <li><a href="../../index.html#svd">Singular value decomposition</a>: along each singular direction ridge keeps σ²/(σ² + λ) of the least-squares answer. Here the directions are (1, 1) and (1, −1).</li>
+        <li><a href="../../index.html#condition-number">Condition number</a>: near copies make the rings long and thin. Ridge adds λ to both curvatures, which makes them rounder.</li>
+        <li><a href="../../index.html#tikhonov-regularization">Tikhonov regularization</a>: ridge with its own price for each coordinate and its own rest point.</li>
+        <li><a href="../../index.html#pc-regression">Principal component regression</a>: ridge turns the weak direction down. This shuts it off.</li>
+        <li><a href="../../index.html#penalty-constraint-equivalence">A price or a budget</a>: why a price on the size of x may be drawn as a region that x has to stay in.</li>
+        <li><a href="../../index.html#mle-map-regression">Fitting as the likeliest guess</a>: ridge is the best guess when you believe that x is near zero, with a Gaussian spread.</li>
+        <li><a href="../../index.html#norm">Norm</a>: the disc and the diamond are the balls of the 2-norm and the 1-norm.</li>
+        <li><a href="../../index.html#quadratic-program">Quadratic program</a>: with one lid for each |x|, LASSO is a bowl over a region with flat walls.</li>
+        <li><a href="../../index.html#coordinate-descent">Coordinate descent</a>: solve for one coefficient at a time, each time with the same slide and stop.</li>
+        <li>Later, CS 189: choosing which features a model may use, and keeping its weights small.</li>
+        <li>Later, EE 123: cleaning a noisy signal by sliding its transform coefficients towards zero.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on
+// its own and compares it with the check cases below, so nothing in here may touch the DOM.
+// Ridge and LASSO with two unknowns. A has two columns of length 1 with overlap rho, xh is the least-squares answer [x1, x2],
+// and lam is the price, 0 or more. Ridge adds lam |x|^2 / 2 to the misfit |Ax - y|^2 / 2, LASSO adds lam (|x1| + |x2|).
+var MATHS = (function () {
+  "use strict";
+  const EPS = 1e-12;                                       // "equal", in floating point
+
+  // LASSO for one coefficient: slide z towards zero by lam, and stop there
+  function soft(z, lam) { return z > lam ? z - lam : z < -lam ? z + lam : 0; }
+
+  // ridge for one coefficient: divide it
+  function shrink(z, lam) { return z / (1 + lam); }
+
+  // how hard the data pulls on each coefficient at the point x: A^T (y - Ax)
+  function pulls(xh, rho, x) {
+    const d1 = xh[0] - x[0], d2 = xh[1] - x[1];
+    return [d1 + rho * d2, rho * d1 + d2];
+  }
+
+  // what least squares would make of each coefficient if the other one were held
+  function inputs(xh, rho, x) {
+    const p = pulls(xh, rho, x);
+    return [x[0] + p[0], x[1] + p[1]];
+  }
+
+  // the part of xh that ridge keeps along (1, 1) and along (1, -1): s^2 / (s^2 + lam) with s^2 = 1 + rho and 1 - rho
+  function shares(rho, lam) { return [(1 + rho) / (1 + rho + lam), (1 - rho) / (1 - rho + lam)]; }
+
+  function ridge(xh, rho, lam) {
+    if (lam === 0) return [xh[0], xh[1]];                  // exactly, with no rounding
+    const keep = shares(rho, lam), m = keep[0] * (xh[0] + xh[1]) / 2, h = keep[1] * (xh[0] - xh[1]) / 2;
+    return [m + h, m - h];
+  }
+
+  // while LASSO uses both, each of them moves towards zero by lam / this
+  function stiffness(xh, rho) { return 1 + (xh[0] * xh[1] < 0 ? -rho : rho); }
+
+  // the prices at which LASSO's coefficients reach zero, and which one gets there first (0: both together)
+  function zeros(xh, rho) {
+    const a = Math.abs(xh[0]), b = Math.abs(xh[1]), p = pulls(xh, rho, [0, 0]);
+    const first = stiffness(xh, rho) * Math.min(a, b), which = a === b ? 0 : a < b ? 1 : 2;
+    return { first: first, which: which, both: which === 0 ? first : Math.max(Math.abs(p[0]), Math.abs(p[1])) };
+  }
+
+  function lasso(xh, rho, lam) {
+    const z = zeros(xh, rho), b = pulls(xh, rho, [0, 0]);
+    if (lam < z.first - EPS) {
+      const t = lam / stiffness(xh, rho);
+      return [soft(xh[0], t), soft(xh[1], t)];
+    }
+    if (lam >= z.both - EPS) return [0, 0];
+    return z.which === 2 ? [soft(b[0], lam), 0] : [0, soft(b[1], lam)];
+  }
+
+  // how much larger the misfit is at x than the least possible
+  function excess(xh, rho, x) {
+    const d1 = xh[0] - x[0], d2 = xh[1] - x[1];
+    return (d1 * d1 + 2 * rho * d1 * d2 + d2 * d2) / 2;
+  }
+
+  // how far the ring with the extra misfit h reaches from xh, along (1, 1) and along (1, -1)
+  function ring(rho, h) { return [Math.sqrt(2 * h / (1 + rho)), Math.sqrt(2 * h / (1 - rho))]; }
+
+  // the 2-norm and the 1-norm
+  function sizes(x) { return [Math.sqrt(x[0] * x[0] + x[1] * x[1]), Math.abs(x[0]) + Math.abs(x[1])]; }
+
+  return { soft: soft, shrink: shrink, pulls: pulls, inputs: inputs, shares: shares, ridge: ridge, zeros: zeros, lasso: lasso, excess: excess, ring: ring, sizes: sizes };
+})();
+</script>
+
+<script type="application/json" id="check-cases">
+[
+  {"fn": "soft", "args": [2.5, 1], "expect": 1.5, "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "slid towards zero by the price, 1"},
+  {"fn": "soft", "args": [-3, 2], "expect": -1, "tol": 1e-09, "units": "no unit", "tag": "sign", "note": "a negative number slides up, towards zero"},
+  {"fn": "soft", "args": [0.8, 1], "expect": 0.0, "tol": 1e-09, "units": "no unit", "tag": "breaks", "note": "smaller than the price: it stops at zero and does not come out as −0.2"},
+  {"fn": "soft", "args": [0.8, 0], "expect": 0.8, "tol": 1e-09, "units": "no unit", "tag": "limit-zero", "note": "no price: nothing happens"},
+  {"fn": "shrink", "args": [2.5, 1], "expect": 1.25, "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "ridge with a price of 1 halves the number"},
+  {"fn": "shrink", "args": [-3, 0], "expect": -3.0, "tol": 1e-09, "units": "no unit", "tag": "sign", "note": "no price: nothing happens, and the sign stays"},
+  {"fn": "ridge", "args": [[2.5, 0.8], 0, 1], "expect": [1.25, 0.4], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the starting picture: no overlap, so both numbers are halved"},
+  {"fn": "ridge", "args": [[2.4, 0.6], 0.9, 1], "expect": [1.064576802507837, 0.9009404388714732], "tol": 1e-09, "units": "no unit", "tag": "other", "note": "two near copies: ridge makes 2.4 and 0.6 almost equal, 1.06 and 0.90"},
+  {"fn": "ridge", "args": [[2.5, 0.8], -0.9, 1], "expect": [0.7068965517241379, -0.40689655172413797], "tol": 1e-09, "units": "no unit", "tag": "sign", "note": "negative overlap: x₂ has passed zero and is now below it"},
+  {"fn": "ridge", "args": [[2.5, 0.8], 0.5, 0], "expect": [2.4999999999999996, 0.7999999999999999], "tol": 1e-09, "units": "no unit", "tag": "limit-zero", "note": "no price: the least-squares answer"},
+  {"fn": "ridge", "args": [[2.5, 0.8], 0, 1000000], "expect": [2.4999975000025e-06, 7.999992000008e-07], "tol": 1e-12, "units": "no unit", "tag": "limit-infinity", "note": "a huge price: tiny, but still not zero"},
+  {"fn": "lasso", "args": [[2.5, 0.8], 0, 1], "expect": [1.5, 0.0], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the starting picture: 2.5 slides to 1.5, and 0.8 is less than the price, so it is exactly 0"},
+  {"fn": "lasso", "args": [[2.4, 0.6], 0.9, 1], "expect": [1.8736842105263145, 0.07368421052631702], "tol": 1e-09, "units": "no unit", "tag": "breaks", "note": "with overlap the answer is not x̂ slid by λ: 1.87 and 0.07, not 1.4 and 0"},
+  {"fn": "lasso", "args": [[2.4, 0.6], 0.9, 1.2], "expect": [1.7399999999999995, 0.0], "tol": 1e-09, "units": "no unit", "tag": "other", "note": "a little more, and one of the near copies is dropped"},
+  {"fn": "lasso", "args": [[-3, 3], 0.3, 0.4], "expect": [-2.428571428571429, 2.428571428571429], "tol": 1e-09, "units": "no unit", "tag": "sign", "note": "one coefficient below zero and one above: both move towards zero"},
+  {"fn": "lasso", "args": [[0.4, -3], -0.9, 2], "expect": [0.0, -1.36], "tol": 1e-09, "units": "no unit", "tag": "other", "note": "here x₁ is the one at zero"},
+  {"fn": "lasso", "args": [[2.7, 2], 0.6, 3.9], "expect": [0.0, 0.0], "tol": 0, "units": "no unit", "tag": "other", "note": "exactly the price at which the last one reaches zero: both are exactly 0, with no rounding left over"},
+  {"fn": "lasso", "args": [[2.5, 0.8], 0.5, 0], "expect": [2.5, 0.8], "tol": 1e-09, "units": "no unit", "tag": "limit-zero", "note": "no price: the least-squares answer"},
+  {"fn": "lasso", "args": [[2.5, 0.8], 0, 1000000], "expect": [0.0, 0.0], "tol": 1e-09, "units": "no unit", "tag": "limit-infinity", "note": "a huge price: exactly zero, both of them"},
+  {"fn": "excess", "args": [[2.5, 0.8], 0, [1.25, 0.4]], "expect": 0.86125, "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the misfit that ridge accepts at the start, above the least possible: 0.86"},
+  {"fn": "excess", "args": [[2.5, 0.8], 0.5, [2.5, 0.8]], "expect": 0.0, "tol": 1e-09, "units": "no unit", "tag": "limit-zero", "note": "at the least-squares answer there is none"},
+  {"fn": "pulls", "args": [[2.5, 0.8], 0, [1.5, 0]], "expect": [1.0, 0.8], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "at LASSO's answer the data pulls with the full price, 1, on x₁, and with only 0.8 on x₂, which is held at zero"},
+  {"fn": "pulls", "args": [[2.4, 0.6], 0.9, [1.8, 0]], "expect": [1.14, 1.14], "tol": 1e-09, "units": "no unit", "tag": "other", "note": "with overlap: the pulls on x₁ and x₂ when only x₁ is used"},
+  {"fn": "inputs", "args": [[2.5, 0.8], 0, [1.25, 0.4]], "expect": [2.5, 0.8], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "with no overlap the data asks each coefficient for its least-squares number"},
+  {"fn": "inputs", "args": [[2.4, 0.6], 0.9, [1.8, 0]], "expect": [2.94, 1.14], "tol": 1e-09, "units": "no unit", "tag": "other", "note": "with overlap, x₁ is asked to cover for the missing x₂: 2.94 and not 2.4"},
+  {"fn": "sizes", "args": [[1.5, -2]], "expect": [2.5, 3.5], "tol": 1e-09, "units": "no unit", "tag": "sign", "note": "the length is 2.5, and the sizes add up to 3.5 whatever the signs"},
+  {"fn": "shares", "args": [0, 1], "expect": [0.5, 0.5], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "no overlap: ridge keeps half in every direction"},
+  {"fn": "shares", "args": [0.9, 1], "expect": [0.6551724137931034, 0.09090909090909088], "tol": 1e-09, "units": "no unit", "tag": "other", "note": "large overlap: it keeps 66% along (1, 1) and 9% along (1, −1), which the data hardly sees"},
+  {"fn": "ring", "args": [0.5, 0.75], "expect": [1.0, 1.7320508075688776], "tol": 1e-06, "units": "no unit", "tag": "typical", "note": "the ring where the misfit has grown by 0.75: 1 along (1, 1) and 1.73 along (1, −1)"},
+  {"fn": "ring", "args": [0, 0.5], "expect": [1.0, 1.0], "tol": 1e-06, "units": "no unit", "tag": "other", "note": "no overlap: the rings are circles"},
+  {"fn": "zeros", "args": [[2.5, 0.8], 0], "expect": {"first": 0.8000000000001251, "which": 2, "both": 2.499999985098782}, "tol": 1e-06, "units": "no unit", "tag": "typical", "note": "x₂ reaches zero at a price of 0.8, and x₁ at 2.5"},
+  {"fn": "zeros", "args": [[2.4, 0.6], 0.9], "expect": {"first": 1.1399999876786637, "which": 2, "both": 2.939999970862175}, "tol": 1e-06, "units": "no unit", "tag": "other", "note": "near copies: x₂ goes at 1.14, and x₁ at 2.94"},
+  {"fn": "zeros", "args": [[0.4, -3], -0.9], "expect": {"first": 0.7599999917695754, "which": 1, "both": 3.359999977100472}, "tol": 1e-06, "units": "no unit", "tag": "sign", "note": "opposite signs and a negative overlap: x₁ goes first, at 0.76"},
+  {"fn": "zeros", "args": [[-2, 2], 0.3], "expect": {"first": 1.3999999877378855, "which": 0, "both": 1.3999999877378855}, "tol": 1e-06, "units": "no unit", "tag": "breaks", "note": "equal sizes: both reach zero at the same price, so neither is first"},
+  {"fn": "zeros", "args": [[0, 0], 0.3], "expect": {"first": 0.0, "which": 0, "both": 0.0}, "tol": 1e-06, "units": "no unit", "tag": "limit-zero", "note": "least squares is already at zero"}
+]
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const set = (el, attrs) => { for (const k in attrs) el.setAttribute(k, attrs[k]); };
+  const show = (el, on) => { el.style.display = on ? "" : "none"; };
+  // a number with a fixed count of decimals, a real minus sign, and no "−0.00"
+  function fix(v, d) {
+    const s = v.toFixed(d);
+    return (Number(s) === 0 ? s.replace("-", "") : s).replace("-", "−");
+  }
+  // two decimals, but an exact zero is "0", so that it can be told from a number that is only small
+  const num = (v) => (v === 0 ? "0" : fix(v, 2));
+  const pair = (x) => "(" + num(x[0]) + ", " + num(x[1]) + ")";
+  function svgPoint(svg, e) {
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 0, y: 0 };
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    return { x: p.x, y: p.y };
+  }
+
+  // ------------------------------------------------------------ state
+
+  const start = () => ({ xh: [2.5, 0.8], rho: 0, lam: 1 });
+  const st = start();
+  const LAM_MAX = 4, XH_MAX = 3;
+
+  // ------------------------------------------------------------ drawing helpers, all in the figures' own px
+
+  const px = (v) => v.toFixed(2);
+  const trace = (el, list) => el.setAttribute("points", list.map((p) => px(p[0]) + "," + px(p[1])).join(" "));
+  const segment = (el, a, b) => set(el, { x1: px(a[0]), y1: px(a[1]), x2: px(b[0]), y2: px(b[1]) });
+  const spot = (el, c) => set(el, { cx: px(c[0]), cy: px(c[1]) });
+  const put = (el, x, y) => set(el, { x: px(x), y: px(y) });
+  function write(svg, cls, text, anchor, x, y) {
+    const el = S("text", { class: cls, "text-anchor": anchor }, svg);
+    el.textContent = text;
+    if (x !== undefined) put(el, x, y);
+    return el;
+  }
+  const label = (svg, fill, text, anchor, x, y) => write(svg, "lbl " + fill, text, anchor, x, y);
+  const tick = (svg, text, anchor, x, y) => write(svg, "tick", text, anchor, x, y);
+  const rule = (svg, cls, a, b) => segment(S("line", { class: "rule " + cls }, svg), a, b);
+  // the dot of x₁ is filled, the dot of x₂ hollow
+  const dotPair = (parent, k) => ["", " two"].map((two) => S("circle", { class: "dot s" + k + (two || " f" + k) + two, r: 4.5 }, parent));
+
+  // ------------------------------------------------------------ figures 1 and 2: rings that grow until they touch the budget
+
+  const at = (x) => [260 + 50 * x[0], 180 - 50 * x[1]];
+  const ZERO = at([0, 0]);
+
+  // k: "r" for ridge, "l" for LASSO. `budget` draws the region for an answer, `route` lists the answers from no price to a huge one.
+  function plane(id, k, name, shape, budget, route) {
+    const svg = $(id);
+    for (let i = -5; i <= 5; i++) rule(svg, i ? "faint" : "", [at([i, 0])[0], 0], [at([i, 0])[0], 360]);
+    for (let i = -3; i <= 3; i++) rule(svg, i ? "faint" : "", [0, at([0, i])[1]], [520, at([0, i])[1]]);
+    for (const i of [-4, -2, 0, 2, 4]) tick(svg, fix(i, 0), "middle", at([i, 0])[0], 352);
+    for (const i of [-2, 0, 2]) tick(svg, fix(i, 0), "start", 8, at([0, i])[1] + 3);
+    const region = S(shape, { class: "budget f" + k + " s" + k }, svg), line = S("polyline", { class: "route s" + k }, svg);
+    const rings = [1, 2, 3, 4].map((i) => S("ellipse", { class: i < 4 ? "ring" : "ring last" }, svg));
+    const middle = S("circle", { class: "fx", r: 6 }, svg), answer = S("circle", { class: "f" + k, r: 6 }, svg);
+    label(svg, "fi2", "x₁", "end", 508, 172);
+    label(svg, "fi2", "x₂", "start", 276, 18);
+    const nMiddle = label(svg, "fx", "x̂", "middle"), nAnswer = label(svg, "f" + k, name, "middle");
+    const handle = S("circle", { class: "handle", r: 17, tabindex: 0, role: "slider", "aria-label": "Least-squares answer x̂" }, svg);
+
+    follow(handle, handle, false, (e) => { const p = svgPoint(svg, e); setMiddle([(p.x - 260) / 50, (180 - p.y) / 50]); });
+    handle.addEventListener("keydown", (e) => {
+      const by = { ArrowRight: [0.1, 0], ArrowLeft: [-0.1, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[e.key];
+      if (!by) return;
+      e.preventDefault();
+      setMiddle([st.xh[0] + by[0], st.xh[1] + by[1]]);
+    });
+
+    return (x) => {
+      const m = at(st.xh), a = at(x), most = MATHS.excess(st.xh, st.rho, x);
+      budget(region, x);
+      trace(line, route().map(at));
+      rings.forEach((el, i) => {
+        show(el, most > 0);
+        const reach = MATHS.ring(st.rho, most * (i + 1) * (i + 1) / 16);
+        set(el, { cx: px(m[0]), cy: px(m[1]), rx: px(50 * reach[0]), ry: px(50 * reach[1]), transform: "rotate(-45 " + px(m[0]) + " " + px(m[1]) + ")" });
+      });
+      spot(middle, m); spot(answer, a); spot(handle, m);
+      const out = Math.hypot(m[0] - ZERO[0], m[1] - ZERO[1]), u = out > 0 ? [(m[0] - ZERO[0]) / out, (m[1] - ZERO[1]) / out] : [0, -1];
+      put(nMiddle, m[0] + 18 * u[0], m[1] + 18 * u[1] + 5);
+      const far = Math.hypot(m[0] - a[0], m[1] - a[1]);
+      show(nAnswer, far >= 12);
+      if (far >= 12) put(nAnswer, a[0] - 34 * (m[0] - a[0]) / far, a[1] - 18 * (m[1] - a[1]) / far + 5);
+      set(handle, { "aria-valuenow": st.xh[0], "aria-valuetext": "x₁ " + fix(st.xh[0], 1) + ", x₂ " + fix(st.xh[1], 1) });
+    };
+  }
+
+  const drawDisc = plane("disc", "r", "ridge", "circle",
+    (el, x) => { spot(el, ZERO); el.setAttribute("r", px(50 * MATHS.sizes(x)[0])); },
+    () => Array.from({ length: 100 }, (_, k) => MATHS.ridge(st.xh, st.rho, 2 * k / (100 - k))).concat([[0, 0]]));
+  const drawDiamond = plane("diamond", "l", "LASSO", "polygon",
+    (el, x) => { const s = MATHS.sizes(x)[1]; trace(el, [[s, 0], [0, s], [-s, 0], [0, -s]].map(at)); },
+    () => [st.xh, MATHS.lasso(st.xh, st.rho, MATHS.zeros(st.xh, st.rho).first), [0, 0]]);
+
+  // ------------------------------------------------------------ figure 3: the coefficients at every price
+
+  const prices = $("prices"), lx = (lam) => 70 + 105 * lam, ly = (v) => 150 - 45 * v;
+  for (let v = -3; v <= 3; v++) {
+    rule(prices, v ? "faint" : "zero", [70, ly(v)], [490, ly(v)]);
+    tick(prices, fix(v, 0), "end", 34, ly(v) + 3);
+  }
+  for (const v of [0, 1, 2, 3]) tick(prices, String(v), "middle", lx(v), 308);
+  tick(prices, "price λ", "end", 490, 308);
+  tick(prices, "coefficient", "end", 490, 12);
+  const curves = ["r", "l"].map((k) => ["", " two"].map((two) => S("polyline", { class: "curve s" + k + two }, prices)));
+  const stops = [0, 1].map(() => S("line", { class: "stop sl" }, prices));
+  const now = S("line", { class: "now sp" }, prices);
+  const priceDots = ["r", "l"].map((k) => dotPair(prices, k));
+  const free = [0, 1].map(() => S("circle", { class: "fx", r: 4 }, prices));
+  const nLam = label(prices, "fp", "λ", "start"), nFree = ["x̂₁", "x̂₂"].map((t) => label(prices, "fx", t, "middle"));
+  const RIDGE_AT = Array.from({ length: 201 }, (_, k) => k / 50);
+
+  function drawPrices(answers, z) {
+    const lassoAt = [0, Math.min(z.first, LAM_MAX), Math.min(z.both, LAM_MAX), LAM_MAX];
+    [[MATHS.ridge, RIDGE_AT], [MATHS.lasso, lassoAt]].forEach(([solve, list], m) => {
+      const found = list.map((c) => solve(st.xh, st.rho, c));
+      curves[m].forEach((el, i) => trace(el, list.map((c, n) => [lx(c), ly(found[n][i])])));
+      priceDots[m].forEach((el, i) => spot(el, [lx(st.lam), ly(answers[m][i])]));
+    });
+    [z.first, z.both].forEach((c, i) => { show(stops[i], c <= LAM_MAX); segment(stops[i], [lx(c), 143], [lx(c), 157]); });
+    segment(now, [lx(st.lam), 14], [lx(st.lam), 292]);
+    const late = st.lam > 3.7;
+    set(nLam, { "text-anchor": late ? "end" : "start" });
+    put(nLam, lx(st.lam) + (late ? -8 : 8), 288);
+    let y = st.xh.map(ly);
+    free.forEach((el, i) => spot(el, [lx(0), y[i]]));
+    if (Math.abs(y[0] - y[1]) < 17) { const mid = (y[0] + y[1]) / 2, up = y[0] <= y[1] ? -8.5 : 8.5; y = [mid + up, mid - up]; }
+    nFree.forEach((el, i) => put(el, 54, y[i] + 5));
+    $("live-prices").textContent = "λ = " + num(st.lam);
+  }
+
+  // ------------------------------------------------------------ figure 4: what a price does to one coefficient
+
+  const gate = $("gate"), gx = (z) => 270 + 36 * z, gy = (v) => 150 - 36 * v, REACH = 6;
+  S("rect", { x: 54, y: 20, width: 432, height: 260 }, S("clipPath", { id: "inside" }, S("defs", {}, gate)));
+  const under = S("g", { "clip-path": "url(#inside)" }, gate), band = S("rect", { class: "band", y: 20, height: 260 }, under);
+  rule(gate, "zero", [54, gy(0)], [486, gy(0)]);
+  rule(gate, "", [gx(0), 20], [gx(0), 280]);
+  const inside = S("g", { "clip-path": "url(#inside)" }, gate);
+  segment(S("line", { class: "free" }, inside), [gx(-REACH), gy(-REACH)], [gx(REACH), gy(REACH)]);
+  const gates = ["r", "l"].map((k) => S("polyline", { class: "curve s" + k }, inside));
+  const tugs = ["r", "l"].map((k) => [0, 1].map(() => S("line", { class: "pull s" + k }, inside)));
+  const gateDots = ["r", "l"].map((k) => dotPair(inside, k));
+  for (const z of [-6, -4, -2, 2, 4]) tick(gate, fix(z, 0), "middle", gx(z), 296);
+  for (const v of [-3, -2, -1, 1, 2, 3]) tick(gate, fix(v, 0), "end", 264, gy(v) + 3);
+  tick(gate, "in", "end", 486, 296);
+  tick(gate, "out: the coefficient", "start", 276, 14);
+  [["ridge", "fr", "curve sr"], ["LASSO", "fl", "curve sl"], ["no price", "fi2", "free"]].forEach((key, i) => {
+    segment(S("line", { class: key[2] }, gate), [66, 39 + 26 * i], [90, 39 + 26 * i]);
+    label(gate, key[1], key[0], "start", 98, 44 + 26 * i);
+  });
+
+  function drawGate(answers) {
+    const lam = st.lam;
+    set(band, { x: px(gx(-lam)), width: px(gx(lam) - gx(-lam)) });
+    trace(gates[0], [-REACH, REACH].map((z) => [gx(z), gy(MATHS.shrink(z, lam))]));
+    trace(gates[1], [-REACH, -lam, lam, REACH].map((z) => [gx(z), gy(MATHS.soft(z, lam))]));
+    const said = answers.map((x, m) => {
+      const asked = MATHS.inputs(st.xh, st.rho, x), side = m ? -2 : 2;
+      [0, 1].forEach((i) => {
+        segment(tugs[m][i], [gx(asked[i]) + side, gy(asked[i])], [gx(asked[i]) + side, gy(x[i])]);
+        spot(gateDots[m][i], [gx(asked[i]), gy(x[i])]);
+      });
+      return asked.map((z, i) => ["ridge ", "LASSO "][m] + num(z) + " → " + num(x[i]));
+    });
+    [0, 1].forEach((i) => {
+      $("live-g" + i).querySelector(".cr").textContent = said[0][i];
+      $("live-g" + i).querySelector(".cl").textContent = said[1][i];
+    });
+  }
+
+  // ------------------------------------------------------------ the numbers
+
+  const NAMES = ["x₁", "x₂"], NO_PRICE = "No price, so this is the least-squares answer.";
+
+  function ridgeSays() {
+    if (st.lam === 0) return NO_PRICE;
+    if (st.rho === 0) return "Both numbers are divided by 1 + λ = " + num(1 + st.lam) + ".";
+    const keep = MATHS.shares(st.rho, st.lam).map((s) => fix(100 * s, 0) + "%"), dir = ["(1, 1)", "(1, −1)"], best = st.rho > 0 ? 0 : 1;
+    return "It keeps " + keep[best] + " of x̂ along " + dir[best] + ", which the data sees better, and " + keep[1 - best] + " along " + dir[1 - best] + ".";
+  }
+  function lassoSays(x) {
+    if (st.lam === 0) return NO_PRICE;
+    const pull = MATHS.pulls(st.xh, st.rho, x).map((p) => num(Math.abs(p))), price = num(st.lam);
+    if (x[0] === 0 && x[1] === 0) return "Both are exactly 0. The data pulls on them with " + pull[0] + " and " + pull[1] + ", and neither is more than the price, " + price + ".";
+    const gone = x.indexOf(0);
+    if (gone >= 0) return NAMES[gone] + " is exactly 0. The data pulls on it with " + pull[gone] + ", which is not more than the price, " + price + ".";
+    return "Both are in use. The data pulls on each with exactly the price, " + price + ".";
+  }
+  function zeroSays() {
+    if (st.xh[0] === 0 && st.xh[1] === 0) return "Both are 0 before there is a price.";
+    const none = st.xh.indexOf(0);
+    if (none >= 0) return NAMES[none] + " is 0 before there is a price.";
+    return "With ridge a number can pass through zero, but it does not stop there.";
+  }
+
+  function drawNumbers(answers, z) {
+    const r = answers[0], l = answers[1];
+    $("live-disc").textContent = "length of x " + num(MATHS.sizes(r)[0]) + ", extra misfit " + num(MATHS.excess(st.xh, st.rho, r));
+    $("live-diamond").textContent = "|x₁| + |x₂| = " + num(MATHS.sizes(l)[1]) + ", extra misfit " + num(MATHS.excess(st.xh, st.rho, l));
+    $("c-ridge").textContent = pair(r);
+    $("c-ridge-say").textContent = ridgeSays();
+    $("c-lasso").textContent = pair(l);
+    $("c-lasso-say").textContent = lassoSays(l);
+    $("c-zero").textContent = (z.which ? NAMES[z.which - 1] : "both") + " at λ = " + num(z.first);
+    $("c-zero-other").textContent = z.which ? NAMES[2 - z.which] + " at λ = " + num(z.both) : "";
+    $("c-zero-say").textContent = zeroSays();
+    $("lam").value = st.lam;
+    $("rho").value = st.rho;
+    $("out-lam").textContent = num(st.lam);
+    $("out-rho").textContent = fix(st.rho, 1);
+  }
+
+  // ------------------------------------------------------------ drawing: only after a change
+
+  function draw() {
+    const answers = [MATHS.ridge(st.xh, st.rho, st.lam), MATHS.lasso(st.xh, st.rho, st.lam)], z = MATHS.zeros(st.xh, st.rho);
+    drawDisc(answers[0]); drawDiamond(answers[1]); drawPrices(answers, z); drawGate(answers); drawNumbers(answers, z);
+  }
+
+  // ------------------------------------------------------------ interaction
+
+  const tenth = (v) => Math.round(10 * v) / 10 || 0;
+  function setMiddle(x) {
+    const next = x.map((v) => clamp(tenth(v), -XH_MAX, XH_MAX));
+    if (next[0] === st.xh[0] && next[1] === st.xh[1]) return;
+    st.xh = next;
+    draw();
+  }
+  function setLam(v) {
+    v = clamp(Math.round(20 * v) / 20, 0, LAM_MAX) || 0;
+    if (v !== st.lam) { st.lam = v; draw(); }
+  }
+  // press on `target`, then follow the pointer until it is let go. With `atOnce` the press itself already counts.
+  function follow(target, focus, atOnce, move) {
+    let held = false;
+    const end = () => { held = false; target.classList.remove("held"); };
+    target.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      held = true;
+      target.classList.add("held");
+      try { target.setPointerCapture(e.pointerId); } catch (_) { /* fine without capture */ }
+      focus.focus({ preventScroll: true });
+      if (atOnce) move(e);
+    });
+    target.addEventListener("pointermove", (e) => { if (held) move(e); });
+    target.addEventListener("pointerup", end);
+    target.addEventListener("pointercancel", end);
+  }
+
+  follow(prices, $("lam"), true, (e) => setLam((svgPoint(prices, e).x - 70) / 105));
+  $("lam").addEventListener("input", (e) => setLam(Number(e.target.value)));
+  $("rho").addEventListener("input", (e) => { st.rho = tenth(Number(e.target.value)); draw(); });
+  $("reset").addEventListener("click", () => { Object.assign(st, start()); draw(); });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: st, set: (o) => { Object.assign(st, o); draw(); } };
+  draw();
+})();
+</script>
+</body>
+</html>

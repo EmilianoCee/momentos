@@ -154,9 +154,13 @@ The owner's record exists and EE 120 is fully mapped. The user can run `onboard 
   - First three: least squares as a projection (`least-squares`, `projection`, `orthogonal-complement`; built
     2026-12-21: `maths/linear-algebra/least-squares.html`); the SVD of
     a 2 × 2 matrix (`svd`, `matrix-norm`, `condition-number`; built 2026-12-21: `maths/linear-algebra/svd.html`); gradient descent on a quadratic bowl
-    (`gradient-descent`, `gd-convergence`).
-  - Then: ridge against LASSO, a linear program in the plane with its shadow prices, duality in one variable, and the
-    KKT conditions as balanced pushes.
+    (`gradient-descent`, `gd-convergence`; built 2026-12-21: `maths/optimization/gradient-descent.html`).
+  - Then: ridge against LASSO (`ridge-regression`, `lasso`, `l1-sparsity`, `soft-thresholding`; built 2026-12-22:
+    `maths/regression/ridge-lasso.html`), a linear program in the plane with its shadow prices (`linear-program`,
+    `polyhedron-vertex`, `shadow-price`, `complementary-slackness`; built 2026-12-22:
+    `maths/optimization/linear-program.html`), duality in one variable
+    (`lagrangian`, `dual-problem`, `weak-duality`, `strong-duality`; planned 2026-12-22: `plans/lagrangian-duality.md`),
+    and the KKT conditions as balanced pushes.
 - [ ] **13. Level descriptors for EECS 127** (`rubrics/`, one file per map folder), heaviest concepts first. Model: Sonnet,
   from a plan.
 

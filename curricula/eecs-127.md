@@ -91,7 +91,7 @@ Weight is how much a concept is assessed: an exam item counts 1, halved for ever
 | Concept | Target | Weight | Exams | Assessed in | Flags | Plan |
 |---|---|---|---|---|---|---|
 | [condition number](../index.html#condition-number) | L4 | 3.207 | 0.707 | SP26 HW13 Q1c, SP26 HW13 Q1d, SP26 HW13 Q1e, SP26 HW5 Q3b, SP26 HW8 Q1e, SP24 FINAL Q8a |  | [built](../plans/svd.md) |
-| [ridge regression](../index.html#ridge-regression) | L4 | 6.401 | 2.901 | SP26 HW13 Q4e, SP26 HW13 Q4f, SP26 HW13 Q5d, SP26 HW7 Q6d, SP26 HW8 Q1a, SP26 HW8 Q1b, SP26 HW8 Q1g, SP24 MT Q11d, and 5 more |  |  |
+| [ridge regression](../index.html#ridge-regression) | L4 | 6.401 | 2.901 | SP26 HW13 Q4e, SP26 HW13 Q4f, SP26 HW13 Q5d, SP26 HW7 Q6d, SP26 HW8 Q1a, SP26 HW8 Q1b, SP26 HW8 Q1g, SP24 MT Q11d, and 5 more |  | [built](../plans/ridge-lasso.md) |
 | [Tikhonov regularization](../index.html#tikhonov-regularization) | L4 | 2.284 | 1.784 | SP26 HW12 Q4b, SP23 MT Q12a, SP23 MT Q12b, SP19 MT1 Q7b, SP19 MT1 Q7c |  |  |
 | [principal component regression](../index.html#pc-regression) | L4 | 1.414 | 1.414 | SP24 MT Q11d, SP24 MT Q11e | not-yet-assessed |  |
 | [fitting as the likeliest guess](../index.html#mle-map-regression) | L3 | 0.5 | 0 | SP26 HW7 Q1c |  |  |
@@ -116,8 +116,8 @@ Weight is how much a concept is assessed: an exam item counts 1, halved for ever
 
 | Concept | Target | Weight | Exams | Assessed in | Flags | Plan |
 |---|---|---|---|---|---|---|
-| [gradient descent](../index.html#gradient-descent) | L4 | 9.486 | 6.986 | SP26 HW13 Q2, SP26 HW7 Q6a, SP26 HW7 Q6c, SP26 HW8 Q1b, SP26 HW8 Q1f, SP24 FINAL Q8b, SP24 MT Q7, FA23 FINAL Q13, and 10 more |  |  |
-| [step size and speed](../index.html#gd-convergence) | L4 | 10.668 | 5.168 | SP26 HW13 Q1d, SP26 HW13 Q1e, SP26 HW7 Q6a, SP26 HW7 Q6b, SP26 HW7 Q6c, SP26 HW7 Q6d, SP26 HW8 Q1b, SP26 HW8 Q1c, and 13 more |  |  |
+| [gradient descent](../index.html#gradient-descent) | L4 | 9.486 | 6.986 | SP26 HW13 Q2, SP26 HW7 Q6a, SP26 HW7 Q6c, SP26 HW8 Q1b, SP26 HW8 Q1f, SP24 FINAL Q8b, SP24 MT Q7, FA23 FINAL Q13, and 10 more |  | [built](../plans/gradient-descent.md) |
+| [step size and speed](../index.html#gd-convergence) | L4 | 10.668 | 5.168 | SP26 HW13 Q1d, SP26 HW13 Q1e, SP26 HW7 Q6a, SP26 HW7 Q6b, SP26 HW7 Q6c, SP26 HW7 Q6d, SP26 HW8 Q1b, SP26 HW8 Q1c, and 13 more |  | [built](../plans/gradient-descent.md) |
 | [between two bowls](../index.html#strong-convexity-and-smoothness) | L4 | 0.595 | 0.595 | FA23 FINAL Q13 | not-yet-assessed |  |
 | [stochastic gradient descent](../index.html#stochastic-gradient-descent) | L4 | 1.5 | 0 | SP26 HW8 Q1f, SP26 HW8 Q1h, SP26 HW8 Q1i |  |  |
 | [projected gradient descent](../index.html#projected-gradient-descent) | L3 | 0 | 0 |  | reader-only |  |
@@ -134,23 +134,23 @@ Weight is how much a concept is assessed: an exam item counts 1, halved for ever
 | [rewriting a problem](../index.html#problem-transformations) | L4 | 5.009 | 3.509 | SP26 HW13 Q4a, SP26 HW9 Q3a, SP26 HW9 Q3b, SP24 FINAL Q10b, SP24 FINAL Q7b, SP23 FINAL Q9a, FA22 FINAL Q6a, FA22 FINAL Q6c, and 1 more |  |  |
 | [lids and slack variables](../index.html#epigraph-reformulation) | L4 | 10.443 | 5.443 | SP26 HW11 Q1, SP26 HW11 Q4c, SP26 HW12 Q1a, SP26 HW12 Q1d, SP26 HW12 Q2a, SP26 HW12 Q3a, SP26 HW12 Q4a, SP26 HW13 Q3c, and 13 more |  |  |
 | [active constraints](../index.html#active-constraints) | L4 | 8.254 | 4.754 | SP26 HW10 Q2a, SP26 HW10 Q3a, SP26 HW11 Q3b, SP26 HW14 Q2h, SP26 HW14 Q4a, SP26 HW7 Q3d, SP26 HW9 Q3b, SP24 FINAL Q10b, and 8 more |  |  |
-| [Lagrangian](../index.html#lagrangian) | L4 | 12.905 | 7.405 | SP26 QUIZ4 Q1a, SP26 QUIZ4 Q1b, SP26 HW10 Q1b, SP26 HW10 Q5b, SP26 HW14 Q2d, SP26 HW14 Q2e, SP26 HW8 Q5a, SP26 HW9 Q2e, and 16 more |  |  |
-| [dual problem](../index.html#dual-problem) | L4 | 17.693 | 9.693 | SP26 QUIZ4 Q1b, SP26 QUIZ4 Q1c, SP26 HW10 Q3c, SP26 HW10 Q4b, SP26 HW10 Q4c, SP26 HW10 Q4d, SP26 HW12 Q3b, SP26 HW12 Q3c, and 27 more |  |  |
-| [weak duality](../index.html#weak-duality) | L4 | 2.953 | 1.953 | SP26 HW8 Q4, SP26 HW9 Q1b, FA23 FINAL Q5e, SP20 FINAL Q9c, SP20 FINAL Q9e, SP20 FINAL Q9f, SP19 MT2 Q5d |  |  |
+| [Lagrangian](../index.html#lagrangian) | L4 | 12.905 | 7.405 | SP26 QUIZ4 Q1a, SP26 QUIZ4 Q1b, SP26 HW10 Q1b, SP26 HW10 Q5b, SP26 HW14 Q2d, SP26 HW14 Q2e, SP26 HW8 Q5a, SP26 HW9 Q2e, and 16 more |  | [planned](../plans/lagrangian-duality.md) |
+| [dual problem](../index.html#dual-problem) | L4 | 17.693 | 9.693 | SP26 QUIZ4 Q1b, SP26 QUIZ4 Q1c, SP26 HW10 Q3c, SP26 HW10 Q4b, SP26 HW10 Q4c, SP26 HW10 Q4d, SP26 HW12 Q3b, SP26 HW12 Q3c, and 27 more |  | [planned](../plans/lagrangian-duality.md) |
+| [weak duality](../index.html#weak-duality) | L4 | 2.953 | 1.953 | SP26 HW8 Q4, SP26 HW9 Q1b, FA23 FINAL Q5e, SP20 FINAL Q9c, SP20 FINAL Q9e, SP20 FINAL Q9f, SP19 MT2 Q5d |  | [planned](../plans/lagrangian-duality.md) |
 | [who moves first](../index.html#minimax-inequality) | L4 | 2.245 | 1.245 | SP26 HW12 Q3b, SP26 HW9 Q1b, FA23 FINAL Q12b, SP20 FINAL Q9d, SP19 FINAL Q11a |  |  |
-| [strong duality](../index.html#strong-duality) | L4 | 11.185 | 6.185 | SP26 HW10 Q1b, SP26 HW10 Q1c, SP26 HW10 Q2b, SP26 HW10 Q3c, SP26 HW10 Q4d, SP26 HW10 Q4e, SP26 HW13 Q5c, SP26 HW14 Q2b, and 15 more |  |  |
+| [strong duality](../index.html#strong-duality) | L4 | 11.185 | 6.185 | SP26 HW10 Q1b, SP26 HW10 Q1c, SP26 HW10 Q2b, SP26 HW10 Q3c, SP26 HW10 Q4d, SP26 HW10 Q4e, SP26 HW13 Q5c, SP26 HW14 Q2b, and 15 more |  | [planned](../plans/lagrangian-duality.md) |
 | [Slater's condition](../index.html#slaters-condition) | L4 | 7.775 | 4.775 | SP26 HW10 Q2b, SP26 HW10 Q3b, SP26 HW10 Q4e, SP26 HW13 Q5c, SP26 HW14 Q2b, SP26 HW9 Q3e, SP24 FINAL Q11b, FA23 FINAL Q5d, and 6 more |  |  |
 | [KKT conditions](../index.html#kkt-conditions) | L4 | 9.736 | 5.236 | SP26 HW10 Q2c, SP26 HW10 Q3b, SP26 HW10 Q5c, SP26 HW10 Q5d, SP26 HW10 Q5e, SP26 HW14 Q2c, SP26 HW14 Q2f, SP26 HW14 Q3b, and 12 more |  |  |
-| [complementary slackness](../index.html#complementary-slackness) | L4 | 6.646 | 4.646 | SP26 HW10 Q5d, SP26 HW10 Q5e, SP26 HW14 Q2i, SP26 HW14 Q3a, SP24 FINAL Q11c, SP24 FINAL Q6b, FA23 FINAL Q11b, SP23 FINAL Q12a, and 5 more |  |  |
-| [shadow price](../index.html#shadow-price) | L4 | 2.707 | 0.707 | SP26 HW10 Q1a, SP26 HW10 Q1b, SP26 HW10 Q1c, SP26 HW10 Q1d, SP24 FINAL Q6b |  |  |
+| [complementary slackness](../index.html#complementary-slackness) | L4 | 6.646 | 4.646 | SP26 HW10 Q5d, SP26 HW10 Q5e, SP26 HW14 Q2i, SP26 HW14 Q3a, SP24 FINAL Q11c, SP24 FINAL Q6b, FA23 FINAL Q11b, SP23 FINAL Q12a, and 5 more |  | [built](../plans/linear-program.md) |
+| [shadow price](../index.html#shadow-price) | L4 | 2.707 | 0.707 | SP26 HW10 Q1a, SP26 HW10 Q1b, SP26 HW10 Q1c, SP26 HW10 Q1d, SP24 FINAL Q6b |  | [built](../plans/linear-program.md) |
 | [Fenchel conjugate](../index.html#fenchel-conjugate) | L3 | 0 | 0 |  | not-yet-assessed |  |
 
 ### Problem classes: LP, QP, SOCP
 
 | Concept | Target | Weight | Exams | Assessed in | Flags | Plan |
 |---|---|---|---|---|---|---|
-| [linear program](../index.html#linear-program) | L4 | 14.468 | 7.468 | SP26 HW11 Q1, SP26 HW11 Q3a, SP26 HW11 Q3b, SP26 HW11 Q4a, SP26 HW11 Q4b, SP26 HW11 Q4c, SP26 HW11 Q4e, SP26 HW12 Q1a, and 20 more |  |  |
-| [corners of a polyhedron](../index.html#polyhedron-vertex) | L4 | 5.844 | 3.844 | SP26 HW11 Q3a, SP26 HW11 Q3b, SP26 HW11 Q4d, SP26 HW11 Q4e, SP24 FINAL Q6a, FA23 FINAL Q12a, SP23 FINAL Q10a, SP23 FINAL Q11, and 3 more |  |  |
+| [linear program](../index.html#linear-program) | L4 | 14.468 | 7.468 | SP26 HW11 Q1, SP26 HW11 Q3a, SP26 HW11 Q3b, SP26 HW11 Q4a, SP26 HW11 Q4b, SP26 HW11 Q4c, SP26 HW11 Q4e, SP26 HW12 Q1a, and 20 more |  | [built](../plans/linear-program.md) |
+| [corners of a polyhedron](../index.html#polyhedron-vertex) | L4 | 5.844 | 3.844 | SP26 HW11 Q3a, SP26 HW11 Q3b, SP26 HW11 Q4d, SP26 HW11 Q4e, SP24 FINAL Q6a, FA23 FINAL Q12a, SP23 FINAL Q10a, SP23 FINAL Q11, and 3 more |  | [built](../plans/linear-program.md) |
 | [dual of a linear program](../index.html#lp-duality) | L4 | 3.896 | 1.896 | SP26 HW8 Q5b, SP26 HW8 Q5c, SP26 HW9 Q5a, SP26 HW9 Q5b, SP24 FINAL Q6b, FA23 FINAL Q5c, SP23 FINAL Q10b |  |  |
 | [quadratic program](../index.html#quadratic-program) | L4 | 13.552 | 9.052 | SP26 QUIZ4 Q1a, SP26 QUIZ4 Q1b, SP26 QUIZ4 Q1c, SP26 HW12 Q1b, SP26 HW12 Q1d, SP26 HW12 Q6, SP26 HW13 Q3c, SP26 HW14 Q2a, and 15 more |  |  |
 | [quadratic constraints](../index.html#qcqp) | L4 | 1.689 | 1.189 | SP26 HW12 Q6, SP23 FINAL Q8a, SP23 FINAL Q8b |  |  |
@@ -163,9 +163,9 @@ Weight is how much a concept is assessed: an exam item counts 1, halved for ever
 
 | Concept | Target | Weight | Exams | Assessed in | Flags | Plan |
 |---|---|---|---|---|---|---|
-| [LASSO](../index.html#lasso) | L4 | 9.018 | 4.518 | SP26 HW12 Q1d, SP26 HW12 Q5a, SP26 HW12 Q5b, SP26 HW12 Q5c, SP26 HW13 Q4a, SP26 HW13 Q4b, SP26 HW13 Q4c, SP26 HW13 Q4f, and 8 more |  |  |
-| [why the 1-norm gives zeros](../index.html#l1-sparsity) | L4 | 5.414 | 1.914 | SP26 HW12 Q5a, SP26 HW12 Q5c, SP26 HW13 Q4d, SP26 HW13 Q4e, SP26 HW13 Q4f, SP26 HW13 Q5e, SP26 HW3 Q1b, SP24 FINAL Q14d, and 3 more |  |  |
-| [soft thresholding](../index.html#soft-thresholding) | L4 | 2 | 0.5 | SP26 HW13 Q4b, SP26 HW13 Q4c, SP26 HW13 Q4d, FA22 FINAL Q10 |  |  |
+| [LASSO](../index.html#lasso) | L4 | 9.018 | 4.518 | SP26 HW12 Q1d, SP26 HW12 Q5a, SP26 HW12 Q5b, SP26 HW12 Q5c, SP26 HW13 Q4a, SP26 HW13 Q4b, SP26 HW13 Q4c, SP26 HW13 Q4f, and 8 more |  | [built](../plans/ridge-lasso.md) |
+| [why the 1-norm gives zeros](../index.html#l1-sparsity) | L4 | 5.414 | 1.914 | SP26 HW12 Q5a, SP26 HW12 Q5c, SP26 HW13 Q4d, SP26 HW13 Q4e, SP26 HW13 Q4f, SP26 HW13 Q5e, SP26 HW3 Q1b, SP24 FINAL Q14d, and 3 more |  | [built](../plans/ridge-lasso.md) |
+| [soft thresholding](../index.html#soft-thresholding) | L4 | 2 | 0.5 | SP26 HW13 Q4b, SP26 HW13 Q4c, SP26 HW13 Q4d, FA22 FINAL Q10 |  | [built](../plans/ridge-lasso.md) |
 | [a price or a budget](../index.html#penalty-constraint-equivalence) | L4 | 2.5 | 0 | SP26 HW13 Q5a, SP26 HW13 Q5b, SP26 HW13 Q5c, SP26 HW13 Q5d, SP26 HW13 Q5e |  |  |
 | [support vector machine](../index.html#support-vector-machine) | L4 | 3.487 | 1.487 | SP26 HW14 Q2i, SP26 HW14 Q3c, SP26 HW14 Q4a, SP26 HW14 Q4b, FA23 FINAL Q15a, FA23 FINAL Q15b, SP19 FINAL Q12c |  |  |
 | [soft-margin SVM](../index.html#soft-margin-svm) | L4 | 6.987 | 3.487 | SP26 HW14 Q2a, SP26 HW14 Q2e, SP26 HW14 Q2f, SP26 HW14 Q2g, SP26 HW14 Q3a, SP26 HW14 Q3b, SP26 HW14 Q3c, SP23 FINAL Q9b, and 7 more |  |  |

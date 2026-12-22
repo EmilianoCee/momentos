@@ -1,0 +1,827 @@
+<!doctype html>
+<!--
+  Concept:      A linear program has a best plan in a corner of its region, and the walls that meet there have shadow prices: what one more unit of each limit is worth
+  Course:       EECS 127 (linear programs, corners, shadow prices, complementary slackness)
+  Play with:    Drag the three walls, turn the profit, slide a machine along its own curve
+  Should click: A shadow price is the slope of the best value against a limit: zero while there is room left, and good only until another wall takes over
+  Plan:         plans/linear-program.md
+  Checked:      All 37 of the plan's check cases pass. The reference script solves the problem from the side of the
+                prices, in exact fractions, and the maths block agrees with it on 28,800 random comparisons. In headless
+                Chrome and in WebKit, the engine of Safari, with mouse and keyboard events: every control to both ends
+                of its range, and in 700 settings every live word and number and every line of the figures against the
+                reference script. Touch in Chrome only. No redraw at rest and no console errors. Looked at in light and
+                dark at 1200 px, and in light at 390 px.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>a linear program and its shadow prices · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  .pair.top { margin-top: 0; }
+  .bench { margin-top: 28px; }
+  var { font-style: italic; font-family: var(--serif); }
+  .c1 { color: var(--c1); } .c2 { color: var(--c2); } .c3 { color: var(--c3); } .c4 { color: var(--c4); }
+
+  .rule { stroke: var(--grid); stroke-width: 1; }
+  .rule.axis { stroke: var(--ink-3); }
+  .tick { font: 10px var(--mono); fill: var(--ink-3); }
+  .lbl { font: italic 16px var(--serif); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  .grip { fill: var(--surface); stroke-width: 2.4; }
+  .f1 { fill: var(--c1); } .f2 { fill: var(--c2); } .f3 { fill: var(--c3); } .f4 { fill: var(--c4); } .f0 { fill: var(--ink-2); }
+  .s1 { stroke: var(--c1); } .s2 { stroke: var(--c2); } .s3 { stroke: var(--c3); } .s4 { stroke: var(--c4); } .s0 { stroke: var(--ink-2); }
+  .head { stroke: none; }
+
+  .region { fill: var(--ink); fill-opacity: 0.06; }
+  .wall { stroke-width: 1.4; stroke-opacity: 0.55; }
+  .edge { stroke-width: 3; }
+  .level { stroke-width: 1; stroke-opacity: 0.45; }
+  .level.last { stroke-width: 1.8; stroke-opacity: 1; stroke-dasharray: 7 4; }
+  .tie { stroke-width: 6; stroke-opacity: 0.45; stroke-linecap: round; }
+  .wedge { fill: var(--c4); fill-opacity: 0.09; }
+  .ray { stroke-width: 1.4; stroke-opacity: 0.55; }
+  .ray.off { stroke-opacity: 0.2; stroke-dasharray: 3 5; }
+  .reach { stroke-width: 1; stroke-dasharray: 2 4; }
+  .curve { fill: none; stroke-width: 1.8; stroke-opacity: 0.6; stroke-linejoin: round; }
+  .curve.on { stroke-width: 2.6; stroke-opacity: 1; }
+  .promise { stroke-width: 1.4; stroke-dasharray: 4 4; }
+
+  .stage svg { touch-action: manipulation; }               /* a finger beside the handles scrolls the page */
+  .handle { fill: transparent; stroke: transparent; stroke-width: 1.5; cursor: grab; outline: none; }
+  .handle:hover, .handle:focus-visible { stroke: var(--ink-2); stroke-dasharray: 3 3; }
+  .handle.held { cursor: grabbing; }
+
+  .live { display: block; font: 12.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .live.end { margin-bottom: 4px; }
+  /* unseen copies of the longest words hold the height of the two lines, so that no figure moves under the pointer */
+  .live.steady { display: grid; }
+  .steady > * { grid-area: 1 / 1; }
+  .steady > [aria-hidden] { visibility: hidden; }
+  .live.c1 { color: var(--c1); } .live.c2 { color: var(--c2); } .live.c3 { color: var(--c3); } .live.c4 { color: var(--c4); }
+
+  .card { border-top: 1px solid var(--line); padding-top: 12px; font: 13px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
+  .card + .card { margin-top: 18px; }
+  .card h2 { margin: 0 0 6px; }
+  .card .big { font: 400 26px/1.2 var(--serif); }
+  .card p { margin: 4px 0 0; font: 15px/1.4 var(--serif); color: var(--ink-2); }
+  .part { display: inline-block; white-space: nowrap; }
+  aside { min-width: 0; }
+  .box { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font: 12px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+  th, td { padding: 2px 0 2px 7px; font-weight: 400; text-align: right; vertical-align: top; white-space: nowrap; }
+  th:first-child, td:first-child { padding-left: 0; text-align: left; }
+  thead th { padding-bottom: 4px; font-size: 10px; line-height: 1.3; color: var(--ink-3); vertical-align: bottom; white-space: normal; }
+  td span { display: block; }
+
+  @media (max-width: 1000px) {
+    .bench { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .tick { font-size: 14px; }
+    .lbl { font-size: 21px; }
+    #gain .tick { font-size: 18px; }
+    #gain .lbl { font-size: 22px; }
+    .handle { r: 21px; }
+    #gain .handle { r: 26px; }
+    table { font-size: 11px; }
+    thead th { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#linear-program">← map</a>
+  <span>maths / optimization</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>A linear program and its shadow prices</h1>
+  <p class="lede">A workshop makes amplifiers and power supplies. Three machines limit it: <b class="c1">winding</b>, <b class="c2">soldering</b> and
+  <b class="c3">testing</b>. Every plan that fits into the day is a point of a region with flat walls. Push the line of equal <b class="c4">profit</b>
+  outwards as far as it goes, and it leaves the region at a corner. The walls that meet there are what the workshop is short of. Their prices say how
+  short.</p>
+
+  <div class="pair top">
+    <figure class="stage">
+      <svg id="floor" viewBox="0 0 520 420" role="group" aria-label="The plans that fit into a day, amplifiers across and supplies up: a region bounded by the walls of the machines, and the line of equal profit through its best corner"></svg>
+      <figcaption><span class="live end c4" id="live-floor"></span>The plans that fit into a day. A plan need not be whole: half an amplifier is finished tomorrow. Every plan on the dashed line earns the same, and the
+      arrow points to more. An amplifier takes 1&nbsp;h, 1&nbsp;h and 2&nbsp;h on the three machines, a supply 2&nbsp;h, 1&nbsp;h and 1&nbsp;h. The two axes
+      are walls too, since nobody makes fewer than zero. Drag a wall by its handle, or focus the handle and use the arrow keys.</figcaption>
+    </figure>
+    <figure class="stage">
+      <svg id="rays" viewBox="0 0 520 420" role="group" aria-label="Dollars per amplifier across and dollars per supply up: the profit arrow, built from one arrow for each machine whose hours have a price"></svg>
+      <figcaption><span class="live end steady">
+        <span aria-hidden="true">amplifier: earns $50, its hours are worth $100.00, so none is made<br>supply: earns $50, its hours are worth $50.00</span>
+        <span aria-hidden="true">amplifier: earns $50, its hours are worth $50.00<br>supply: earns $50, its hours are worth $100.00, so none is made</span>
+        <span><span id="live-0">amplifier: <span class="c4"></span><span></span></span><br><span id="live-1">supply: <span class="c4"></span><span></span></span></span>
+      </span>The <span class="c4">profit</span> arrow again, built from prices. A price on a machine's hours adds to the worth of both products, along that
+      machine's ray. Each ray is at right angles to its wall. While the arrow stays inside the shaded wedge, the best corner stays the same. Drag its tip. A
+      grey arrow goes back from what a product's hours are worth to what it earns.</figcaption>
+    </figure>
+  </div>
+
+  <div class="controls">
+    <button type="button" id="reset">reset</button>
+  </div>
+
+  <div class="bench">
+    <figure class="stage">
+      <svg id="gain" viewBox="0 0 640 326" role="group" aria-label="The best profit a day against the hours of one machine: a rising, bending curve for each machine, with a dot at the hours it has now"></svg>
+      <figcaption><span class="live end" id="live-gain"></span>The best <span class="c4">profit</span> against the hours of one machine, with the other two held. The slope at the dot is the price. The dashed line
+      is what you would get if that price held for ever. The curve is never above it. Drag a dot along its curve.</figcaption>
+    </figure>
+    <aside>
+      <div class="card">
+        <h2>the best day</h2>
+        <div class="big c4" id="day-profit"></div>
+        <div id="day-plan"></div>
+        <p id="day-say"></p>
+      </div>
+      <div class="card">
+        <h2>the hours and their prices</h2>
+        <div class="box"><table>
+          <thead><tr><td></td><th scope="col">per<br>amplifier</th><th scope="col">per<br>supply</th><th scope="col">has</th><th scope="col">left<br>over</th><th scope="col">price<br>per h</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table></div>
+        <p id="rows-say"></p>
+      </div>
+      <div class="card">
+        <h2>all hours at their prices</h2>
+        <div><span class="part c1" id="sum-0"></span> <span class="part">+ <span class="c2" id="sum-1"></span></span> <span class="part">+ <span class="c3" id="sum-2"></span></span> <span class="part">= <span class="c4" id="sum-all"></span></span></div>
+        <p id="sum-say"></p>
+      </div>
+    </aside>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>Why a corner.</b> Stand anywhere inside the region: a step along the arrow earns more. Stand on a wall: unless the wall runs along the
+      <span class="c4">profit</span> line, one way along it earns more. In a corner both ways can cost. That is where you stop. With two products you could
+      compare all the corners. With a hundred there are far too many, and a computer can walk from corner to corner instead.</p>
+      <p><b>What holds you there.</b> At the start the plan is 2 amplifiers and 4 supplies. <span class="c1">Winding</span> and
+      <span class="c2">soldering</span> are used up. <span class="c3">Testing</span> has 3&nbsp;h left over. So an extra hour of
+      <span class="c3">testing</span> is worth nothing, and an extra hour of <span class="c2">soldering</span> is worth $20: the corner moves, and the plan
+      becomes 4 amplifiers and 3 supplies, for $240 a day.</p>
+      <p><b>Room left, or a price.</b> Look at the table. In every row one of the two is zero. Nobody pays for more of what is left over, and what has a
+      price is used to the last minute. This is complementary slackness. Now and then both are zero, when a wall only just touches the corner.</p>
+      <p><b>A price is a slope.</b> The price of a machine is how steeply its curve of best <span class="c4">profit</span> climbs at the dot. The curve
+      bends downwards wherever another machine takes over as the one in short supply. So a price that is right for the next hour can be too high for the
+      next ten.</p>
+      <p><b>How prices build the profit.</b> At the start an hour of <span class="c1">winding</span> is worth $10. That adds $10 to the worth of an
+      amplifier and $20 to that of a supply, since a supply takes 2&nbsp;h. <span class="c2">Soldering</span> at $20 an hour adds $20 to both. Together that
+      is $30 and $40: exactly what the two products earn. If an amplifier earned only $10, its hours would be worth more than that in supplies, and none
+      would be made.</p>
+      <p><b>Turn the arrow.</b> While the arrow stays inside the shaded wedge the plan does not move at all. Only the prices can change. Turn the arrow onto
+      a ray at the side of the wedge: one wall alone now carries the <span class="c4">profit</span>, and the whole edge along that wall is best. Past it,
+      the best plan jumps to the next corner.</p>
+      <p><b>The two sides meet.</b> At the start all the hours of the day at their prices are worth $220, the same as the best
+      <span class="c4">profit</span>. The two always agree, and that is no accident. Prices that leave no product earning more than its hours are worth give
+      a ceiling on every plan. A plan that reaches the ceiling is best, and you can check that without trying any other.</p>
+      <p><b>Mind the sign.</b> A course may write every linear program as a minimum. Then this one makes minus the <span class="c4">profit</span> as small
+      as possible. The plan and the prices are the same, and no price is below zero: loosening a limit lets the minimum go down, at the rate of its
+      price.</p>
+    </div>
+    <div>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#active-constraints">Active constraints</a>: the walls that meet in the best corner. The others could be taken away without any change.</li>
+        <li><a href="../../index.html#lp-duality">Dual of a linear program</a>: finding the cheapest prices at which every product's hours are worth at least what it earns is a linear program too. At the start its best value is the same $220.</li>
+        <li><a href="../../index.html#strong-duality">Strong duality</a>: all hours at their prices are worth exactly the best profit. There is no gap.</li>
+        <li><a href="../../index.html#kkt-conditions">KKT conditions</a>: one of them says that the profit arrow is built from the arrows of the walls that are touched, with weights that are not negative. A grey arrow, when there is one, comes from an axis, which is a wall too.</li>
+        <li><a href="../../index.html#lagrangian">Lagrangian</a>: with the right prices you could sell hours in place of enforcing limits, and the workshop would do no better.</li>
+        <li><a href="../../index.html#penalty-constraint-equivalence">A price or a budget</a>: a price in place of a budget, here with three budgets at once.</li>
+        <li><a href="../../index.html#quadratic-program">Quadratic program</a>: keep the walls and let the profit curve. Then the best point can also be inside an edge, or inside the region.</li>
+        <li><a href="../../index.html#matrix-game">Matrix games</a>: two players' best mixes are two linear programs, and each player's mix is the other one's prices.</li>
+        <li><a href="../../index.html#support-vector-machine">Support vector machine</a>: each point is a limit. Only the points that are touched get a price, and only they shape the answer.</li>
+        <li>Later, CS 170: linear programs with thousands of variables, and the largest flow through a network, whose dual is the tightest cut.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on
+// its own and compares it with the check cases below, so nothing in here may touch the DOM.
+// A workshop makes x[0] amplifiers and x[1] supplies a day. Machine i (0 winding, 1 soldering, 2 testing) has b[i] hours a day.
+// c is what an amplifier and a supply earn, in $. w is a list of three prices, one for each machine, in $ per hour.
+var MATHS = (function () {
+  "use strict";
+  const EPS = 1e-7;                                        // hours, or dollars, that differ by less count as equal
+  const USE = [[1, 2], [1, 1], [2, 1]];                    // what machine i spends on an amplifier and on a supply, in h
+
+  // what is only a rounding error becomes an exact 0
+  const clean = (v) => (Math.abs(v) < EPS ? 0 : v);
+  // the same hours, with those of machine i replaced by h
+  const given = (b, i, h) => b.map((v, k) => (k === i ? h : v));
+  // the slope from one point of a curve to the next
+  const slope = (p, q) => (q[1] - p[1]) / (q[0] - p[0]);
+
+  // the hours that plan x takes on each machine
+  function hours(x) { return USE.map((u) => u[0] * x[0] + u[1] * x[1]); }
+
+  // the hours that plan x leaves over on each machine. Below 0: the plan does not fit
+  function left(b, x) { return hours(x).map((h, i) => clean(b[i] - h)); }
+
+  // the machines that plan x uses up
+  function touching(b, x) {
+    const room = left(b, x);
+    return [0, 1, 2].filter((i) => room[i] === 0);
+  }
+
+  function profit(c, x) { return c[0] * x[0] + c[1] * x[1]; }
+
+  // where the line a . x = h meets the x1 axis and the x2 axis
+  function ends(a, h) { return [h / a[0], h / a[1]]; }
+
+  // the point of wall i that carries its handle, straight out from the origin along (1, 6), (1, 1) and (6, 1)
+  function grip(i, h) { return [[h / 13, 6 * h / 13], [h / 2, h / 2], [6 * h / 13, h / 13]][i]; }
+
+  // once round the region of plans that fit: the origin, then the other corners with x2 - x1 growing
+  function corners(b) {
+    const lines = USE.map((u, i) => [u[0], u[1], b[i]]).concat([[1, 0, 0], [0, 1, 0]]), found = [];
+    for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) {
+      const p = lines[i], q = lines[j], d = p[0] * q[1] - p[1] * q[0];
+      if (d === 0) continue;                               // parallel lines do not cross
+      const x = [(p[2] * q[1] - p[1] * q[2]) / d, (p[0] * q[2] - p[2] * q[0]) / d];
+      if (x[0] < -EPS || x[1] < -EPS || hours(x).some((h, k) => b[k] - h < -EPS)) continue;
+      const v = x.map(clean);
+      if (!found.some((u) => Math.abs(u[0] - v[0]) < EPS && Math.abs(u[1] - v[1]) < EPS)) found.push(v);
+    }
+    const origin = (v) => v[0] === 0 && v[1] === 0;
+    return found.filter(origin).concat(found.filter((v) => !origin(v)).sort((u, v) => (u[1] - u[0]) - (v[1] - v[0])));
+  }
+
+  // the largest profit, and the one or two corners that reach it
+  function best(c, b) {
+    const all = corners(b), top = Math.max(...all.map((x) => profit(c, x)));
+    return { profit: top, points: all.filter((x) => top - profit(c, x) < EPS) };
+  }
+
+  // the average of one or two best points
+  function middle(points) { return [0, 1].map((k) => points.reduce((s, p) => s + p[k], 0) / points.length); }
+
+  // the best profit against the hours of machine i, from 0 to top: the two ends and every bend
+  function curve(c, b, i, top) {
+    const stops = [0, top].concat(corners(given(b, i, 1000)).map((v) => hours(v)[i])).filter((h) => h >= 0 && h <= top).sort((g, h) => g - h);
+    const points = stops.filter((h, k) => k === 0 || h - stops[k - 1] >= EPS).map((h) => [h, best(c, given(b, i, h)).profit]);
+    return points.filter((p, k) => k === 0 || k === points.length - 1 || Math.abs(slope(points[k - 1], p) - slope(p, points[k + 1])) >= EPS);
+  }
+
+  // for each machine the price going up, the price going down, and the hours up to which the first holds
+  function prices(c, b, top) {
+    return b.map((h, i) => {
+      const p = curve(c, b, i, h > top ? h + 1 : top), found = { more: 0, less: 0, until: null };
+      for (let k = 1; k < p.length; k++) {
+        const from = p[k - 1][0], to = p[k][0], s = clean(slope(p[k - 1], p[k]));
+        if (from <= h + EPS && to > h + EPS) found.more = s;
+        if (from < h - EPS && to >= h - EPS) found.less = s;
+      }
+      const bend = p.slice(1, -1).find((v) => v[0] > h + EPS);
+      if (bend) found.until = bend[0];
+      return found;
+    });
+  }
+
+  // the prices of the walls at the best plan that add up to c, or pay for the one product that is made
+  function split(c, b) {
+    const t = touching(b, middle(best(c, b).points)), first = t[0], last = t[t.length - 1], s = c[1] / c[0], steep = (i) => USE[i][1] / USE[i][0], w = [0, 0, 0];
+    if (s >= steep(first) - EPS) {
+      w[first] = c[1] / USE[first][1];
+    } else if (s <= steep(last) + EPS) {
+      w[last] = c[0] / USE[last][0];
+    } else {
+      const k = t.findIndex((i, n) => s <= steep(i) && s >= steep(t[n + 1]));
+      const i = t[k], j = t[k + 1], u = USE[i], v = USE[j], d = u[0] * v[1] - v[0] * u[1];
+      w[i] = (c[0] * v[1] - v[0] * c[1]) / d;
+      w[j] = (u[0] * c[1] - c[0] * u[1]) / d;
+    }
+    return w;
+  }
+
+  // all the hours of the day at their prices
+  function value(b, w) { return b[0] * w[0] + b[1] * w[1] + b[2] * w[2]; }
+
+  // what the hours in one amplifier and in one supply are worth
+  function worth(w) { return [w[0] + w[1] + 2 * w[2], 2 * w[0] + w[1] + w[2]]; }
+
+  // the two directions of c between which the best corner stays best, the steeper one first
+  function wedge(c, b) {
+    const points = best(c, b).points;
+    if (points.length > 1) return null;
+    const x = points[0], t = touching(b, x);
+    return [x[0] === 0 ? [0, 1] : USE[t[0]], x[1] === 0 ? [1, 0] : USE[t[t.length - 1]]];
+  }
+
+  return { USE: USE, hours: hours, left: left, touching: touching, profit: profit, ends: ends, grip: grip, corners: corners, best: best,
+    middle: middle, curve: curve, prices: prices, split: split, value: value, worth: worth, wedge: wedge };
+})();
+</script>
+
+<script type="application/json" id="check-cases">
+[
+  {"fn": "ends", "args": [[1, 2], 10], "expect": [10, 5], "tol": 1e-09, "units": "units a day", "tag": "typical", "note": "winding, 10 h: enough for 10 amplifiers or for 5 supplies"},
+  {"fn": "hours", "args": [[2, 4]], "expect": [10, 6, 8], "tol": 1e-09, "units": "h", "tag": "typical", "note": "2 amplifiers and 4 supplies take 10 h of winding, 6 h of soldering and 8 h of testing"},
+  {"fn": "left", "args": [[10, 6, 11], [2, 4]], "expect": [0, 0, 3], "tol": 1e-09, "units": "h", "tag": "typical", "note": "at the best plan winding and soldering are used up, and testing has 3 h left over"},
+  {"fn": "touching", "args": [[10, 6, 11], [2, 4]], "expect": [0, 1], "tol": 1e-09, "units": "machine numbers", "tag": "typical", "note": "winding (0) and soldering (1) are used up"},
+  {"fn": "touching", "args": [[10, 7, 11], [4, 3]], "expect": [0, 1, 2], "tol": 1e-09, "units": "machine numbers", "tag": "other", "note": "three walls through one corner: all three machines are used up"},
+  {"fn": "grip", "args": [0, 10], "expect": [0.7692307692307693, 4.615384615384615], "tol": 1e-09, "units": "units a day", "tag": "typical", "note": "where the handle of winding stands on its wall at 10 h"},
+  {"fn": "grip", "args": [1, 6], "expect": [3.0, 3.0], "tol": 1e-09, "units": "units a day", "tag": "typical", "note": "the handle of soldering at 6 h: 3 amplifiers and 3 supplies"},
+  {"fn": "grip", "args": [2, 11], "expect": [5.076923076923077, 0.8461538461538461], "tol": 1e-09, "units": "units a day", "tag": "other", "note": "the handle of testing at 11 h"},
+  {"fn": "value", "args": [[10, 6, 11], [10, 20, 0]], "expect": 220, "tol": 1e-09, "units": "$ a day", "tag": "typical", "note": "all the hours at their prices: $220, the best profit"},
+  {"fn": "profit", "args": [[30, 40], [2, 4]], "expect": 220, "tol": 1e-09, "units": "$ a day", "tag": "typical", "note": "2 amplifiers at $30 and 4 supplies at $40"},
+  {"fn": "corners", "args": [[10, 6, 11]], "expect": [[0, 0], [5.5, 0], [5, 1], [2, 4], [0, 5]], "tol": 1e-09, "units": "units a day", "tag": "typical", "note": "the starting region: the origin, then round it with x₂ − x₁ growing"},
+  {"fn": "corners", "args": [[12, 12, 12]], "expect": [[0, 0], [6, 0], [4, 4], [0, 6]], "tol": 1e-09, "units": "units a day", "tag": "other", "note": "so much soldering that it is no wall of the region at all"},
+  {"fn": "corners", "args": [[10, 7, 11]], "expect": [[0, 0], [5.5, 0], [4, 3], [0, 5]], "tol": 1e-09, "units": "units a day", "tag": "other", "note": "soldering passes exactly through the corner of the other two, which is listed once"},
+  {"fn": "corners", "args": [[0, 6, 11]], "expect": [[0, 0]], "tol": 1e-09, "units": "units a day", "tag": "limit-zero", "note": "no winding: nothing can be made, and the region is one point"},
+  {"fn": "best", "args": [[30, 40], [10, 6, 11]], "expect": {"profit": 220, "points": [[2, 4]]}, "tol": 1e-09, "units": "$ a day", "tag": "typical", "note": "the starting plan: 2 amplifiers and 4 supplies, $220 a day"},
+  {"fn": "best", "args": [[40, 40], [10, 6, 11]], "expect": {"profit": 240, "points": [[5, 1], [2, 4]]}, "tol": 1e-09, "units": "$ a day", "tag": "other", "note": "the profit line is parallel to the soldering wall: both ends of that edge are best"},
+  {"fn": "best", "args": [[10, 45], [10, 6, 11]], "expect": {"profit": 225, "points": [[0, 5]]}, "tol": 1e-09, "units": "$ a day", "tag": "other", "note": "amplifiers earn too little: only supplies are made"},
+  {"fn": "best", "args": [[30, 40], [10, 8, 11]], "expect": {"profit": 240, "points": [[4, 3]]}, "tol": 1e-09, "units": "$ a day", "tag": "breaks", "note": "2 h more soldering at $20 per h would be $260, but the price holds only up to 7 h: it is $240"},
+  {"fn": "best", "args": [[30, 40], [10, 6, 1000]], "expect": {"profit": 220, "points": [[2, 4]]}, "tol": 1e-09, "units": "$ a day", "tag": "limit-infinity", "note": "any amount of testing: the plan does not change"},
+  {"fn": "middle", "args": [[[5, 1], [2, 4]]], "expect": [3.5, 2.5], "tol": 1e-09, "units": "units a day", "tag": "typical", "note": "a tie: the plan in the middle of the best edge"},
+  {"fn": "middle", "args": [[[2, 4]]], "expect": [2, 4], "tol": 1e-09, "units": "units a day", "tag": "other", "note": "one best corner is its own middle"},
+  {"fn": "curve", "args": [[30, 40], [10, 6, 11], 1, 14], "expect": [[0, 0], [5, 200], [7, 240], [14, 240]], "tol": 1e-07, "units": "h and $ a day", "tag": "typical", "note": "best profit against the hours of soldering: $40 per h, then $20 per h from 5 h, then flat from 7 h"},
+  {"fn": "curve", "args": [[30, 40], [10, 6, 11], 0, 14], "expect": [[0, 0], [5.5, 165], [7, 190], [12, 240], [14, 240]], "tol": 1e-07, "units": "h and $ a day", "tag": "other", "note": "the same for winding: it bends at 5.5, 7 and 12 h"},
+  {"fn": "prices", "args": [[30, 40], [10, 6, 11], 14], "expect": [{"more": 10, "less": 10, "until": 12}, {"more": 20, "less": 20, "until": 7}, {"more": 0, "less": 0, "until": null}], "tol": 1e-07, "units": "$ per h", "tag": "typical", "note": "winding $10, soldering $20, testing nothing, and the hours up to which each price holds"},
+  {"fn": "prices", "args": [[30, 40], [10, 7, 11], 14], "expect": [{"more": 10, "less": 16.666666666666668, "until": null}, {"more": 0, "less": 20, "until": null}, {"more": 0, "less": 6.666666666666667, "until": null}], "tol": 1e-07, "units": "$ per h", "tag": "breaks", "note": "three walls in one corner: one more hour of soldering is worth $0, one hour less costs $20"},
+  {"fn": "prices", "args": [[10, 45], [10, 6, 11], 14], "expect": [{"more": 22.5, "less": 22.5, "until": 12}, {"more": 0, "less": 0, "until": null}, {"more": 0, "less": 0, "until": null}], "tol": 1e-07, "units": "$ per h", "tag": "other", "note": "only supplies are made, and only winding has a price"},
+  {"fn": "prices", "args": [[30, 40], [10, 6, 1000], 14], "expect": [{"more": 10, "less": 10, "until": 12}, {"more": 20, "less": 20, "until": 10}, {"more": 0, "less": 0, "until": null}], "tol": 1e-07, "units": "$ per h", "tag": "limit-infinity", "note": "testing without end: its price is 0"},
+  {"fn": "split", "args": [[30, 40], [10, 6, 11]], "expect": [10, 20, 0], "tol": 1e-09, "units": "$ per h", "tag": "typical", "note": "10 (1, 2) and 20 (1, 1) add up to the profit arrow (30, 40)"},
+  {"fn": "split", "args": [[30, 40], [10, 7, 11]], "expect": [10, 20, 0], "tol": 1e-09, "units": "$ per h", "tag": "other", "note": "three walls in one corner: the two rays next to the arrow are used"},
+  {"fn": "split", "args": [[10, 45], [10, 6, 11]], "expect": [22.5, 0, 0], "tol": 1e-09, "units": "$ per h", "tag": "other", "note": "above every ray: winding alone, priced so that a supply just pays for its hours"},
+  {"fn": "split", "args": [[45, 10], [10, 6, 11]], "expect": [0, 0, 22.5], "tol": 1e-09, "units": "$ per h", "tag": "other", "note": "below every ray: testing alone, priced so that an amplifier just pays for its hours"},
+  {"fn": "worth", "args": [[10, 20, 0]], "expect": [30, 40], "tol": 1e-09, "units": "$ per unit", "tag": "typical", "note": "what the hours in an amplifier and in a supply are worth: exactly what they earn"},
+  {"fn": "worth", "args": [[22.5, 0, 0]], "expect": [22.5, 45], "tol": 1e-09, "units": "$ per unit", "tag": "sign", "note": "the hours in an amplifier are worth $22.50, more than the $10 it earns, so none is made"},
+  {"fn": "wedge", "args": [[30, 40], [10, 6, 11]], "expect": [[1, 2], [1, 1]], "tol": 1e-09, "units": "h per unit", "tag": "typical", "note": "the corner stays best while the arrow is between the rays of winding and soldering"},
+  {"fn": "wedge", "args": [[10, 45], [10, 6, 11]], "expect": [[0, 1], [1, 2]], "tol": 1e-09, "units": "h per unit", "tag": "other", "note": "only supplies: from straight up to the ray of winding"},
+  {"fn": "wedge", "args": [[30, 40], [10, 7, 11]], "expect": [[1, 2], [2, 1]], "tol": 1e-09, "units": "h per unit", "tag": "other", "note": "three walls in one corner: from winding to testing"},
+  {"fn": "wedge", "args": [[40, 40], [10, 6, 11]], "expect": null, "tol": 1e-09, "units": "", "tag": "other", "note": "a tie: there is no single best corner"}
+]
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const set = (el, attrs) => { for (const k in attrs) el.setAttribute(k, attrs[k]); };
+  const show = (el, on) => { el.style.display = on ? "" : "none"; };
+  function svgPoint(svg, e) {
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 0, y: 0 };
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    return { x: p.x, y: p.y };
+  }
+
+  // ------------------------------------------------------------ state: profits in $, hours a day, and the picked machine
+
+  const start = () => ({ c: [30, 40], b: [10, 6, 11], pick: 1 });
+  const st = start();
+  const HOURS = [2, 12], PROFIT = [5, 50], TOP = 14;
+  const NAMES = ["winding", "soldering", "testing"], ALL = [0, 1, 2];
+
+  // ------------------------------------------------------------ how numbers and names are written
+
+  const TINY = 1e-7;                                       // a smaller sum or price is an exact 0
+  const cents = (v) => (v + 1e-9).toFixed(2);              // an exact half goes up, whatever its last bit says
+  const money = (v) => (Math.abs(v) < TINY ? "$0" : "$" + cents(v));
+  const count = (v) => (v === 0 ? "0" : cents(v));
+  const span = (v) => v.toFixed(1) + " h";
+  const plan = (x) => count(x[0]) + " amplifiers, " + count(x[1]) + " supplies";
+  const listed = (t) => t.map((i) => NAMES[i]).join(", ").replace(/, (\w+)$/, " and $1");
+  const capital = (s) => s[0].toUpperCase() + s.slice(1);
+
+  // ------------------------------------------------------------ drawing helpers, all in the figures' own px
+
+  const px = (v) => v.toFixed(2);
+  const trace = (el, list) => el.setAttribute("points", list.map((p) => px(p[0]) + "," + px(p[1])).join(" "));
+  const segment = (el, a, b) => set(el, { x1: px(a[0]), y1: px(a[1]), x2: px(b[0]), y2: px(b[1]) });
+  const spot = (el, p) => set(el, { cx: px(p[0]), cy: px(p[1]) });
+  const put = (el, x, y) => set(el, { x: px(x), y: px(y) });
+  const line = (parent, cls) => S("line", { class: cls }, parent);
+  const rule = (svg, axis, a, b) => segment(line(svg, axis ? "rule axis" : "rule"), a, b);
+  function write(svg, cls, text, anchor, x, y) {
+    const el = S("text", { class: cls, "text-anchor": anchor }, svg);
+    el.textContent = text;
+    if (x !== undefined) put(el, x, y);
+    return el;
+  }
+  const tick = (svg, text, anchor, x, y) => write(svg, "tick", text, anchor, x, y);
+  const label = (svg, k, text, anchor, x, y) => write(svg, "lbl f" + k, text, anchor, x, y);
+  // a group that is cut off outside the box from (x0, y0) to (x1, y1)
+  function framed(svg, x0, y0, x1, y1) {
+    const id = svg.id + "-frame";
+    S("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }, S("clipPath", { id: id }, S("defs", {}, svg)));
+    return S("g", { "clip-path": "url(#" + id + ")" }, svg);
+  }
+  // an arrow in colour k. Called with two points it goes from the first to the second, called with none it is hidden
+  function arrow(parent, k, width) {
+    const g = S("g", { class: "s" + k + " f" + k }, parent), shaft = S("line", { "stroke-width": width }, g), head = S("polygon", { class: "head" }, g);
+    return (p, q) => {
+      const far = p ? Math.hypot(q[0] - p[0], q[1] - p[1]) : 0;
+      show(g, far >= 2);
+      if (far < 2) return;
+      const h = Math.min(10, far), u = [(q[0] - p[0]) / far, (q[1] - p[1]) / far], foot = [q[0] - h * u[0], q[1] - h * u[1]];
+      segment(shaft, p, [q[0] - 0.8 * h * u[0], q[1] - 0.8 * h * u[1]]);
+      trace(head, [q, [foot[0] - 0.45 * h * u[1], foot[1] + 0.45 * h * u[0]], [foot[0] + 0.45 * h * u[1], foot[1] - 0.45 * h * u[0]]]);
+    };
+  }
+
+  // ------------------------------------------------------------ the three machines, in figure 1 and in figure 3
+
+  const grips = (svg) => ALL.map((i) => S("circle", { class: "grip s" + (i + 1), r: 7 }, svg));
+  // the sliders over the grips. `read` turns a place in the figure into hours of machine i. A press takes the nearest one, or the picked one of two
+  function sliders(svg, read) {
+    const grab = [], all = [], nearest = (e) => {
+      const p = svgPoint(svg, e), far = all.map((el, i) => Math.hypot(p.x - el.getAttribute("cx"), p.y - el.getAttribute("cy")) - (i === st.pick ? 0.5 : 0));
+      return far.lastIndexOf(Math.min(...far));
+    };
+    ALL.forEach((i) => {
+      const el = S("circle", { class: "handle", r: 17, tabindex: 0, role: "slider", "aria-label": capital(NAMES[i]) + ", hours a day",
+        "aria-valuemin": HOURS[0], "aria-valuemax": HOURS[1] }, svg);
+      el.addEventListener("focus", () => choose(i));
+      grab[i] = follow(el, (p) => setHours(i, read(p, i)));
+      el.addEventListener("pointerdown", (e) => grab[nearest(e)](e));
+      onKey(el, (key) => {
+        const by = { ArrowRight: 0.1, ArrowUp: 0.1, ArrowLeft: -0.1, ArrowDown: -0.1, PageUp: 1, PageDown: -1 }[key];
+        const to = by ? st.b[i] + by : { Home: HOURS[0], End: HOURS[1] }[key];
+        if (to !== undefined) setHours(i, to);
+        return to !== undefined;
+      });
+      all.push(el);
+    });
+    return all;
+  }
+  function place(dots, handles, where) {
+    ALL.forEach((i) => {
+      spot(dots[i], where(i)); spot(handles[i], where(i));
+      set(dots[i], { class: "grip s" + (i + 1) + (i === st.pick ? " f" + (i + 1) : "") });
+      set(handles[i], { "aria-valuenow": st.b[i], "aria-valuetext": st.b[i].toFixed(1) + " hours" });
+    });
+  }
+
+  // ------------------------------------------------------------ figure 1: the plans that fit into a day
+
+  const floor = $("floor"), at = (x) => [44 + 56 * x[0], 384 - 56 * x[1]];
+  for (let i = 0; i <= 8; i++) rule(floor, i === 0, at([i, 0]), at([i, 6.5]));
+  for (let i = 0; i <= 6; i++) rule(floor, i === 0, at([0, i]), at([8.3, i]));
+  const region = S("polygon", { class: "region" }, floor), inFloor = framed(floor, 44, 20, 508, 384);
+  const walls = ALL.map((i) => line(inFloor, "wall s" + (i + 1))), edges = ALL.map((i) => line(inFloor, "edge s" + (i + 1)));
+  const levels = [1, 2, 3, 4].map((k) => line(inFloor, k < 4 ? "level s4" : "level last s4"));
+  const tie = line(floor, "tie s4"), toMore = arrow(floor, 4, 2);
+  const floorGrips = grips(floor), bestDots = [0, 1].map(() => S("circle", { class: "f4", r: 6 }, floor));
+  for (let i = 0; i <= 8; i++) tick(floor, String(i), "middle", at([i, 0])[0], 398);
+  for (let i = 1; i <= 6; i++) tick(floor, String(i), "end", 36, at([0, i])[1] + 3);
+  tick(floor, "x₁, amplifiers a day", "end", 508, 415);
+  tick(floor, "x₂, supplies a day", "start", 12, 12);
+  const wallNames = ALL.map((i) => label(floor, i + 1, NAMES[i], "start")), BESIDE = [[11, -10], [13, -8], [14, 3]];
+  const floorHandles = sliders(floor, (p, i) => MATHS.hours([(p.x - 44) / 56, (384 - p.y) / 56])[i]);
+
+  function drawFloor(now) {
+    trace(region, now.corners.map(at));
+    ALL.forEach((i) => {
+      const e = MATHS.ends(MATHS.USE[i], st.b[i]), on = now.edges[i];
+      segment(walls[i], at([0, e[1]]), at([e[0], 0]));
+      show(edges[i], on.length > 1);
+      if (on.length > 1) segment(edges[i], at(on[0]), at(on[on.length - 1]));
+    });
+    levels.forEach((el, k) => {
+      const e = MATHS.ends(st.c, now.best.profit * (k + 1) / 4);
+      segment(el, at([0, e[1]]), at([e[0], 0]));
+    });
+    const p = now.best.points, two = p.length > 1, m = at(now.middle), far = Math.hypot(st.c[0], st.c[1]);
+    show(tie, two);
+    if (two) segment(tie, at(p[0]), at(p[1]));
+    toMore(m, [m[0] + 46 * st.c[0] / far, m[1] - 46 * st.c[1] / far]);
+    bestDots.forEach((el, k) => { show(el, k < p.length); if (k < p.length) spot(el, at(p[k])); });
+    const where = (i) => at(MATHS.grip(i, st.b[i]));
+    place(floorGrips, floorHandles, where);
+    wallNames.forEach((el, i) => put(el, where(i)[0] + BESIDE[i][0], where(i)[1] + BESIDE[i][1]));
+    $("live-floor").textContent = "best plan: " + money(now.best.profit) + " a day";
+  }
+
+  // ------------------------------------------------------------ figure 2: the profit arrow, built from prices
+
+  const rays = $("rays"), to = (d) => [44 + 6 * d[0], 384 - 6 * d[1]], ZERO = [0, 0];
+  const times = (k, u) => [k * u[0], k * u[1]];
+  for (let d = 0; d <= 70; d += 10) rule(rays, d === 0, [to([d, 0])[0], 384], [to([d, 0])[0], 20]);
+  for (let d = 0; d <= 60; d += 10) rule(rays, d === 0, [44, to([0, d])[1]], [512, to([0, d])[1]]);
+  const inRays = framed(rays, 44, 20, 512, 384);
+  const wedge = S("polygon", { class: "wedge" }, inRays), beams = ALL.map((i) => line(inRays, "ray s" + (i + 1)));
+  beams.forEach((el, i) => segment(el, to(ZERO), to(times(200, MATHS.USE[i]))));
+  const paid = ALL.map((i) => arrow(inRays, i + 1, 6)), overpaid = arrow(inRays, 0, 2);
+  const earns = arrow(rays, 4, 2), tip = S("circle", { class: "f4", r: 7 }, rays);
+  for (let d = 0; d <= 70; d += 10) tick(rays, "$" + d, "middle", to([d, 0])[0], 398);
+  for (let d = 10; d <= 50; d += 10) tick(rays, "$" + d, "end", 36, to([0, d])[1] + 3);
+  tick(rays, "$ per amplifier", "end", 512, 415);
+  tick(rays, "$ per supply", "start", 12, 12);
+  [["end", [27, 56]], ["end", [54, 56]], ["start", [63, 28]]].forEach((l, i) => label(rays, i + 1, NAMES[i], l[0], ...to(l[1])));
+  const tipName = label(rays, 4, "profit", "start");
+  const tipHandle = S("circle", { class: "handle", r: 17, tabindex: 0, role: "slider", "aria-label": "Profit per amplifier and per supply",
+    "aria-valuemin": PROFIT[0], "aria-valuemax": PROFIT[1] }, rays);
+  tipHandle.addEventListener("pointerdown", follow(tipHandle, (p) => setProfit([(p.x - 44) / 6, (384 - p.y) / 6])));
+  onKey(tipHandle, (key) => {
+    const by = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[key];
+    if (by) setProfit([st.c[0] + by[0], st.c[1] + by[1]]);
+    return !!by;
+  });
+
+  function drawRays(now) {
+    const between = MATHS.wedge(st.c, st.b), c = to(st.c);
+    show(wedge, between !== null);
+    if (between) trace(wedge, [ZERO, times(300, between[0]), times(300, between[1])].map(to));
+    beams.forEach((el, i) => el.classList.toggle("off", now.edges[i].length === 0));
+    let p = ZERO;
+    ALL.forEach((i) => {
+      if (now.split[i] < TINY) { paid[i](); return; }
+      const add = times(now.split[i], MATHS.USE[i]), next = [p[0] + add[0], p[1] + add[1]];
+      paid[i](to(p), to(next));
+      p = next;
+    });
+    if (Math.hypot(p[0] - st.c[0], p[1] - st.c[1]) > 1e-6) overpaid(to(p), c); else overpaid();
+    earns(to(ZERO), c);
+    spot(tip, c); spot(tipHandle, c);
+    put(tipName, c[0] + 14, c[1] - 8);
+    set(tipHandle, { "aria-valuenow": st.c[0], "aria-valuetext": "$" + st.c[0] + " per amplifier, $" + st.c[1] + " per supply" });
+    MATHS.worth(now.split).forEach((v, k) => {
+      const say = $("live-" + k);
+      say.querySelector(".c4").textContent = "earns $" + st.c[k];
+      say.lastElementChild.textContent = ", its hours are worth " + money(v) + (v - st.c[k] > TINY ? ", so none is made" : "");
+    });
+  }
+
+  // ------------------------------------------------------------ figure 3: the best profit against the hours of one machine
+
+  const gain = $("gain"), on = (h, d) => [56 + 40 * h, 276 - 0.56 * d];
+  for (let d = 0; d <= 400; d += 100) {
+    rule(gain, d === 0, on(0, d), on(TOP, d));
+    tick(gain, "$" + d, "end", 48, on(0, d)[1] + 3);
+  }
+  const level = line(gain, "reach s4"), curves = S("g", {}, gain), lines = ALL.map((i) => S("polyline", { class: "curve s" + (i + 1) }, curves));
+  const promise = [0, 1].map(() => line(gain, "promise")), dots = S("g", {}, gain), gainGrips = grips(dots);
+  for (let h = 0; h <= TOP; h += 2) tick(gain, String(h), "middle", on(h, 0)[0], 294);
+  tick(gain, "hours a day", "end", 616, 317);
+  tick(gain, "best profit a day", "start", 12, 18);
+  const picked = label(gain, 1, "", "start"), gainHandles = sliders(gain, (p) => (p.x - 56) / 40);
+
+  function drawGain(now) {
+    const top = now.best.profit, i = st.pick, h = st.b[i], q = now.prices[i], dot = on(h, top);
+    segment(level, on(0, top), on(TOP, top));
+    lines.forEach((el, k) => {
+      trace(el, MATHS.curve(st.c, st.b, k, TOP).map((v) => on(v[0], v[1])));
+      el.classList.toggle("on", k === i);
+    });
+    curves.appendChild(lines[i]);                          // the picked one is drawn last
+    dots.appendChild(gainGrips[i]);
+    promise.forEach((el) => set(el, { class: "promise s" + (i + 1) }));
+    segment(promise[0], dot, on(TOP, top + q.more * (TOP - h)));
+    segment(promise[1], dot, on(0, top - q.less * h));
+    place(gainGrips, gainHandles, (k) => on(st.b[k], top));
+    picked.textContent = NAMES[i];
+    set(picked, { class: "lbl f" + (i + 1) });
+    put(picked, dot[0] + 12, dot[1] + (top <= 70 ? -14 : 24));
+    const more = q.more < TINY ? "an extra hour is worth $0"
+      : money(q.more) + " for each extra hour, " + (q.until === null ? "as far as this figure goes" : "up to " + cents(q.until) + " h");
+    const say = $("live-gain");
+    say.className = "live end c" + (i + 1);
+    say.textContent = NAMES[i] + ", " + span(h) + ": " + more + (now.bends[i] ? ", an hour less costs at least " + money(q.less) : "");
+  }
+
+  // ------------------------------------------------------------ the numbers
+
+  const rows = ALL.map((i) => {
+    const row = $("rows").insertRow(), name = document.createElement("th");
+    row.className = "c" + (i + 1);
+    name.scope = "row";
+    name.textContent = NAMES[i];
+    row.appendChild(name);
+    MATHS.USE[i].forEach((h) => { row.insertCell().textContent = h + " h"; });
+    const has = row.insertCell(), room = row.insertCell(), price = row.insertCell();
+    return { has: has, room: room, more: price.appendChild(document.createElement("span")), less: price.appendChild(document.createElement("span")) };
+  });
+
+  function daySays(now) {
+    const t = MATHS.touching(st.b, now.middle), x = now.middle;
+    if (now.best.points.length > 1) return "A tie. Every plan on the edge of " + listed(t) + " earns this, both ends included.";
+    const used = capital(listed(t)) + (t.length > 1 ? " are" : " is") + " used up";
+    if (x[0] === 0 || x[1] === 0) return used + ", and only " + (x[0] === 0 ? "supplies" : "amplifiers") + " are made.";
+    return used + ". Their walls meet in this corner.";
+  }
+
+  function drawNumbers(now) {
+    const p = now.best.points.slice().sort((x, y) => x[0] - y[0]), bent = now.bends.includes(true);
+    $("day-profit").textContent = money(now.best.profit) + " a day";
+    $("day-plan").textContent = p.length > 1 ? "from " + plan(p[0]) + " to " + plan(p[1]) : plan(p[0]);
+    $("day-say").textContent = daySays(now);
+    const room = MATHS.left(st.b, now.middle);
+    rows.forEach((row, i) => {
+      row.has.textContent = span(st.b[i]);
+      row.room.textContent = count(room[i]) + " h";
+      row.more.textContent = money(now.prices[i].more);
+      row.less.textContent = now.bends[i] ? "or " + money(now.prices[i].less) : "";
+      $("sum-" + i).textContent = span(st.b[i]) + " × " + money(now.split[i]) + "/h";
+    });
+    $("rows-say").textContent = bent
+      ? "More walls meet here than it takes to make a corner, so a price depends on the direction. The first number is for a little more time, the second for a little less."
+      : (p.length > 1 ? "The hours left over are for the plan in the middle of the edge. " : "") + "In every row, the hours left over or the price is zero.";
+    $("sum-all").textContent = money(MATHS.value(st.b, now.split));
+    $("sum-say").textContent = bent
+      ? "Several lists of prices fit this corner. This is one of them. With each of them, all the hours of the day are worth exactly the best profit."
+      : "At these prices, all the hours of the day are worth exactly the best profit.";
+    if (now.split.some((w) => Math.abs(100 * w - Math.round(100 * w)) > TINY)) $("sum-say").textContent += " The prices are shown to the cent, and the sum uses them unrounded.";
+  }
+
+  // ------------------------------------------------------------ drawing: only after a change
+
+  function draw() {
+    const now = { best: MATHS.best(st.c, st.b), corners: MATHS.corners(st.b), prices: MATHS.prices(st.c, st.b, TOP), split: MATHS.split(st.c, st.b) };
+    now.middle = MATHS.middle(now.best.points);
+    now.edges = ALL.map((i) => now.corners.filter((v) => MATHS.left(st.b, v)[i] === 0));      // the corners on each wall
+    now.bends = now.prices.map((q) => q.less - q.more > TINY);                                // where an hour less costs more than one more brings
+    drawFloor(now); drawRays(now); drawGain(now); drawNumbers(now);
+  }
+
+  // ------------------------------------------------------------ interaction
+
+  function setHours(i, v) {
+    v = clamp(Math.round(10 * v) / 10, HOURS[0], HOURS[1]);
+    if (v === st.b[i]) return;
+    st.b = st.b.map((old, k) => (k === i ? v : old));
+    draw();
+  }
+  function setProfit(c) {
+    c = c.map((v) => clamp(Math.round(v), PROFIT[0], PROFIT[1]));
+    if (c[0] === st.c[0] && c[1] === st.c[1]) return;
+    st.c = c;
+    draw();
+  }
+  function choose(i) {
+    if (i === st.pick) return;
+    st.pick = i;
+    draw();
+  }
+  // follow the pointer from a press until it is let go. Returns what starts it. A press that does not move only gives the focus.
+  function follow(el, move) {
+    let id = null, from = null;
+    const end = (e) => { if (e.pointerId === id) { id = null; el.classList.remove("held"); } };
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== id || (from && e.clientX === from[0] && e.clientY === from[1])) return;
+      if (e.buttons === 0) { end(e); return; }             // it was let go where the page could not see it
+      from = null;
+      move(svgPoint(el.ownerSVGElement, e));
+    });
+    for (const how of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(how, end);
+    el.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });      // a finger on a handle drags it and does not scroll
+    return (e) => {
+      if ((id !== null && id !== e.pointerId) || e.button !== 0) return;
+      e.preventDefault();
+      id = e.pointerId;
+      from = [e.clientX, e.clientY];
+      el.classList.add("held");
+      try { el.setPointerCapture(id); } catch (_) { /* fine without capture */ }
+      el.focus({ preventScroll: true });
+    };
+  }
+  // `use` says whether it had a use for the key. The others are left to the browser, and so are its own shortcuts.
+  function onKey(el, use) {
+    el.addEventListener("keydown", (e) => {
+      if (!e.altKey && !e.ctrlKey && !e.metaKey && use(e.key)) e.preventDefault();
+    });
+  }
+
+  $("reset").addEventListener("click", () => {
+    if (JSON.stringify(st) === JSON.stringify(start())) return;
+    Object.assign(st, start());
+    draw();
+  });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: st, set: (o) => { Object.assign(st, o); draw(); } };
+  draw();
+})();
+</script>
+</body>
+</html>

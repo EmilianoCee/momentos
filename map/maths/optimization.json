@@ -10,13 +10,15 @@
       "id": "gradient-descent",
       "title": "gradient descent",
       "essence": "Stand on the surface, step downhill along the negative gradient, and repeat. The steps get shorter by themselves as the ground levels out.",
-      "check": "The valley is long and narrow. Why does the path zigzag instead of heading straight for the bottom?"
+      "check": "The valley is long and narrow. Why does the path zigzag instead of heading straight for the bottom?",
+      "tools": ["maths/optimization/gradient-descent.html"]
     },
     {
       "id": "gd-convergence",
       "title": "step size and speed",
       "essence": "On a quadratic bowl, each axis multiplies its own error by a fixed factor every step. The steepest axis sets the largest safe step, and the flattest one sets how long you wait.",
-      "check": "The curvatures along the two axes are 1 and 100. You use nearly the largest safe step. How much of the error along the flat axis is left after one step?"
+      "check": "The curvatures along the two axes are 1 and 100. You use nearly the largest safe step. How much of the error along the flat axis is left after one step?",
+      "tools": ["maths/optimization/gradient-descent.html"]
     },
     {
       "id": "strong-convexity-and-smoothness",
@@ -130,13 +132,15 @@
       "id": "complementary-slackness",
       "title": "complementary slackness",
       "essence": "For each limit, either there is no room left or its price is zero. Nobody pays for a limit they are not touching.",
-      "check": "One price comes out positive. What do you know about its constraint at the best point? If a price is zero, what do you know?"
+      "check": "One price comes out positive. What do you know about its constraint at the best point? If a price is zero, what do you know?",
+      "tools": ["maths/optimization/linear-program.html"]
     },
     {
       "id": "shadow-price",
       "title": "shadow price",
       "essence": "A multiplier is what one more unit of a limited thing is worth: loosen that limit slightly and the best value improves at that rate.",
-      "check": "Flour has a shadow price of $3 per kilogram and sugar $0 per kilogram. Which would you buy more of, and why is $3 the wrong price for a truckload?"
+      "check": "Flour has a shadow price of $3 per kilogram and sugar $0 per kilogram. Which would you buy more of, and why is $3 the wrong price for a truckload?",
+      "tools": ["maths/optimization/linear-program.html"]
     },
     {
       "id": "fenchel-conjugate",
@@ -148,13 +152,15 @@
       "id": "linear-program",
       "title": "linear program",
       "essence": "A flat slope over a region with flat walls. Slide the level line as far as it will go. If the region is bounded, the last place it touches includes a corner.",
-      "check": "The level line is parallel to one of the walls. How many best points can there be, and is a corner still among them?"
+      "check": "The level line is parallel to one of the walls. How many best points can there be, and is a corner still among them?",
+      "tools": ["maths/optimization/linear-program.html"]
     },
     {
       "id": "polyhedron-vertex",
       "title": "corners of a polyhedron",
       "essence": "A corner is where enough flat walls cross to pin you to one point. Every point of a bounded polyhedron is an average of its corners, and an average never beats the best of them.",
-      "check": "In three dimensions, how many walls does it take to pin a corner? What does it mean if four pass through it?"
+      "check": "In three dimensions, how many walls does it take to pin a corner? What does it mean if four pass through it?",
+      "tools": ["maths/optimization/linear-program.html"]
     },
     {
       "id": "lp-duality",

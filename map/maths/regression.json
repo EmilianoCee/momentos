@@ -4,7 +4,8 @@
       "id": "ridge-regression",
       "title": "ridge regression",
       "essence": "Least squares with a price on the size of x. Directions the data barely sees are shrunk towards zero, and directions it sees well are hardly touched.",
-      "check": "The price λ goes from zero to very large. Where does the solution start, where does it end, and which directions shrink first?"
+      "check": "The price λ goes from zero to very large. Where does the solution start, where does it end, and which directions shrink first?",
+      "tools": ["maths/regression/ridge-lasso.html"]
     },
     {
       "id": "tikhonov-regularization",
@@ -37,19 +38,22 @@
       "id": "lasso",
       "title": "LASSO",
       "essence": "Least squares with a price on the 1-norm of x. The pull towards zero does not fade as a coefficient shrinks, so weak coefficients reach exactly zero.",
-      "check": "A coefficient is already tiny. How hard does ridge pull on it, how hard does LASSO, and which one finishes the job?"
+      "check": "A coefficient is already tiny. How hard does ridge pull on it, how hard does LASSO, and which one finishes the job?",
+      "tools": ["maths/regression/ridge-lasso.html"]
     },
     {
       "id": "l1-sparsity",
       "title": "why the 1-norm gives zeros",
       "essence": "Grow the error ellipses until they touch the allowed region. A diamond is often met at a corner, where some coordinates are zero. A disc has no corners.",
-      "check": "Tilt the ellipses a little. What happens to the touching point on a disc, and what happens to one at a corner of a diamond?"
+      "check": "Tilt the ellipses a little. What happens to the touching point on a disc, and what happens to one at a corner of a diamond?",
+      "tools": ["maths/regression/ridge-lasso.html"]
     },
     {
       "id": "soft-thresholding",
       "title": "soft thresholding",
       "essence": "Slide a number towards zero by a fixed amount, and stop if it gets there. LASSO does this to each coefficient when the features are uncorrelated.",
-      "check": "The inputs are 5, 1 and −3 and the threshold is 2. What comes out, and how is that different from deleting the small ones?"
+      "check": "The inputs are 5, 1 and −3 and the threshold is 2. What comes out, and how is that different from deleting the small ones?",
+      "tools": ["maths/regression/ridge-lasso.html"]
     },
     {
       "id": "penalty-constraint-equivalence",

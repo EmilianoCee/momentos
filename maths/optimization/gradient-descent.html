@@ -1,0 +1,682 @@
+<!doctype html>
+<!--
+  Concept:      On a bowl, gradient descent multiplies the error along each axis by 1 − ηλ at every step, so the steep axis sets the largest step and the flat axis sets the wait
+  Course:       EECS 127 (gradient descent on a quadratic, step size and speed)
+  Play with:    Drag the start, drag the step size, change the steep and the flat curvature
+  Should click: One step size has to serve both axes: too long for the steep one and the path runs away, too short for the flat one and it crawls
+  Plan:         plans/gradient-descent.md
+  Checked:      All 34 of the plan's check cases pass. The reference script takes the real step x − ηQx in the tilted plane, in exact
+                fractions, and finds the limit, the best step and the step counts by searching and counting. In headless Chrome,
+                with real mouse and keyboard events: every control to both ends of its range, the words on the page for each kind of
+                factor, x₀ on its contour line with the first step at right angles to it, no redraw at rest, no console errors, and
+                no broken number in 288 extreme settings. Looked at in light and dark at 1200 px, and in light at 390 px.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gradient descent on a bowl · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  .pair.top { margin-top: 0; }
+  .bench.low { margin-top: 28px; }
+  var { font-style: italic; font-family: var(--serif); }
+  .cs { color: var(--c1); } .cf { color: var(--c2); } .cp { color: var(--c3); } .ce { color: var(--c4); }
+
+  .tick { font: 10px var(--mono); fill: var(--ink-3); }
+  .lbl { font: italic 16px var(--serif); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  .fs { fill: var(--c1); } .ff { fill: var(--c2); } .fp { fill: var(--c3); } .fe { fill: var(--c4); } .fi { fill: var(--ink); } .fi2 { fill: var(--ink-2); }
+  .ss { stroke: var(--c1); } .sf { stroke: var(--c2); } .sp { stroke: var(--c3); } .se { stroke: var(--c4); }
+  .rule { stroke: var(--line); stroke-width: 1; }
+  .rule.faint { stroke: var(--grid); }
+  .rule.zero { stroke: var(--ink-3); }
+  .band { fill: var(--grid); }
+  .level { fill: none; stroke: var(--line); stroke-width: 1; }
+  .level.start { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  .bowl-axis { stroke-width: 1.4; stroke-opacity: 0.75; }
+  .walk { fill: none; stroke: var(--c3); stroke-width: 1.8; stroke-linejoin: round; }
+  .square { fill: none; stroke: var(--ink-2); stroke-width: 1; }
+  .low-point { fill: var(--surface); stroke: var(--ink); stroke-width: 1.6; }
+  .ray { stroke-width: 1.8; }
+  .bar-line { stroke-width: 5; }
+  .now { stroke-width: 1.4; }
+  .best { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.4; }
+  .best-line { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 2 4; }
+  .stem { stroke-width: 1.8; }
+
+  .handle { fill: transparent; stroke: transparent; stroke-width: 1.5; cursor: grab; outline: none; }
+  .handle:hover, .handle:focus-visible { stroke: var(--ink-2); stroke-dasharray: 3 3; }
+  #factors { cursor: grab; }
+  .held, .held .handle { cursor: grabbing; }
+
+  .live { display: block; font: 12.5px/1.5 var(--mono); margin-bottom: 4px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .live.cp { color: var(--c3); } .live.ce { color: var(--c4); }
+  .controls label.first { margin-left: 0; margin-right: 18px; }
+  .controls output { min-width: 4ch; font-variant-numeric: tabular-nums; }
+  .controls .name { font: 12px/1 var(--mono); color: var(--ink-3); margin-right: 4px; }
+
+  .card { border-top: 1px solid var(--line); padding-top: 12px; font: 13px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
+  .card + .card { margin-top: 18px; }
+  .card h2 { margin: 0 0 6px; }
+  .card .big { font: 400 26px/1.2 var(--serif); }
+  .card p { margin: 4px 0 8px; font: 15px/1.4 var(--serif); color: var(--ink-2); }
+
+  @media (max-width: 560px) {
+    .tick { font-size: 15px; }
+    #errors .tick { font-size: 17px; }
+    .lbl { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#gradient-descent">← map</a>
+  <span>maths / optimization</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>Gradient descent on a bowl</h1>
+  <p class="lede">Start at <b class="cp"><var>x</var>₀</b> and step downhill, again and again. The step size <b class="ce">η</b> is the same
+  everywhere, but the bowl is not: it is <b class="cs">steep</b> one way and <b class="cf">flat</b> the other. Each axis multiplies its own error
+  by its own number at every step. Those two numbers are the whole story of the path.</p>
+
+  <div class="pair top">
+    <figure class="stage">
+      <svg id="bowl" viewBox="0 0 520 360" role="group" aria-label="The bowl from above: contour lines, its steep and its flat axis, and the path from the start x₀ towards the lowest point x*"></svg>
+      <figcaption><span class="live cp" id="live-bowl"></span>The bowl from above. Contour lines are at fixed heights, so they crowd where it is steep.
+      The dashed one goes through <span class="cp">x₀</span>, and the first step leaves it at right angles. Drag <span class="cp">x₀</span>, or focus it and use the arrow keys.</figcaption>
+    </figure>
+    <figure class="stage">
+      <svg id="factors" viewBox="0 0 520 360" role="group" aria-label="The factor per step, 1&nbsp;−&nbsp;ηλ, against the step size η: one falling line for each axis, and a shaded band from 1 to −1 where errors shrink"></svg>
+      <figcaption><span class="live ce" id="live-factors"></span>What one step multiplies each error by, for every step size. Inside the shaded band the error
+      shrinks. Below zero it changes sides. Drag to set <span class="ce">η</span>, or focus its handle and use the arrow keys.</figcaption>
+    </figure>
+  </div>
+
+  <div class="controls">
+    <label class="first"><span>steep curvature <span class="cs">λ₁</span></span> <input type="range" id="l1" min="1" max="4" step="0.1"> <output class="cs" id="out-l1" for="l1"></output></label>
+    <label class="first"><span>flat curvature <span class="cf">λ₂</span></span> <input type="range" id="l2" min="0" max="1" step="0.05"> <output class="cf" id="out-l2" for="l2"></output></label>
+    <label class="first">steps n <input type="range" id="n" min="0" max="40" step="1"> <output id="out-n" for="n"></output></label>
+  </div>
+  <div class="controls">
+    <span class="name">step size:</span>
+    <button type="button" id="eta-one">1/λ₁</button>
+    <button type="button" id="eta-best">best</button>
+    <button type="button" id="eta-limit">limit 2/λ₁</button>
+    <button type="button" id="reset">reset</button>
+  </div>
+
+  <div class="bench low">
+    <figure class="stage">
+      <svg id="errors" viewBox="0 0 640 260" role="img" aria-label="The error along the steep axis and along the flat axis after every step, as two sets of stems"></svg>
+      <figcaption><span class="live" id="live-errors"><span id="live-n"></span> <span class="cs" id="live-s"></span>, <span class="cf" id="live-t"></span></span>The same path,
+      one axis at a time. A stem that changes sides is the zigzag. A stem that hardly gets shorter is the wait.</figcaption>
+    </figure>
+    <div>
+      <div class="card">
+        <h2>steep axis</h2>
+        <div class="big cs" id="c-steep"></div>
+        <p id="c-steep-say"></p>
+      </div>
+      <div class="card">
+        <h2>flat axis</h2>
+        <div class="big cf" id="c-flat"></div>
+        <p id="c-flat-say"></p>
+      </div>
+      <div class="card">
+        <h2>both together</h2>
+        <div class="big" id="c-steps"></div>
+        <p id="c-say"></p>
+        <div id="c-best"></div>
+        <div id="c-limit"></div>
+        <div id="c-ratio"></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>Two axes, two numbers.</b> The slope along an axis is its curvature times the error there. A step takes away <span class="ce">η</span> times the
+      slope. So the error is multiplied by 1&nbsp;−&nbsp;ηλ, the same number every time. The steep axis has <span class="cs">1&nbsp;−&nbsp;ηλ<sub>1</sub></span>, the flat one
+      <span class="cf">1&nbsp;−&nbsp;ηλ<sub>2</sub></span>, and neither knows about the other.</p>
+      <p><b>Downhill is not towards the bottom.</b> The first step leaves the contour line at right angles. That points at <var>x</var>* only when the bowl is
+      round or when <span class="cp"><var>x</var><sub>0</sub></span> is on one of the axes. In a long valley it points across the valley, because that is where the slope is.</p>
+      <p><b>Where the zigzag comes from.</b> Drag <span class="ce">η</span> up from 0.1. The steep factor falls, and at 1/<span class="cs">λ<sub>1</sub></span> it is zero: one
+      step lands on the floor of the valley. Beyond that it is negative. Each step crosses the floor to the other side. That is no fault yet, since the error
+      still shrinks as long as the factor is above −1.</p>
+      <p><b>The steep axis sets the limit.</b> Its factor is the first to leave the shaded band, at <span class="ce">η</span> = 2/<span class="cs">λ<sub>1</sub></span>. Beyond it
+      every step lands further out. The flat axis would have allowed a step of 2/<span class="cf">λ<sub>2</sub></span>, at the start ten times as long.</p>
+      <p><b>The flat axis sets the wait.</b> A step that is safe for the steep axis is far too short for the flat one. The best step makes the two factors the
+      same size, one on each side of zero, at 2/(<span class="cs">λ<sub>1</sub></span> + <span class="cf">λ<sub>2</sub></span>). Even then, getting to 1% takes about 2.3 times
+      <span class="cs">λ<sub>1</sub></span>/<span class="cf">λ<sub>2</sub></span> steps when the valley is long.</p>
+      <p><b>A lucky start.</b> Press “limit 2/λ₁”, move <span class="ce">η</span> a little further, and drag <span class="cp"><var>x</var><sub>0</sub></span> onto the flat axis. The steep
+      error is zero, and zero times any number is zero, so the path still arrives. On a computer the rounding of the numbers is push enough to end that, sooner
+      or later. “Converges” should mean: from every start.</p>
+      <p><b>When the floor is level.</b> Lower the flat curvature and the wait grows and grows. At exactly zero it is gone. Nothing pulls along the floor, but
+      every point of it is equally low, so there is nothing to wait for. The path ends at the lowest point nearest to where it began.</p>
+    </div>
+    <div>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#difference-equations">Difference equations</a>: along each axis the error obeys e[n+1] = (1&nbsp;−&nbsp;ηλ)e[n], a first-order recursion.</li>
+        <li><a href="../../index.html#stability-from-poles">Stability from poles</a>: 1&nbsp;−&nbsp;ηλ is a pole in the z-plane. Inside the unit circle the error dies out, and a pole on the negative side makes it alternate.</li>
+        <li><a href="../../index.html#hessian">Hessian</a>: the two curvatures are its eigenvalues, and the two axes are its eigenvectors.</li>
+        <li><a href="../../index.html#condition-number">Condition number</a>: λ<sub>1</sub>/λ<sub>2</sub> is the condition number of the bowl. It sets the number of steps.</li>
+        <li><a href="../../index.html#least-squares">Least squares</a>: |Ax − y|² is such a bowl, with curvatures 2σ<sub>1</sub>² and 2σ<sub>2</sub>². So the limit is 1/σ<sub>1</sub>², and the ratio is the condition number of A squared.</li>
+        <li><a href="../../index.html#minimum-norm-solution">Minimum-norm solution</a>: when the floor is level, descent from zero ends at the shortest of the lowest points.</li>
+        <li><a href="../../index.html#newtons-method">Newton's method</a>: give each axis its own step, 1/λ. Then both factors are zero and one step is enough.</li>
+        <li><a href="../../index.html#strong-convexity-and-smoothness">Between two bowls</a>: for a function that is not a bowl, the smallest and the largest curvature take the places of λ<sub>2</sub> and λ<sub>1</sub>.</li>
+        <li><a href="../../index.html#stochastic-gradient-descent">Stochastic gradient descent</a>: the same steps with a noisy gradient.</li>
+        <li>Later, CS 189: training a model is this walk with many axes. Putting the inputs on one scale makes the bowl rounder.</li>
+        <li>Later, EE 221A: a discrete-time system settles when every eigenvalue is inside the unit circle. Here they are the factors 1&nbsp;−&nbsp;ηλ.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on
+// its own and compares it with the check cases below, so nothing in here may touch the DOM.
+// The bowl is (l1 s² + l2 t²)/2: s and t are the errors along its steep and its flat axis, l1 and l2 the curvatures.
+var MATHS = (function () {
+  "use strict";
+  const TINY = 1e-9;                                                 // stands in for "exactly equal"
+
+  // what one step of size eta multiplies the steep and the flat error by
+  function factors(l1, l2, eta) { return [1 - eta * l1, 1 - eta * l2]; }
+
+  // the start e = [s, t] and the n points after it. A step takes away eta times the slope, which is l times the error.
+  function path(l1, l2, eta, e, n) {
+    const list = [[e[0], e[1]]];
+    for (let i = 0; i < n; i++) {
+      const s = list[i][0], t = list[i][1];
+      list.push([s - eta * l1 * s, t - eta * l2 * t]);
+    }
+    return list;
+  }
+
+  // the height above the lowest point
+  function bowl(l1, l2, e) { return (l1 * e[0] * e[0] + l2 * e[1] * e[1]) / 2; }
+
+  // how far the contour line at height h reaches along the steep and the flat axis. null: it never closes
+  function contour(l1, l2, h) { return [Math.sqrt(2 * h / l1), l2 === 0 ? null : Math.sqrt(2 * h / l2)]; }
+
+  // the limit on the step size, the best step size, what the best step leaves of the slower error, and l1/l2
+  function choices(l1, l2) {
+    if (l2 === 0) return { limit: 2 / l1, best: 1 / l1, bestFactor: 0, ratio: null };
+    return { limit: 2 / l1, best: 2 / (l1 + l2), bestFactor: (l1 - l2) / (l1 + l2), ratio: l1 / l2 };
+  }
+
+  // what one step leaves of the error that shrinks the least. On a level floor only the steep one counts.
+  function worst(l1, l2, eta) {
+    const r = factors(l1, l2, eta);
+    return l2 === 0 ? Math.abs(r[0]) : Math.max(Math.abs(r[0]), Math.abs(r[1]));
+  }
+
+  // the smallest number of steps after which at most `part` is left, at a factor of rho per step. null: never
+  function stepsTo(rho, part) {
+    if (rho >= 1 - TINY) return null;
+    if (rho < TINY) return 1;
+    return Math.ceil(Math.max(1, Math.log(part) / Math.log(rho) - TINY));
+  }
+
+  // what a factor does to an error, in a word
+  function kind(r) {
+    if (Math.abs(r - 1) <= TINY) return "stays";
+    if (Math.abs(r) <= TINY) return "lands";
+    if (Math.abs(r + 1) <= TINY) return "sticks";
+    return r > 0 ? "creeps" : r > -1 ? "jumps" : "grows";
+  }
+
+  // between the errors [s, t] and the plane of the figure, where the flat axis is tilted by the 7-24-25 angle
+  function toPlane(e) { return [0.96 * e[1] - 0.28 * e[0], 0.28 * e[1] + 0.96 * e[0]]; }
+  function toAxes(p) { return [0.96 * p[1] - 0.28 * p[0], 0.96 * p[0] + 0.28 * p[1]]; }
+
+  // how far e is from the nearest lowest point. On a level floor the whole flat axis is lowest.
+  function distance(l2, e) { return l2 === 0 ? Math.abs(e[0]) : Math.hypot(e[0], e[1]); }
+
+  return { factors, path, bowl, contour, choices, worst, stepsTo, kind, toPlane, toAxes, distance };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  {"fn": "factors", "args": [2, 0.2, 0.8], "expect": [-0.6, 0.84], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the starting bowl and step: the steep error is multiplied by −0.60 each step, the flat one by 0.84"},
+  {"fn": "factors", "args": [2, 0.2, 0.1], "expect": [0.8, 0.98], "tol": 1e-09, "units": "no unit", "tag": "sign", "note": "a small step: both factors are above 0, so the path crosses neither axis"},
+  {"fn": "factors", "args": [2, 0.2, 0], "expect": [1.0, 1.0], "tol": 1e-09, "units": "no unit", "tag": "limit-zero", "note": "a step of zero: both factors are 1 and nothing moves"},
+  {"fn": "path", "args": [2, 0.2, 0.8, [1, 2], 3], "expect": [[1.0, 2.0], [-0.6, 1.68], [0.36, 1.4112], [-0.216, 1.185408]], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the start (1, 2), first the steep error and then the flat one, and three steps: the steep error changes sign every time"},
+  {"fn": "path", "args": [2, 0.2, 0.5, [1, 2], 2], "expect": [[1.0, 2.0], [0.0, 1.8], [0.0, 1.62]], "tol": 1e-09, "units": "no unit", "tag": "other", "note": "a step of 1/λ₁: one step puts the path on the flat axis, and it stays there"},
+  {"fn": "path", "args": [2, 0.2, 1, [1, 2], 2], "expect": [[1.0, 2.0], [-1.0, 1.6], [1.0, 1.28]], "tol": 1e-09, "units": "no unit", "tag": "breaks", "note": "exactly at the limit 2/λ₁: the steep error jumps between 1 and −1 for ever"},
+  {"fn": "path", "args": [2, 0.2, 1.2, [0, 2], 3], "expect": [[0.0, 2.0], [0.0, 1.52], [0.0, 1.1552], [0.0, 0.877952]], "tol": 1e-09, "units": "no unit", "tag": "breaks", "note": "past the limit, but with no steep error at the start: the path still goes in along the flat axis"},
+  {"fn": "path", "args": [2, 0, 0.8, [1, 2], 3], "expect": [[1.0, 2.0], [-0.6, 2.0], [0.36, 2.0], [-0.216, 2.0]], "tol": 1e-09, "units": "no unit", "tag": "limit-zero", "note": "a valley with a level floor: the flat number stays 2, and the path ends at the lowest point nearest to the start"},
+  {"fn": "path", "args": [4, 0.05, 2.2, [1, 2], 0], "expect": [[1.0, 2.0]], "tol": 1e-09, "units": "no unit", "tag": "other", "note": "no steps: only the start"},
+  {"fn": "bowl", "args": [2, 0.2, [1, 2]], "expect": 1.4, "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the height of the starting point: half of 2 × 1² + 0.2 × 2²"},
+  {"fn": "contour", "args": [2, 0.2, 1.4], "expect": [1.183215956619923, 3.741657386773941], "tol": 1e-06, "units": "no unit", "tag": "typical", "note": "the contour line through the starting point reaches 1.18 along the steep axis and 3.74 along the flat one"},
+  {"fn": "contour", "args": [2, 0, 1.4], "expect": [1.183215956619923, null], "tol": 1e-06, "units": "no unit", "tag": "limit-zero", "note": "a level floor: the contour line is a pair of straight lines, with no end along the flat axis"},
+  {"fn": "choices", "args": [2, 0.2], "expect": {"limit": 1.0, "best": 0.9090909090909091, "bestFactor": 0.8181818181818182, "ratio": 10.0}, "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the starting bowl: the limit is 1, the best step is 0.909, and there each error keeps 9/11 of its size per step"},
+  {"fn": "choices", "args": [1, 1], "expect": {"limit": 2.0, "best": 1.0, "bestFactor": 0.0, "ratio": 1.0}, "tol": 1e-09, "units": "no unit", "tag": "other", "note": "a round bowl: the best step of 1 lands on the lowest point in one go"},
+  {"fn": "choices", "args": [2, 0], "expect": {"limit": 1.0, "best": 0.5, "bestFactor": 0.0, "ratio": null}, "tol": 1e-09, "units": "no unit", "tag": "breaks", "note": "a level floor: only the steep axis counts, so the best step is 1/λ₁ and not 2/(λ₁ + λ₂)"},
+  {"fn": "choices", "args": [4, 0.05], "expect": {"limit": 0.5, "best": 0.49382716049382713, "bestFactor": 0.9753086419753086, "ratio": 80.0}, "tol": 1e-09, "units": "no unit", "tag": "limit-infinity", "note": "the longest valley on the page, 80 to 1: the best step is just short of the limit and still keeps 97.5% of the error"},
+  {"fn": "worst", "args": [2, 0.2, 0.8], "expect": 0.84, "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the flat axis is the slower one"},
+  {"fn": "worst", "args": [2, 0.2, 0.99], "expect": 0.98, "tol": 1e-09, "units": "no unit", "tag": "other", "note": "just under the limit the steep axis is the slower one: 0.98"},
+  {"fn": "worst", "args": [2, 0, 0.8], "expect": 0.6, "tol": 1e-09, "units": "no unit", "tag": "limit-zero", "note": "a level floor: the flat axis does not count, so the steep one sets the pace"},
+  {"fn": "stepsTo", "args": [0.84, 0.01], "expect": 27, "tol": 1e-09, "units": "steps", "tag": "typical", "note": "0.84 per step: 1% is left after 27 steps"},
+  {"fn": "stepsTo", "args": [0.1, 0.01], "expect": 2, "tol": 1e-09, "units": "steps", "tag": "other", "note": "0.1 per step: exactly 1% after 2 steps, which counts"},
+  {"fn": "stepsTo", "args": [0, 0.01], "expect": 1, "tol": 1e-09, "units": "steps", "tag": "limit-zero", "note": "a factor of 0: one step"},
+  {"fn": "stepsTo", "args": [0.9995, 0.01], "expect": 9209, "tol": 1e-09, "units": "steps", "tag": "limit-infinity", "note": "the flattest floor and the smallest step on the page: 9209 steps"},
+  {"fn": "stepsTo", "args": [1, 0.01], "expect": null, "tol": 1e-09, "units": "steps", "tag": "breaks", "note": "a factor of 1: never"},
+  {"fn": "kind", "args": [0.84], "expect": "creeps", "tol": 1e-09, "units": "a word", "tag": "typical", "note": "between 0 and 1: closer, on the same side"},
+  {"fn": "kind", "args": [-0.6], "expect": "jumps", "tol": 1e-09, "units": "a word", "tag": "sign", "note": "between −1 and 0: across to the other side, and closer"},
+  {"fn": "kind", "args": [0], "expect": "lands", "tol": 1e-09, "units": "a word", "tag": "limit-zero", "note": "0: there in one step"},
+  {"fn": "kind", "args": [1], "expect": "stays", "tol": 1e-09, "units": "a word", "tag": "other", "note": "1: nothing changes"},
+  {"fn": "kind", "args": [-1], "expect": "sticks", "tol": 1e-09, "units": "a word", "tag": "other", "note": "−1: across to the same distance"},
+  {"fn": "kind", "args": [-1.08], "expect": "grows", "tol": 1e-09, "units": "a word", "tag": "other", "note": "below −1: across, and further out"},
+  {"fn": "toPlane", "args": [[1, 2]], "expect": [1.64, 1.52], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the start in the plane of the figure: steep 1 and flat 2 is the point (1.64, 1.52)"},
+  {"fn": "toAxes", "args": [[1.64, 1.52]], "expect": [1.0, 2.0], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "and back again"},
+  {"fn": "distance", "args": [0.2, [1, 2]], "expect": 2.23606797749979, "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the start is √5 from the lowest point"},
+  {"fn": "distance", "args": [0, [1, 2]], "expect": 1.0, "tol": 1e-09, "units": "no unit", "tag": "limit-zero", "note": "a level floor: the nearest lowest point is only 1 away"}
+]
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const set = (el, attrs) => { for (const k in attrs) el.setAttribute(k, attrs[k]); };
+  const show = (el, on) => { el.style.display = on ? "" : "none"; };
+  // a number with a fixed count of decimals, a real minus sign, and no "−0.00"
+  function fix(v, d) {
+    const s = v.toFixed(d);
+    return (Number(s) === 0 ? s.replace("-", "") : s).replace("-", "−");
+  }
+  // an error for the live lines: far out, the size no longer matters
+  const far = (v) => (v >= 1000 ? "more than 1000" : v <= -1000 ? "less than −1000" : fix(v, 2));
+  const count = (n) => n + (n === 1 ? " step" : " steps");
+  function svgPoint(svg, e) {
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 0, y: 0 };
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    return { x: p.x, y: p.y };
+  }
+
+  // ------------------------------------------------------------ state
+
+  const start = () => ({ l1: 2, l2: 0.2, eta: 0.8, e: [1, 2], n: 20 });
+  const st = start();
+  const PART = 0.01, MOST = 40, ETA_MAX = 2.2;                       // "to 1%", the most steps shown, the longest step
+
+  // ------------------------------------------------------------ drawing helpers, all in screen px
+
+  const px = (v) => v.toFixed(2);
+  const outline = (el, list) => el.setAttribute("points", list.map((p) => px(p[0]) + "," + px(p[1])).join(" "));
+  const segment = (el, a, b) => set(el, { x1: px(a[0]), y1: px(a[1]), x2: px(b[0]), y2: px(b[1]) });
+  const spot = (el, c) => set(el, { cx: px(c[0]), cy: px(c[1]) });
+  const put = (el, x, y) => set(el, { x: px(x), y: px(y) });
+  function write(svg, cls, text, anchor, x, y) {
+    const el = S("text", { class: cls, "text-anchor": anchor }, svg);
+    el.textContent = text;
+    if (x !== undefined) put(el, x, y);
+    return el;
+  }
+  const label = (svg, fill, text, anchor, x, y) => write(svg, "lbl " + fill, text, anchor, x, y);
+  const tick = (svg, text, anchor, x, y) => write(svg, "tick", text, anchor, x, y);
+
+  // ------------------------------------------------------------ figure 1: the bowl from above
+
+  const bowl = $("bowl");
+  const at = (e) => { const p = MATHS.toPlane(e); return [260 + 75 * p[0], 180 - 75 * p[1]]; };
+  const MID = at([0, 0]);
+  // one contour line: an ellipse, or two straight lines when the floor is level
+  function contourLine(cls) {
+    const g = S("g", { class: cls }, bowl);
+    const ring = S("ellipse", { cx: MID[0], cy: MID[1], transform: "rotate(-16.26 " + MID[0] + " " + MID[1] + ")" }, g);
+    const sides = [1, -1].map(() => S("line", {}, g));
+    return (h) => {
+      const c = MATHS.contour(st.l1, st.l2, h), level = c[1] === null;
+      show(g, h > 0);
+      show(ring, !level);
+      sides.forEach((el, i) => { show(el, level); if (level) segment(el, at([i ? -c[0] : c[0], -6]), at([i ? -c[0] : c[0], 6])); });
+      if (!level) set(ring, { rx: px(75 * c[1]), ry: px(75 * c[0]) });
+    };
+  }
+  const levels = Array.from({ length: 12 }, () => contourLine("level"));
+  const startLevel = contourLine("level start");
+  segment(S("line", { class: "bowl-axis ss" }, bowl), at([-4, 0]), at([4, 0]));
+  const floor = S("line", { class: "bowl-axis sf" }, bowl);
+  segment(floor, at([0, -6]), at([0, 6]));
+  const walk = S("polyline", { class: "walk" }, bowl);
+  const dots = Array.from({ length: MOST }, () => S("circle", { class: "fp", r: 3 }, bowl));
+  const corner = S("polyline", { class: "square" }, bowl);
+  const lowest = S("circle", { class: "low-point", r: 4.5 }, bowl);
+  const knob = S("circle", { class: "fp", r: 7 }, bowl);
+  label(bowl, "fs", "steep axis", "start", at([1.9, 0])[0] + 10, at([1.9, 0])[1] + 5);
+  label(bowl, "ff", "flat axis", "middle", 56, 264);
+  const nLow = label(bowl, "fi", "x*", "middle"), nStart = label(bowl, "fp", "x₀", "middle");
+  const hStart = S("circle", { class: "handle", r: 17, tabindex: 0, role: "slider", "aria-label": "Start x₀: errors along the steep and the flat axis" }, bowl);
+
+  function drawBowl(list) {
+    levels.forEach((line, i) => line(0.2 * (i + 1) * (i + 1)));
+    startLevel(MATHS.bowl(st.l1, st.l2, st.e));
+    floor.style.strokeWidth = st.l2 === 0 ? 3 : 1.4;
+    const out = list.findIndex((e) => Math.abs(e[0]) > 100 || Math.abs(e[1]) > 100);
+    const seen = (out < 0 ? list : list.slice(0, out + 1)).map(at);
+    outline(walk, seen);
+    dots.forEach((el, i) => { show(el, i + 1 < seen.length); if (i + 1 < seen.length) spot(el, seen[i + 1]); });
+    const o = seen[0], step = seen.length > 1 ? [seen[1][0] - o[0], seen[1][1] - o[1]] : [0, 0], len = Math.hypot(step[0], step[1]);
+    const m = len > 1e-6 ? [step[0] / len, step[1] / len] : [0, 1], q = [-m[1], m[0]];
+    show(corner, len > 14);
+    outline(corner, [[o[0] + 14 * m[0], o[1] + 14 * m[1]], [o[0] + 14 * (m[0] + q[0]), o[1] + 14 * (m[1] + q[1])], [o[0] + 14 * q[0], o[1] + 14 * q[1]]]);
+    const low = at([0, st.l2 === 0 ? st.e[1] : 0]);
+    spot(lowest, low); put(nLow, low[0] + 14, low[1] + 20);
+    spot(knob, o); spot(hStart, o); put(nStart, o[0] - 18 * m[0], o[1] - 18 * m[1] + 5);
+    set(hStart, { "aria-valuenow": st.e[0], "aria-valuetext": "steep " + fix(st.e[0], 1) + ", flat " + fix(st.e[1], 1) });
+    const d = MATHS.distance(st.l2, list[st.n]);
+    $("live-bowl").textContent = "after " + count(st.n) + ": " + (d > 0 && d < 0.005 ? "less than 0.01" : far(d)) + " from x*";
+  }
+
+  // ------------------------------------------------------------ figure 2: the factor per step against the step size
+
+  const plot = $("factors"), fx = (eta) => 50 + 200 * eta, fy = (r) => 125 - 95 * r;
+  S("rect", { x: 50, y: 14, width: 440, height: 312 }, S("clipPath", { id: "inside" }, S("defs", {}, plot)));
+  S("rect", { class: "band", x: 50, y: fy(1), width: 440, height: fy(-1) - fy(1) }, plot);
+  for (const r of [1, 0, -1, -2]) {
+    segment(S("line", { class: r ? "rule" : "rule zero" }, plot), [50, fy(r)], [490, fy(r)]);
+    tick(plot, fix(r, 0), "end", 42, fy(r) + 3);
+  }
+  for (const eta of [0, 0.5, 1, 1.5]) tick(plot, fix(eta, 1), "middle", fx(eta), 350);
+  tick(plot, "step size η", "end", 490, 350);
+  tick(plot, "factor per step, 1 − ηλ", "start", 56, 16);
+  const clipped = S("g", { "clip-path": "url(#inside)" }, plot);
+  const rays = ["ss", "sf"].map((c) => S("line", { class: "ray " + c }, clipped));
+  const bestLine = S("line", { class: "best-line" }, clipped);
+  const now = S("line", { class: "now se" }, clipped);
+  const bars = ["ss", "sf"].map((c) => S("line", { class: "bar-line " + c }, clipped));
+  const bestDots = [0, 1].map(() => S("circle", { class: "best", r: 4.5 }, clipped));
+  const limitDot = S("circle", { class: "fs", r: 4.5 }, clipped);
+  const etaKnob = S("circle", { class: "fe", r: 7 }, plot);
+  const nLimit = label(plot, "fs", "limit", "start"), nBest = label(plot, "fi2", "best", "start");
+  const nFlat = label(plot, "ff", "flat axis", "start"), nSteep = label(plot, "fs", "steep axis", "end"), nEta = label(plot, "fe", "η", "start");
+  const hEta = S("circle", { class: "handle", r: 17, tabindex: 0, role: "slider", "aria-label": "Step size η", "aria-valuemin": 0, "aria-valuemax": ETA_MAX }, plot);
+
+  function drawFactors(r, c) {
+    const far2 = MATHS.factors(st.l1, st.l2, ETA_MAX), b = MATHS.factors(st.l1, st.l2, c.best), x = fx(st.eta);
+    const top = st.l2 === 0 ? b[0] : b[1];
+    [0, 1].forEach((i) => {
+      segment(rays[i], [fx(0), fy(1)], [fx(ETA_MAX), fy(far2[i])]);
+      segment(bars[i], [x + (i ? 3 : -3), fy(0)], [x + (i ? 3 : -3), fy(r[i])]);
+      spot(bestDots[i], [fx(c.best), fy(b[i])]);
+    });
+    show(bestDots[1], st.l2 > 0); show(bestLine, st.l2 > 0);
+    segment(bestLine, [fx(c.best), fy(b[1])], [fx(c.best), fy(b[0])]);
+    segment(now, [x, 14], [x, 326]);
+    spot(limitDot, [fx(c.limit), fy(-1)]);
+    spot(etaKnob, [x, 326]); spot(hEta, [x, 326]);
+    put(nLimit, fx(c.limit) + 10, fy(-1) - 8);
+    put(nBest, fx(c.best) + 10, fy(top) + (top < 0.3 ? -8 : 20));
+    put(nFlat, 370, fy(MATHS.factors(st.l1, st.l2, 1.6)[1]) - 8);
+    put(nSteep, fx(1.5 / st.l1) - 10, fy(-0.5) + 5);
+    set(nEta, { "text-anchor": st.eta > 2.05 ? "end" : "start" });
+    put(nEta, x + (st.eta > 2.05 ? -12 : 12), 331);
+    set(hEta, { "aria-valuenow": Number(st.eta.toFixed(4)), "aria-valuetext": "η = " + fix(st.eta, 2) });
+    $("live-factors").textContent = "η = " + fix(st.eta, 2) + ", the limit is " + fix(c.limit, 2);
+  }
+
+  // ------------------------------------------------------------ figure 3: the two errors, step by step
+
+  const errors = $("errors"), ex = (n) => 44 + 14.4 * n, ey = (v) => 122 - 46 * v;
+  for (const v of [-2, -1, 0, 1, 2]) {
+    segment(S("line", { class: v ? "rule faint" : "rule zero" }, errors), [36, ey(v)], [632, ey(v)]);
+    if (v) tick(errors, fix(v, 0), "end", 30, ey(v) + 3);
+  }
+  for (let n = 0; n <= 35; n += 5) tick(errors, String(n), "middle", ex(n), 254);
+  tick(errors, "step n", "end", 632, 254);
+  tick(errors, "error along each axis", "end", 632, 16);
+  const stems = [["ss", "fs", -2.5], ["sf", "ff", 2.5]].map((k) => {
+    const g = S("g", {}, errors);
+    return { g: g, dx: k[2], list: Array.from({ length: MOST + 1 }, () => ({ line: S("line", { class: "stem " + k[0] }, g), dot: S("circle", { class: k[1], r: 2.8 }, g) })) };
+  });
+
+  function drawErrors(list) {
+    stems.forEach((set2, i) => set2.list.forEach((stem, n) => {
+      const on = n <= st.n;
+      show(stem.line, on); show(stem.dot, on);
+      if (!on) return;
+      const y = ey(list[n][i]), end = clamp(y, 6, 238), x = ex(n) + set2.dx;
+      segment(stem.line, [x, ey(0)], [x, end]);
+      show(stem.dot, end === y);
+      if (end === y) spot(stem.dot, [x, y]);
+    }));
+    stems[1].g.style.opacity = st.l2 === 0 ? 0.35 : 1;
+    $("live-n").textContent = "after " + count(st.n) + ":";
+    $("live-s").textContent = "steep " + far(list[st.n][0]);
+    $("live-t").textContent = "flat " + far(list[st.n][1]);
+  }
+
+  // ------------------------------------------------------------ the numbers
+
+  // a factor close to 0, 1 or −1, but not equal to it, gets more decimals, so that it is not rounded onto it
+  function careful(r) { const m = Math.abs(r), off = Math.min(m, Math.abs(m - 1)); return off > 1e-9 && off < 0.01; }
+  const factor = (r) => fix(r, careful(r) ? 4 : 2);
+  function axisSays(r) {
+    const share = fix(100 * Math.abs(r), careful(r) ? 2 : 0) + "%";
+    return {
+      stays: "The step is zero, so nothing moves.",
+      creeps: "Each step leaves " + share + " of the error, on the same side.",
+      lands: "One step takes away all of the error.",
+      jumps: "Each step crosses to the other side and leaves " + share + " of the error.",
+      sticks: "Each step crosses to the other side, just as far out.",
+      grows: "Each step crosses to the other side and lands further out, at " + share + " of the distance."
+    }[MATHS.kind(r)];
+  }
+  function bothSay(r, steps) {
+    const steep = MATHS.kind(r[0]);
+    if (MATHS.distance(st.l2, st.e) === 0) return "This start is already at a lowest point, so nothing moves.";
+    if (st.eta === 0) return "The step is zero, so nothing moves.";
+    if (steps === null && st.e[0] === 0 && Math.abs(r[1]) < 1 - 1e-9) return "Not from every start. This one has no error along the steep axis, so it still arrives. The smallest push to the side would never die out.";
+    if (steep === "sticks") return "Exactly at the limit. The steep error never shrinks.";
+    if (steep === "grows") return "Past the limit. Every step makes the steep error larger.";
+    if (st.l2 === 0) return "From any start, the steep error is then at most 1% of what it was.";
+    return "From any start, each error is then at most 1% of what it was.";
+  }
+
+  function drawNumbers(r, c) {
+    const steps = MATHS.stepsTo(MATHS.worst(st.l1, st.l2, st.eta), PART);
+    $("c-steep").textContent = "1 − ηλ₁ = " + factor(r[0]);
+    $("c-steep-say").textContent = axisSays(r[0]);
+    $("c-flat").textContent = "1 − ηλ₂ = " + factor(r[1]);
+    $("c-flat-say").textContent = st.l2 === 0 && st.eta !== 0 ? "The floor is level along this axis. Nothing pulls, so this number never changes." : axisSays(r[1]);
+    $("c-steps").textContent = steps === null ? "never gets to 1%" : count(steps) + " to 1%";
+    $("c-say").textContent = bothSay(r, steps);
+    $("c-best").textContent = "best step " + fix(c.best, 2) + ": " + count(MATHS.stepsTo(c.bestFactor, PART));
+    $("c-limit").textContent = "limit 2/λ₁ = " + fix(c.limit, 2);
+    $("c-ratio").textContent = c.ratio === null ? "λ₁/λ₂: not finite" : "λ₁/λ₂ = " + fix(c.ratio, 1);
+    for (const k of ["l1", "l2", "n"]) $(k).value = st[k];
+    $("out-l1").textContent = fix(st.l1, 1);
+    $("out-l2").textContent = fix(st.l2, 2);
+    $("out-n").textContent = st.n;
+    for (const [id, v] of sizes(c)) $(id).setAttribute("aria-pressed", String(Math.abs(st.eta - v) <= 1e-9));
+  }
+  const sizes = (c) => [["eta-one", 1 / st.l1], ["eta-best", c.best], ["eta-limit", c.limit]];
+
+  // ------------------------------------------------------------ drawing: only after a change
+
+  function draw() {
+    const r = MATHS.factors(st.l1, st.l2, st.eta), c = MATHS.choices(st.l1, st.l2), list = MATHS.path(st.l1, st.l2, st.eta, st.e, st.n);
+    drawBowl(list); drawFactors(r, c); drawErrors(list); drawNumbers(r, c);
+  }
+
+  // ------------------------------------------------------------ interaction
+
+  function setEta(v) { v = clamp(v, 0, ETA_MAX); if (v !== st.eta) { st.eta = v; draw(); } }
+  function setStart(e) {
+    const next = [1.4, 2.4].map((most, i) => clamp(Math.round(e[i] * 10) / 10, -most, most) || 0);
+    if (next[0] === st.e[0] && next[1] === st.e[1]) return;
+    st.e = next;
+    draw();
+  }
+  // press on `target`, then follow the pointer until it is let go. With `atOnce` the press itself already counts.
+  function follow(target, focus, atOnce, move) {
+    let held = false;
+    const end = () => { held = false; target.classList.remove("held"); };
+    target.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      held = true;
+      target.classList.add("held");
+      try { target.setPointerCapture(e.pointerId); } catch (_) { /* fine without capture */ }
+      focus.focus({ preventScroll: true });
+      if (atOnce) move(e);
+    });
+    target.addEventListener("pointermove", (e) => { if (held) move(e); });
+    target.addEventListener("pointerup", end);
+    target.addEventListener("pointercancel", end);
+  }
+
+  follow(hStart, hStart, false, (e) => { const p = svgPoint(bowl, e); setStart(MATHS.toAxes([(p.x - 260) / 75, (180 - p.y) / 75])); });
+  hStart.addEventListener("keydown", (e) => {
+    const by = { ArrowUp: [0.1, 0], ArrowDown: [-0.1, 0], ArrowRight: [0, 0.1], ArrowLeft: [0, -0.1] }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    setStart([st.e[0] + by[0], st.e[1] + by[1]]);
+  });
+
+  follow(plot, hEta, true, (e) => setEta(Math.round((svgPoint(plot, e).x - 50) / 2) / 100));
+  hEta.addEventListener("keydown", (e) => {
+    const h = st.eta * 100, up = (Math.floor(h + 1e-6) + 1) / 100, down = (Math.ceil(h - 1e-6) - 1) / 100;
+    const next = { ArrowRight: up, ArrowUp: up, ArrowLeft: down, ArrowDown: down, PageUp: Math.round(h + 10) / 100, PageDown: Math.round(h - 10) / 100, Home: 0, End: ETA_MAX }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    setEta(next);
+  });
+
+  for (const k of ["l1", "l2", "n"]) $(k).addEventListener("input", (e) => { st[k] = Number(e.target.value); draw(); });
+  ["eta-one", "eta-best", "eta-limit"].forEach((id, i) => $(id).addEventListener("click", () => setEta(sizes(MATHS.choices(st.l1, st.l2))[i][1])));
+  $("reset").addEventListener("click", () => { Object.assign(st, start()); draw(); });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: st, set: (o) => { Object.assign(st, o); draw(); } };
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+{
+  "ridge-regression": {
+    "L1": "States the problem, the squared misfit plus λ times the squared length of x, and the answer x = (AᵀA + λI)⁻¹Aᵀy, and says that λ = 0 is least squares.",
+    "L2": "Gets the answer from a zero gradient, computes it for a small A, and gives the factor σ²/(σ² + λ) that each singular direction keeps of its least-squares value.",
+    "L3": "Explains which directions shrink first and why; sketches the coefficients against λ from least squares towards zero; says why the answer always exists and is unique, and why its coefficients do not settle at exactly zero.",
+    "L4": "Reaches for it when the columns are nearly dependent or there are too few equations, sets λ against the squares of the singular values, moves between the readings (a price, a budget, extra rows, a belief about x), and says what the smaller error costs.",
+    "missteps": [
+      "adds λ to A, or √λ to AᵀA, where λ belongs on the diagonal of AᵀA and √λ in the extra rows below A",
+      "says that every direction shrinks by the same share, which holds only when the singular values are equal",
+      "says that a large enough λ makes a coefficient exactly zero and keeps it there",
+      "expects each single coefficient to shrink steadily, although overlapping columns can make one grow at first",
+      "drops the 2 or the ½ in one of the two terms only, which changes λ"
+    ],
+    "seeds": {
+      "predict": "Two sensors with almost the same response get the weights 9 and −7 from least squares: what do small and then larger prices do to the two weights?",
+      "explain": "Why the ridge problem has exactly one answer even when A has more columns than rows.",
+      "limit": "A has the singular values 10 and 0.1, and λ goes from 10⁻⁴ through 1 to 10⁴: what is kept of each direction at each price?",
+      "transfer": "A deconvolution divides a measured spectrum by a frequency response that is almost zero at some frequencies: repair the division with a price, and say what happens at those frequencies."
+    }
+  },
+  "lasso": {
+    "L1": "States the problem, the squared misfit plus λ times the sum of the sizes of the coefficients, and says that some of them come out as exactly zero.",
+    "L2": "Solves it by cases for one unknown or for columns at right angles, with the right threshold for the version with or without the ½, and rewrites it as a quadratic program with one lid per coefficient.",
+    "L3": "Explains the zeros from a pull that does not fade; sketches the coefficients against λ as straight pieces that end at zero; says what must be true of the pull on a coefficient that is zero and on one that is not.",
+    "L4": "Chooses between LASSO, ridge and plain least squares for a problem that names none of them; says how to find the price from which everything is zero; explains what LASSO does with near copies and why a zero is no proof that a feature does not matter.",
+    "missteps": [
+      "sets the gradient to zero although |x| has no slope at zero",
+      "keeps the threshold λ after dropping the ½ in front of the squared misfit, where it becomes λ/2",
+      "says that LASSO removes the small coefficients and leaves the others as they were",
+      "applies the threshold to the least-squares coefficients when the columns overlap",
+      "reads a zero coefficient as proof that the feature has nothing to do with y"
+    ],
+    "seeds": {
+      "predict": "Two columns are near copies of each other and both help to explain y: what do ridge and LASSO do with the pair as the price goes up?",
+      "explain": "Why a coefficient that has reached zero stays there while the price rises a little, instead of changing sign.",
+      "limit": "The price comes down from a very large value: at which price does the first coefficient appear, and which one is it?",
+      "transfer": "A signal is flat apart from a few sudden jumps, and it is measured with noise: say what you would put the price on so that the estimate has few jumps."
+    }
+  },
+  "l1-sparsity": {
+    "L1": "Says that the ball of the 1-norm is a diamond with corners on the axes, that the ball of the 2-norm is a disc, and that corners are why the 1-norm gives zeros.",
+    "L2": "Draws both balls and the level ellipses of a given least-squares problem, finds the touching points, and reads off which coefficients are zero.",
+    "L3": "Explains why a corner is met for a whole range of ellipses while any one point of a disc is met for hardly any; predicts what tilting or stretching the ellipses does; says when the touching point lies on a flat side.",
+    "L4": "Uses the picture on another norm or in more dimensions, says when a price on the 1-norm gives no zeros, and connects the corner with the range of slopes that |x| has at zero.",
+    "missteps": [
+      "says that the diamond always gives a zero",
+      "takes the point of the region nearest to the least-squares answer, although the ellipses are not circles",
+      "draws the ellipses around the origin and not around the least-squares answer",
+      "gives as the reason that the diamond is smaller than the disc, and not that it has corners"
+    ],
+    "seeds": {
+      "predict": "The region is a square with its sides parallel to the axes, the ball of the ∞-norm: what is special about the point that is met most often?",
+      "explain": "Why turning the ellipses a little moves the touching point on a disc but often not on a diamond.",
+      "limit": "The budget for the 1-norm grows from zero until it no longer matters: follow the touching point, and say when each coefficient is zero.",
+      "transfer": "Among all the currents that satisfy one linear equation, you want one that uses as few sources as possible: which norm would you make small, and what does the picture look like?"
+    }
+  },
+  "soft-thresholding": {
+    "L1": "States the rule: move the number towards zero by the threshold, and give zero when it is not larger than the threshold.",
+    "L2": "Applies it to numbers of either sign, and derives it by cases from ½(u − z)² + λ|u|.",
+    "L3": "Sketches output against input, with the flat part and the two arms of slope 1; compares it with ridge's line through zero and with cutting off the small values; says how the sketch changes with the threshold.",
+    "L4": "Recognises it inside other problems, such as one step of coordinate descent or the clean-up of a noisy transform; gives the right threshold after a change of scale or a missing ½; says what the constant shift costs the large values.",
+    "missteps": [
+      "lets a number smaller than the threshold come out with the other sign",
+      "leaves the large numbers unchanged, which is hard thresholding",
+      "subtracts the threshold from a negative number, and so moves it away from zero",
+      "uses the threshold λ when the column does not have length 1: x is soft(aᵀy, λ)/|a|²"
+    ],
+    "seeds": {
+      "predict": "The same list of numbers goes through soft thresholding twice, with the thresholds 1 and 2: which single threshold does the same?",
+      "explain": "Why the output has no jump at the threshold, and what would jump if the large values were left alone.",
+      "limit": "The threshold goes to zero, and then to more than the largest number in the list: what comes out?",
+      "transfer": "A noisy sound is a few strong frequencies in weak noise at all of them: say how you would clean it with a threshold, and what happens to the loudness of the strong ones."
+    }
+  }
+}

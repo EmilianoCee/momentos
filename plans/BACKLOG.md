@@ -8,23 +8,27 @@ The order is fixed by the curricula: course tier first, then how heavily the pla
 | # | Plan | Status | Kind | Courses | Weight | Size |
 |---|---|---|---|---|---|---|
 | 1 | [Singular value decomposition](svd.md) | built | tool | EECS 127 | 46.695 | M |
-| 2 | [Bode plot from poles and zeros](bode-plot.md) | built | tool | EE 105, EE 120 | 37.198 | M |
-| 3 | [The pn junction: charge, field and potential](pn-junction.md) | built | tool | EE 105 | 36.838 | L |
-| 4 | [Ideal op-amp and the virtual short](ideal-op-amp.md) | built | tool | EE 105, EE 120 | 29.626 | M |
-| 5 | [RC and RL step response](rc-rl-step-response.md) | built | tool | EE 105, EE 120 | 21.964 | M |
-| 6 | [Least squares](least-squares.md) | built | tool | EECS 127 | 19.146 | M |
-| 7 | [Drift and mobility](drift-and-mobility.md) | built | tool | EE 105 | 13.48 | L |
-| 8 | [The diode: injection, diffusion and the exponential](diode-current.md) | built | tool | EE 105 | 13.42 | L |
-| 9 | [Carriers and doping](carriers-and-doping.md) | built | tool | EE 105 | 13.285 | M |
-| 10 | [MOS capacitor and threshold](mos-capacitor.md) | built | tool | EE 105 | 11.061 | L |
-| 11 | [Bias point and small-signal analysis](small-signal-analysis.md) | built | tool | EE 105 | 9.362 | M |
-| 12 | [Common source, common gate and common drain](single-stage-amplifiers.md) | built | tool | EE 105 | 9.343 | L |
-| 13 | [Resistance looking in](resistance-looking-in.md) | stub | tool | EE 105 | 8.229 | L |
-| 14 | [The MOSFET channel: triode, pinch-off and the square law](mosfet-channel.md) | built | tool | EE 105 | 7.531 | L |
-| 15 | [Loop gain, bandwidth and phase margin](loop-gain.md) | stub | tool | EE 105 | 4.523 | M |
-| 16 | [Current mirror](current-mirror.md) | built | tool | EE 105 | 3.297 | M |
-| 17 | [Amplifier as a two-port, and loading](amplifier-two-port.md) | stub | tool | EE 105 | 1.028 | S |
-| 18 | [Thévenin and Norton equivalents](thevenin-norton.md) | stub | tool | EE 105 | 0.5 | S |
+| 2 | [Duality: a wall or a price](lagrangian-duality.md) | planned | tool | EECS 127 | 44.736 | M |
+| 3 | [Bode plot from poles and zeros](bode-plot.md) | built | tool | EE 105, EE 120 | 37.198 | M |
+| 4 | [The pn junction: charge, field and potential](pn-junction.md) | built | tool | EE 105 | 36.838 | L |
+| 5 | [A linear program and its shadow prices](linear-program.md) | built | tool | EECS 127 | 29.665 | M |
+| 6 | [Ideal op-amp and the virtual short](ideal-op-amp.md) | built | tool | EE 105, EE 120 | 29.626 | M |
+| 7 | [Ridge against LASSO](ridge-lasso.md) | built | tool | EECS 127 | 22.833 | M |
+| 8 | [RC and RL step response](rc-rl-step-response.md) | built | tool | EE 105, EE 120 | 21.964 | M |
+| 9 | [Gradient descent on a bowl](gradient-descent.md) | built | tool | EECS 127 | 20.154 | M |
+| 10 | [Least squares](least-squares.md) | built | tool | EECS 127 | 19.146 | M |
+| 11 | [Drift and mobility](drift-and-mobility.md) | built | tool | EE 105 | 13.48 | L |
+| 12 | [The diode: injection, diffusion and the exponential](diode-current.md) | built | tool | EE 105 | 13.42 | L |
+| 13 | [Carriers and doping](carriers-and-doping.md) | built | tool | EE 105 | 13.285 | M |
+| 14 | [MOS capacitor and threshold](mos-capacitor.md) | built | tool | EE 105 | 11.061 | L |
+| 15 | [Bias point and small-signal analysis](small-signal-analysis.md) | built | tool | EE 105 | 9.362 | M |
+| 16 | [Common source, common gate and common drain](single-stage-amplifiers.md) | built | tool | EE 105 | 9.343 | L |
+| 17 | [Resistance looking in](resistance-looking-in.md) | stub | tool | EE 105 | 8.229 | L |
+| 18 | [The MOSFET channel: triode, pinch-off and the square law](mosfet-channel.md) | built | tool | EE 105 | 7.531 | L |
+| 19 | [Loop gain, bandwidth and phase margin](loop-gain.md) | stub | tool | EE 105 | 4.523 | M |
+| 20 | [Current mirror](current-mirror.md) | built | tool | EE 105 | 3.297 | M |
+| 21 | [Amplifier as a two-port, and loading](amplifier-two-port.md) | stub | tool | EE 105 | 1.028 | S |
+| 22 | [Thévenin and Norton equivalents](thevenin-norton.md) | stub | tool | EE 105 | 0.5 | S |
 
 ## Concepts with no plan yet
 
@@ -50,7 +54,6 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EE 120 | unit impulse (`unit-impulse`) | 18.808 |
 | EECS 127 | range and null space (`range-nullspace`) | 18.468 |
 | EE 120 | symmetry and shifts in Fourier series (`fourier-symmetry`) | 17.901 |
-| EECS 127 | dual problem (`dual-problem`) | 17.693 |
 | EE 120 | time invariance (`time-invariance`) | 17.406 |
 | EE 120 | ideal filters (`ideal-filters`) | 17.066 |
 | EECS 127 | positive semidefinite (`positive-semidefinite`) | 16.551 |
@@ -59,14 +62,12 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EE 120 | linearity (`system-linearity`) | 15.691 |
 | EE 120 | signals as sums of impulses (`impulse-decomposition`) | 14.528 |
 | EE 120 | even and odd parts (`even-odd-parts`) | 14.506 |
-| EECS 127 | linear program (`linear-program`) | 14.468 |
 | EECS 127 | quadratic program (`quadratic-program`) | 13.552 |
 | EECS 127 | norm (`norm`) | 13.522 |
 | EECS 127 | principal components (`pca`) | 13.078 |
 | EE 120 | orthogonal bases for signals (`orthogonal-expansion`) | 13.061 |
 | EE 120 | signals as vectors (`signal-inner-product`) | 13.061 |
 | EECS 127 | convex function (`convex-function`) | 12.977 |
-| EECS 127 | Lagrangian (`lagrangian`) | 12.905 |
 | EE 120 | second-order systems (`second-order-system`) | 12.694 |
 | EE 120 | DFT (`dft`) | 12.607 |
 | EE 120 | impulse train (`impulse-train`) | 12.583 |
@@ -74,18 +75,14 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EE 120 | Parseval's relation (`parseval`) | 11.905 |
 | EE 120 | time and bandwidth trade off (`time-bandwidth`) | 11.87 |
 | EECS 127 | spectral theorem (`spectral-theorem`) | 11.594 |
-| EECS 127 | strong duality (`strong-duality`) | 11.185 |
-| EECS 127 | step size and speed (`gd-convergence`) | 10.668 |
 | EECS 127 | lids and slack variables (`epigraph-reformulation`) | 10.443 |
 | EECS 127 | building convex functions (`convexity-preserving-operations`) | 10.344 |
 | EE 120 | Fourier transform in two dimensions (`fourier-transform-2d`) | 10.307 |
 | EECS 127 | hyperplanes and half-spaces (`hyperplane-halfspace`) | 9.943 |
 | EECS 127 | KKT conditions (`kkt-conditions`) | 9.736 |
-| EECS 127 | gradient descent (`gradient-descent`) | 9.486 |
 | EECS 127 | convex set (`convex-set`) | 9.293 |
 | EE 120 | time shift is a phase ramp (`ft-time-shift`) | 9.282 |
 | EECS 127 | convex problem (`convex-problem`) | 9.142 |
-| EECS 127 | LASSO (`lasso`) | 9.018 |
 | EE 120 | amplitude modulation (`amplitude-modulation`) | 8.321 |
 | EECS 127 | active constraints (`active-constraints`) | 8.254 |
 | EECS 127 | low-rank approximation (`low-rank-approximation`) | 8.18 |
@@ -104,10 +101,8 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EECS 127 | soft-margin SVM (`soft-margin-svm`) | 6.987 |
 | EECS 127 | curvature never negative (`second-order-convexity`) | 6.943 |
 | EE 120 | invertibility (`invertibility`) | 6.886 |
-| EECS 127 | complementary slackness (`complementary-slackness`) | 6.646 |
 | EE 120 | convolution becomes multiplication (`ft-convolution-property`) | 6.495 |
 | EE 120 | unit step (`unit-step`) | 6.463 |
-| EECS 127 | ridge regression (`ridge-regression`) | 6.401 |
 | EE 120 | stability from poles (`stability-from-poles`) | 6.333 |
 | EECS 127 | orthonormal matrix (`orthonormal-matrix`) | 6.288 |
 | EE 120 | differentiation in frequency (`ft-differentiation`) | 6.21 |
@@ -116,13 +111,11 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EECS 127 | gradient (`gradient`) | 5.883 |
 | EE 120 | FFT (`fft`) | 5.872 |
 | EE 120 | downsampling (`downsampling`) | 5.859 |
-| EECS 127 | corners of a polyhedron (`polyhedron-vertex`) | 5.844 |
 | EE 120 | synchronous demodulation (`synchronous-demodulation`) | 5.806 |
 | EE 120 | modes of a state-space system (`state-modes`) | 5.719 |
 | EECS 127 | eigenvectors (`eigenvectors`) | 5.651 |
 | EECS 127 | Newton's method (`newtons-method`) | 5.642 |
 | EE 120 | multiplication becomes convolution (`ft-multiplication-property`) | 5.604 |
-| EECS 127 | why the 1-norm gives zeros (`l1-sparsity`) | 5.414 |
 | EECS 127 | Rayleigh quotient (`rayleigh-quotient`) | 5.137 |
 | EE 120 | all-pass systems (`all-pass`) | 5.029 |
 | EECS 127 | chain rule for vectors (`multivariable-chain-rule`) | 5.009 |
@@ -149,13 +142,11 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EE 120 | upsampling (`upsampling`) | 3.045 |
 | EECS 127 | perspective of a function (`perspective-function`) | 3 |
 | EECS 127 | Hessian (`hessian`) | 2.953 |
-| EECS 127 | weak duality (`weak-duality`) | 2.953 |
 | EECS 127 | pseudo-inverse (`pseudo-inverse`) | 2.948 |
 | EECS 127 | dual norm (`dual-norm`) | 2.935 |
 | EECS 127 | cones (`cones`) | 2.878 |
 | EE 105 | Poisson's equation (`poisson-equation`) | 2.841 |
 | EECS 127 | matrix square root (`matrix-square-root`) | 2.707 |
-| EECS 127 | shadow price (`shadow-price`) | 2.707 |
 | EECS 127 | tangents stay below (`first-order-convexity`) | 2.689 |
 | EE 105 | IC capacitor (`ic-capacitor`) | 2.682 |
 | EE 105 | body effect (`body-effect`) | 2.644 |
@@ -168,7 +159,6 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EECS 127 | minimum-norm solution (`minimum-norm-solution`) | 2.095 |
 | EECS 127 | determinant (`determinant`) | 2 |
 | EECS 127 | power iteration (`power-iteration`) | 2 |
-| EECS 127 | soft thresholding (`soft-thresholding`) | 2 |
 | EE 105 | differential and common mode (`common-and-differential-mode`) | 1.859 |
 | EE 120 | windowing and leakage (`windowing`) | 1.83 |
 | EECS 127 | Jacobian (`jacobian`) | 1.802 |
