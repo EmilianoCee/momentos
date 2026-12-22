@@ -187,6 +187,8 @@ def script_block(text, block_id):
     return found.group(1) if found else None
 
 
+# Pages outside the topic folders that carry the house style too.
+STYLED_PAGES = ("game.html",)
 STYLE_BEGIN = "/* ---- momentos house style: begin"
 STYLE_END = "/* ---- momentos house style: end ---- */"
 

@@ -20,6 +20,7 @@ A handle is lowercase letters, digits and hyphens. No names, no emails. Then fil
 |---|---|---|
 | `profile.md` | the learner | a small JSON block, then free prose about how they learn |
 | `evidence.jsonl` | `scripts/learner.py` | one graded answer per line, oldest first, append only. The record of truth. |
+| `game.jsonl` | `scripts/game.py` | what the game dealt: check-ins, weekly challenges, fights. Never a result. See [game.md](game.md). |
 | `state.json` | generated | every topic's level, next review and what is missing for the next level |
 | `levels.js` | generated | the same, for the map to colour topics by level |
 | `progress.md` | generated | the "where am I" report |

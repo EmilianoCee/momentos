@@ -59,6 +59,16 @@ python3 scripts/learner.py export --course "EE 120"
 
 The chat ends with an evidence block. Paste it back with `python3 scripts/learner.py paste`.
 
+### Make it a game
+
+```bash
+python3 scripts/game.py play
+```
+
+That opens a page with your rank, XP, daily and weekly challenges, and a boss for every unit and exam. It runs on your
+machine only. Every point is worked out from answers you gave, so nobody can hand you XP, and XP never changes a
+level. The rules are in [docs/game.md](docs/game.md).
+
 ### The ladder
 
 Understanding belongs to a topic, not to a person, so a level is kept per topic.

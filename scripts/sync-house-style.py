@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the house-style block of templates/tool-template.html into every tool.
+"""Copy the house-style block of templates/tool-template.html into every tool and into game.html.
 
     python3 scripts/sync-house-style.py           rewrite the block in each tool that differs
     python3 scripts/sync-house-style.py --check   change nothing; exit 1 if a tool differs
@@ -26,7 +26,7 @@ def main():
     if canonical is None:
         sys.exit("templates/tool-template.html has no house-style markers.")
     changed = missing = 0
-    for tool in sorted(m.tool_files()):
+    for tool in sorted(m.tool_files()) + list(m.STYLED_PAGES):
         if not tool.endswith(".html"):
             continue
         path = m.ROOT / tool

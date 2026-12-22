@@ -286,7 +286,7 @@ def check_style(r):
     if canonical is None:
         r.error("templates/tool-template.html has no house-style markers.")
         return
-    for tool in registered_tools():
+    for tool in list(registered_tools()) + list(m.STYLED_PAGES):
         path = ROOT / tool
         if not tool.endswith(".html") or not path.is_file():
             continue
@@ -645,6 +645,13 @@ def check_learner(r):
             r.error("learner.py selftest: " + line.strip())
     else:
         r.note(done.stdout.strip().splitlines()[-1])
+    done = subprocess.run([sys.executable, str(ROOT / "scripts" / "game.py"), "selftest"], capture_output=True, text=True)
+    lines = (done.stdout.strip() or done.stderr.strip() or "no output").splitlines()
+    if done.returncode != 0:
+        for line in lines:
+            r.error("game.py selftest: " + line.strip())
+    else:
+        r.note(lines[-1])
     template = ROOT / "templates" / "learner"
     if not template.is_dir():
         r.error("templates/learner/ is missing: it is what a new learner's record is copied from.")
@@ -654,6 +661,10 @@ def check_learner(r):
     mine = ROOT / "learner"
     if mine.is_dir():
         problems = learner.check_record(mine, template=False)
+        if (mine / "game.jsonl").is_file():
+            import game
+            topics = {t.get("id") for t in m.load_map([])["topics"]}
+            game.read_log(mine, topics, m.load_renames([]), problems)
         for message in problems:
             r.error("learner: " + message)
         r.note("this checkout has a learner record" + ("" if problems else ", and it is valid"))

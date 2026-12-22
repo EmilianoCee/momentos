@@ -16,6 +16,7 @@ of the rules. `CLAUDE.md` only imports it.
 | prepare for an exam: "exam prep EE 105 FINAL" | `docs/quiz-protocol.md` | `exam-prep` |
 | write a study chapter: "write a chapter on sampling" | `templates/chapter.md`, `docs/learner-record.md` | `write-chapter` |
 | report progress: "where am I" | `docs/levels.md` | `where-am-i` |
+| play: "check in", "play my challenges", "boss fight" | `docs/game.md`, `docs/quiz-protocol.md` | `play` |
 | start a record for a new learner, or place them | `docs/learner-record.md` | `onboard` |
 | record an evidence block pasted from a chat or a tool | `docs/learner-record.md` | `record-evidence` |
 | add a topic or a link to the map | `docs/map.md` | `add-topic` |
@@ -48,7 +49,8 @@ looks like. An agent that cannot load skills reads the file and follows it.
    Questions are always written fresh.
 10. **No personal details in tracked files.** A learner is a handle. Everything about one learner lives in `learner/`.
 11. **Never set a level by hand.** Grade one answer against the anchors and record it with
-    `python3 scripts/learner.py add`. The script works out the level.
+    `python3 scripts/learner.py add`. The script works out the level. XP is the same: `scripts/game.py` works it out
+    from the evidence. Never award it, promise it, or write to `learner/game.jsonl`.
 12. **Never edit a generated file:** the `map-data` block of `index.html`, the tool index in `README.md`,
     `curricula/*.md`, `plans/BACKLOG.md`, and `state.json`, `levels.js`, `progress.md` in `learner/`.
     Edit the source and run `python3 scripts/build.py`.
@@ -61,6 +63,7 @@ looks like. An agent that cannot load skills reads the file and follows it.
 | Path | What it holds |
 |---|---|
 | `index.html` | the knowledge map. Its data block is generated. |
+| `game.html` | the game's page, served by `python3 scripts/game.py play`. It holds no rules. |
 | `map/<folder>.json` | the map's source: topics, and the links that lead to them. Format: `docs/map.md` |
 | `maths/`, `physics/`, `signals/`, `systems/`, `circuits/`, `devices/` | the tools, one folder per area of the map |
 | `curricula/` | one JSON file per course, a generated readable view, and the course registry |
@@ -68,7 +71,7 @@ looks like. An agent that cannot load skills reads the file and follows it.
 | `plans/` | one plan per tool, a reference script per plan in `plans/checks/`, and the generated backlog |
 | `prompts/` | the learning pre-prompt, and the quiz protocol for a chat with no repo access |
 | `templates/` | the starting point for a tool, and for a learner's record |
-| `scripts/` | `build.py`, `check.py`, `learner.py`, `assessed.py`, `sync-house-style.py`, `test-tools.js` |
+| `scripts/` | `build.py`, `check.py`, `learner.py`, `game.py`, `assessed.py`, `sync-house-style.py`, `test-tools.js` |
 | `docs/` | the charter, the conventions, the decision records, and the roadmap of work left |
 | `learner/` | **not in the shared repo.** This checkout's learner record. |
 | `course-materials/`, `course-survey/` | **not in the shared repo.** Local course files and notes about them. |

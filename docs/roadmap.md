@@ -193,6 +193,20 @@ The owner's record exists and EE 120 is fully mapped. The user can run `onboard 
     `curricula/courses.json` (EE 113 to EE 192, EECS 126, 127, 149, 151, C106A, CS 170, 189, EE 221A, 240A).
     One line each on how it comes back.
 
+## The game
+
+The first slice is built: XP, rank, streak, daily and weekly challenges, unit and exam bosses, and the page
+(`docs/game.md`, decision 0015). What is left:
+
+- [ ] **14. Numeric drills that need no LLM.** Model: Opus to design, Sonnet to add more. A drill is a question with
+  random numbers whose answer a script computes and marks on the game's page. A right answer is recorded as `compute`,
+  aim 2, by `drill`, so drills can carry a topic to L2 and never past it.
+  - Each drill needs check cases, like a tool's maths block, and units on every number.
+  - Done: the ten heaviest topics of one course have a drill, and a topic can go from L0 to L2 in the page alone.
+- [ ] **15. Reviews passed early should not widen the gap.** Model: Opus. In `topic_state`, every answer at the held
+  level moves the next review out, even several on one day: six L2 answers in one day put it 60 days away. Only a
+  review that is due should do that. This changes `docs/levels.md` and needs a decision record and self-test cases.
+
 ## Tool updates
 
 - [ ] **Custom signals in the convolution tool** (`systems/convolution.html`). Model: Opus to design, Sonnet to
