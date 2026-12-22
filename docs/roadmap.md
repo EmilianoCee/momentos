@@ -153,7 +153,7 @@ The owner's record exists and EE 120 is fully mapped. The user can run `onboard 
   `write-plan`, `build-tool`.
   - First three: least squares as a projection (`least-squares`, `projection`, `orthogonal-complement`; built
     2026-12-21: `maths/linear-algebra/least-squares.html`); the SVD of
-    a 2 × 2 matrix (`svd`, `matrix-norm`, `condition-number`); gradient descent on a quadratic bowl
+    a 2 × 2 matrix (`svd`, `matrix-norm`, `condition-number`; built 2026-12-21: `maths/linear-algebra/svd.html`); gradient descent on a quadratic bowl
     (`gradient-descent`, `gd-convergence`).
   - Then: ridge against LASSO, a linear program in the plane with its shadow prices, duality in one variable, and the
     KKT conditions as balanced pushes.

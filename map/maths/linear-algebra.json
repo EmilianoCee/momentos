@@ -138,7 +138,8 @@
       "id": "svd",
       "title": "singular value decomposition",
       "essence": "Every matrix is a turn, a stretch along the axes, and another turn, where either turn may also flip. The unit circle becomes an ellipse whose half-axes are the singular values.",
-      "check": "A 2 × 2 matrix has singular values 3 and 0. What does it make of the unit circle, and what is its rank?"
+      "check": "A 2 × 2 matrix has singular values 3 and 0. What does it make of the unit circle, and what is its rank?",
+      "tools": ["maths/linear-algebra/svd.html"]
     },
     {
       "id": "pseudo-inverse",
@@ -150,7 +151,8 @@
       "id": "matrix-norm",
       "title": "matrix norm",
       "essence": "How big a matrix is. The spectral norm is its largest stretch, and the Frobenius norm is the root of the sum of all the stretches squared. Both come straight from the singular values.",
-      "check": "A matrix has singular values 3 and 4. What are its spectral norm and its Frobenius norm, and when would the two be equal?"
+      "check": "A matrix has singular values 3 and 4. What are its spectral norm and its Frobenius norm, and when would the two be equal?",
+      "tools": ["maths/linear-algebra/svd.html"]
     },
     {
       "id": "low-rank-approximation",
@@ -174,7 +176,8 @@
       "id": "condition-number",
       "title": "condition number",
       "essence": "The longest stretch divided by the shortest. When the ellipse is long and thin, a small error in y can become a large error in the x you solve for.",
-      "check": "A matrix scales one axis by 100 and the other by 1. Along which axis does an error in y do more harm to the x you solve for?"
+      "check": "A matrix scales one axis by 100 and the other by 1. Along which axis does an error in y do more harm to the x you solve for?",
+      "tools": ["maths/linear-algebra/svd.html"]
     }
   ],
   "links": [

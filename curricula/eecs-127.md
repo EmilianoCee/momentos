@@ -65,9 +65,9 @@ Weight is how much a concept is assessed: an exam item counts 1, halved for ever
 | [positive semidefinite](../index.html#positive-semidefinite) | L4 | 16.551 | 9.551 | SP26 HW3 Q4a, SP26 HW6 Q4b, SP26 HW6 Q5a, SP26 HW6 Q5b, SP26 HW6 Q5c, SP26 HW6 Q5d, SP26 HW6 Q5e, SP26 HW7 Q3b, and 26 more |  |  |
 | [matrix square root](../index.html#matrix-square-root) | L4 | 2.707 | 1.207 | SP26 HW3 Q4b, SP26 HW6 Q5c, SP26 HW6 Q5d, SP24 MT Q9a, FA22 MT Q8 |  |  |
 | [trace](../index.html#trace) | L4 | 4.473 | 2.973 | SP26 HW5 Q1a, SP26 HW5 Q1b, SP26 HW8 Q3, FA23 FINAL Q6a, FA23 FINAL Q8, SP23 MT Q13a, SP23 MT Q13b, SP19 MT1 Q4a, and 1 more |  |  |
-| [singular value decomposition](../index.html#svd) | L4 | 30.387 | 21.387 | SP26 QUIZ2 Q1a, SP26 QUIZ2 Q1b, SP26 QUIZ2 Q1c, SP26 QUIZ2 Q1d, SP26 HW3 Q2d, SP26 HW3 Q4b, SP26 HW3 Q4c, SP26 HW3 Q4d, and 48 more |  |  |
+| [singular value decomposition](../index.html#svd) | L4 | 30.387 | 21.387 | SP26 QUIZ2 Q1a, SP26 QUIZ2 Q1b, SP26 QUIZ2 Q1c, SP26 QUIZ2 Q1d, SP26 HW3 Q2d, SP26 HW3 Q4b, SP26 HW3 Q4c, SP26 HW3 Q4d, and 48 more |  | [built](../plans/svd.md) |
 | [principal components](../index.html#pca) | L4 | 13.078 | 5.078 | SP26 HW3 Q3a, SP26 HW3 Q3b, SP26 HW3 Q3c, SP26 HW3 Q3d, SP26 HW3 Q3e, SP26 HW3 Q3f, SP26 HW3 Q3g, SP26 HW3 Q3h, and 19 more |  |  |
-| [matrix norm](../index.html#matrix-norm) | L4 | 13.101 | 9.101 | SP26 HW5 Q1a, SP26 HW5 Q1b, SP26 HW5 Q1c, SP26 HW5 Q3a, SP26 HW5 Q3b, SP26 HW5 Q5a, SP26 HW5 Q5b, SP26 HW5 Q5c, and 18 more |  |  |
+| [matrix norm](../index.html#matrix-norm) | L4 | 13.101 | 9.101 | SP26 HW5 Q1a, SP26 HW5 Q1b, SP26 HW5 Q1c, SP26 HW5 Q3a, SP26 HW5 Q3b, SP26 HW5 Q5a, SP26 HW5 Q5b, SP26 HW5 Q5c, and 18 more |  | [built](../plans/svd.md) |
 | [low-rank approximation](../index.html#low-rank-approximation) | L4 | 8.18 | 4.68 | SP26 HW1 Q6c, SP26 HW5 Q4c, SP26 HW5 Q4d, SP26 HW6 Q1a, SP26 HW6 Q1b, SP26 HW6 Q1c, SP26 HW6 Q1d, FA23 MT Q9a, and 8 more |  |  |
 | [pseudo-inverse](../index.html#pseudo-inverse) | L4 | 2.948 | 1.448 | SP26 HW5 Q2d, SP26 HW5 Q2e, SP26 HW9 Q2f, FA23 MT Q6a, FA22 MT Q9b, SP20 MT Q6f |  |  |
 | [power iteration](../index.html#power-iteration) | L4 | 2 | 1.5 | SP26 HW3 Q2c, FA22 MT Q7a, FA22 MT Q7b, FA22 MT Q7c |  |  |
@@ -90,7 +90,7 @@ Weight is how much a concept is assessed: an exam item counts 1, halved for ever
 
 | Concept | Target | Weight | Exams | Assessed in | Flags | Plan |
 |---|---|---|---|---|---|---|
-| [condition number](../index.html#condition-number) | L4 | 3.207 | 0.707 | SP26 HW13 Q1c, SP26 HW13 Q1d, SP26 HW13 Q1e, SP26 HW5 Q3b, SP26 HW8 Q1e, SP24 FINAL Q8a |  |  |
+| [condition number](../index.html#condition-number) | L4 | 3.207 | 0.707 | SP26 HW13 Q1c, SP26 HW13 Q1d, SP26 HW13 Q1e, SP26 HW5 Q3b, SP26 HW8 Q1e, SP24 FINAL Q8a |  | [built](../plans/svd.md) |
 | [ridge regression](../index.html#ridge-regression) | L4 | 6.401 | 2.901 | SP26 HW13 Q4e, SP26 HW13 Q4f, SP26 HW13 Q5d, SP26 HW7 Q6d, SP26 HW8 Q1a, SP26 HW8 Q1b, SP26 HW8 Q1g, SP24 MT Q11d, and 5 more |  |  |
 | [Tikhonov regularization](../index.html#tikhonov-regularization) | L4 | 2.284 | 1.784 | SP26 HW12 Q4b, SP23 MT Q12a, SP23 MT Q12b, SP19 MT1 Q7b, SP19 MT1 Q7c |  |  |
 | [principal component regression](../index.html#pc-regression) | L4 | 1.414 | 1.414 | SP24 MT Q11d, SP24 MT Q11e | not-yet-assessed |  |

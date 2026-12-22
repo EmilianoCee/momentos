@@ -7,23 +7,24 @@ The order is fixed by the curricula: course tier first, then how heavily the pla
 
 | # | Plan | Status | Kind | Courses | Weight | Size |
 |---|---|---|---|---|---|---|
-| 1 | [Bode plot from poles and zeros](bode-plot.md) | built | tool | EE 105, EE 120 | 37.198 | M |
-| 2 | [The pn junction: charge, field and potential](pn-junction.md) | built | tool | EE 105 | 36.838 | L |
-| 3 | [Ideal op-amp and the virtual short](ideal-op-amp.md) | built | tool | EE 105, EE 120 | 29.626 | M |
-| 4 | [RC and RL step response](rc-rl-step-response.md) | built | tool | EE 105, EE 120 | 21.964 | M |
-| 5 | [Least squares](least-squares.md) | built | tool | EECS 127 | 19.146 | M |
-| 6 | [Drift and mobility](drift-and-mobility.md) | built | tool | EE 105 | 13.48 | L |
-| 7 | [The diode: injection, diffusion and the exponential](diode-current.md) | built | tool | EE 105 | 13.42 | L |
-| 8 | [Carriers and doping](carriers-and-doping.md) | built | tool | EE 105 | 13.285 | M |
-| 9 | [MOS capacitor and threshold](mos-capacitor.md) | built | tool | EE 105 | 11.061 | L |
-| 10 | [Bias point and small-signal analysis](small-signal-analysis.md) | built | tool | EE 105 | 9.362 | M |
-| 11 | [Common source, common gate and common drain](single-stage-amplifiers.md) | built | tool | EE 105 | 9.343 | L |
-| 12 | [Resistance looking in](resistance-looking-in.md) | stub | tool | EE 105 | 8.229 | L |
-| 13 | [The MOSFET channel: triode, pinch-off and the square law](mosfet-channel.md) | built | tool | EE 105 | 7.531 | L |
-| 14 | [Loop gain, bandwidth and phase margin](loop-gain.md) | stub | tool | EE 105 | 4.523 | M |
-| 15 | [Current mirror](current-mirror.md) | built | tool | EE 105 | 3.297 | M |
-| 16 | [Amplifier as a two-port, and loading](amplifier-two-port.md) | stub | tool | EE 105 | 1.028 | S |
-| 17 | [Thévenin and Norton equivalents](thevenin-norton.md) | stub | tool | EE 105 | 0.5 | S |
+| 1 | [Singular value decomposition](svd.md) | built | tool | EECS 127 | 46.695 | M |
+| 2 | [Bode plot from poles and zeros](bode-plot.md) | built | tool | EE 105, EE 120 | 37.198 | M |
+| 3 | [The pn junction: charge, field and potential](pn-junction.md) | built | tool | EE 105 | 36.838 | L |
+| 4 | [Ideal op-amp and the virtual short](ideal-op-amp.md) | built | tool | EE 105, EE 120 | 29.626 | M |
+| 5 | [RC and RL step response](rc-rl-step-response.md) | built | tool | EE 105, EE 120 | 21.964 | M |
+| 6 | [Least squares](least-squares.md) | built | tool | EECS 127 | 19.146 | M |
+| 7 | [Drift and mobility](drift-and-mobility.md) | built | tool | EE 105 | 13.48 | L |
+| 8 | [The diode: injection, diffusion and the exponential](diode-current.md) | built | tool | EE 105 | 13.42 | L |
+| 9 | [Carriers and doping](carriers-and-doping.md) | built | tool | EE 105 | 13.285 | M |
+| 10 | [MOS capacitor and threshold](mos-capacitor.md) | built | tool | EE 105 | 11.061 | L |
+| 11 | [Bias point and small-signal analysis](small-signal-analysis.md) | built | tool | EE 105 | 9.362 | M |
+| 12 | [Common source, common gate and common drain](single-stage-amplifiers.md) | built | tool | EE 105 | 9.343 | L |
+| 13 | [Resistance looking in](resistance-looking-in.md) | stub | tool | EE 105 | 8.229 | L |
+| 14 | [The MOSFET channel: triode, pinch-off and the square law](mosfet-channel.md) | built | tool | EE 105 | 7.531 | L |
+| 15 | [Loop gain, bandwidth and phase margin](loop-gain.md) | stub | tool | EE 105 | 4.523 | M |
+| 16 | [Current mirror](current-mirror.md) | built | tool | EE 105 | 3.297 | M |
+| 17 | [Amplifier as a two-port, and loading](amplifier-two-port.md) | stub | tool | EE 105 | 1.028 | S |
+| 18 | [Thévenin and Norton equivalents](thevenin-norton.md) | stub | tool | EE 105 | 0.5 | S |
 
 ## Concepts with no plan yet
 
@@ -41,7 +42,6 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EE 120 | state-space model (`state-space-model`) | 31.855 |
 | EE 120 | from state space to transfer function (`state-space-to-transfer-function`) | 31.855 |
 | EE 120 | Fourier transform (`fourier-transform`) | 31.625 |
-| EECS 127 | singular value decomposition (`svd`) | 30.387 |
 | EE 120 | difference equations (`difference-equations`) | 25.904 |
 | EE 120 | Fourier series (`fourier-series`) | 24.707 |
 | EE 120 | block diagrams (`block-diagrams`) | 24.315 |
@@ -62,7 +62,6 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EECS 127 | linear program (`linear-program`) | 14.468 |
 | EECS 127 | quadratic program (`quadratic-program`) | 13.552 |
 | EECS 127 | norm (`norm`) | 13.522 |
-| EECS 127 | matrix norm (`matrix-norm`) | 13.101 |
 | EECS 127 | principal components (`pca`) | 13.078 |
 | EE 120 | orthogonal bases for signals (`orthogonal-expansion`) | 13.061 |
 | EE 120 | signals as vectors (`signal-inner-product`) | 13.061 |
@@ -146,7 +145,6 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EECS 127 | support vector machine (`support-vector-machine`) | 3.487 |
 | EE 105 | PMOS (`pmos`) | 3.453 |
 | EE 120 | frequency response from the pole-zero plot (`pole-zero-geometry`) | 3.259 |
-| EECS 127 | condition number (`condition-number`) | 3.207 |
 | EECS 127 | optimization problem (`optimization-problem`) | 3.099 |
 | EE 120 | upsampling (`upsampling`) | 3.045 |
 | EECS 127 | perspective of a function (`perspective-function`) | 3 |

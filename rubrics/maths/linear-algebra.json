@@ -50,5 +50,60 @@
       "limit": "A subspace that grows one dimension at a time until it is the whole space: what happens to its complement?",
       "transfer": "Show that a residual carries no information that the columns could still use."
     }
+  },
+  "svd": {
+    "L1": "States that every matrix is A = UΣVᵀ with U and V orthonormal and Σ diagonal and not negative, and recognises σᵢ² as an eigenvalue of AᵀA with notes open.",
+    "L2": "Computes the SVD of a small matrix: the eigenvalues and eigenvectors of AᵀA, then σᵢ, vᵢ and uᵢ = Avᵢ/σᵢ, in the right order and with matching signs.",
+    "L3": "Sketches the image of the unit circle with its half-axes σᵢuᵢ, and marks the vᵢ that they come from; explains why the longest and the shortest stretch are at right angles; predicts what changes when one singular value goes to zero.",
+    "L4": "Uses the SVD without being told to: reads rank, range and null space from it, finds the singular values of a matrix built from blocks, or turns a problem in A into separate problems along each vᵢ; says when the vᵢ are not unique.",
+    "missteps": [
+      "takes the singular values to be the eigenvalues of A, or their sizes",
+      "forgets the square root, and gives the eigenvalues of AᵀA",
+      "applies the factors in the wrong order, with U acting first",
+      "chooses the signs of uᵢ and vᵢ separately, so that UΣVᵀ is no longer A",
+      "uses uᵢ = Avᵢ/σᵢ for a singular value that is zero"
+    ],
+    "seeds": {
+      "predict": "A matrix is multiplied on the left by a turn: which of U, Σ and V change, and what happens to the ellipse?",
+      "explain": "Why the directions of the longest and the shortest stretch are at right angles, before and after the matrix acts.",
+      "limit": "The smaller singular value of a 2 × 2 matrix goes to zero: what happens to the ellipse, to the rank and to the null space?",
+      "transfer": "A matrix that should be a pure turn has picked up small errors in its entries: find a pure turn close to it, and say how far off the matrix was."
+    }
+  },
+  "matrix-norm": {
+    "L1": "States that the spectral norm is the largest |Ax| over |x| = 1 and that the Frobenius norm is the root of the sum of the squared entries.",
+    "L2": "Computes both norms of a small matrix, from the entries, from tr(AᵀA) or from the singular values.",
+    "L3": "Explains both from the ellipse: the longest half-axis, and the root of the sum of the squares of all half-axes; explains why turning the input or the output changes neither; predicts when the two are equal.",
+    "L4": "Bounds a result with |Ax| ≤ σ₁|x| without being told to, and says for which x the bound is reached; chooses the norm that fits the question, one worst direction or all directions together.",
+    "missteps": [
+      "takes the spectral norm to be the root of the sum of the squared entries",
+      "takes the largest entry, or the largest column, to be the largest stretch",
+      "takes the spectral norm to be the largest eigenvalue for a matrix that is not symmetric",
+      "adds the singular values instead of their squares for the Frobenius norm"
+    ],
+    "seeds": {
+      "predict": "Every entry of a matrix is doubled, and then the output is turned by 30°: what happens to each norm?",
+      "explain": "Why the Frobenius norm, defined from the entries, depends only on the singular values.",
+      "limit": "A matrix with one singular value much larger than all the others: how far apart are the two norms, and what when all are equal?",
+      "transfer": "A bound on the length of the output of two systems in a row, from the largest stretch of each, and when it is reached."
+    }
+  },
+  "condition-number": {
+    "L1": "States that the condition number is σ₁ over the smallest singular value, and that a large one means that solving Ax = y is sensitive.",
+    "L2": "Computes it from the singular values, and bounds the relative error in x from the relative error in y.",
+    "L3": "Explains the bound with the ellipse: the worst case has y along the long axis and the error along the short one; sketches the region of x that an error circle round y comes from; predicts what a flatter ellipse does to it.",
+    "L4": "Spots an ill-conditioned problem that is not presented as one, says which direction of x cannot be trusted, and says what would help and what it costs; knows that the normal equations square the condition number.",
+    "missteps": [
+      "judges by the size of the determinant instead of the ratio of the stretches",
+      "takes the bound for the error that will happen, not for the worst one",
+      "puts the large error along v₁, where the stretch is largest",
+      "uses the ratio of the eigenvalues for a matrix that is not symmetric"
+    ],
+    "seeds": {
+      "predict": "A matrix is multiplied by 0.01: what happens to its determinant, to its condition number, and to the relative error in x?",
+      "explain": "Why an error in y does most harm along the direction that the matrix stretches least.",
+      "limit": "Two columns turned towards each other until they are parallel: what happens to the condition number, and to what y can tell you about x?",
+      "transfer": "Two sensors that measure almost the same mix of two unknowns: which mix of the unknowns is known well, and which is not?"
+    }
   }
 }

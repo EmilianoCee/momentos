@@ -1,0 +1,780 @@
+<!doctype html>
+<!--
+  Concept:      A matrix sends the unit circle to an ellipse, and the one pair of directions that stays at right angles gets the longest and the shortest stretch
+  Course:       EECS 127 (the SVD, matrix norms and the condition number)
+  Play with:    Turn x round the circle, drag the two columns of the matrix, let y be off by 10%
+  Should click: When Ax and Ap are at right angles, one is the longest arrow on the ellipse and the other the shortest, and their ratio is how much worse an error in y can get in x
+  Plan:         plans/svd.md
+  Checked:      All 31 of the plan's check cases pass. The reference script goes through the eigenvalues of AᵀA instead, and a
+                search round the circle for 300 random matrices finds no longer and no shorter stretch. In headless Chrome, with
+                real mouse and keyboard events: every control, the seven matrices and what the page says about them, the turn to
+                the longest stretch and its immediate form under reduced motion, no redraw at rest, no console errors, and no
+                broken number in 256 extreme matrices. Looked at in light and dark at 1200 px, and in light at 390 px.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>singular value decomposition · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  .pair.top { margin-top: 0; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 28px; }
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .steps-name { margin: 28px 0 12px; }
+  var { font-style: italic; font-family: var(--serif); }
+  .cx { color: var(--c1); } .cy { color: var(--c2); } .cs { color: var(--c3); } .ca { color: var(--c4); }
+
+  .grid line { stroke: var(--grid); stroke-width: 1; }
+  .grid .axis { stroke: var(--line); }
+  .tick { font: 10px var(--mono); fill: var(--ink-3); }
+  .lbl { font: italic 16px var(--serif); text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  .fx { fill: var(--c1); } .fy { fill: var(--c2); } .fs { fill: var(--c3); } .fa { fill: var(--c4); }
+  .sx { stroke: var(--c1); } .sy { stroke: var(--c2); } .ss { stroke: var(--c3); } .sa { stroke: var(--c4); }
+  .curve { fill: none; stroke-width: 1.6; }
+  .unit { fill: none; stroke: var(--c1); stroke-width: 1.2; stroke-dasharray: 3 4; }
+  .main-axis { stroke-width: 1.6; }
+  .strong { stroke-width: 2.6; }
+  .partner { stroke-width: 2; stroke-dasharray: 6 4; }
+  .column { stroke-width: 1.6; }
+  .small { stroke-width: 2; }
+  .off { fill-opacity: 0.18; stroke-width: 1; }
+  .square { fill: none; stroke: var(--ink-2); stroke-width: 1; }
+
+  .handle { fill: transparent; stroke: transparent; stroke-width: 1.5; cursor: grab; outline: none; }
+  .handle:hover, .handle:focus-visible { stroke: var(--ink-2); stroke-dasharray: 3 3; }
+  #input { cursor: grab; }
+  .held, .held .handle { cursor: grabbing; }
+
+  .live { display: block; font: 12.5px/1.5 var(--mono); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .steps b { color: var(--ink); font-weight: 600; }
+
+  .matrix { display: inline-flex; align-items: center; gap: 8px; margin-right: 12px; font: 13px/1.5 var(--mono); color: var(--c4); font-variant-numeric: tabular-nums; }
+  .cells { position: relative; display: inline-grid; grid-template-columns: 4ch 4ch; gap: 0 10px; padding: 2px 10px; text-align: right; }
+  .cells::before, .cells::after { content: ""; position: absolute; top: 0; bottom: 0; width: 6px; border: 1.5px solid var(--c4); }
+  .cells::before { left: 0; border-right: 0; }
+  .cells::after { right: 0; border-left: 0; }
+
+  .card { border-top: 1px solid var(--line); padding-top: 12px; font: 13px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
+  .card h2 { margin: 0 0 6px; }
+  .card div { margin-bottom: 4px; }
+  .card .big { font: 400 26px/1.2 var(--serif); color: var(--c3); margin-bottom: 6px; }
+  .card p { margin: 8px 0 0; font: 15px/1.4 var(--serif); color: var(--ink-2); }
+
+  @media (max-width: 860px) {
+    .three { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .tick { font-size: 15px; }
+    .lbl { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#svd">← map</a>
+  <span>maths / linear-algebra</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>Singular value decomposition</h1>
+  <p class="lede">A 2 × 2 matrix sends the unit circle to an ellipse. Turn <b class="cx"><var>x</var></b> and its partner
+  <b class="cx"><var>p</var></b>, a quarter turn on, and watch what comes out: <b class="cy"><var>Ax</var></b> and
+  <b class="cy"><var>Ap</var></b> are almost never at right angles. For one pair of directions they are, and there one gets the longest
+  stretch, <b class="cs">σ₁</b>, and the other the shortest, <b class="cs">σ₂</b>.</p>
+
+  <div class="pair top">
+    <figure class="stage">
+      <svg id="input" viewBox="0 0 520 420" role="group" aria-label="The unit circle, with the arrow x on it, its partner p a quarter turn further on, and the directions v₁ and v₂"></svg>
+      <figcaption><span class="live cx" id="live-in"></span>Drag to turn <span class="cx">x</span>, or focus its tip and use the arrow keys.
+      <span class="cx">p</span> is always a quarter turn further on. The two lines are <span class="cs">v₁ and v₂</span>, the pair that stays square.</figcaption>
+    </figure>
+    <figure class="stage">
+      <svg id="output" viewBox="0 0 520 420" role="group" aria-label="What the matrix makes of the circle and of the two arrows: an ellipse, Ax and Ap, with the columns a₁ and a₂"></svg>
+      <figcaption><span class="live cy" id="live-out"></span>The same arrows after A, on a smaller scale. The dashed circle is the unit circle from the left.
+      Drag the tips of <span class="ca">a₁ and a₂</span>, the columns of A, or focus one and use the arrow keys.</figcaption>
+    </figure>
+  </div>
+
+  <div class="controls" role="group" aria-label="The matrix">
+    <span class="matrix" id="matrix" role="img"><span>A =</span><span class="cells"><span id="m0"></span><span id="m1"></span><span id="m2"></span><span id="m3"></span></span></span>
+    <button type="button" data-a="1.6,2.2,-0.2,1.6">tilted</button>
+    <button type="button" data-a="1.4,2.3,0.2,1.4">thinner</button>
+    <button type="button" data-a="1.2,2.4,0.6,1.2">flat</button>
+    <button type="button" data-a="0.8,-0.6,0.6,0.8">only a turn</button>
+    <button type="button" data-a="1,1,0,1">shear</button>
+    <button type="button" data-a="2,1,1,2">symmetric</button>
+    <button type="button" data-a="1,2,2,1">mirror</button>
+  </div>
+  <div class="controls">
+    <button type="button" id="go">go to the longest stretch</button>
+    <button type="button" id="reset">reset</button>
+    <label><input type="checkbox" id="error"> let y be off by 10%</label>
+  </div>
+
+  <div class="three">
+    <div class="card">
+      <h2>the stretches</h2>
+      <div class="big" id="c-s"></div>
+      <div id="c-v1"></div>
+      <div id="c-v2"></div>
+      <p id="c-say"></p>
+    </div>
+    <div class="card">
+      <h2>how big A is</h2>
+      <div>longest stretch, the spectral norm: <span class="cs" id="c-spec"></span></div>
+      <div>root of the sum of the squared entries, the Frobenius norm: <span id="c-frob"></span></div>
+      <div class="cy" id="c-sum"></div>
+      <p>This sum is the same for every x. It is σ₁² + σ₂², the Frobenius norm squared.</p>
+    </div>
+    <div class="card">
+      <h2>how hard A is to undo</h2>
+      <div class="big" id="c-cond"></div>
+      <div>the condition number</div>
+      <div id="c-worst"></div>
+      <div id="c-here"></div>
+      <p id="c-lost"></p>
+    </div>
+  </div>
+
+  <h2 class="steps-name">the same matrix in three steps</h2>
+  <div class="steps">
+    <figure class="stage">
+      <svg id="step0" viewBox="0 0 260 230" role="img" aria-label="The unit circle with v₁ and v₂"></svg>
+      <figcaption><b>x</b><br><span id="t0">the unit circle</span></figcaption>
+    </figure>
+    <figure class="stage">
+      <svg id="step1" viewBox="0 0 260 230" role="img" aria-label="The circle after the first turn: v₁ and v₂ now lie along the axes"></svg>
+      <figcaption><b>Vᵀx</b><br><span id="t1"></span></figcaption>
+    </figure>
+    <figure class="stage">
+      <svg id="step2" viewBox="0 0 260 230" role="img" aria-label="The circle stretched along the axes into an upright ellipse"></svg>
+      <figcaption><b>ΣVᵀx</b><br><span id="t2"></span></figcaption>
+    </figure>
+    <figure class="stage">
+      <svg id="step3" viewBox="0 0 260 230" role="img" aria-label="The ellipse after the second turn: this is Ax"></svg>
+      <figcaption><b>UΣVᵀx = Ax</b><br><span id="t3"></span></figcaption>
+    </figure>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>One pair stays square.</b> Turn <var class="cx">x</var> a little and <var class="cy">Ax</var> moves a little, along <var class="cy">Ap</var>. If
+      that step leans along <var class="cy">Ax</var>, it makes <var class="cy">Ax</var> longer or shorter. At the longest stretch no small turn can make
+      <var class="cy">Ax</var> longer, so the step does not lean along <var class="cy">Ax</var> at all: <var class="cy">Ap</var> is at right angles to
+      <var class="cy">Ax</var>. That is why the longest and the shortest stretch come as a square pair, <span class="cs"><var>v</var><sub>1</sub></span> and
+      <span class="cs"><var>v</var><sub>2</sub></span>, and come out as a square pair, <span class="cs">σ<sub>1</sub><var>u</var><sub>1</sub></span> and
+      <span class="cs">σ<sub>2</sub><var>u</var><sub>2</sub></span>.</p>
+      <p><b>Turn, stretch, turn.</b> Line up <span class="cs"><var>v</var><sub>1</sub></span> and <span class="cs"><var>v</var><sub>2</sub></span> with the axes.
+      Stretch the axes by <span class="cs">σ<sub>1</sub></span> and <span class="cs">σ<sub>2</sub></span>. Turn the axes to
+      <span class="cs"><var>u</var><sub>1</sub></span> and <span class="cs"><var>u</var><sub>2</sub></span>. That is <var>A</var> = <var>U</var>Σ<var>V</var><sup>T</sup>,
+      read from right to left, and every matrix is one. Only the middle step changes a length. When the determinant is negative, one of the turns also
+      flips the plane.</p>
+      <p><b>Not the eigenvalues.</b> An eigenvector comes out along itself. A singular direction only has to get the longest or the shortest stretch, and may come out
+      pointing somewhere else. Press “shear”: both eigenvalues are 1, and still one direction is stretched by 1.62. For a symmetric matrix the two agree up to a sign:
+      “mirror” has eigenvalues 3 and −1 and stretches 3 and 1.</p>
+      <p><b>Two ways to say how big.</b> The spectral norm is the longest stretch, <span class="cs">σ<sub>1</sub></span>. The Frobenius norm adds up all of them:
+      √(σ<sub>1</sub>² + σ<sub>2</sub>²). It is also the root of the sum of the squared entries, because |<var>Ax</var>|² + |<var>Ap</var>|² is the same for every square
+      pair, and for the pair <span class="ca"><var>e</var><sub>1</sub></span> and <span class="ca"><var>e</var><sub>2</sub></span> it is
+      |<var>a</var><sub>1</sub>|² + |<var>a</var><sub>2</sub>|².</p>
+      <p><b>Undoing divides by the stretch.</b> Tick “let y be off by 10%”. The circle round <var class="cy">Ax</var> holds every <var>y</var> you might have read. The region
+      round <var class="cx">x</var> holds every <var>x</var> that gives one of them. It is long along <span class="cs"><var>v</var><sub>2</sub></span>, because <var>A</var>
+      shrinks that direction most, so undoing it magnifies most. It is worst with <var class="cx">x</var> along <span class="cs"><var>v</var><sub>1</sub></span>: <var>y</var>
+      is long, so 10% of it is a lot, and all of it can lie along <span class="cs"><var>u</var><sub>2</sub></span>. Then 10% becomes 10% times
+      σ<sub>1</sub>/σ<sub>2</sub>. That ratio is the condition number.</p>
+      <p><b>When the ellipse is flat.</b> Press “thinner”, then “flat”. <span class="cs">σ<sub>2</sub></span> goes from 1 to 0.5 to 0, and the region round
+      <var class="cx">x</var> grows into an endless strip. A step along <span class="cs"><var>v</var><sub>2</sub></span> no longer changes <var>y</var>, so nothing you read in
+      <var>y</var> can tell you how far along <span class="cs"><var>v</var><sub>2</sub></span> you were.</p>
+      <p><b>The signs are a choice.</b> Turn <var>v</var><sub>1</sub> round to −<var>v</var><sub>1</sub> and <var>u</var><sub>1</sub> turns with it, and <var>A</var> is the same.
+      This page takes the <var>v</var><sub>1</sub> that points to the right.</p>
+    </div>
+    <div>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#spectral-theorem">Spectral theorem</a>: A<sup>T</sup>A is symmetric, so it has eigenvectors at right angles. They are <var>v</var><sub>1</sub> and <var>v</var><sub>2</sub>, and its eigenvalues are σ<sub>1</sub>² and σ<sub>2</sub>².</li>
+        <li><a href="../../index.html#orthonormal-matrix">Orthonormal matrix</a>: the two turns, U and V. They keep every length and every angle, so all the stretching is in Σ.</li>
+        <li><a href="../../index.html#determinant">Determinant</a>: its size is σ<sub>1</sub>σ<sub>2</sub>, the area of the ellipse over the area of the circle. Its sign says whether A flips the plane.</li>
+        <li><a href="../../index.html#range-nullspace">Range and null space</a>: when σ<sub>2</sub> is zero, the outputs lie along <var>u</var><sub>1</sub> and the inputs along <var>v</var><sub>2</sub> are lost.</li>
+        <li><a href="../../index.html#pseudo-inverse">Pseudo-inverse</a>: undo each stretch that is not zero, and leave the others at zero.</li>
+        <li><a href="../../index.html#low-rank-approximation">Low-rank approximation</a>: A is σ<sub>1</sub><var>u</var><sub>1</sub><var>v</var><sub>1</sub><sup>T</sup> plus σ<sub>2</sub><var>u</var><sub>2</sub><var>v</var><sub>2</sub><sup>T</sup>. Drop the second and the ellipse goes flat, with an error of σ<sub>2</sub>.</li>
+        <li><a href="../../index.html#pca">Principal components</a>: the same picture for a cloud of data. <var>v</var><sub>1</sub> is the direction in which it spreads most.</li>
+        <li><a href="../../index.html#ridge-regression">Ridge regression</a>: a cure for a thin ellipse. It keeps the smallest stretch from being divided by on its own.</li>
+        <li><a href="../../index.html#gd-convergence">Step size and speed</a>: the same ratio sets the pace. A long thin bowl is slow to walk down.</li>
+        <li>Later, EECS C106A: a robot arm turns a circle of joint speeds into an ellipse of hand speeds. When the ellipse goes flat, the hand cannot move in one direction.</li>
+        <li>Later, EE 221A: a system with several inputs has no single gain. Its largest singular value is the largest gain over all directions of the input.</li>
+        <li>Later, CS 189: principal components, and why near copies among the features make the weights unstable.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on
+// its own and compares it with the check cases below, so nothing in here may touch the DOM.
+// A: a 2 by 2 matrix as two rows, [[A11, A12], [A21, A22]]. Entries, points and lengths have no unit.
+// Every angle goes in and comes out in degrees, counterclockwise from the first axis.
+var MATHS = (function () {
+  "use strict";
+  const DEG = 180 / Math.PI, TINY = 1e-9;
+  const dot = (p, q) => p[0] * q[0] + p[1] * q[1];
+  const length = (p) => Math.hypot(p[0], p[1]);
+  const mod360 = (d) => ((d % 360) + 360) % 360;
+
+  // the point on the unit circle at this angle
+  function unit(deg) { return [Math.cos(deg / DEG), Math.sin(deg / DEG)]; }
+
+  // Ax
+  function apply(A, x) { return [dot(A[0], x), dot(A[1], x)]; }
+
+  // A = U Σ Vᵀ. A is the sum of a turn times Q and a mirror times R. The two act together along v₁, which
+  // gives Q + R, and against each other along v₂, which gives |Q − R|. v and u are the angles of v₁ and u₁.
+  // v₂ is a quarter turn counterclockwise from v₁, so U takes the flip when the determinant is negative.
+  function svd(A) {
+    const E = (A[0][0] + A[1][1]) / 2, F = (A[0][0] - A[1][1]) / 2, G = (A[1][0] + A[0][1]) / 2, H = (A[1][0] - A[0][1]) / 2;
+    const Q = Math.hypot(E, H), R = Math.hypot(F, G), s1 = Q + R, gap = Math.abs(Q - R), s2 = gap < TINY * s1 ? 0 : gap;
+    const unique = s1 > 0 && Math.min(Q, R) >= TINY * s1, flip = s2 > 0 && R > Q;
+    const mirror = Math.atan2(G, F), turn = Math.atan2(H, E);
+    let v = (mirror - turn) / 2 * DEG, u = (mirror + turn) / 2 * DEG;
+    if (!unique) { v = 0; u = (Q >= R ? turn : mirror) * DEG; }
+    if (s1 === 0) u = 0;
+    if (v <= -90 + TINY) { v += 180; u += 180; } else if (v > 90 + TINY) { v -= 180; u -= 180; }
+    if (u <= -180) u += 360; else if (u > 180) u -= 360;
+    return { s1: s1, s2: s2, v: v, u: u, flip: flip, unique: unique,
+      v1: unit(v), v2: unit(v + 90), u1: unit(u), u2: unit(flip ? u - 90 : u + 90) };
+  }
+
+  // x at this angle, p a quarter turn further on, and what A makes of them. The angle between Ax and Ap has
+  // no sign (0° to 180°), and is null when one of them is zero. sum is |Ax|² + |Ap|².
+  function stretch(A, deg) {
+    const x = unit(deg), p = unit(deg + 90), Ax = apply(A, x), Ap = apply(A, p), m = length(Ax), n = length(Ap);
+    const angle = Math.min(m, n) < TINY ? null : Math.atan2(Math.abs(Ax[0] * Ap[1] - Ax[1] * Ap[0]), dot(Ax, Ap)) * DEG;
+    return { x: x, p: p, Ax: Ax, Ap: Ap, lenAx: m, lenAp: n, angle: angle, sum: m * m + n * n };
+  }
+
+  // the longest stretch, the root of the sum of the squared entries, and s1/s2 (null when s2 is zero)
+  function norms(A) {
+    const s = svd(A);
+    return { spectral: s.s1, frobenius: Math.sqrt(dot(A[0], A[0]) + dot(A[1], A[1])), condition: s.s2 === 0 ? null : s.s1 / s.s2 };
+  }
+
+  // the point q after the first k of the three steps: turn by Vᵀ, stretch by Σ, turn by U
+  function step(A, q, k) {
+    if (k === 0) return q;
+    const s = svd(A), m = dot(s.v1, q), n = dot(s.v2, q);
+    if (k === 1) return [m, n];
+    if (k === 2) return [s.s1 * m, s.s2 * n];
+    return [s.s1 * m * s.u1[0] + s.s2 * n * s.u2[0], s.s1 * m * s.u1[1] + s.s2 * n * s.u2[1]];
+  }
+
+  // y = Ax is off by up to share·|y|. radius: how far, in y. short and long: how far that lets x be off along
+  // v₁ and along v₂ (null when there is no limit). |x| = 1, so long is also the largest error as a fraction of |x|.
+  function errorBack(A, deg, share) {
+    const s = svd(A), radius = share * length(apply(A, unit(deg)));
+    return { radius: radius, short: s.s1 === 0 ? null : radius / s.s1, long: s.s2 === 0 ? null : radius / s.s2 };
+  }
+
+  // the outline of every x that gives such a y: n points, or the corners of a strip cut off 10 away when A is flat
+  function errorRegion(A, deg, share, n) {
+    const s = svd(A), e = errorBack(A, deg, share), x = unit(deg);
+    if (e.short === null) return null;
+    const at = (g, h) => [x[0] + g * s.v1[0] + h * s.v2[0], x[1] + g * s.v1[1] + h * s.v2[1]];
+    if (e.long === null) return [at(e.short, 10), at(e.short, -10), at(-e.short, -10), at(-e.short, 10)];
+    return Array.from({ length: n }, (_, i) => { const c = unit(360 * i / n); return at(e.short * c[0], e.long * c[1]); });
+  }
+
+  // the direction ±v₁ or ±v₂ if deg is no more than `within` degrees from it, or else deg, from 0° up to 360°
+  function snap(A, deg, within) {
+    const s = svd(A);
+    if (s.unique) for (let k = 0; k < 4; k++) {
+      const t = s.v + 90 * k;
+      if (Math.abs(mod360(deg - t + 180) - 180) <= within) return mod360(t);
+    }
+    return mod360(deg);
+  }
+
+  // the end of the longest direction nearest to deg. It may lie outside 0° to 360°, so that a turn goes the short way.
+  function nearestLongest(A, deg) {
+    const s = svd(A);
+    return s.unique ? s.v + 180 * Math.round((deg - s.v) / 180) : deg;
+  }
+
+  return { unit: unit, apply: apply, svd: svd, stretch: stretch, norms: norms, step: step,
+    errorBack: errorBack, errorRegion: errorRegion, snap: snap, nearestLongest: nearestLongest };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  {"fn": "unit", "args": [20], "expect": [0.9396926207859084, 0.3420201433256687], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the starting x, 20° up from the first axis, on the unit circle"},
+  {"fn": "apply", "args": [[[1.6, 2.2], [-0.2, 1.6]], [1, 2]], "expect": [6.0, 3.0], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the starting matrix sends (1, 2) to (6, 3), three times as long: (1, 2) is along v₁ and (2, 1) is along u₁"},
+  {"fn": "apply", "args": [[[1.6, 2.2], [-0.2, 1.6]], [-2, 1]], "expect": [-1.0, 2.0], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "and (−2, 1) to (−1, 2), just as long as before: that is the direction of v₂, with a stretch of 1"},
+  {"fn": "svd", "args": [[[1.6, 2.2], [-0.2, 1.6]]], "expect": {"s1": 3.0, "s2": 1.0, "v": 63.43494882292201, "u": 26.565051177077986, "flip": false, "unique": true, "v1": [0.44721359549995804, 0.8944271909999159], "v2": [-0.894427190999916, 0.4472135954999577], "u1": [0.8944271909999159, 0.44721359549995787], "u2": [-0.4472135954999579, 0.8944271909999159]}, "tol": 1e-09, "units": "lengths without a unit, angles in degrees", "tag": "typical", "note": "the starting matrix: stretches 3 and 1, v₁ at 63.4° and u₁ at 26.6°"},
+  {"fn": "svd", "args": [[[1, 1], [0, 1]]], "expect": {"s1": 1.618033988749895, "s2": 0.6180339887498948, "v": 58.282525588538995, "u": 31.71747441146101, "flip": false, "unique": true, "v1": [0.5257311121191336, 0.8506508083520399], "v2": [-0.8506508083520399, 0.5257311121191337], "u1": [0.8506508083520399, 0.5257311121191337], "u2": [-0.5257311121191335, 0.85065080835204]}, "tol": 1e-09, "units": "lengths without a unit, angles in degrees", "tag": "other", "note": "a shear: both eigenvalues are 1, but the stretches are 1.618 and 0.618"},
+  {"fn": "svd", "args": [[[1, 2], [2, 1]]], "expect": {"s1": 3.0, "s2": 1.0, "v": 45.0, "u": 45.00000000000001, "flip": true, "unique": true, "v1": [0.7071067811865476, 0.7071067811865475], "v2": [-0.7071067811865475, 0.7071067811865476], "u1": [0.7071067811865475, 0.7071067811865476], "u2": [0.7071067811865477, -0.7071067811865475]}, "tol": 1e-09, "units": "lengths without a unit, angles in degrees", "tag": "sign", "note": "symmetric with eigenvalues 3 and −1: the stretches are 3 and 1, and u₂ points against v₂, so there is a flip"},
+  {"fn": "svd", "args": [[[0.8, -0.6], [0.6, 0.8]]], "expect": {"s1": 1.0, "s2": 1.0, "v": 0.0, "u": 36.86989764584402, "flip": false, "unique": false, "v1": [1.0, 0.0], "v2": [6.123233995736766e-17, 1.0], "u1": [0.8, 0.6], "u2": [-0.5999999999999999, 0.8000000000000002]}, "tol": 1e-09, "units": "lengths without a unit, angles in degrees", "tag": "breaks", "note": "a turn by 36.9°: both stretches are 1, so v₁ is not unique. This takes v₁ along the first axis and says unique is false"},
+  {"fn": "svd", "args": [[[1.2, 2.4], [0.6, 1.2]]], "expect": {"s1": 3.0, "s2": 0.0, "v": 63.43494882292201, "u": 26.56505117707799, "flip": false, "unique": true, "v1": [0.44721359549995804, 0.8944271909999159], "v2": [-0.894427190999916, 0.4472135954999577], "u1": [0.8944271909999159, 0.4472135954999579], "u2": [-0.4472135954999579, 0.8944271909999159]}, "tol": 1e-09, "units": "lengths without a unit, angles in degrees", "tag": "breaks", "note": "columns along one line: the second stretch is exactly 0, and A cannot be undone"},
+  {"fn": "svd", "args": [[[0, 0], [0, 0]]], "expect": {"s1": 0.0, "s2": 0.0, "v": 0.0, "u": 0.0, "flip": false, "unique": false, "v1": [1.0, 0.0], "v2": [6.123233995736766e-17, 1.0], "u1": [1.0, 0.0], "u2": [6.123233995736766e-17, 1.0]}, "tol": 1e-09, "units": "lengths without a unit, angles in degrees", "tag": "limit-zero", "note": "the zero matrix: no stretch in any direction"},
+  {"fn": "svd", "args": [[[1, 0], [0, 2]]], "expect": {"s1": 2.0, "s2": 1.0, "v": 90.0, "u": 90.0, "flip": false, "unique": true, "v1": [6.123233995736766e-17, 1.0], "v2": [-1.0, 1.2246467991473532e-16], "u1": [6.123233995736766e-17, 1.0], "u2": [-1.0, 1.2246467991473532e-16]}, "tol": 1e-09, "units": "lengths without a unit, angles in degrees", "tag": "other", "note": "the longer stretch is along the second axis: v₁ is at 90°, and u₁ too"},
+  {"fn": "stretch", "args": [[[1.6, 2.2], [-0.2, 1.6]], 20], "expect": {"x": [0.9396926207859084, 0.3420201433256687], "p": [-0.3420201433256687, 0.9396926207859084], "Ax": [2.255952508573925, 0.35929370516388826], "Ap": [1.520091536407929, 1.5719122219225874], "lenAx": 2.28438475032368, "lenAp": 2.1866838620359883, "angle": 36.910966488244505, "sum": 10.000000000000007}, "tol": 1e-09, "units": "lengths without a unit, angles in degrees", "tag": "typical", "note": "x at 20°: Ax and Ap are 2.28 and 2.19 long and only 36.9° apart. Their squares add up to 10"},
+  {"fn": "stretch", "args": [[[1.6, 2.2], [-0.2, 1.6]], 63.43494882292201], "expect": {"x": [0.44721359549995804, 0.8944271909999159], "p": [-0.894427190999916, 0.4472135954999577], "Ax": [2.683281572999748, 1.3416407864998738], "Ap": [-0.44721359549995865, 0.8944271909999155], "lenAx": 3.0000000000000004, "lenAp": 1.0, "angle": 90.00000000000006, "sum": 10.000000000000004}, "tol": 1e-06, "units": "lengths without a unit, angles in degrees", "tag": "typical", "note": "x along v₁: 3 and 1 long, and at right angles. The squares still add up to 10"},
+  {"fn": "stretch", "args": [[[1, 2], [2, 1]], 20], "expect": {"x": [0.9396926207859084, 0.3420201433256687], "p": [-0.3420201433256687, 0.9396926207859084], "Ax": [1.6237329074372457, 2.2214053848974857], "Ap": [1.5373650982461482, 0.255652334134571], "lenAx": 2.7515723575341715, "lenAp": 1.5584766797273044, "angle": 44.3936559304026, "sum": 10.000000000000002}, "tol": 1e-09, "units": "lengths without a unit, angles in degrees", "tag": "sign", "note": "a matrix that flips: the angle is counted without a sign, so it is 44.4° and not −44.4°"},
+  {"fn": "stretch", "args": [[[1.2, 2.4], [0.6, 1.2]], 63.43494882292201], "expect": {"x": [0.44721359549995804, 0.8944271909999159], "p": [-0.894427190999916, 0.4472135954999577], "Ax": [2.6832815729997472, 1.3416407864998736], "Ap": [-6.661338147750939e-16, -3.3306690738754696e-16], "lenAx": 2.9999999999999996, "lenAp": 7.447602459741819e-16, "angle": null, "sum": 8.999999999999998}, "tol": 1e-09, "units": "lengths without a unit, angles in degrees", "tag": "breaks", "note": "x along v₁ of the flat matrix: Ap is zero, so there is no angle"},
+  {"fn": "norms", "args": [[[1.6, 2.2], [-0.2, 1.6]]], "expect": {"spectral": 3.0, "frobenius": 3.1622776601683795, "condition": 3.0}, "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the starting matrix: longest stretch 3, Frobenius norm √10, condition number 3"},
+  {"fn": "norms", "args": [[[1.2, 2.4], [0.6, 1.2]]], "expect": {"spectral": 3.0, "frobenius": 3.0, "condition": null}, "tol": 1e-09, "units": "no unit", "tag": "breaks", "note": "one stretch is zero: both norms are 3, and the condition number is not finite"},
+  {"fn": "norms", "args": [[[1000, 0], [0, 0.001]]], "expect": {"spectral": 1000.0, "frobenius": 1000.0000000005, "condition": 1000000.0}, "tol": 0.001, "units": "no unit", "tag": "limit-infinity", "note": "stretches 1000 and 0.001: the condition number is a million"},
+  {"fn": "step", "args": [[[1.6, 2.2], [-0.2, 1.6]], [0.9396926207859084, 0.3420201433256687], 1], "expect": [0.7261554316666112, -0.6875305731828062], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the starting x after the first turn: the same length, now seen from v₁ and v₂"},
+  {"fn": "step", "args": [[[1.6, 2.2], [-0.2, 1.6]], [0.9396926207859084, 0.3420201433256687], 2], "expect": [2.1784662949998337, -0.6875305731828062], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the starting x after the stretch: 3 times the first number, 1 times the second"},
+  {"fn": "step", "args": [[[1.6, 2.2], [-0.2, 1.6]], [0.9396926207859084, 0.3420201433256687], 3], "expect": [2.255952508573925, 0.35929370516388814], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the starting x after the second turn: this is Ax"},
+  {"fn": "errorBack", "args": [[[1.6, 2.2], [-0.2, 1.6]], 20, 0.1], "expect": {"radius": 0.228438475032368, "short": 0.07614615834412267, "long": 0.228438475032368}, "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "y known to 10% at x = 20°: the error circle has radius 0.228, and x can be off by up to 0.228, which is 23% of its length"},
+  {"fn": "errorBack", "args": [[[1.6, 2.2], [-0.2, 1.6]], 63.43494882292201, 0.1], "expect": {"radius": 0.30000000000000004, "short": 0.10000000000000002, "long": 0.30000000000000004}, "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "at x = v₁ the same 10% can become 30%: the condition number, 3, times as much"},
+  {"fn": "errorBack", "args": [[[1.2, 2.4], [0.6, 1.2]], 20, 0.1], "expect": {"radius": 0.21784662949998335, "short": 0.07261554316666112, "long": null}, "tol": 1e-09, "units": "no unit", "tag": "breaks", "note": "the flat matrix: there is no limit along v₂"},
+  {"fn": "errorRegion", "args": [[[1.6, 2.2], [-0.2, 1.6]], 20, 0.1, 4], "expect": [[0.9737462180424926, 0.41012733783883715], [0.7353710372464031, 0.44418093509542134], [0.9056390235293242, 0.2739129488125003], [1.1440142043254138, 0.2398593515559161]], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "four points of the region round x: 0.076 either way along v₁ and 0.228 either way along v₂"},
+  {"fn": "errorRegion", "args": [[[1.2, 2.4], [0.6, 1.2]], 20, 0.1, 4], "expect": [[-7.972104631064505, 4.879105414622735], [9.916439188933813, -4.065166495376419], [9.851489872636323, -4.195065127971398], [-8.037053947361995, 4.7492067820277555]], "tol": 1e-09, "units": "no unit", "tag": "breaks", "note": "the flat matrix: a strip along v₂, cut off 10 away from x on both sides"},
+  {"fn": "errorRegion", "args": [[[0, 0], [0, 0]], 20, 0.1, 4], "expect": null, "tol": 1e-09, "units": "no unit", "tag": "limit-zero", "note": "the zero matrix: any x gives the same y, so there is no region to draw"},
+  {"fn": "snap", "args": [[[1.6, 2.2], [-0.2, 1.6]], 62.4, 1.5], "expect": 63.43494882292201, "tol": 1e-09, "units": "degrees", "tag": "typical", "note": "1° short of v₁ snaps to v₁"},
+  {"fn": "snap", "args": [[[1.6, 2.2], [-0.2, 1.6]], 334.5, 1.5], "expect": 333.434948822922, "tol": 1e-09, "units": "degrees", "tag": "sign", "note": "1.1° past −v₂, which is at 333.4°, snaps to it"},
+  {"fn": "snap", "args": [[[1.6, 2.2], [-0.2, 1.6]], -40, 1.5], "expect": 320, "tol": 1e-09, "units": "degrees", "tag": "other", "note": "far from all four: only brought into the range 0° to 360°"},
+  {"fn": "nearestLongest", "args": [[[1.6, 2.2], [-0.2, 1.6]], 20], "expect": 63.43494882292201, "tol": 1e-09, "units": "degrees", "tag": "typical", "note": "from 20° the nearest end of the long direction is v₁"},
+  {"fn": "nearestLongest", "args": [[[1.6, 2.2], [-0.2, 1.6]], 350], "expect": 423.434948822922, "tol": 1e-09, "units": "degrees", "tag": "sign", "note": "from 350° it is v₁ again, one turn on, at 423.4°, so the move goes the short way"}
+]
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const set = (el, attrs) => { for (const k in attrs) el.setAttribute(k, attrs[k]); };
+  const show = (el, on) => { el.style.display = on ? "" : "none"; };
+  // a number with a fixed count of decimals, a real minus sign, and no "−0.00"
+  function fix(v, d) {
+    const s = v.toFixed(d);
+    return (Number(s) === 0 ? s.replace("-", "") : s).replace("-", "−");
+  }
+  const deg1 = (v) => fix(v, 1) + "°";
+  const around = (d) => ((d % 360) + 360) % 360;
+  function svgPoint(svg, e) {
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 0, y: 0 };
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    return { x: p.x, y: p.y };
+  }
+
+  // ------------------------------------------------------------ state
+
+  const start = () => ({ A: [[1.6, 2.2], [-0.2, 1.6]], deg: 20, error: false });
+  const st = start();
+  const SHARE = 0.1;                                                 // y is off by up to 10%
+  const RING = Array.from({ length: 120 }, (_, i) => MATHS.unit(3 * i));
+
+  // ------------------------------------------------------------ drawing helpers, all in screen px
+
+  const pt = (p) => p[0].toFixed(2) + "," + p[1].toFixed(2);
+  const outline = (el, list) => el.setAttribute("points", list.map(pt).join(" "));
+  const segment = (el, a, b) => set(el, { x1: a[0].toFixed(2), y1: a[1].toFixed(2), x2: b[0].toFixed(2), y2: b[1].toFixed(2) });
+  const times = (v, k) => [v[0] * k, v[1] * k];
+  // the direction of v on the screen, where y runs down. A column of no length counts as pointing up.
+  function heading(v) {
+    const l = Math.hypot(v[0], v[1]);
+    return l < 0.05 ? [0, -1] : [v[0] / l, -v[1] / l];
+  }
+  const label = (svg, text, fill) => { const el = S("text", { class: "lbl " + fill }, svg); el.textContent = text; return el; };
+  const put = (el, c) => set(el, { x: c[0].toFixed(2), y: (c[1] + 5).toFixed(2) });
+  function arrow(svg, stroke, fill) { return { shaft: S("line", { class: stroke }, svg), head: S("polygon", { class: fill }, svg) }; }
+  function aim(arr, a, b) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), on = len >= 1;
+    show(arr.shaft, on); show(arr.head, on);
+    if (!on) return;
+    const ux = dx / len, uy = dy / len, h = Math.min(11, len), w = h * 0.42, base = [b[0] - ux * h, b[1] - uy * h];
+    segment(arr.shaft, a, base);
+    outline(arr.head, [b, [base[0] - uy * w, base[1] + ux * w], [base[0] + uy * w, base[1] - ux * w]]);
+  }
+  function corner(el, o, m, n) {                                     // a 13 px right-angle mark at o
+    outline(el, [[o[0] + 13 * m[0], o[1] + 13 * m[1]], [o[0] + 13 * (m[0] + n[0]), o[1] + 13 * (m[1] + n[1])], [o[0] + 13 * n[0], o[1] + 13 * n[1]]]);
+  }
+  function grid(svg, at, nx, ny, numbers) {
+    const g = S("g", { class: "grid" }, svg);
+    for (let i = -nx; i <= nx; i++) if (i) S("line", { x1: at([i, 0])[0], x2: at([i, 0])[0], y1: 0, y2: 420 }, g);
+    for (let i = -ny; i <= ny; i++) if (i) S("line", { x1: 0, x2: 520, y1: at([0, i])[1], y2: at([0, i])[1] }, g);
+    S("line", { x1: 260, x2: 260, y1: 0, y2: 420, class: "axis" }, g);
+    S("line", { x1: 0, x2: 520, y1: 210, y2: 210, class: "axis" }, g);
+    numbers();
+  }
+  const number = (svg, x, y, v, anchor) => { S("text", { x: x, y: y, class: "tick", "text-anchor": anchor }, svg).textContent = fix(v, 0); };
+
+  // ------------------------------------------------------------ figure 1: the plane of x
+
+  const input = $("input"), inAt = (p) => [260 + 120 * p[0], 210 - 120 * p[1]], IN0 = inAt([0, 0]);
+  grid(input, inAt, 2, 1, () => {
+    for (let i = -2; i <= 2; i++) number(input, inAt([i, 0])[0], 412, i, "middle");
+    for (let i = -1; i <= 1; i++) number(input, 8, inAt([0, i])[1] + 3, i, "start");
+  });
+  const region = S("polygon", { class: "off fx sx" }, input);
+  outline(S("polygon", { class: "curve sx" }, input), RING.map(inAt));
+  const inAxis = [0, 1].map(() => S("line", { class: "main-axis ss" }, input));
+  [[1, 0], [0, 1]].forEach((e) => S("circle", { class: "fa", r: 4, cx: inAt(e)[0], cy: inAt(e)[1] }, input));
+  const vP = arrow(input, "partner sx", "fx"), vX = arrow(input, "strong sx", "fx");
+  const inCorner = S("polyline", { class: "square" }, input);
+  put(label(input, "e₁", "fa"), [inAt([1, 0])[0] - 18, inAt([1, 0])[1]]);
+  put(label(input, "e₂", "fa"), [inAt([0, 1])[0], inAt([0, 1])[1] + 18]);
+  const nV = ["v₁", "v₂"].map((t) => label(input, t, "fs")), nX = label(input, "x", "fx"), nP = label(input, "p", "fx");
+  const hX = S("circle", { class: "handle", r: 17, tabindex: 0, role: "slider", "aria-label": "Direction of x, in degrees", "aria-valuemin": 0, "aria-valuemax": 360 }, input);
+
+  const beyond = (c, h, d) => [c[0] + d * h[0], c[1] + d * h[1]];
+  const beside = (c, h, d) => [c[0] + d * h[1], c[1] - d * h[0]];     // d px to the counterclockwise side, or clockwise when d < 0
+
+  function drawInput(s, r) {
+    const area = st.error ? MATHS.errorRegion(st.A, st.deg, SHARE, 120) : null;
+    show(region, area !== null);
+    if (area) outline(region, area.map(inAt));
+    [s.v1, s.v2].forEach((v, i) => {
+      segment(inAxis[i], inAt(times(v, -1)), inAt(v));
+      put(nV[i], beside(inAt(times(v, 0.62)), heading(v), i === 0 ? -13 : 13));
+    });
+    const x = inAt(r.x), p = inAt(r.p);
+    aim(vP, IN0, p); aim(vX, IN0, x);
+    corner(inCorner, IN0, heading(r.x), heading(r.p));
+    put(nX, beyond(x, heading(r.x), 16)); put(nP, beyond(p, heading(r.p), 16));
+    set(hX, { cx: x[0].toFixed(2), cy: x[1].toFixed(2), "aria-valuenow": fix(st.deg, 1), "aria-valuetext": "x at " + fix(st.deg, 1) + " degrees" });
+    $("live-in").textContent = "x at " + deg1(st.deg) + ", p at " + deg1(around(st.deg + 90));
+  }
+
+  // ------------------------------------------------------------ figure 2: the plane of y = Ax
+
+  const output = $("output"), outAt = (p) => [260 + 54 * p[0], 210 - 54 * p[1]], OUT0 = outAt([0, 0]);
+  grid(output, outAt, 4, 3, () => {
+    for (let i = -4; i <= 4; i++) if (i) number(output, outAt([i, 0])[0] + 4, 222, i, "start");
+    for (let i = -3; i <= 3; i++) if (i) number(output, 264, outAt([0, i])[1] - 4, i, "start");
+  });
+  const disc = S("circle", { class: "off fy sy" }, output);
+  outline(S("polygon", { class: "unit" }, output), RING.map(outAt));
+  const ellipse = S("polygon", { class: "curve sy" }, output);
+  const outAxis = [0, 1].map(() => S("line", { class: "main-axis ss" }, output));
+  const vCol = [0, 1].map(() => ({ arrow: arrow(output, "column sa", "fa"), dot: S("circle", { class: "fa", r: 5.5 }, output) }));
+  const vAp = arrow(output, "partner sy", "fy"), vAx = arrow(output, "strong sy", "fy");
+  const outCorner = S("polyline", { class: "square" }, output);
+  const nCol = ["a₁", "a₂"].map((t) => label(output, t, "fa")), nAx = label(output, "Ax", "fy"), nAp = label(output, "Ap", "fy");
+  const nS = ["σ₁", "σ₂"].map((t) => label(output, t, "fs"));
+  const hCol = [0, 1].map((j) => S("circle", { class: "handle", r: 17, tabindex: 0, role: "slider", "aria-label": "Column " + (j + 1) + " of A" }, output));
+
+  function drawOutput(s, r) {
+    show(disc, st.error);
+    if (st.error) set(disc, { cx: outAt(r.Ax)[0].toFixed(2), cy: outAt(r.Ax)[1].toFixed(2), r: (54 * MATHS.errorBack(st.A, st.deg, SHARE).radius).toFixed(2) });
+    outline(ellipse, RING.map((q) => outAt(MATHS.apply(st.A, q))));
+    const half = [times(s.u1, s.s1), times(s.u2, s.s2)], taken = [];
+    half.forEach((h, i) => segment(outAxis[i], outAt(times(h, -1)), outAt(h)));
+    [0, 1].forEach((j) => {
+      const a = [st.A[0][j], st.A[1][j]], c = outAt(a), to = beyond(c, heading(a), 18);
+      aim(vCol[j].arrow, OUT0, c);
+      set(vCol[j].dot, { cx: c[0].toFixed(2), cy: c[1].toFixed(2) });
+      set(hCol[j], { cx: c[0].toFixed(2), cy: c[1].toFixed(2), "aria-valuenow": a[0], "aria-valuetext": "a" + "₁₂"[j] + " = (" + fix(a[0], 1) + ", " + fix(a[1], 1) + ")" });
+      put(nCol[j], to); taken.push(c, to);
+    });
+    aim(vAp, OUT0, outAt(r.Ap)); aim(vAx, OUT0, outAt(r.Ax));
+    const square = r.angle !== null && Math.abs(r.angle - 90) <= 0.05;
+    show(outCorner, square);
+    if (square) corner(outCorner, OUT0, heading(r.Ax), heading(r.Ap));
+    // a label goes to the side of its point that is further from everything placed before it
+    const room = (c) => Math.min.apply(null, taken.map((q) => Math.hypot(q[0] - c[0], q[1] - c[1])));
+    const place = (el, on, point, along, d) => {
+      show(el, on);
+      if (!on) return;
+      const c = outAt(point), left = beside(c, heading(along), d), other = beside(c, heading(along), -d);
+      const to = room(other) > room(left) + 1e-6 ? other : left;
+      put(el, to); taken.push(c, to);
+    };
+    place(nAx, r.lenAx >= 0.05, r.Ax, r.Ax, 17);
+    place(nAp, r.lenAp >= 0.05, r.Ap, r.Ap, 17);
+    place(nS[0], s.s1 >= 0.35, times(half[0], -0.6), s.u1, 15);
+    place(nS[1], s.s2 >= 0.35, times(half[1], -0.6), s.u2, 15);
+    $("live-out").textContent = "|Ax| = " + fix(r.lenAx, 2) + ", |Ap| = " + fix(r.lenAp, 2) + ", " + (r.angle === null ? "no angle: one of them is zero" : deg1(r.angle) + " apart");
+  }
+
+  // ------------------------------------------------------------ the three steps
+
+  const NAMES = [["v₁", "v₂"], null, ["σ₁", "σ₂"], ["σ₁u₁", "σ₂u₂"]];
+  const steps = [0, 1, 2, 3].map((k) => {
+    const svg = $("step" + k), g = S("g", { class: "grid" }, svg), side = k < 2 ? "x" : "y";
+    S("line", { x1: 8, x2: 252, y1: 115, y2: 115, class: "axis" }, g);
+    S("line", { x1: 130, x2: 130, y1: 8, y2: 222, class: "axis" }, g);
+    return { curve: S("polygon", { class: "curve s" + side }, svg), arrows: [0, 1].map(() => arrow(svg, "small ss", "fs")),
+      dot: S("circle", { class: "f" + side, r: 5 }, svg), names: NAMES[k] && NAMES[k].map((t) => label(svg, t, "fs")) };
+  });
+  const turned = (d) => {
+    const n = fix(Math.abs(d), 1);
+    return "turn " + n + "°" + (n === "0.0" ? "" : d > 0 ? " counterclockwise" : " clockwise");
+  };
+
+  function drawSteps(s, r) {
+    const scale = 88 / Math.max(s.s1, 2), at = (p) => [130 + scale * p[0], 115 - scale * p[1]], O = at([0, 0]);
+    steps.forEach((f, k) => {
+      outline(f.curve, RING.map((q) => at(MATHS.step(st.A, q, k))));
+      [s.v1, s.v2].forEach((v, i) => {
+        const e = MATHS.step(st.A, v, k), tip = at(e);
+        aim(f.arrows[i], O, tip);
+        if (!f.names) return;
+        const on = Math.hypot(tip[0] - O[0], tip[1] - O[1]) >= 14;
+        show(f.names[i], on);
+        if (on) put(f.names[i], beyond(tip, heading(e), 15));
+      });
+      const c = at(MATHS.step(st.A, r.x, k));
+      set(f.dot, { cx: c[0].toFixed(2), cy: c[1].toFixed(2) });
+    });
+    $("t1").textContent = "1. " + turned(-s.v);
+    $("t2").textContent = "2. stretch " + fix(s.s1, 2) + " across, " + fix(s.s2, 2) + " up";
+    $("t3").textContent = "3. " + (s.flip ? "flip top to bottom, then " : "") + turned(s.u);
+  }
+
+  // ------------------------------------------------------------ the numbers
+
+  function sentence(s, r) {
+    if (s.s1 === 0) return "A sends everything to zero.";
+    if (!s.unique) return "Every direction is stretched the same, so any two directions at right angles will do for v₁ and v₂.";
+    if (s.s2 === 0) return "σ₂ is zero: A flattens the whole plane onto the line along u₁.";
+    if (Math.abs(r.angle - 90) <= 0.05) return "Ax and Ap are at right angles: x and p are along v₁ and v₂, in one order or the other.";
+    return "Ax and Ap are not at right angles, so x is not along v₁ or v₂.";
+  }
+
+  function drawNumbers(s, r) {
+    const n = MATHS.norms(st.A), flat = n.condition === null;
+    let u2 = s.flip ? s.u - 90 : s.u + 90;
+    if (u2 <= -180) u2 += 360; else if (u2 > 180) u2 -= 360;
+    const line = (i, v, u, k) => "v" + i + " at " + deg1(v) + " comes out " + (k === 0 ? "as zero" : "along u" + i + " at " + deg1(u) + ", " + fix(k, 2) + " times as long");
+    $("c-s").textContent = "σ₁ = " + fix(s.s1, 2) + ", σ₂ = " + fix(s.s2, 2);
+    $("c-v1").textContent = line("₁", s.v, s.u, s.s1);
+    $("c-v2").textContent = line("₂", s.v + 90, u2, s.s2);
+    $("c-say").textContent = sentence(s, r);
+    $("c-spec").textContent = fix(n.spectral, 2);
+    $("c-frob").textContent = fix(n.frobenius, 2);
+    $("c-sum").textContent = "|Ax|² + |Ap|² = " + fix(r.lenAx * r.lenAx, 2) + " + " + fix(r.lenAp * r.lenAp, 2) + " = " + fix(r.sum, 2);
+    $("c-cond").textContent = flat ? "σ₁/σ₂: not finite" : "σ₁/σ₂ = " + fix(n.condition, 2);
+    show($("c-worst"), !flat); show($("c-here"), !flat); show($("c-lost"), flat);
+    if (flat) $("c-lost").textContent = s.s1 === 0 ? "Every x gives y = 0, so y tells you nothing about x." : "σ₂ is zero. Every step along v₂ gives the same y, so y cannot tell you x.";
+    else {
+      $("c-worst").textContent = "worst x, along v₁: 10% in y can become " + fix(100 * SHARE * n.condition, 0) + "% in x";
+      $("c-here").textContent = "this x: 10% in y can become " + fix(100 * MATHS.errorBack(st.A, st.deg, SHARE).long, 0) + "% in x";
+    }
+    const flatA = st.A[0].concat(st.A[1]), shown = flatA.map((v) => fix(v, 1));
+    shown.forEach((v, i) => { $("m" + i).textContent = v; });
+    $("matrix").setAttribute("aria-label", "A, row by row: " + shown[0] + ", " + shown[1] + "; " + shown[2] + ", " + shown[3]);
+    for (const el of document.querySelectorAll("[data-a]")) el.setAttribute("aria-pressed", String(el.dataset.a.split(",").every((v, i) => Number(v) === flatA[i])));
+    $("error").checked = st.error;
+  }
+
+  // ------------------------------------------------------------ drawing: only after a change, once a frame
+
+  let due = 0;
+  function render() {
+    due = 0;
+    const s = MATHS.svd(st.A), r = MATHS.stretch(st.A, st.deg);
+    drawInput(s, r); drawOutput(s, r); drawSteps(s, r); drawNumbers(s, r);
+  }
+  function draw() { if (!due) due = requestAnimationFrame(render); }
+
+  // ------------------------------------------------------------ the turn to the longest stretch
+
+  let moving = 0;
+  function stop() { if (moving) cancelAnimationFrame(moving); moving = 0; }
+  function goLongest() {
+    stop();
+    const from = st.deg, to = MATHS.nearestLongest(st.A, from);
+    if (to === from) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { st.deg = around(to); draw(); return; }
+    let t0 = null;
+    const tick = (now) => {
+      if (t0 === null) t0 = now;
+      const u = clamp((now - t0) / 600, 0, 1);
+      st.deg = around(u >= 1 ? to : from + u * u * (3 - 2 * u) * (to - from));
+      moving = u >= 1 ? 0 : requestAnimationFrame(tick);
+      draw();
+    };
+    moving = requestAnimationFrame(tick);
+  }
+
+  // ------------------------------------------------------------ interaction
+
+  function setDeg(d) { stop(); d = around(d); if (d !== st.deg) { st.deg = d; draw(); } }
+  function setColumn(j, a) {
+    stop();
+    const next = a.map((v) => clamp(Math.round(v * 10) / 10, -2.5, 2.5) || 0);
+    if (next[0] === st.A[0][j] && next[1] === st.A[1][j]) return;
+    st.A = st.A.map((row, i) => row.map((v, k) => (k === j ? next[i] : v)));
+    draw();
+  }
+  // press on `target`, then follow the pointer until it is let go. With `atOnce` the press itself already counts.
+  function follow(target, focus, atOnce, move) {
+    let held = false;
+    const end = () => { held = false; target.classList.remove("held"); };
+    target.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      held = true; stop();
+      target.classList.add("held");
+      try { target.setPointerCapture(e.pointerId); } catch (_) { /* fine without capture */ }
+      focus.focus({ preventScroll: true });
+      if (atOnce) move(e);
+    });
+    target.addEventListener("pointermove", (e) => { if (held) move(e); });
+    target.addEventListener("pointerup", end);
+    target.addEventListener("pointercancel", end);
+  }
+
+  follow(input, hX, true, (e) => {
+    const q = svgPoint(input, e), dx = q.x - IN0[0], dy = IN0[1] - q.y;
+    if (Math.hypot(dx, dy) < 6) return;
+    setDeg(MATHS.snap(st.A, Math.round(Math.atan2(dy, dx) * 180 / Math.PI), 1.5));
+  });
+  hX.addEventListener("keydown", (e) => {
+    const on = Math.floor(st.deg + 1e-9) + 1, back = Math.ceil(st.deg - 1e-9) - 1;
+    const next = { ArrowRight: on, ArrowUp: on, ArrowLeft: back, ArrowDown: back, PageUp: st.deg + 15, PageDown: st.deg - 15, Home: 0 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    setDeg(next);
+  });
+  hCol.forEach((h, j) => {
+    follow(h, h, false, (e) => { const q = svgPoint(output, e); setColumn(j, [(q.x - OUT0[0]) / 54, (OUT0[1] - q.y) / 54]); });
+    h.addEventListener("keydown", (e) => {
+      const by = { ArrowRight: [0.1, 0], ArrowLeft: [-0.1, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[e.key];
+      if (!by) return;
+      e.preventDefault();
+      setColumn(j, [st.A[0][j] + by[0], st.A[1][j] + by[1]]);
+    });
+  });
+
+  for (const el of document.querySelectorAll("[data-a]")) el.addEventListener("click", () => {
+    stop();
+    const a = el.dataset.a.split(",").map(Number);
+    st.A = [[a[0], a[1]], [a[2], a[3]]];
+    draw();
+  });
+  $("go").addEventListener("click", goLongest);
+  $("reset").addEventListener("click", () => { stop(); Object.assign(st, start()); draw(); });
+  $("error").addEventListener("change", (e) => { stop(); st.error = e.target.checked; draw(); });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: st, set: (o) => { stop(); Object.assign(st, o); draw(); } };
+  render();
+})();
+</script>
+</body>
+</html>
