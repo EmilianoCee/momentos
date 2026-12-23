@@ -8,6 +8,7 @@ and pulling updates can never conflict with it. It is its own git repository, so
 | `profile.md` | Who you are: your handle, your courses, your exams, and a few lines about how you learn. |
 | `evidence.jsonl` | One graded answer per line. Append only. This is the record of truth. |
 | `game.jsonl` | What the game dealt you, once you check in. Written by `scripts/game.py`. |
+| `ladders/`, `scans/` | The help written for your paper sheets, and your own work on them. `scans/` stays out of git. |
 | `state.json`, `levels.js`, `progress.md` | Rebuilt from the two files above by `scripts/learner.py`. Never edit them. |
 
 Nothing here sets a level by hand. A level is what the evidence supports, by the rules in `docs/levels.md`.

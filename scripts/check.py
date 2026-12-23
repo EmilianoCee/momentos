@@ -570,7 +570,7 @@ PATH_IN_TICKS = re.compile(r"`((?:scripts|docs|map|plans|curricula|rubrics|templ
 
 def instruction_files():
     files = [ROOT / name for name in ("README.md", "AGENTS.md", "CLAUDE.md")]
-    for folder in ("docs", "prompts", "plans", "curricula", "templates", ".claude", ".github"):
+    for folder in ("docs", "game", "prompts", "plans", "curricula", "templates", ".claude", ".github"):
         if (ROOT / folder).is_dir():
             files += sorted((ROOT / folder).rglob("*.md"))
     return [f for f in files if f.is_file()]
@@ -646,13 +646,6 @@ def check_learner(r):
             r.error("learner.py selftest: " + line.strip())
     else:
         r.note(done.stdout.strip().splitlines()[-1])
-    done = subprocess.run([sys.executable, str(ROOT / "scripts" / "game.py"), "selftest"], capture_output=True, text=True)
-    lines = (done.stdout.strip() or done.stderr.strip() or "no output").splitlines()
-    if done.returncode != 0:
-        for line in lines:
-            r.error("game.py selftest: " + line.strip())
-    else:
-        r.note(lines[-1])
     template = ROOT / "templates" / "learner"
     if not template.is_dir():
         r.error("templates/learner/ is missing: it is what a new learner's record is copied from.")
@@ -663,9 +656,10 @@ def check_learner(r):
     if mine.is_dir():
         problems = learner.check_record(mine, template=False)
         if (mine / "game.jsonl").is_file():
-            import game
+            import gamebase
+            import quests
             topics = {t.get("id") for t in m.load_map([])["topics"]}
-            game.read_log(mine, topics, m.load_renames([]), problems)
+            gamebase.read_log(mine, topics, m.load_renames([]), quests.names(), problems)
         for message in problems:
             r.error("learner: " + message)
         r.note("this checkout has a learner record" + ("" if problems else ", and it is valid"))
@@ -768,12 +762,81 @@ def check_drills(r):
         r.note(lines[-1])
 
 
+# ----------------------------------------------------------------------------------------- the game
+
+FEATURE_SECTIONS = ("Purpose", "What the learner sees", "Rules", "Data", "Steps", "Checks", "Done means")
+FEATURE_FIELDS = {"id", "title", "status", "order", "size", "needs", "files"}
+
+
+def check_features(r):
+    problems = []
+    features = m.load_features(problems)
+    for message in problems:
+        r.error(message)
+    known, orders = {f.get("id") for f in features}, {}
+    for f in features:
+        where, status = f["_file"], f.get("status")
+        for field in sorted({"id", "title", "status", "size", "needs", "files"} - set(f)):
+            r.error(f"{where}: the feature block has no {field}.")
+        for field in sorted(set(f) - FEATURE_FIELDS - {"_file", "_text"}):
+            r.error(f"{where}: the feature block has a field that nothing reads: {field}.")
+        if f.get("id") != Path(where).stem:
+            r.error(f"{where}: the id must be the file's name.")
+        if status not in ("built", "planned", "decide", "parked"):
+            r.error(f"{where}: status must be built, planned, decide or parked.")
+        if f.get("size") not in ("S", "M", "L"):
+            r.error(f"{where}: size must be S, M or L.")
+        if status == "planned":
+            if not isinstance(f.get("order"), int):
+                r.error(f"{where}: a planned feature needs an order.")
+            elif f["order"] in orders:
+                r.error(f"{where}: has the same order as {orders[f['order']]}.")
+            orders[f.get("order")] = where
+        for other in f.get("needs") or []:
+            if other not in known or other == f.get("id"):
+                r.error(f"{where}: needs {other}, which is not another feature.")
+        if status == "built":
+            for name in f.get("files") or []:
+                if not (ROOT / name).is_file():
+                    r.error(f"{where}: names {name}, which does not exist.")
+        heads = re.findall(r"^## (.+)$", strip_fences(f["_text"]), re.M)
+        if tuple(heads) != FEATURE_SECTIONS:
+            r.error(f"{where}: its sections must be {', '.join(FEATURE_SECTIONS)}, in that order.")
+        for head, body in zip(heads, re.split(r"^## .+$", f["_text"], flags=re.M)[1:]):
+            if len(body.split()) < 5:
+                r.error(f"{where}: '{head}' says too little.")
+    r.note(f"{len(features)} feature specs")
+
+
+def check_game(r):
+    import quests
+    icons = ROOT / "game" / "page" / "icons.js"
+    names = set(re.findall(r"^  ([a-z]+): \"", icons.read_text(encoding="utf-8"), re.M)) if icons.is_file() else set()
+    for message in quests.table_problems(icons=names):
+        r.error(message)
+    check_features(r)
+    node = shutil.which("node")
+    jobs = [(name, [sys.executable, str(ROOT / "scripts" / name), "selftest"]) for name in ("game.py", "quests.py", "sheet.py", "materials.py")]
+    if node:
+        jobs.append(("test-page.js", [node, str(ROOT / "scripts" / "test-page.js")]))
+    else:
+        r.warn("node is not installed, so the page's own tests did not run.")
+    running = [(name, subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)) for name, command in jobs]
+    for name, job in running:
+        lines = (job.communicate()[0].strip() or "no output").splitlines()
+        if job.returncode != 0:
+            for line in lines[-20:]:
+                r.error(f"{name}: {line.strip()}")
+        else:
+            r.note(lines[-1].rstrip("."))
+
+
 # ------------------------------------------------------------------------------------------ run it
 
 SECTIONS = [("generated", check_generated), ("map", check_map), ("tools", check_tools), ("style", check_style),
             ("tests", check_tests), ("plans", check_plans), ("curricula", check_curricula), ("rubrics", check_rubrics),
             ("drills", check_drills),
-            ("skills", check_skills), ("docs", check_docs), ("learner", check_learner), ("personal", check_personal),
+            ("skills", check_skills), ("docs", check_docs), ("game", check_game), ("learner", check_learner), ("personal", check_personal),
             ("leaks", check_leaks)]
 
 

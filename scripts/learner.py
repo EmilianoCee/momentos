@@ -144,6 +144,12 @@ def event_problems(event, ids, renames):
             out.append(f"{field} is missing: one line, in your own words")
         elif len(value) > 400 or "\n" in value:
             out.append(f"{field} must be one line of at most 400 characters")
+    item, points, of = event.get("item"), event.get("points"), event.get("of")
+    number = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)  # noqa: E731
+    if item is not None and (not isinstance(item, str) or not item.strip() or len(item) > 80 or "\n" in item):
+        out.append("item must be the question's name, one line of at most 80 characters")
+    if (points is None) != (of is None) or (points is not None and not (number(points) and number(of) and 0 <= points <= of and of > 0)):
+        out.append("points and of go together: the points earned, from 0 up to of")
     if event.get("misstep") is not None and (not isinstance(event["misstep"], str) or not event["misstep"].strip()):
         out.append("misstep must be one line of text, or null")
     return out
@@ -178,6 +184,11 @@ def check_record(folder, template=False):
         for exam in profile.get("exams", []) or []:
             if not isinstance(exam, dict) or not exam.get("course") or not exam.get("name") or not is_date(exam.get("date", "")):
                 problems.append("profile.md: each exam needs a course, a name (FINAL, MT1, ...) and a date.")
+            elif exam.get("score") is not None and (isinstance(exam["score"], bool) or not isinstance(exam["score"], (int, float)) or not 0 <= exam["score"] <= 100):
+                problems.append(f"profile.md: the score of {exam['course']} {exam['name']} must be a percentage, from 0 to 100.")
+        kept = profile.get("reserved", []) or []
+        if not isinstance(kept, list) or not all(isinstance(x, str) and x.strip() for x in kept):
+            problems.append('profile.md: reserved must be a list of papers, such as ["EECS 127 FA23 FINAL"].')
         size = profile.get("session_size", 8)
         if not isinstance(size, int) or not 1 <= size <= 30:
             problems.append("profile.md: session_size must be a whole number from 1 to 30.")
@@ -277,8 +288,10 @@ def topic_state(events, today):
         elif level >= 2 and level > held:
             s.update(k=0, interval=INTERVALS[0], next_review=add_days(e["date"], INTERVALS[0]), lapsed=False)
         elif level >= 2 and unaided and e["aim"] >= held and e["shows"] >= held:
-            k = min(s["k"] + 1, len(INTERVALS) - 1)
-            s.update(k=k, interval=INTERVALS[k], next_review=add_days(e["date"], INTERVALS[k]), lapsed=False)
+            # only a review that was due widens the gap. Practice before then is welcome, and leaves the date alone
+            if s["next_review"] is None or e["date"] >= s["next_review"]:
+                k = min(s["k"] + 1, len(INTERVALS) - 1)
+                s.update(k=k, interval=INTERVALS[k], next_review=add_days(e["date"], INTERVALS[k]), lapsed=False)
         elif level >= 2 and s["next_review"] is None:
             s.update(interval=INTERVALS[0], next_review=add_days(e["date"], INTERVALS[0]))
         if level < 2:
@@ -633,7 +646,7 @@ def append_events(folder, events, today):
             bad.append(f"event {n}: is dated {event['date']}, before the newest event already recorded ({last})")
     if bad:
         sys.exit("Nothing was recorded:\n  " + "\n  ".join(bad))
-    order = ("date", "topic", "kind", "aim", "shows", "help", "confidence", "asked", "note", "misstep", "by", "session")
+    order = ("date", "topic", "kind", "aim", "shows", "help", "confidence", "asked", "note", "misstep", "item", "points", "of", "by", "session")
     with open(folder / "evidence.jsonl", "a", encoding="utf-8") as f:
         for event in events:
             clean = {k: event[k] for k in order if k in event}
@@ -658,6 +671,7 @@ def cmd_add(args, folder):
     if args.kind != "self":
         event.update(aim=args.aim, help=args.help_given, confidence=args.confidence, asked=args.asked, note=args.note,
                      misstep=args.misstep)
+        event.update({k: v for k, v in (("item", args.item), ("points", args.points), ("of", args.of)) if v is not None})
     event["by"] = args.by
     if args.session:
         event["session"] = args.session
@@ -790,6 +804,13 @@ def cmd_selftest(args, folder):
         ("a clean answer the same day does not", level(l4 + [ev("2026-01-06", "transfer", 4, 2), ev("2026-01-06", "transfer", 4, 4)], "2026-01-06"), 3),
         ("the first review is 3 days out", topic_state(l3, "2026-01-02")["next_review"], "2026-01-05"),
         ("a passed review moves to 7 days", topic_state(l3 + [ev("2026-01-05", "predict", 3, 3)], "2026-01-05")["next_review"], "2026-01-12"),
+        ("answers before the review is due leave its date alone",
+         topic_state(l3 + [ev("2026-01-03", "predict", 3, 3), ev("2026-01-04", "explain", 3, 3)], "2026-01-04")["next_review"], "2026-01-05"),
+        ("six right answers in one day do not send a topic away for months",
+         topic_state([ev("2026-01-01", "compute", 2, 2)] * 6, "2026-01-01")["next_review"], "2026-01-04"),
+        ("a second right answer on the day of a review does not widen it again",
+         topic_state(l3 + [ev("2026-01-05", "predict", 3, 3)] * 2, "2026-01-05")["next_review"], "2026-01-12"),
+        ("an early miss still counts", level(l3 + [ev("2026-01-03", "predict", 3, 1)], "2026-01-03"), 2),
         ("a review overdue by a week is only due", level(l3, "2026-01-12"), 3),
         ("a review overdue by more than a week costs a level", level(l3, "2026-01-13"), 2),
         ("a lapse never goes below L2", level(l3, "2027-01-01"), 2),
@@ -814,6 +835,8 @@ def main():
     s.add_argument("--help-given", default="none", choices=HELP); s.add_argument("--confidence", type=float)
     s.add_argument("--asked"); s.add_argument("--note"); s.add_argument("--misstep")
     s.add_argument("--by", default="unknown"); s.add_argument("--date"); s.add_argument("--session")
+    s.add_argument("--item", help='the question it answers, as in "EECS 127 SP24 MT Q7a"')
+    s.add_argument("--points", type=float); s.add_argument("--of", type=float)
     sub.add_parser("paste")
     for name in ("next", "export"):
         s = sub.add_parser(name)

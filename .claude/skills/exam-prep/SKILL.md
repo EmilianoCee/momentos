@@ -14,7 +14,7 @@ The same loop as a quiz, with the topics chosen by exam weight. The protocol is 
 3. **Run the quiz loop** exactly as in the `quiz` skill: fresh questions, a confidence first, no hints, grade by the anchors, record each answer with `python3 scripts/learner.py add`.
 4. **Write `transfer` questions in the style of an exam:** several steps, real values, a time limit that you state, and no method named. Never reuse a real exam question.
 5. **After the last question,** run `python3 scripts/learner.py report --course "<course>"` and name the three heaviest gaps.
-6. **Point to past papers by identifier only.** The generated `curricula/<course>.md` lists where each concept was examined (such as `FA24 MT1 Q3`). Suggest working those, closed-book and timed, on the learner's own copy.
+6. **Then paper.** Offer a sheet on the heaviest gap (`python3 scripts/sheet.py deal --course "<course>" --unit <unit> --from exam`), or a whole paper against the clock, by the `sheet` skill. Two weeks before the exam, one whole paper a week is worth more than any quiz. Keep the newest one for last. Without past papers on this machine, name them by identifier from `curricula/<course>.md`, for the learner's own copy.
 
 ## Checks
 

@@ -26,7 +26,8 @@ that carries exam weight and L3 on the rest. L5 is optional.
 
 ## What counts as evidence
 
-- Evidence is a graded answer to a question written fresh for the session. It records the date, the kind of
+- Evidence is a graded answer: to a question written fresh for the session, or to a past question worked on paper, by
+  [sheets.md](sheets.md). It records the date, the kind of
   question, what was asked, what level the answer showed, the confidence stated beforehand, and one line on the
   reasoning. If the reasoning went wrong, it records the first step where it did.
 - Only unaided answers raise a level. A self-rating never raises a level past L1.
@@ -40,7 +41,8 @@ that carries exam weight and L3 on the rest. L5 is optional.
 
 1. **Honest records.** The record is the learner's own, and gaming it only fools the learner. A session grades
    what was shown, says so plainly, and never rounds up.
-2. **Fresh questions.** Nothing is copied from course materials: not into questions, and not into any tracked file.
+2. **Fresh questions.** A quiz writes its own. Nothing is copied from course materials into any tracked file. A paper sheet
+   deals the learner's own past papers, by name, and their text stays on the learner's machine.
 3. **Shared content, private records.** No tracked file holds anything about one learner. A learner is a handle.
 4. **The picture first.** An explanation that leaves the picture missing has not done its job, however correct.
 5. **Nothing unchecked is called checked.** A number marked verified was computed by a script that was run.

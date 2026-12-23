@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The game: XP, rank, daily and weekly challenges and boss fights, computed from the learner's evidence.
+"""The game: XP, rank, challenges, badges and boss fights, computed from the learner's evidence. This is also its server.
 
     python3 scripts/game.py play                        open the game in a browser (this machine only)
     python3 scripts/game.py status                      the same state, as text
@@ -12,9 +12,12 @@
     python3 scripts/game.py selftest                    run the built-in scenarios for the game rules
 
 Two files, two jobs. learner/evidence.jsonl says what the learner showed: scripts/learner.py writes it, one graded
-answer per line. learner/game.jsonl says what the game dealt: a check-in, a weekly challenge, a fight, a drill. It has
-no field for a result. Everything on the scoreboard is worked out from the two, the same way every time, so no model
-ever awards a point. The rules are in docs/game.md. Standard library only.
+answer per line. learner/game.jsonl says what the game dealt and what the page saw: a check-in, a challenge, a fight, a
+drill, a sheet, a rung of its ladder. It has no field for a result. Everything on the scoreboard is worked out from the
+two, the same way every time, so no model ever awards a point. The rules are in docs/game.md.
+
+The parts: gamebase.py (the log, the courses), quests.py (challenges and badges, from the tables in game/), sheet.py (paper
+sheets), drill.py (drills), and this file (XP, bosses, the state of the page, the server). Standard library only.
 """
 
 import argparse
@@ -23,6 +26,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 import tempfile
 import threading
@@ -33,11 +37,15 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import drill as D  # noqa: E402
+import gamebase as B  # noqa: E402
 import learner as L  # noqa: E402
 import momentos as m  # noqa: E402
+import quests as Q  # noqa: E402
+import sheet as S  # noqa: E402
+from gamebase import GameError, courses_of, days_between, foundations, iso_week, pick_course, rounded, valid_events, weak_foundations  # noqa: E402
 
-LOG = "game.jsonl"
 PORT = 8127
+PAGE = m.ROOT / "game" / "page"
 
 # ---- the rules in numbers. docs/game.md explains each one. Changing one recomputes all XP.
 ANSWER_XP = {1: 5, 2: 10, 3: 20, 4: 40, 5: 60}   # an answer that shows what the question asked for, by aim
@@ -49,125 +57,17 @@ CONFIDENCE_XP = 10                                # times 1 - (confidence - outc
 FIRST_XP, REVIEW_XP, MEND_XP = 10, 15, 15
 LEVEL_XP = {2: 50, 3: 150, 4: 400, 5: 400}        # the first time a topic reaches the level
 MASTERED_XP = 300
-DAILY_XP, DAILY_ALL_XP, WEEKLY_XP = 15, 25, 100
-BOSS_XP = {"unit": 40, "exam": 100}                # per problem, the first time a boss is beaten
+DAILY_XP, DAILY_ALL_XP = 15, 25
+WEEKLY_XP, WEEKLY_ALL_XP = 60, 60
+SHEET_XP, SHEET_MINUTES = 25, 30                  # a sheet of this many minutes or more, graded to the last part
+EXAM_XP = 200                                     # times the share of the points, the first time a past exam is sat
+SETTLED_XP = 25                                   # a question that beat the learner once, and not the second time
+BOSS_XP = {"unit": 40, "exam": 100}               # per problem, the first time a boss is beaten
 
-MINUTES = {"recall": 2, "compute": 6, "predict": 6, "explain": 6, "sketch": 6, "limit": 8, "connect": 6,
-           "transfer": 10, "derive": 12}
-LEARN_MINUTES = 12                                # added when the topic is at L0: it is taught first
-MAX_DAILY = 5
 MAX_REST = 1                                      # missed days in a row that a streak survives
-READY_LEVEL = 2                                   # a concept opens when its foundations in the course hold this
 FIGHT_QUESTIONS, FIGHT_POINTS, FIGHT_PASS = 5, 4, 0.7
 UNLOCK_DAMAGE = 0.5                               # a boss can be fought once its health is down to half
-
-
-class GameError(Exception):
-    """Something the learner asked for that the rules do not allow. The message says why."""
-
-
-def days_between(a, b):
-    return (L.day(b) - L.day(a)).days
-
-
-def iso_week(date):
-    y, w, _ = L.day(date).isocalendar()
-    return f"{y}-W{w:02d}"
-
-
-def rounded(x):
-    return int(math.floor(x + 0.5))
-
-
-# ------------------------------------------------------------------------------------- the two logs
-
-def valid_events(rec):
-    """The record's valid events, oldest first, with today's topic ids."""
-    ids, out = set(rec.topics), []
-    for e in rec.events:
-        if not L.event_problems(e, ids, rec.renames):
-            out.append(dict(e, topic=m.resolve_id(e["topic"], rec.renames)))
-    return out
-
-
-def log_problems(entry, ids, renames):
-    """What is wrong with one line of game.jsonl, as a list of sentences."""
-    out = []
-    if not L.is_date(entry.get("date", "")):
-        out.append("date must be YYYY-MM-DD")
-    kind = entry.get("type")
-    if kind == "checkin":
-        rows = entry.get("daily")
-        if not isinstance(rows, list) or not all(isinstance(c, dict) for c in rows):
-            return out + ["daily must be a list of challenges"]
-        for c in rows:
-            if m.resolve_id(str(c.get("topic")), renames) not in ids:
-                out.append(f"topic {c.get('topic')!r} is not on the map")
-            if c.get("kind") not in L.AIMS or c.get("aim") not in L.AIMS[c["kind"]]:
-                out.append(f"a {c.get('kind')} challenge cannot have aim {c.get('aim')}")
-    elif kind == "weekly":
-        if entry.get("challenge") not in WEEKLY:
-            out.append(f"challenge must be one of {', '.join(WEEKLY)}")
-        if not isinstance(entry.get("goal"), int) or entry["goal"] < 1:
-            out.append("goal must be a whole number, 1 or more")
-    elif kind == "fight":
-        if not isinstance(entry.get("boss"), str) or entry.get("sort") not in BOSS_XP:
-            out.append(f"a fight needs a boss, and its sort: {' or '.join(BOSS_XP)}")
-        topics = entry.get("topics")
-        if not isinstance(topics, list) or not topics:
-            out.append("a fight needs its topics")
-        else:
-            out += [f"topic {t!r} is not on the map" for t in topics if m.resolve_id(str(t), renames) not in ids]
-    elif kind == "drill":
-        if not all(isinstance(entry.get(k), str) for k in ("id", "topic", "form")) or not isinstance(entry.get("seed"), int):
-            out.append("a drill needs an id, a topic, a form and a seed")
-        elif m.resolve_id(entry["topic"], renames) not in ids:
-            out.append(f"topic {entry['topic']!r} is not on the map")
-    else:
-        out.append("type must be checkin, weekly, fight or drill")
-    return out
-
-
-def read_log(folder, ids, renames, problems):
-    """The valid lines of game.jsonl, oldest first, with today's topic ids."""
-    path, out, last, seen = Path(folder) / LOG, [], "", set()
-    if not path.is_file():
-        return out
-    for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not line.strip():
-            continue
-        try:
-            entry = json.loads(line)
-        except json.JSONDecodeError as err:
-            problems.append(f"{LOG} line {n}: not valid JSON ({err.msg}).")
-            continue
-        bad = log_problems(entry, ids, renames) if isinstance(entry, dict) else ["must be a JSON object"]
-        if not bad:
-            once = (entry["type"], iso_week(entry["date"]) if entry["type"] == "weekly" else entry["id"] if entry["type"] == "drill" else entry["date"])
-            if once in seen:
-                bad.append(f"there is already a {entry['type']} for {once[1]}")
-            if entry["date"] < last:
-                bad.append("is dated before the line above it. The file is append only, oldest first")
-            seen.add(once)
-        if bad:
-            problems += [f"{LOG} line {n}: {text}." for text in bad]
-            continue
-        last = entry["date"]
-        if entry["type"] == "checkin":
-            entry["daily"] = [dict(c, topic=m.resolve_id(c["topic"], renames)) for c in entry["daily"]]
-        elif entry["type"] == "fight":
-            entry["topics"] = [m.resolve_id(t, renames) for t in entry["topics"]]
-        elif entry["type"] == "drill":
-            entry["topic"] = m.resolve_id(entry["topic"], renames)
-        out.append(entry)
-    return out
-
-
-def append_log(folder, entries, message):
-    with open(Path(folder) / LOG, "a", encoding="utf-8") as f:
-        for entry in entries:
-            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
-    L.commit(Path(folder), message)
+CALENDAR_DAYS = 26 * 7                            # how far back the page's calendar goes
 
 
 # ------------------------------------------------------------------------- the rules: what pays, and why
@@ -188,7 +88,18 @@ def confidence_xp(e, share):
     return rounded(CONFIDENCE_XP * (1 - (e["confidence"] / 100 - outcome) ** 2) * share)
 
 
-def replay_answers(events):
+def answered_by(e):
+    """Who asked: a drill, a paper sheet, or Claude."""
+    return "drill" if str(e.get("by", "")).startswith("drill:") else "sheet" if str(e.get("session", "")).startswith("sheet-") else "claude"
+
+
+def good_call(e):
+    """Was the stated confidence right? Sure and passed, or unsure and short. An empty answer is no call."""
+    outcome = 1.0 if e["shows"] >= e["aim"] else 0.5 if e["shows"] == e["aim"] - 1 else 0.0
+    return e["shows"] >= 1 and abs(e["confidence"] / 100 - outcome) <= Q.GOOD_CALL + 1e-9
+
+
+def replay_answers(events, area=None):
     """Walk the evidence once. Returns (facts, pay): what each answer did to the record, and the XP it earned."""
     facts, pay, seen, paid, mastered = [], [], {}, {}, set()
     for number, e in enumerate(events):
@@ -200,10 +111,11 @@ def replay_answers(events):
         before, after = L.topic_state(prior, date), L.topic_state(prior + [e], date)
         held, unaided = before["level"], e.get("help", "none") == "none"
         fact = {"date": date, "topic": tid, "kind": e["kind"], "aim": e["aim"], "shows": e["shows"], "unaided": unaided,
-                "confidence": unaided and e.get("confidence") is not None,
+                "sure": unaided and e.get("confidence") is not None, "area": area(tid) if area else None, "by": answered_by(e),
                 "review": before["due"] and unaided and e["aim"] >= held and e["shows"] >= held,
                 "regained": bool(before["regain"]) and after["level"] > held,
-                "mended": bool(before["misstep"]) and not after["misstep"], "climbed": []}
+                "mended": bool(before["misstep"]) and not after["misstep"], "climbed": [], "first": not any(p["kind"] != "self" for p in prior)}
+        fact["call"] = fact["sure"] and good_call(e)
 
         def add(xp, what):
             if xp > 0:
@@ -214,9 +126,9 @@ def replay_answers(events):
         share = GRIND_SHARE if settled or today >= SAME_DAY_FULL else 1.0
         help_note = {"none": "", "hint": ", after a hint", "worked": ", after the method was shown"}[e.get("help", "none")]
         add(answer_xp(e, share), f"{e['kind']} at L{e['aim']}, showed L{e['shows']}{help_note}")
-        if fact["confidence"] and e["shows"] >= 1:
+        if fact["sure"] and e["shows"] >= 1:
             add(confidence_xp(e, share), f"said {e['confidence']:g}% sure")
-        if not any(p["kind"] != "self" for p in prior):
+        if fact["first"]:
             add(FIRST_XP, "first answer on this topic")
         if fact["review"]:
             add(REVIEW_XP, "review passed")
@@ -236,45 +148,6 @@ def replay_answers(events):
     return facts, pay
 
 
-def daily_state(checkin, facts):
-    """Which of a day's challenges are done. One answer settles at most one challenge."""
-    free = [f for f in facts if f["date"] == checkin["date"] and f["unaided"] and f["shows"] >= 1]
-    out = []
-    for c in checkin["daily"]:
-        hit = next((f for f in free if (f["topic"], f["kind"], f["aim"]) == (c["topic"], c["kind"], c["aim"])), None)
-        if hit:
-            free.remove(hit)
-        out.append(dict(c, done=bool(hit)))
-    return out
-
-
-# Each weekly challenge: what it asks for, and how much of it one answer is worth.
-WEEKLY = {
-    "missteps": ("Close {n} open missteps", lambda f: int(f["mended"])),
-    "reviews": ("Pass {n} reviews on the day they are due, or later", lambda f: int(f["review"])),
-    "climb": ("Earn {n} new levels, L2 or higher, on any topics", lambda f: len(f["climbed"])),
-    "calibrate": ("Say how sure you are before {n} answers", lambda f: int(f["confidence"])),
-    "days": ("Answer something on {n} different days", None),
-}
-
-
-def weekly_state(entry, facts):
-    week, goal = iso_week(entry["date"]), entry["goal"]
-    count, done_on, days = 0, None, set()
-    for f in facts:
-        if iso_week(f["date"]) != week or f["date"] < entry["date"] or not f["unaided"]:
-            continue
-        days.add(f["date"])
-        worth = WEEKLY[entry["challenge"]][1]
-        count = len(days) if worth is None else count + worth(f)
-        if count >= goal:
-            done_on = f["date"]
-            break
-    sunday = L.day(entry["date"]) + datetime.timedelta(days=7 - L.day(entry["date"]).isoweekday())
-    return {"week": week, "text": WEEKLY[entry["challenge"]][0].format(n=goal), "goal": goal, "have": min(count, goal),
-            "done": bool(done_on), "done_on": done_on, "ends": sunday.isoformat()}
-
-
 def fight_state(entry, facts, today):
     """Four points a question: the level the first answer showed. A hint scores nothing."""
     got = {}
@@ -288,30 +161,76 @@ def fight_state(entry, facts, today):
                 status="open" if not over else "won" if points >= need else "lost")
 
 
-def replay(events, log, today):
-    """Everything the scoreboard needs from the two logs."""
-    facts, pay = replay_answers(events)
-    fights, beaten = [], {}
-    for entry in log:
-        if entry["type"] == "checkin":
-            rows = daily_state(entry, facts)
-            done = [c for c in rows if c["done"]]
-            pay += [{"date": entry["date"], "topic": c["topic"], "xp": DAILY_XP, "what": "daily challenge"} for c in done]
-            if rows and len(done) == len(rows):
-                pay.append({"date": entry["date"], "topic": None, "xp": DAILY_ALL_XP, "what": "every challenge of the day"})
-        elif entry["type"] == "weekly":
-            s = weekly_state(entry, facts)
-            if s["done"]:
-                pay.append({"date": s["done_on"], "topic": None, "xp": WEEKLY_XP, "what": "weekly challenge"})
-        elif entry["type"] == "fight":
-            s = fight_state(entry, facts, today)
-            fights.append(s)
-            if s["status"] == "won" and entry["boss"] not in beaten:
-                beaten[entry["boss"]] = entry["date"]
-                pay.append({"date": entry["date"], "topic": None, "xp": BOSS_XP[entry["sort"]] * len(entry["topics"]), "what": f"beat {entry.get('title', entry['boss'])}"})
+def replay(events, log, today, area=None, units=None, exams=()):
+    """Everything the scoreboard needs from the two logs. units: a function from the facts to (date, unit) of each cleared unit."""
+    facts, pay = replay_answers(events, area)
+    sheets, sat, beaten = S.sheets_of(log, events), set(), {}
+    fights = [fight_state(e, facts, today) for e in log if e["type"] == "fight"]
+    world = Q.World(facts, sheets, fights, units(facts) if units else (), exams, today)
+
+    def add(date, xp, what, topic=None):
+        if xp > 0:
+            pay.append({"date": date, "topic": topic, "xp": xp, "what": what})
+
+    for s in sheets:
+        for q in s["questions"]:
+            if q["better"]:
+                add(s["handed"], SETTLED_XP, f"settled {q['question']}")
+        if s["status"] != "graded":
+            continue
+        if s["minutes"] >= SHEET_MINUTES:
+            add(s["handed"], SHEET_XP, "a whole sheet, graded")
+        paper = s["questions"][0]["source"]
+        if s["mode"] == "exam" and paper not in sat:
+            sat.add(paper)
+            add(s["handed"], rounded(EXAM_XP * s["share"]), f"sat {paper}: {s['share']:.0%}")
+    for f in fights:
+        if f["status"] == "won" and f["boss"] not in beaten:
+            beaten[f["boss"]] = f["date"]
+            add(f["date"], BOSS_XP[f["sort"]] * len(f["topics"]), f"beat {f.get('title', f['boss'])}")
+    for entry in (e for e in log if e["type"] == "checkin"):
+        rows = Q.day_state(entry, world)
+        for c in rows:
+            if c["done"]:
+                add(entry["date"], DAILY_XP, "daily challenge", c.get("topic"))
+        if rows and all(c["done"] for c in rows):
+            add(entry["date"], DAILY_ALL_XP, "every challenge of the day")
+            world.sweeps.append(entry["date"])
+    weeks = {}
+    for entry in (e for e in log if e["type"] == "weekly"):
+        weeks.setdefault(iso_week(entry["date"]), []).append(Q.week_state(entry, world))
+    for rows in weeks.values():
+        for w in rows:
+            if w["done"]:
+                add(w["done_on"], WEEKLY_XP, f"weekly challenge: {w['name']}")
+        if all(w["done"] for w in rows) and {w["group"] for w in rows} >= set(Q.GROUPS["weekly"]):
+            last = max(w["done_on"] for w in rows)
+            add(last, WEEKLY_ALL_XP, "every challenge of the week")
+            world.weeks.append(last)
     pay.sort(key=lambda p: p["date"])
-    return {"facts": facts, "pay": pay, "xp": sum(p["xp"] for p in pay), "fights": fights, "beaten": beaten,
-            "streak": streak(facts, today)}
+    return {"facts": facts, "pay": pay, "xp": sum(p["xp"] for p in pay), "fights": fights, "beaten": beaten, "sheets": sheets, "world": world,
+            "weeks": weeks, "badges": Q.badge_state(world), "streak": streak(facts, today)}
+
+
+def cleared_units(rec, facts):
+    """(date, unit) for every unit of the learner's courses whose topics have all reached their targets."""
+    first, out = {}, []
+    for f in facts:
+        for level in f["climbed"]:
+            first.setdefault((f["topic"], level), f["date"])
+    for course in courses_of(rec):
+        for unit in rec.curricula[course].get("units", []):
+            rows = [(m.resolve_id(c.get("topic", ""), rec.renames), c.get("target", 3)) for c in rec.curricula[course]["concepts"] if c.get("unit") == unit["id"]]
+            dates = [first.get(row) for row in rows if row[0] in rec.topics]
+            if dates and all(dates):
+                out.append((max(dates), f"{m.course_slug(course)}-{unit['id']}"))
+    return out
+
+
+def real_exams(rec):
+    """(date, share, name) for the exams in the profile that have a score, in percent."""
+    return [(e["date"], e["score"] / 100, f"{e.get('course')} {e.get('name')}") for e in rec.profile.get("exams", []) or []
+            if isinstance(e, dict) and B.amount(e.get("score")) and L.is_date(e.get("date", "")) and e["date"] <= rec.today]
 
 
 def by_answer(pay, n):
@@ -350,40 +269,6 @@ def streak(facts, today):
 
 # ------------------------------------------------------------------------------- courses, gates, bosses
 
-def courses_of(rec):
-    """The learner's courses that have a curriculum: the one being taken first, a finished one last."""
-    order = {"now": 0, "next": 1, "done": 3}
-    over = {e.get("course") for e in rec.profile.get("exams", []) or []
-            if e.get("name") == "FINAL" and str(e.get("date", "9999")) < rec.today}
-    mine = [(2 if status == "now" and c in over else order.get(status, 3), c)
-            for c, status in rec.profile.get("courses", {}).items() if c in rec.curricula]
-    return [c for _, c in sorted(mine)]
-
-
-def pick_course(rec, course):
-    mine = courses_of(rec)
-    if course and course not in mine:
-        raise GameError(f"{course} is not one of your courses with a curriculum. Those are: {', '.join(mine) or 'none yet'}.")
-    if not mine:
-        raise GameError("None of the courses in learner/profile.md has a curriculum yet, so there is nothing to climb.")
-    return course or mine[0]
-
-
-def foundations(rec, course):
-    """topic id -> the topics of the same course it rests on, from the links on the map."""
-    inside = {tid for tid, _, _, _ in rec.concepts(course)}
-    out = {tid: [] for tid in inside}
-    for link in m.load_map([])["links"]:
-        a, b = m.resolve_id(link["from"], rec.renames), m.resolve_id(link["to"], rec.renames)
-        if a in inside and b in inside and a not in out[b]:
-            out[b].append(a)
-    return out
-
-
-def weak_foundations(rec, base, tid):
-    return [p for p in base.get(tid, []) if rec.state(p)["level"] < READY_LEVEL]
-
-
 def bosses(rec, course):
     """A boss per unit, and one per exam. Health is the assessed weight still short of target."""
     cur, slug = rec.curricula[course], m.course_slug(course)
@@ -407,7 +292,8 @@ def bosses(rec, course):
         out.append({"id": f"{slug}-{bid}", "title": title, "sort": sort, "xp": BOSS_XP[sort] * min(FIGHT_QUESTIONS, len(members)), "date": date, "health": round(1 - done / full, 4),
                     "open": done / full >= UNLOCK_DAMAGE - 1e-9, "concepts": len(members),
                     "at_target": sum(rec.state(tid)["level"] >= t for tid, t, _ in members),
-                    "topics": [tid for tid, _, _ in sorted(members, key=lambda x: (-x[2], x[0]))]})
+                    "topics": [tid for tid, _, _ in sorted(members, key=lambda x: (-x[2], x[0]))],
+                    "wall": [[tid, round(1 - min(t, rec.state(tid)["level"]) / t, 2)] for tid, t, _ in sorted(members, key=lambda x: (-x[2], x[0]))]})
 
     for kind in sorted(kinds):
         members = [(tid, c.get("target", 3), m.concept_weight(c, cur, kind)[1]) for tid, c, ks, _ in rows if kind in ks]
@@ -419,66 +305,23 @@ def bosses(rec, course):
     return out
 
 
-# --------------------------------------------------------------------------------------------- dealing
-
-def cost(item):
-    return MINUTES[item["kind"]] + (LEARN_MINUTES if item["level"] == 0 else 0)
-
-
-def deal(rec, course, minutes):
-    """Today's challenges: reviews that are due, for up to half the time, then the next steps up."""
-    base, picked, used = foundations(rec, course), [], 0
-    due = [it for it in L.queue_due(rec, len(rec.states)) if rec.state(it["topic"])["last"] != rec.today]
-    grow = []
-    for tid, target, w, _ in rec.concepts(course):
-        st = rec.state(tid)
-        if st["level"] < target and st["last"] != rec.today and not st["due"] and not st["regain"]:
-            weak = len(weak_foundations(rec, base, tid))
-            grow.append(((weak, not st["misstep"], -w * (target - st["level"]), tid), rec.item(tid, "grow", target, w)))
-    grow = L.interleave([it for key, it in sorted(grow, key=lambda x: x[0]) if key[0] == 0] or
-                        [it for _, it in sorted(grow, key=lambda x: x[0])][:MAX_DAILY])
-
-    def take(items, limit):
-        nonlocal used
-        for it in items:
-            if len(picked) < MAX_DAILY and it not in picked and (used + cost(it) <= limit or not picked):
-                picked.append(it)
-                used += cost(it)
-
-    take(due, minutes / 2)
-    take(grow, minutes)
-    take(due, minutes)
-    return [{"topic": it["topic"], "kind": it["kind"], "aim": it["aim"], "mode": it["mode"], "minutes": cost(it),
-             "learn": it["level"] == 0, "why": it["why"]} for it in L.interleave(picked)]
-
-
-def deal_weekly(rec):
-    """One challenge for the week, chosen by the calendar from those the record can support."""
-    week_end = L.add_days(rec.today, 7 - L.day(rec.today).isoweekday())
-    missteps = sum(1 for st in rec.states.values() if st["misstep"])
-    reviews = sum(1 for st in rec.states.values() if st["level"] >= 2 and st["next_review"] and st["next_review"] <= week_end)
-    left = days_between(rec.today, week_end) + 1
-    goals = {"missteps": min(3, missteps), "reviews": min(5, reviews) if reviews >= 2 else 0, "climb": 2, "calibrate": 10,
-             "days": 4 if left >= 5 else 0}
-    ready = [name for name in WEEKLY if goals[name]]
-    name = ready[L.day(rec.today).isocalendar()[1] % len(ready)]
-    return {"type": "weekly", "date": rec.today, "challenge": name, "goal": goals[name]}
-
-
 class Game:
     """The learner's record and the game log, read fresh, on one day."""
 
     def __init__(self, folder, today):
         self.folder, self.today = Path(folder), today
-        self.rec = L.Record(folder, today)
+        self.rec = rec = L.Record(folder, today)
         self.problems = []
-        self.log = read_log(folder, set(self.rec.topics), self.rec.renames, self.problems)
-        self.play = replay(valid_events(self.rec), self.log, today)
+        self.log = B.read_log(folder, set(rec.topics), rec.renames, Q.names(), self.problems)
+        self.play = replay(valid_events(rec), self.log, today, lambda t: B.area_of(rec, t), lambda facts: cleared_units(rec, facts), real_exams(rec))
+        self.sheets = self.play["sheets"]
         self.drills = D.load()
 
     def entry(self, kind):
-        same = (lambda d: iso_week(d) == iso_week(self.today)) if kind == "weekly" else (lambda d: d == self.today)
-        return next((e for e in self.log if e["type"] == kind and same(e["date"])), None)
+        return next((e for e in self.log if e["type"] == kind and e["date"] == self.today), None)
+
+    def this_week(self):
+        return self.play["weeks"].get(iso_week(self.today), [])
 
     def can_write(self):
         if self.problems:
@@ -493,11 +336,14 @@ class Game:
         if isinstance(minutes, bool) or not isinstance(minutes, int) or not 5 <= minutes <= 240:
             raise GameError("Minutes must be a whole number from 5 to 240.")
         course = pick_course(self.rec, course)
-        new = [{"type": "checkin", "date": self.today, "minutes": minutes, "course": course,
-                "daily": deal(self.rec, course, minutes)}]
-        if not self.entry("weekly"):
-            new.append(deal_weekly(self.rec))
-        append_log(self.folder, new, f"game: check-in {self.today}")
+        questions = S.pool(self.rec, course)
+        kept = S.reserved(self.rec, questions, self.sheets)
+        free = [q for q in questions.values() if q["source"] not in kept]
+        deck = Q.Deck(self.rec, course, self.log, paper=len(free), terms=len({q["term"] for q in free}),
+                      rematches=len(S.beaten_by(self.sheets, self.today)), drillable=self.drillable, world=self.play["world"])
+        new = [{"type": "checkin", "date": self.today, "minutes": minutes, "course": course, "daily": Q.deal_day(deck, minutes)}]
+        new += Q.deal_week(deck, {w["group"] for w in self.this_week()})
+        B.append_log(self.folder, new, f"game: check-in {self.today}")
 
     def fight(self, boss_id):
         self.can_write()
@@ -513,8 +359,76 @@ class Game:
         topics = sorted(fresh, key=lambda t: t in last)[:FIGHT_QUESTIONS]      # heaviest first, last time's topics at the back
         if len(topics) < min(FIGHT_QUESTIONS, found["concepts"]):
             raise GameError("Too many of its topics were already answered today. Fight it tomorrow.")
-        append_log(self.folder, [{"type": "fight", "date": self.today, "boss": boss_id, "title": found["title"], "sort": found["sort"],
-                                  "minutes": MINUTES["transfer"] * len(topics), "topics": topics}], f"game: fight {boss_id}")
+        B.append_log(self.folder, [{"type": "fight", "date": self.today, "boss": boss_id, "title": found["title"], "sort": found["sort"],
+                                    "minutes": Q.MINUTES["transfer"] * len(topics), "topics": topics}], f"game: fight {boss_id}")
+
+    # ---- paper sheets: dealt here, and everything the page sees while one is worked. The rules are in sheet.py
+
+    def deal_sheet(self, course=None, minutes=50, sorts=None, unit=None, topic=None, exam=None):
+        self.can_write()
+        if exam and not course:
+            course = next((c for c in courses_of(self.rec) if str(exam).startswith(c + " ")), None)
+        entry = S.deal(self.rec, self.sheets, self.folder, pick_course(self.rec, course), minutes, sorts, unit, topic, exam)
+        B.append_log(self.folder, [entry], f"game: {entry['id']}")
+
+    def part_in_hand(self, sheet_id, question, part=None, status=("open",)):
+        self.can_write()
+        s = next((s for s in self.sheets if s["id"] == sheet_id), None)
+        if not s:
+            raise GameError("There is no such sheet.")
+        if s["status"] not in status:
+            raise GameError("That sheet is " + {"open": "still open", "handed": "handed in", "graded": "graded", "closed": "put away"}[s["status"]] + ".")
+        q = next((q for q in s["questions"] if q["question"] == question), None) if question else None
+        p = next((p for p in q["parts"] if p["part"] == part), None) if q and part is not None else None
+        if question and not q or part is not None and not p:
+            raise GameError("That question is not on the sheet.")
+        return s, q, p
+
+    def note(self, kind, s, q=None, p=None, **more):
+        """One line about a sheet, for the log."""
+        B.append_log(self.folder, [dict({"type": kind, "date": self.today, "sheet": s["id"]}, **({"question": q["question"]} if q else {}),
+                                        **({"part": p["part"]} if p else {}), **more)])
+
+    def open_rung(self, sheet_id, question, part, rung):
+        s, q, p = self.part_in_hand(sheet_id, question, part, ("open", "handed"))
+        if s["mode"] == "exam" and s["status"] == "open":
+            raise GameError("The ladder stays closed until the paper is handed in.")
+        there = next(x for x in S.view(self.rec, self.folder, s)["questions"][q["n"] - 1]["parts"] if x["part"] == part)
+        if rung not in there["steps"]:
+            raise GameError("That rung has not been written yet. Ask Claude for the ladder of this sheet.")
+        if rung in there["opened"]:
+            return
+        if rung != there["next"]:
+            raise GameError(f"One rung at a time. The next one is the {there['next']}.")
+        self.note("rung", s, q, p, rung=rung)
+
+    def lock(self, sheet_id, question, part, confidence=None):
+        s, q, p = self.part_in_hand(sheet_id, question, part)
+        if p["locked"]:
+            raise GameError("That answer is locked already.")
+        if confidence is not None and (not B.amount(confidence) or confidence > 100):
+            raise GameError("Confidence must be a number from 0 to 100.")
+        self.note("lock", s, q, p, confidence=confidence)
+
+    def lap(self, sheet_id, question, seconds):
+        s, q, _ = self.part_in_hand(sheet_id, question)
+        if not B.whole(seconds, 1) or seconds > 4 * 3600:
+            raise GameError("A lap is a whole number of seconds, up to four hours.")
+        self.note("lap", s, q, seconds=seconds)
+
+    def hand_in(self, sheet_id):
+        s, _, _ = self.part_in_hand(sheet_id, None)
+        self.note("handin", s)
+        L.commit(self.folder, f"game: {sheet_id} handed in")
+
+    def close_sheet(self, sheet_id):
+        s, _, _ = self.part_in_hand(sheet_id, None, status=("open", "handed"))
+        self.note("close", s)
+        L.commit(self.folder, f"game: {sheet_id} put away")
+
+    def scan(self, sheet_id, kind, data):
+        s, _, _ = self.part_in_hand(sheet_id, None, status=("open", "handed"))
+        S.save_scan(self.folder, s, kind, data)
 
     # ---- drills: dealt here, marked by scripts/drill.py, recorded like any other answer
 
@@ -552,7 +466,7 @@ class Game:
         if not self.drillable(tid):
             raise GameError("A drill cannot move that topic today. Each form of question is asked once a day, and a drill goes no further than L2.")
         n = 1 + sum(e["type"] == "drill" and e["date"] == self.today for e in self.log)
-        append_log(self.folder, [{"type": "drill", "date": self.today, "id": f"drill-{self.today}-{n}", "topic": tid,
+        B.append_log(self.folder, [{"type": "drill", "date": self.today, "id": f"drill-{self.today}-{n}", "topic": tid,
                                   "form": self.forms_left(tid)[0], "seed": random.SystemRandom().randrange(2 ** 31)}], f"game: drill {tid}")
 
     def answer(self, text, confidence=None):
@@ -588,6 +502,20 @@ class Game:
                 "said": said, "answer": right, "misstep": misstep, "steps": q.steps, "unsure": text is None,
                 "level": after.state(entry["topic"])["level"], "was": self.rec.state(entry["topic"])["level"]}
 
+    def challenges(self):
+        """Today's challenges with how far each has got, or [] before the check-in."""
+        checkin = self.entry("checkin")
+        return Q.day_state(checkin, self.play["world"]) if checkin else []
+
+    def named(self, c):
+        """A challenge with the words from its row in game/daily.json."""
+        title = lambda t: self.rec.topics[t].get("title", t) if t else None  # noqa: E731
+        plain = "review" if c.get("mode") in ("review", "regain") else "ground" if c.get("learn") else "climb"      # rows dealt before the types existed
+        row = Q.table("daily")[c.get("type") or plain]
+        words = {"topic": title(c.get("topic")), "with": title(c.get("with")), "goal": c.get("goal")}
+        return dict(c, type=row["id"], name=row["name"], group=row["group"], icon=row["icon"], where=row["where"], title=words["topic"], line=row["line"].format(**words),
+                    why=c.get("why") or row.get("why"), brief=row.get("ask"))
+
     def questions(self):
         """What is still open today, in the shape of `learner.py next`, so the quiz loop runs unchanged."""
         fight = next((f for f in self.play["fights"] if f["status"] == "open"), None)
@@ -595,16 +523,28 @@ class Game:
             step = (4, "transfer", f"boss fight: {fight['title']}")
             return {"mode": "fight", "boss": fight["title"], "minutes": fight["minutes"],
                     "questions": [self.rec.item(t, "fight", step=step) for t in fight["topics"] if t not in fight["answered"]]}
-        checkin = self.entry("checkin")
-        rows = daily_state(checkin, self.play["facts"]) if checkin else []
-        return {"mode": "daily", "checked_in": bool(checkin),
-                "questions": [dict(self.rec.item(c["topic"], c["mode"], step=(c["aim"], c["kind"], c["why"])),
-                                   learn=c.get("learn", False), minutes=c["minutes"]) for c in rows if not c["done"]]}
+        rows = [self.named(c) for c in self.challenges()]
+        out = {"mode": "daily", "checked_in": bool(self.entry("checkin")), "questions": [], "side_quests": []}
+        for c in rows:
+            if c["done"]:
+                continue
+            if not c.get("topic"):
+                out["side_quests"].append({k: c[k] for k in ("name", "line", "have", "goal", "where")})
+                continue
+            item = dict(self.rec.item(c["topic"], c.get("mode", "grow"), step=(c["aim"], c["kind"], c["why"])), challenge=c["name"], line=c["line"], brief=c["brief"],
+                        learn=c.get("learn", False), minutes=c["minutes"], answer_on="paper" if c["aim"] >= 3 else "typed")
+            if c.get("with"):
+                item["with"] = {k: self.rec.topics[c["with"]].get(k) for k in ("id", "title", "essence")}
+            out["questions"].append(item)
+        waiting = [s["id"] for s in self.sheets if s["status"] == "handed"]
+        if waiting:
+            out["sheets_to_grade"] = waiting
+        return out
 
     def state(self, course=None):
-        """The whole scoreboard, as plain data for the page."""
+        """The whole scoreboard, as plain data for the page. docs/game-page.md describes every field."""
         rec, play = self.rec, self.play
-        checkin, weekly = self.entry("checkin"), self.entry("weekly")
+        checkin, week = self.entry("checkin"), self.this_week()
         course = pick_course(rec, course or (checkin or {}).get("course"))
         base = foundations(rec, course)
         title = lambda t: rec.topics[t].get("title", t) if t else None  # noqa: E731
@@ -612,48 +552,91 @@ class Game:
         for tid, target, w, _ in rec.concepts(course):
             st = rec.state(tid)
             aim, kind, why = L.next_step(st)
-            concepts[tid] = {"id": tid, "title": title(tid), "level": st["level"], "earned": st["earned"], "target": target,
-                             "due": st["due"], "mastered": st["mastered"], "next": f"{kind} at L{aim}", "why": why,
-                             "needs": [title(p) for p in weak_foundations(rec, base, tid)] if st["level"] < READY_LEVEL else [],
+            concepts[tid] = {"id": tid, "title": title(tid), "area": B.area_of(rec, tid), "level": st["level"], "earned": st["earned"], "target": target,
+                             "due": st["due"], "mastered": st["mastered"], "next": f"{kind} at L{aim}", "why": why, "misstep": (st["misstep"] or {}).get("text"),
+                             "needs": [title(p) for p in weak_foundations(rec, base, tid)] if st["level"] < B.READY_LEVEL else [],
                              "drill": self.drillable(tid)}
         units = []
         for u in rec.curricula[course].get("units", []):
             mine = [m.resolve_id(c["topic"], rec.renames) for c in rec.curricula[course]["concepts"] if c.get("unit") == u["id"]]
             units.append({"id": u["id"], "title": u["title"], "concepts": [concepts[t] for t in mine if t in concepts]})
-        listed = [dict({k: b[k] for k in ("id", "title", "sort", "xp", "date", "health", "open", "concepts", "at_target")},
+        listed = [dict({k: b[k] for k in ("id", "title", "sort", "xp", "date", "health", "open", "concepts", "at_target", "wall")},
                        beaten=play["beaten"].get(b["id"])) for b in bosses(rec, course)]
         fight = next((f for f in play["fights"] if f["date"] == self.today), None)
         drill = self.open_drill()
 
         def task(c):
             """A challenge for the page: with the picture and the tools when it is new, and whether a drill settles it."""
-            t = rec.topics[c["topic"]]
-            return dict(c, title=title(c["topic"]), picture=t.get("essence") if c.get("learn") else None,
-                        tools=t.get("tools", []) if c.get("learn") else [],
-                        drill=not c["done"] and (c["kind"], c["aim"]) == ("compute", D.AIM) and self.drillable(c["topic"]))
+            c = self.named(c)
+            t = rec.topics[c["topic"]] if c.get("topic") else {}
+            show = c.get("learn") or c["type"] == "foresee"
+            return dict({k: c.get(k) for k in ("type", "name", "group", "icon", "where", "line", "why", "minutes", "have", "goal", "done", "topic", "title", "kind", "aim", "learn")},
+                        picture=t.get("essence") if c.get("learn") else None, tools=t.get("tools", []) if show else [],
+                        drill=bool(c.get("topic")) and not c["done"] and (c["kind"], c["aim"]) == ("compute", D.AIM) and self.drillable(c["topic"]))
 
+        days, first = {}, L.add_days(self.today, 1 - CALENDAR_DAYS)
+        for p in play["pay"]:
+            if first <= p["date"] <= self.today:
+                days[p["date"]] = days.get(p["date"], 0) + p["xp"]
+        mine = [s for s in self.sheets if s["status"] in ("graded", "closed")]
+        in_hand = S.current(self.sheets) or next((s for s in reversed(self.sheets) if s["status"] == "graded" and s["handed"] >= L.add_days(self.today, -2)), None)
         return {
             "today": self.today, "handle": rec.profile.get("handle"), "problems": self.problems + rec.problems,
-            "rank": rank_of(play["xp"]), "xp_today": sum(p["xp"] for p in play["pay"] if p["date"] == self.today),
+            "rank": rank_of(play["xp"]), "xp_today": days.get(self.today, 0),
+            "xp_week": sum(p["xp"] for p in play["pay"] if iso_week(p["date"]) == iso_week(self.today)),
             "streak": play["streak"], "due": sum(st["due"] for st in rec.states.values()),
             "courses": courses_of(rec), "course": course,
-            "checkin": {"minutes": checkin["minutes"], "course": checkin["course"],
-                        "daily": [task(c) for c in daily_state(checkin, play["facts"])]} if checkin else None,
+            "day": {"checked_in": bool(checkin), "minutes": (checkin or {}).get("minutes"), "course": (checkin or {}).get("course"), "xp": DAILY_XP, "all_xp": DAILY_ALL_XP,
+                    "challenges": [task(c) for c in self.challenges()]},
+            "week": {"ends": B.week_end(self.today), "days_left": days_between(self.today, B.week_end(self.today)) + 1, "xp": WEEKLY_XP, "all_xp": WEEKLY_ALL_XP, "challenges": week},
             "drill": {"id": drill[0]["id"], "topic": drill[0]["topic"], "title": title(drill[0]["topic"]), "ask": drill[1].ask,
                       "unit": drill[1].unit} if drill else None,
-            "weekly": weekly_state(weekly, play["facts"]) if weekly else None,
             "fight": dict({k: fight[k] for k in ("boss", "title", "minutes", "points", "need", "total", "status")},
                           questions=[{"title": title(t), "points": fight["answered"].get(t)} for t in fight["topics"]]) if fight else None,
-            "bosses": listed, "units": units,
-            "recent": [dict(p, title=title(p["topic"])) for p in by_answer(play["pay"], 8)],
+            "bosses": listed, "units": units, "badges": play["badges"],
+            "sheet": S.view(rec, self.folder, in_hand) if in_hand else None,
+            "waiting": [s["id"] for s in self.sheets if s["status"] == "handed"],
+            "sheets": [{"id": s["id"], "date": s["handed"] or s["date"], "course": s["course"], "mode": s["mode"], "status": s["status"], "minutes": s["minutes"], "seconds": s["seconds"],
+                        "points": s["points"], "of": s["of"], "share": s["share"], "questions": [q["question"] for q in s["questions"]]} for s in reversed(mine)][:20],
+            "stock": S.stock(rec, self.sheets, self.folder, course),
+            "calendar": [{"date": d, "xp": x} for d, x in sorted(days.items())],
+            "recent": [dict(p, title=title(p["topic"])) for p in by_answer(play["pay"], 12)],
         }
+
+    def past_sheet(self, sheet_id):
+        """One finished sheet, for the page's review."""
+        s = next((s for s in self.sheets if s["id"] == sheet_id), None)
+        if not s:
+            raise GameError("There is no such sheet.")
+        return S.view(self.rec, self.folder, s)
+
+
+def fields(value):
+    """Every field name in a piece of the state, at any depth."""
+    if isinstance(value, dict):
+        return set(value).union(*map(fields, value.values()))
+    return set().union(*map(fields, value)) if isinstance(value, list) else set()
 
 
 # ------------------------------------------------------------------------------------------ the server
 
+def stamp(folder, today):
+    """Changes whenever something the page shows could have changed. Cheap, because the page asks every few seconds."""
+    folder, seen = Path(folder), [today]
+    spots = [folder / "evidence.jsonl", folder / B.LOG, folder / "profile.md", S.PICTURES / "index.json", folder / "scans", folder / "ladders"]
+    spots += [p for name in ("scans", "ladders") for p in sorted((folder / name).glob("*")) if p.is_dir()]
+    spots += [p for p in sorted((folder / "ladders").glob("*/*.json"))] + [Q.FOLDER / f"{name}.json" for name in Q.TABLES]
+    for path in spots:
+        if path.exists():
+            seen.append(f"{path.name}:{path.stat().st_mtime_ns}")
+    return f"{abs(hash(tuple(seen))):x}"
+
+
 class Handler(BaseHTTPRequestHandler):
-    """Serves the page, the map and the tools, and a few small endpoints, to this machine only."""
+    """Serves the page, the map, the tools and the learner's own papers, and a few small endpoints, to this machine only."""
     folder, fixed_today, lock = None, None, threading.Lock()
+    KINDS = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg",
+             ".webp": "image/webp", ".heic": "image/heic", ".pdf": "application/pdf", ".svg": "image/svg+xml"}
 
     def log_message(self, *args):
         pass
@@ -669,7 +652,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
-        self.wfile.write(data)
+        if self.command != "HEAD":
+            self.wfile.write(data)
 
     def trusted(self):
         # another website open in the same browser must not be able to read the record or write to it
@@ -685,57 +669,120 @@ class Handler(BaseHTTPRequestHandler):
         except GameError as err:
             self.send(409, {"error": str(err)})
 
+    def file_for(self, path):
+        """The file behind an address, or None. Everything that is served is named here."""
+        if path in ("game.html", "index.html"):
+            return m.ROOT / path
+        if path == "learner/levels.js":
+            return Path(self.folder).resolve() / "levels.js"
+        if re.fullmatch(r"game/page/[a-z0-9-]+\.(js|css|svg)", path):
+            return PAGE / path.rsplit("/", 1)[1]
+        if path.startswith("course/"):                                    # a picture of a question, if the index of pictures names it
+            name = path[len("course/"):]
+            known = {p for source in S.pictures().values() for q in (source.get("questions") or {}).values() for p in q.get("pictures") or []}
+            return S.PICTURES / name if name in known else None
+        if path.startswith("paper/"):                                     # a past paper, if the index of pictures names it
+            name = path[len("paper/"):]
+            found = next((v["file"] for k, v in S.pictures().items() if f"{S.slug(k)}.pdf" == name and str(v.get("file", "")).endswith(".pdf")), None)
+            file = (S.MATERIALS / found).resolve() if found else None
+            return file if file and S.MATERIALS.resolve() in file.parents else None
+        if path.startswith("scan/") and path.count("/") == 2:             # the learner's own page
+            _, sheet_id, name = path.split("/")
+            return next((p for p in S.scans(self.folder, sheet_id) if p.name == name), None) if re.fullmatch(r"sheet-[0-9-]+", sheet_id) else None
+        file = (m.ROOT / path).resolve()                                  # a tool
+        inside = file.suffix == ".html" and m.ROOT in file.parents and file.relative_to(m.ROOT).parts[0] in m.TOP_FOLDERS
+        return file if inside else None
+
     def do_GET(self):
         if not self.trusted():
             return self.send(403, {"error": "This page only answers to this machine."})
         url = urlparse(self.path)
+        ask = {k: v[0] for k, v in parse_qs(url.query).items()}
         if url.path == "/api/state":
-            course = parse_qs(url.query).get("course", [None])[0]
-            return self.reply(lambda: Game(self.folder, self.today()).state(course))
-        path = unquote(url.path).lstrip("/") or "game.html"
-        file = (m.ROOT / path).resolve()
-        if path == "learner/levels.js":
-            file = Path(self.folder).resolve() / "levels.js"
-        elif path not in ("game.html", "index.html") and not (
-                file.suffix == ".html" and m.ROOT in file.parents and file.relative_to(m.ROOT).parts[0] in m.TOP_FOLDERS):
+            def work():
+                now = stamp(self.folder, self.today()) + S.slug(ask.get("course", ""))
+                return {"same": True} if ask.get("since") == now else dict(Game(self.folder, self.today()).state(ask.get("course")), stamp=now)
+            return self.reply(work)
+        if url.path == "/api/sheet":
+            return self.reply(lambda: Game(self.folder, self.today()).past_sheet(ask.get("id")))
+        file = self.file_for(unquote(url.path).lstrip("/") or "game.html")
+        if not file or not file.is_file():
             return self.send(404, {"error": "Not found."})
-        if not file.is_file():
-            return self.send(404, {"error": "Not found."})
-        self.send(200, file.read_bytes(), ("text/javascript" if file.suffix == ".js" else "text/html") + "; charset=utf-8")
+        self.send(200, file.read_bytes(), self.KINDS.get(file.suffix, "application/octet-stream"))
 
     def do_POST(self):
-        if not self.trusted() or self.headers.get("Content-Type", "").split(";")[0] != "application/json":
+        kind = self.headers.get("Content-Type", "").split(";")[0].strip().lower()
+        url = urlparse(self.path)
+        limit = S.SCAN_BYTES if url.path == "/api/scan" and kind in S.SCAN_TYPES else 4096 if kind == "application/json" else 0
+        if not self.trusted() or not limit:
             return self.send(403, {"error": "This page only answers to this machine."})
         try:
             size = int(self.headers.get("Content-Length") or 0)
-            body = json.loads(self.rfile.read(size)) if 0 < size <= 4096 else {}
+        except ValueError:
+            size = -1
+        if not 0 <= size <= limit:
+            self.close_connection = True
+            return self.send(413, {"error": f"That is too large. The limit is {limit // 1024 // 1024} MB." if limit > 4096 else "That request is too large."})
+        data = self.rfile.read(size)
+        if url.path == "/api/scan":
+            ask = {k: v[0] for k, v in parse_qs(url.query).items()}
+
+            def keep():
+                game = Game(self.folder, self.today())
+                game.scan(ask.get("sheet"), kind, data)
+                return game.state(ask.get("course") if ask.get("course") in courses_of(game.rec) else None)
+            return self.reply(keep)
+        try:
+            body = json.loads(data) if data else {}
         except ValueError:
             body = None
         if not isinstance(body, dict):
             return self.send(400, {"error": "The request was not a JSON object."})
+        get = body.get
 
         def work():
             game, result = Game(self.folder, self.today()), None
-            if self.path == "/api/checkin":
-                game.checkin(body.get("minutes"), body.get("course"))
-            elif self.path == "/api/fight":
-                game.fight(body.get("boss"))
-            elif self.path == "/api/drill":
-                game.drill(body.get("topic"))
-            elif self.path == "/api/answer":
-                if not isinstance(body.get("text"), (str, type(None))):
+            if url.path == "/api/checkin":
+                game.checkin(get("minutes"), get("course"))
+            elif url.path == "/api/fight":
+                game.fight(get("boss"))
+            elif url.path == "/api/drill":
+                game.drill(get("topic"))
+            elif url.path == "/api/answer":
+                if not isinstance(get("text"), (str, type(None))):
                     raise GameError("The answer must be text.")
-                result = game.answer(body.get("text"), body.get("confidence"))
+                result = game.answer(get("text"), get("confidence"))
+            elif url.path == "/api/sheet":
+                if not isinstance(get("sorts"), (list, type(None))) or any(not isinstance(get(k), (str, type(None))) for k in ("course", "unit", "topic", "exam")) \
+                        or any(not isinstance(x, str) for x in get("sorts") or []):
+                    raise GameError("That is not a sheet that can be dealt.")
+                game.deal_sheet(get("course"), get("minutes", 50), get("sorts"), get("unit"), get("topic"), get("exam"))
+            elif url.path == "/api/rung":
+                game.open_rung(get("sheet"), get("question"), get("part"), get("rung"))
+            elif url.path == "/api/lock":
+                game.lock(get("sheet"), get("question"), get("part"), get("confidence"))
+            elif url.path == "/api/lap":
+                game.lap(get("sheet"), get("question"), get("seconds"))
+            elif url.path == "/api/handin":
+                game.hand_in(get("sheet"))
+            elif url.path == "/api/close":
+                game.close_sheet(get("sheet"))
             else:
                 raise GameError("There is no such action.")
-            return dict(Game(self.folder, self.today()).state(body.get("course")), **({"result": result} if result else {}))
+            now = stamp(self.folder, self.today()) + S.slug(get("course") or "")
+            return dict(Game(self.folder, self.today()).state(get("course") if get("course") in courses_of(game.rec) else None), stamp=now, **({"result": result} if result else {}))
         self.reply(work)
+
+
+class Server(ThreadingHTTPServer):
+    request_queue_size = 64               # a page asks for its scripts and pictures all at once, and five places were too few
+    daemon_threads = True
 
 
 def cmd_play(args, folder):
     Handler.folder, Handler.fixed_today = folder, args.fixed_today
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
+        server = Server(("127.0.0.1", args.port), Handler)
     except OSError:
         sys.exit(f"Port {args.port} is in use, perhaps by a game that is already open: http://127.0.0.1:{args.port}/ "
                  f"To start another, add --port {args.port + 1}.")
@@ -756,15 +803,21 @@ def cmd_status(args, folder):
     r, k = s["rank"], s["streak"]
     print(f"Rank {r['rank']}: {r['xp']} XP, {r['size'] - r['into']} to rank {r['rank'] + 1}. Today: {s['xp_today']} XP.")
     print(f"Streak: {k['days']} days (best {k['best']})." + (" Answer one question today to keep it." if k["last_chance"] else ""))
-    if s["checkin"]:
-        print(f"\nToday's challenges ({s['checkin']['minutes']} minutes, {s['checkin']['course']}):")
-        for c in s["checkin"]["daily"]:
-            print(f"  [{'x' if c['done'] else ' '}] {c['title']}: {'learn it, then ' if c.get('learn') else ''}{c['kind']} at L{c['aim']}, {c['minutes']} min")
+    if s["day"]["checked_in"]:
+        print(f"\nToday's challenges ({s['day']['minutes']} minutes, {s['day']['course']}):")
+        for c in s["day"]["challenges"]:
+            how = f"{'learn it, then ' if c['learn'] else ''}{c['kind']} at L{c['aim']}" if c["topic"] else f"{c['have']} of {c['goal']}"
+            print(f"  [{'x' if c['done'] else ' '}] {c['name']}. {c['line']} ({how}, {c['minutes']} min)")
     else:
         print("\nNot checked in today: python3 scripts/game.py checkin --minutes 30")
-    if s["weekly"]:
-        w = s["weekly"]
-        print(f"This week: {w['text']} ({w['have']} of {w['goal']}{', done' if w['done'] else ', until ' + w['ends']}).")
+    if s["week"]["challenges"]:
+        print(f"\nThis week, until {s['week']['ends']}:")
+        for w in s["week"]["challenges"]:
+            print(f"  [{'x' if w['done'] else ' '}] {w['name']}. {w['text']} ({w['have']} of {w['goal']})")
+    if s["sheet"]:
+        print(f"\nSheet: {s['sheet']['id']}, {len(s['sheet']['questions'])} questions, {s['sheet']['minutes']} minutes ({s['sheet']['status']}).")
+    got = [(b["name"], sum(bool(t["on"]) for t in b["tiers"])) for b in s["badges"]]
+    print(f"\nBadges: {sum(n for _, n in got)} earned. " + ", ".join(f"{name} {n}" for name, n in got if n))
     if s["fight"]:
         f = s["fight"]
         print(f"\nFight: {f['title']}, {f['points']} of {f['total']} points, {f['need']} to win ({f['status']}).")
@@ -804,7 +857,7 @@ def cmd_questions(args, folder):
 
 
 def cmd_check(args, folder):
-    problems = Game(folder, args.today).problems
+    problems = Q.table_problems() + Game(folder, args.today).problems
     for text in problems:
         print("  ERROR    " + text)
     print("The game log is valid." if not problems else f"{len(problems)} problem(s).")
@@ -835,6 +888,25 @@ def cmd_selftest(args, folder):
     def result(events, today):
         return replay(events, [fight], today)["fights"][0]["status"]
 
+    def sheet(day, name, mode="exam", minutes=80):
+        return {"type": "sheet", "date": day, "id": name, "course": "X", "mode": mode, "minutes": minutes,
+                "questions": [{"question": "X SP20 MT Q1", "minutes": minutes, "parts": [{"part": "a", "topic": "t", "kind": "compute", "aim": 2, "of": 4, "minutes": minutes}]}]}
+
+    def worked(day, name, points):
+        return ev(day, "compute", 2, 2 if points > 2 else 1, session=name, item="X SP20 MT Q1a", points=points, of=4)
+
+    def extra(events, log):
+        """What the log adds to the XP of the answers themselves."""
+        return xp(events, log) - xp(events)
+
+    def paper(points, mode, twice=False):
+        days = [(d1, "sheet-1")] + ([("2026-01-20", "sheet-2")] if twice else [])
+        return extra([worked(d, name, points) for d, name in days], [x for d, name in days for x in (sheet(d, name, mode), {"type": "handin", "date": d, "sheet": name})])
+
+    def settled():
+        log = [x for d, name in ((d1, "sheet-1"), ("2026-01-20", "sheet-2")) for x in (sheet(d, name, "practice", 10), {"type": "handin", "date": d, "sheet": name})]
+        return extra([worked(d1, "sheet-1", 1), worked("2026-01-20", "sheet-2", 4)], log)
+
     cases = [
         ("a self-rating pays nothing", xp([{"date": d1, "topic": "t", "kind": "self", "shows": 4}]), 0),
         ("checking in pays nothing", xp([], [daily, weekly]), 0),
@@ -854,10 +926,17 @@ def cmd_selftest(args, folder):
         ("a matching answer completes a daily challenge", xp(one, [daily]) - xp(one), 15 + 25),
         ("a hinted answer does not", replay([ev(d1, "compute", 2, 2, "hint")], [daily], d1)["xp"], 15),
         ("an answer on another day does not", xp([ev(d2, "compute", 2, 2)], [daily]), 20),
-        ("one answer settles one challenge", sum(c["done"] for c in daily_state(dict(daily, daily=daily["daily"] * 2), replay_answers(one)[0])), 1),
+        ("one answer settles one challenge", sum(c["done"] for c in Q.day_state(dict(daily, daily=daily["daily"] * 2), Q.World(replay_answers(one)[0]))), 1),
         ("a weekly challenge pays when its count is reached",
-         [p["what"] for p in replay([ev(d1, "compute", 2, 2, confidence=50), ev(d2, "compute", 2, 2, confidence=50)], [weekly], d2)["pay"]].count("weekly challenge"), 1),
-        ("next week's answers do not count toward it", weekly_state(weekly, replay_answers([ev("2026-01-12", "compute", 2, 2, confidence=50)])[0])["have"], 0),
+         [p["what"] for p in replay([ev(d1, "compute", 2, 2, confidence=50), ev(d2, "compute", 2, 2, confidence=50)], [weekly], d2)["pay"]].count("weekly challenge: Name the odds"), 1),
+        ("next week's answers do not count toward it", Q.week_state(weekly, Q.World(replay_answers([ev("2026-01-12", "compute", 2, 2, confidence=50)])[0]))["have"], 0),
+        ("sure and right is a good call", good_call(ev(d1, "compute", 2, 2, confidence=80)), True),
+        ("sure and wrong is not", good_call(ev(d1, "predict", 3, 1, confidence=80)), False),
+        ("an empty answer is no call at all", good_call(ev(d1, "predict", 3, 0, confidence=0)), False),
+        ("a perfect paper pays in full", paper(4, "exam"), 200 + 25),
+        ("half the points pay half, and the second sitting pays no exam XP", (paper(2, "exam"), paper(4, "exam", twice=True) - paper(4, "exam")), (100 + 25, 25)),
+        ("a practice sheet pays for being finished", paper(4, "practice"), 25),
+        ("settling a question that beat you pays once", settled(), 25),
         ("14 of 20 wins a fight", result(hits(3, 3, 3, 3, 2), d1), "won"),
         ("13 of 20 does not", result(hits(3, 3, 3, 2, 2), d1), "lost"),
         ("a fight with answers missing is open that day", result(hits(4, 4, 4), d1), "open"),
@@ -871,6 +950,22 @@ def cmd_selftest(args, folder):
         ("rank 2 starts at 100 XP", (rank_of(99)["rank"], rank_of(100)["rank"], rank_of(299)["rank"], rank_of(300)["rank"]), (1, 2, 2, 3)),
     ]
 
+    def refused(act):
+        try:
+            act()
+        except GameError:
+            return "refused"
+        return "allowed"
+
+    def unit_case(folder, day, course):
+        """Is the course's first unit cleared exactly when each of its topics has reached its target?"""
+        rec = L.Record(folder, day)
+        unit = rec.curricula[course]["units"][0]["id"]
+        rows = [(m.resolve_id(c["topic"], rec.renames), c.get("target", 3)) for c in rec.curricula[course]["concepts"] if c.get("unit") == unit]
+        facts = [{"topic": t, "date": d2 if n == len(rows) - 1 else d1, "climbed": [2, 3, 4][:target - 1]} for n, (t, target) in enumerate(rows)]
+        name = f"{m.course_slug(course)}-{unit}"
+        return (d2, name) in cleared_units(rec, facts) and name not in [u for _, u in cleared_units(rec, facts[:-1])]
+
     # the parts that read the repo, on an empty record in a temporary folder
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -881,23 +976,91 @@ def cmd_selftest(args, folder):
             Game(tmp, d1).checkin(60)
             g = Game(tmp, d1)
             dealt = g.entry("checkin")["daily"]
+            asked = [c for c in dealt if c.get("topic")]
             base = foundations(g.rec, course)
             cases += [
-                ("a check-in deals challenges that fit the time", bool(dealt) and sum(c["minutes"] for c in dealt) <= 60, True),
-                ("a new learner starts on concepts with no foundations in the course", all(not base[c["topic"]] for c in dealt), True),
-                ("the questions left are the ones dealt", [q["topic"] for q in g.questions()["questions"]], [c["topic"] for c in dealt]),
+                ("a check-in deals challenges that fit the time", bool(asked) and sum(c["minutes"] for c in dealt) <= 60, True),
+                ("a new learner starts on concepts with no foundations in the course", all(not base[c["topic"]] for c in asked), True),
+                ("the questions left are the ones dealt", [q["topic"] for q in g.questions()["questions"]], [c["topic"] for c in asked]),
+                ("no two challenges of a day are of the same side quest", len({c["type"] for c in dealt if not c.get("topic")}), len(dealt) - len(asked)),
+                ("a week holds one challenge from each group", [w["group"] for w in g.this_week()], list(Q.GROUPS["weekly"])),
                 ("the log it writes is valid", g.problems, []),
                 ("a boss starts at full health", {b["health"] for b in g.state()["bosses"]}, {1.0}),
+                ("a new learner has no badges", sum(bool(t["on"]) for b in g.state()["badges"] for t in b["tiers"]), 0),
             ]
             for name, act in (("a second check-in is refused", lambda: g.checkin(60)),
                               ("a boss at full health cannot be fought", lambda: g.fight(g.state()["bosses"][0]["id"]))):
-                try:
-                    act()
-                    cases.append((name, "allowed", "refused"))
-                except GameError:
-                    cases.append((name, "refused", "refused"))
-            (tmp / "evidence.jsonl").write_text("".join(json.dumps(dict(ev(d1, c["kind"], c["aim"], c["aim"], topic=c["topic"]), asked="q", note="n")) + "\n" for c in dealt), encoding="utf-8")
-            cases.append(("answering them all completes the day", [c["done"] for c in Game(tmp, d1).state()["checkin"]["daily"]], [True] * len(dealt)))
+                cases.append((name, refused(act), "refused"))
+            Game(tmp, d2).checkin(30)
+            cases.append(("the next day's check-in leaves the week as it is", len(Game(tmp, d2).this_week()), 3))
+            (tmp / "evidence.jsonl").write_text("".join(json.dumps(dict(ev(d1, c["kind"], c["aim"], c["aim"], topic=c["topic"]), asked="q", note="n")) + "\n" for c in asked), encoding="utf-8")
+            cases.append(("answering them completes them", [c["done"] for c in Game(tmp, d1).state()["day"]["challenges"] if c["topic"]], [True] * len(asked)))
+            cases.append(("a unit is cleared on the day its last topic reaches its target", unit_case(tmp, d1, course), True))
+
+            # a week that was dealt when there was only one challenge in it
+            (tmp / B.LOG).write_text(json.dumps({"type": "weekly", "date": d1, "challenge": "climb", "goal": 2}) + "\n", encoding="utf-8")
+            Game(tmp, d2).checkin(30)
+            cases.append(("a week with one challenge is filled up to three", [w["group"] for w in Game(tmp, d2).this_week()], ["progress", "craft", "habit"]))
+
+            # a sheet, from the deal to the grade, with a ladder made up for its first question
+            (tmp / B.LOG).unlink()
+            Game(tmp, d1).deal_sheet(course, 40)
+            g = Game(tmp, d1)
+            s = g.sheets[0]
+            q = s["questions"][0]
+            name, parts = q["question"], [p["part"] for p in q["parts"]]
+            path = S.ladder_file(tmp, course, name)
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps({"schema": 1, "question": name, "check": None, "why_no_check": "made up", "parts": {
+                x: {"cue": "the cue", "hint": "the hint", "solution": "SECRET", "answer": "SECRET", "move": "SECRET"} for x in parts}}), encoding="utf-8")
+            first = lambda day=d1: Game(tmp, day).state()["sheet"]["questions"][0]["parts"][0]  # noqa: E731
+            cases += [
+                ("a rung that is still closed never leaves the server", "SECRET" in json.dumps(Game(tmp, d1).state()), False),
+                ("the solution cannot be opened first", refused(lambda: Game(tmp, d1).open_rung(s["id"], name, parts[0], "solution")), "refused"),
+            ]
+            Game(tmp, d1).open_rung(s["id"], name, parts[0], "cue")
+            cases.append(("a cue opens, and counts as help", (first()["opened"], first()["help"], first()["next"]), ({"cue": "the cue"}, "hint", "hint")))
+            Game(tmp, d1).lock(s["id"], name, parts[0], 70)
+            Game(tmp, d1).open_rung(s["id"], name, parts[0], "hint")
+            Game(tmp, d1).open_rung(s["id"], name, parts[0], "solution")
+            Game(tmp, d1).lap(s["id"], name, 300)
+            cases += [
+                ("after the answer is locked, the solution is not help", (first()["help"], first()["opened"]["solution"], first()["confidence"]), ("hint", "SECRET", 70)),
+                ("a second sheet waits for the first", refused(lambda: Game(tmp, d1).deal_sheet(course, 40)), "refused"),
+                ("a sheet is not graded before it is handed in", refused(lambda: S.write_grades(tmp, d1, Game(tmp, d1).sheets[0], [{"part": "1" + parts[0], "blank": True}], "x")), "refused"),
+            ]
+            Game(tmp, d1).hand_in(s["id"])
+            labels = [(p["label"], p["of"], p["aim"]) for x in Game(tmp, d1).sheets[0]["questions"] for p in x["parts"]]
+            rows = [{"part": label, "points": of, "shows": aim if aim != 4 else 4, "note": "n"} for label, of, aim in labels]
+            cases.append(("one bad grade stops them all", (refused(lambda: S.write_grades(tmp, d2, Game(tmp, d2).sheets[0], rows[:-1] + [dict(rows[-1], points=99)], "x")),
+                                                          len(Game(tmp, d2).rec.events)), ("refused", len(asked))))
+            S.write_grades(tmp, d2, Game(tmp, d2).sheets[0], rows, "x")
+            g = Game(tmp, d2)
+            graded = [e for e in g.rec.events if e.get("session") == s["id"]]
+            cases += [
+                ("the grades finish the sheet, with every point", (g.sheets[0]["status"], g.sheets[0]["share"]), ("graded", 1.0)),
+                ("each is dated on the day of the work", {e["date"] for e in graded}, {d1}),
+                ("the help comes from the log and not from the grader", graded[0]["help"], "hint"),
+                ("a graded part shows its topic", bool(first(d2)["topic"]), True),
+                ("the log is valid after all that", (g.problems, g.rec.problems), ([], [])),
+            ]
+
+            # an exam keeps its ladder closed until it is handed in
+            paper_ = next(iter(S.whole_exams(S.pool(g.rec, course))))
+            Game(tmp, d2).deal_sheet(exam=paper_)
+            g = Game(tmp, d2)
+            s, q = g.sheets[-1], g.sheets[-1]["questions"][0]
+            cases.append(("in an exam no rung opens before the hand-in", refused(lambda: Game(tmp, d2).open_rung(s["id"], q["question"], q["parts"][0]["part"], "cue")), "refused"))
+
+            told = set(re.findall(r"[a-z_]+", (m.ROOT / "docs" / "game-page.md").read_text(encoding="utf-8")))
+            cases.append(("docs/game-page.md names every field of the state", sorted((fields(Game(tmp, d1).state()) | fields(Game(tmp, d2).state())) - told), []))
+
+            Handler.folder = tmp
+            serve = lambda path: Handler.file_for(Handler.__new__(Handler), path)  # noqa: E731
+            cases.append(("the server hands out nothing that is not named", [path for path in (
+                "learner/evidence.jsonl", "evidence.jsonl", "../learner/profile.md", "course/../index.json", "course/index.json", "paper/../../AGENTS.md", "paper/none.pdf",
+                "game/page/../../AGENTS.md", "game/page/x.json", "scan/sheet-1/../../evidence.jsonl", "scan/../evidence.jsonl", "scripts/game.py", "AGENTS.md", ".git/config",
+                "maths/../learner/profile.md") if serve(path)], []))
 
     # drills, on another empty record
     topic = next(iter(D.load()), None)
@@ -906,13 +1069,6 @@ def cmd_selftest(args, folder):
             tmp = Path(tmp)
             (tmp / "profile.md").write_text("```json\n" + json.dumps({"schema": 1, "handle": "test", "started": d1, "courses": {}}) + "\n```\n", encoding="utf-8")
             (tmp / "evidence.jsonl").write_text("", encoding="utf-8")
-
-            def refused(act):
-                try:
-                    act()
-                except GameError:
-                    return "refused"
-                return "allowed"
 
             def level(day):
                 return Game(tmp, day).rec.state(topic)["level"]

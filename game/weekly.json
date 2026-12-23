@@ -1,0 +1,23 @@
+{
+  "about": "The weekly challenges. A week deals one from each group. One row a line. docs/game-framework.md says what each field means. After a change: python3 scripts/build.py, then python3 scripts/check.py game",
+  "rows": [
+    {"id": "climb", "name": "Gain height", "group": "progress", "icon": "step", "count": {"of": "levels"}, "goal": [2, 2], "supply": "growable", "line": "Earn {goal} new levels, L2 or higher"},
+    {"id": "reviews", "name": "Keep the path clear", "group": "progress", "icon": "loop", "count": {"of": "reviews"}, "goal": [2, 5], "supply": "reviews", "line": "Pass {goal} reviews on the day they are due, or later"},
+    {"id": "missteps", "name": "Close the file", "group": "progress", "icon": "stitch", "count": {"of": "mended"}, "goal": [1, 3], "supply": "missteps", "line": "Close {goal} open missteps"},
+    {"id": "ground", "name": "Break new ground", "group": "progress", "icon": "flag", "count": {"of": "firsts"}, "goal": [3, 5], "supply": "fresh", "line": "Give a first answer on {goal} new topics"},
+    {"id": "third", "name": "See the picture", "group": "progress", "icon": "peak", "count": {"of": "levels", "level": 3}, "goal": [1, 2], "supply": "near", "line": "Raise {goal} topics to L3"},
+    {"id": "paper", "name": "Pen on paper", "group": "craft", "icon": "paper", "count": {"of": "problems"}, "goal": [3, 5], "supply": "paper", "line": "Finish {goal} past questions on paper"},
+    {"id": "terms", "name": "Three terms", "group": "craft", "icon": "calendar", "count": {"of": "terms"}, "goal": [3, 3], "supply": "terms", "line": "Finish past questions on paper from {goal} different terms"},
+    {"id": "sitting", "name": "A full sitting", "group": "craft", "icon": "clock", "count": {"of": "sheets", "minutes": 50}, "goal": [1, 1], "supply": "paper", "line": "Work a sheet of 50 minutes or more, and have it graded"},
+    {"id": "bare", "name": "Ladder closed", "group": "craft", "icon": "ladder", "count": {"of": "problems", "ladder": false, "share": 0.5}, "goal": [2, 3], "supply": "paper", "line": "Earn half the points or more on {goal} past questions, with the ladder closed"},
+    {"id": "rematch", "name": "Settle scores", "group": "craft", "icon": "swords", "count": {"of": "problems", "better": true}, "goal": [1, 3], "supply": "rematches", "line": "Do better on {goal} questions that beat you"},
+    {"id": "teach", "name": "Office hours", "group": "craft", "icon": "speech", "count": {"of": "answers", "kind": ["explain", "sketch", "limit", "connect"], "shows": 3}, "goal": [3, 4], "supply": "held", "line": "Explain, sketch, stretch or connect an idea at L3, {goal} times"},
+    {"id": "kinds", "name": "Full toolbox", "group": "craft", "icon": "tools", "count": {"of": "distinct", "each": "kind"}, "goal": [5, 5], "supply": "askable", "line": "Answer {goal} different kinds of question"},
+    {"id": "spread", "name": "Cross the map", "group": "craft", "icon": "map", "count": {"of": "distinct", "each": "area"}, "goal": [3, 4], "supply": "areas", "line": "Answer in {goal} different areas of the map"},
+    {"id": "days", "name": "Show up", "group": "habit", "icon": "calendar", "count": {"of": "distinct", "each": "day"}, "goal": [4, 4], "needs_days": 5, "line": "Answer something on {goal} different days"},
+    {"id": "calibrate", "name": "Name the odds", "group": "habit", "icon": "dice", "count": {"of": "answers", "sure": true, "shows": 0}, "goal": [10, 10], "supply": "askable", "line": "Say how sure you are before {goal} answers"},
+    {"id": "calls", "name": "Know what you know", "group": "habit", "icon": "target", "count": {"of": "calls"}, "goal": [5, 8], "supply": "askable", "line": "Make {goal} good calls: sure and right, or unsure and short"},
+    {"id": "pace", "name": "On the clock", "group": "habit", "icon": "clock", "count": {"of": "problems", "on_pace": true, "share": 0.5}, "goal": [2, 3], "supply": "paper", "line": "Finish {goal} past questions inside their time, with half the points or more"},
+    {"id": "sweeps", "name": "Clean days", "group": "habit", "icon": "broom", "count": {"of": "sweeps"}, "goal": [2, 3], "needs_days": 4, "line": "Finish every challenge of the day on {goal} days"}
+  ]
+}

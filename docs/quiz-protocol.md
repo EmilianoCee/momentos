@@ -111,6 +111,15 @@ without justification.
 - **Never record an answer the learner did not give in this session,** and never record a level they report from
   elsewhere as anything but `kind: self`.
 
+### On paper
+
+A sheet of past questions ([sheets.md](sheets.md)) is graded by the same anchors, through the `grade` skill. Four things differ:
+
+- **The question is not yours,** so you cannot repeat it "pitched" to the learner. Its kind and aim are in the log. An answer can show less than the aim, or more.
+- **You grade what is on the page.** Asking "why?" is still allowed, once, before you grade. A line you cannot read is a question for the learner, and not a wrong step.
+- **One line of evidence for each part,** on its main topic, with its points. A part with nothing written is marked blank and is not evidence.
+- **The log says how much help came first.** Do not ask, and do not record it.
+
 ## The topic's rubric
 
 `rubrics/<folder>.json` may hold, for a topic, what L1 to L4 look like on that topic, its known missteps, and

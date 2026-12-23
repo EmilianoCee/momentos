@@ -2,7 +2,7 @@
 
 A level belongs to one topic for one learner. It is never typed in: `scripts/learner.py` computes it from
 `learner/evidence.jsonl`, by the rules on this page. `python3 scripts/learner.py selftest` runs these rules
-against nineteen scenarios, so the page and the code cannot drift apart unnoticed.
+against twenty-three scenarios, so the page and the code cannot drift apart unnoticed.
 
 ## The ladder
 
@@ -41,6 +41,8 @@ From L2 up, a topic has a next review date.
 - Earning a new level sets the next review 3 days out.
 - A review is passed by an unaided answer, to a question pitched at the held level or above, that shows the held
   level or more. Each pass in a row moves the next review further out: 3, 7, 14, 30, 60, then 120 days.
+- An answer that passes **before** the review is due leaves the date where it is. Six right answers in one evening show one evening's memory, and
+  not what will be left in a month ([decisions/0019](decisions/0019-only-a-due-review-widens-the-gap.md)).
 - A topic is **due** when its review date has arrived.
 
 ## Falling back

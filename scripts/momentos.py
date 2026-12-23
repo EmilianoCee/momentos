@@ -242,6 +242,15 @@ def parse_assessed(text):
             "exam": kind.startswith(EXAM_KINDS), "item": hit.group(4) or ""}
 
 
+ITEM = re.compile(r"^([A-Za-z]*\s?\d+(?:\.\d+)*)(.*)$")
+
+
+def split_item(item):
+    """'Q7a' -> ('Q7', 'a'), 'MT3.1c.i' -> ('MT3.1', 'c.i'). Joined again, the two give the item back."""
+    hit = ITEM.match(item)
+    return (hit.group(1), hit.group(2)) if hit else (item, "")
+
+
 def scope_year(curriculum):
     hit = re.match(r"^(FA|SP|SU)(\d\d)$", str(curriculum.get("scope_term", "")))
     return 2000 + int(hit.group(2)) if hit else None
@@ -314,6 +323,29 @@ def load_plans(problems=None):
         meta["_file"] = rel(path)
         meta["_text"] = text
         out.append(meta)
+    return out
+
+
+FEATURES_DIR = ROOT / "game" / "features"
+FEATURE_META = re.compile(r"```json feature\n(.*?)\n```", re.S)
+
+
+def load_features(problems=None):
+    """Every game/features/*.md: the fields of its block, plus _file and _text."""
+    problems = problems if problems is not None else []
+    out = []
+    for path in sorted(FEATURES_DIR.glob("*.md")) if FEATURES_DIR.is_dir() else []:
+        text = path.read_text(encoding="utf-8")
+        hit = FEATURE_META.search(text)
+        try:
+            meta = json.loads(hit.group(1)) if hit else None
+        except json.JSONDecodeError as err:
+            problems.append(f"{rel(path)}: the feature block is not valid JSON ({err.msg}).")
+            continue
+        if not isinstance(meta, dict):
+            problems.append(f"{rel(path)}: has no ```json feature block.")
+            continue
+        out.append(dict(meta, _file=rel(path), _text=text))
     return out
 
 

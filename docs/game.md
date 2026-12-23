@@ -1,8 +1,11 @@
 # The game
 
-A scoreboard on top of the learner's record: XP, a rank, daily and weekly challenges, and a boss for every unit and
-exam. The goal it pulls toward is the course target, L4 on every concept that carries exam weight. Why it is built
-this way is in [decisions/0015](decisions/0015-the-game-reads-evidence-and-writes-no-levels.md).
+A scoreboard on top of the learner's record: XP, a rank, daily and weekly challenges, badges, sheets of real past questions, and a boss
+for every unit and exam. The goal it pulls toward is the course target, L4 on every concept that carries exam weight.
+
+This page is the rules. How to build more of it is in [game-framework.md](game-framework.md). Why it is built this way is in
+[decisions/0015](decisions/0015-the-game-reads-evidence-and-writes-no-levels.md) and
+[decisions/0017](decisions/0017-challenges-and-badges-are-rows-of-data.md).
 
 ```bash
 python3 scripts/game.py play
@@ -14,12 +17,16 @@ python3 scripts/game.py play
 |---|---|---|
 | Ask a question and grade the answer | an LLM, by the anchors in [quiz-protocol.md](quiz-protocol.md) | one line of `learner/evidence.jsonl`, through `scripts/learner.py` |
 | The same, for a number question up to L2 | a drill, by [drills.md](drills.md) | the same line, through the same code |
+| Deal real past questions, and time them | `scripts/sheet.py`, by [sheets.md](sheets.md) | what was dealt, opened, locked and timed, in `learner/game.jsonl` |
+| Grade a scan of that work | an LLM, by the `grade` skill | one line of evidence for each part |
 | Levels, reviews, fall-backs | `scripts/learner.py`, by [levels.md](levels.md) | generated files |
-| XP, rank, streak, challenges, boss health | `scripts/game.py`, by this page | what it dealt, in `learner/game.jsonl` |
+| XP, rank, streak, challenges, badges, boss health | `scripts/game.py` and `scripts/quests.py`, by this page | what they dealt, in `learner/game.jsonl` |
 | Show it | `game.html` | nothing: it asks `scripts/game.py` |
 
 The LLM's judgement enters in one place, the grade of one answer, and a drill does not need even that. Everything after that is arithmetic, and gives the
-same score every time. `python3 scripts/game.py selftest` runs the rules on this page against made-up records.
+same score every time. `python3 scripts/check.py game` runs the rules on this page against made-up records.
+
+**Typed or on paper.** A question up to L2 can be answered in the chat, or as a drill. From L3 on it is worked by hand and sent as a photo or a scan: a reason, a sketch and a derivation do not fit in one line.
 
 ## XP
 
@@ -38,8 +45,12 @@ Every point traces to a line of evidence. XP never changes a level.
 | Reached L2, L3, L4, L5 for the first time | 50, 150, 400, 400 |
 | Mastered: L4 still held a week later | 300 |
 | A daily challenge, and all of the day's | 15 each, then 25 |
-| The weekly challenge | 100 |
+| A weekly challenge, and all three | 60 each, then 60 |
+| A sheet of 30 minutes or more, graded to the last part | 25 |
+| Settled a question that beat you before | 25 |
+| Sat a whole past paper for the first time | 200 times the share of its points |
 | Beat a boss for the first time | 40 a problem for a unit, 100 a problem for an exam |
+| A badge | nothing: it marks what the rest has already paid for |
 
 - **Grinding pays a quarter.** That is a question at or below a level already held, when no review is due, or a third
   answer on the same topic and level in one day.
@@ -54,26 +65,46 @@ streak pays no XP: rest is part of pacing.
 
 ## The day
 
-Checking in asks how many minutes you have and deals at most five challenges that fit. The first is always dealt,
-even when it does not fit.
+Checking in asks how many minutes you have, and deals up to six challenges that fit. They come in three groups, so that two days are seldom alike:
 
-1. Reviews that are due, from any course, for up to half the time.
-2. The next step up in the chosen course, on concepts that are open, those with an open misstep first and then the
-   heaviest. A concept is open when everything it rests on in the course, by the links on the map, holds L2.
-3. More reviews, if there is time left.
+- **Questions.** Reviews that are due, then the next step up in the chosen course, on concepts that are open. A concept is open when everything it rests on in the course, by the links on the map, holds L2. A concept at L0 is
+  taught first, so it is given 12 minutes more. Reviews take at most half the time.
+- **Twists.** A topic you already hold, asked from an unusual side: explain it to someone, draw it from memory, push a parameter to its limits, link it to another topic, predict what a tool will show, or fix an old
+  mistake.
+- **Side quests.** Something to count over the day: a past question on paper, one inside its time, a rematch, drills in a row, confidence that turned out right, three areas in one day.
 
-A concept at L0 is taught first, so it is given 12 minutes more. The minutes per question are estimates.
+The places are given out in the order question, twist, side quest, question, question, twist, until the time is used up. Among twists and side quests, the one that has waited longest comes first. The first question is always dealt, even
+when it does not fit. [game/CATALOGUE.md](../game/CATALOGUE.md) lists all of them.
 
-A challenge is done when that day's evidence holds an unaided answer on the same topic, of the same kind and aim, that
-showed at least L1. It does not have to be right. What is dealt is written down, so it does not change during the day.
+A question or a twist is done when that day's evidence holds an answer without help, on the same topic, of the same kind and aim, that showed at least L1. It does not have to be right. One answer settles one challenge. What is dealt is
+written down, so it does not change during the day.
 
-A challenge of kind `compute` at L2 can be settled as a drill on the page. So can any topic below L2 in the course, from
-the list of concepts. The rest is asked by Claude: say `play my challenges`.
+A question of kind `compute` at L2 can be settled as a drill on the page. A past question comes from Practice. The rest is asked by Claude: say `play my challenges`.
 
 ## The week
 
-The first check-in of a week deals one challenge. The calendar picks it from those the record can support: close
-missteps, pass reviews, earn new levels, say how sure you are, or answer on four different days.
+The first check-in of a week deals three challenges, one from each group:
+
+- **Progress:** new levels, reviews passed, missteps closed, new topics.
+- **Craft:** paper questions, questions from three terms, a full sitting, answers without the ladder, explaining, crossing the map.
+- **Habit:** four days, saying how sure you are and being right, working inside the time, days with everything done.
+
+The goal is cut down to what the record can give. Only what happens after the deal counts, until Sunday.
+
+## Badges
+
+Badges count over the whole record. Each has up to four tiers, dated by the day the number was reached:
+
+- **Areas of the map.** Topics that reached L2 in maths, signals, systems, circuits, devices and physics, and topics that reached L4.
+- **Exams and bosses.** 100% on a whole past paper (Perfect paper), 90%, 70%, papers sat, real exams with their score in the profile, bosses beaten, a boss with every point, units finished.
+- **Paper, craft and habit.** Questions worked by hand, rematches settled, missteps closed, kinds of question, streaks, coming back after a break.
+
+A badge is worked out from the evidence, so one that is invented later is dated in the past if it was earned in the past. It is never taken back.
+
+## Paper sheets
+
+Real questions from past exams, homework and discussions, worked on paper or a tablet, with a clock, a ladder of help and a grade for each part. The rules are in [sheets.md](sheets.md). In short: lock an answer before you look at its ladder, hand in a scan, and
+a question that beat you comes back.
 
 ## Bosses
 
@@ -90,19 +121,28 @@ kinds of exam in the newest term the curriculum lists.
 
 ## The files
 
-`learner/game.jsonl` is append-only, one line per thing dealt. It never holds a result.
+`learner/game.jsonl` is append-only, one line per thing dealt or seen. It never holds a result.
 
 ```json
-{"type": "checkin", "date": "2027-01-20", "minutes": 30, "course": "EECS 127", "daily": [{"topic": "norm", "kind": "compute", "aim": 2, "mode": "grow", "minutes": 6, "learn": false, "why": "..."}]}
+{"type": "checkin", "date": "2027-01-20", "minutes": 45, "course": "EECS 127", "daily": [{"type": "climb", "topic": "norm", "kind": "compute", "aim": 2, "mode": "grow", "minutes": 6, "learn": false, "why": "..."}, {"type": "problem", "goal": 1, "minutes": 15, "why": "..."}]}
 {"type": "weekly", "date": "2027-01-20", "challenge": "climb", "goal": 2}
 {"type": "fight", "date": "2027-01-24", "boss": "eecs-127-u1", "title": "Norms and least squares", "sort": "unit", "minutes": 50, "topics": ["norm", "least-squares"]}
 {"type": "drill", "date": "2027-01-20", "id": "drill-2027-01-20-1", "topic": "norm", "form": "norm_of", "seed": 1033809997}
+{"type": "sheet", "date": "2027-01-20", "id": "sheet-2027-01-20-1", "course": "EECS 127", "mode": "practice", "minutes": 18, "questions": [{"question": "EECS 127 SP26 HW3 Q1", "minutes": 18, "parts": [{"part": "a", "topic": "norm", "kind": "transfer", "aim": 4, "of": 4, "minutes": 9}]}]}
+{"type": "rung", "date": "2027-01-20", "sheet": "sheet-2027-01-20-1", "question": "EECS 127 SP26 HW3 Q1", "part": "a", "rung": "cue"}
+{"type": "lock", "date": "2027-01-20", "sheet": "sheet-2027-01-20-1", "question": "EECS 127 SP26 HW3 Q1", "part": "a", "confidence": 60}
+{"type": "lap", "date": "2027-01-20", "sheet": "sheet-2027-01-20-1", "question": "EECS 127 SP26 HW3 Q1", "seconds": 840}
+{"type": "handin", "date": "2027-01-20", "sheet": "sheet-2027-01-20-1"}
+{"type": "blank", "date": "2027-01-20", "sheet": "sheet-2027-01-20-1", "question": "EECS 127 SP26 HW3 Q1", "part": "a"}
+{"type": "close", "date": "2027-01-20", "sheet": "sheet-2027-01-20-1"}
 ```
 
-The page is served to this machine only. The server hands out the map, the tools and the scoreboard, never the record
-itself, and refuses requests that come from another site.
+`blank` says that a part had nothing written on it when it was graded. `close` puts a sheet away with no grade. The order of the lines matters: a `rung` before the `lock` of the same part is help, and one after it is not.
+
+The page is served to this machine only. The server hands out the map, the tools, the scoreboard, and the pictures of the questions on this machine, never the record itself, and refuses requests that come from another site.
 
 ## Changing a rule
 
 The numbers are constants at the top of `scripts/game.py`. Change one there and on this page, add a case to
-`selftest`, and all XP is recomputed from the same evidence.
+`selftest`, and all XP is recomputed from the same evidence. A challenge or a badge is a row in `game/`.
+[game-framework.md](game-framework.md) says how to add one, and what never changes.

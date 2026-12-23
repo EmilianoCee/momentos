@@ -65,12 +65,26 @@ The chat ends with an evidence block. Paste it back with `python3 scripts/learne
 python3 scripts/game.py play
 ```
 
-That opens a page with your rank, XP, daily and weekly challenges, and a boss for every unit and exam. It runs on your
-machine only. Every point is worked out from answers you gave, so nobody can hand you XP, and XP never changes a
-level. The rules are in [docs/game.md](docs/game.md).
+That opens a page with your rank, XP, daily and weekly challenges, badges, and a boss for every unit and exam. It runs on
+your machine only. Every point is worked out from answers you gave, so nobody can hand you XP, and XP never changes a
+level. The rules are in [docs/game.md](docs/game.md), and every challenge and badge is in [game/CATALOGUE.md](game/CATALOGUE.md).
 
 The page also deals drills: number questions that a script writes, marks and explains, with no LLM. They take a topic
 to L2. After that the questions ask for reasons, and those need a reader.
+
+### Practise on paper
+
+The climb from L2 to L4 is done by hand. The game deals a sheet of real past questions from the exams, homework and
+discussions you have collected. You work them on paper or a tablet with the clock running, lock each answer, and open the
+cue, the hint and the solution one at a time if you are stuck. Then you drop in a scan and an agent grades it.
+
+| Say | What happens |
+|---|---|
+| `give me a sheet, 50 minutes` | questions that fit the time and what you need, with a cue, a hint and a solution for each part |
+| `grade my sheet` | points, level and the first wrong step for every part, recorded as evidence |
+| `load the questions of EE 121` | your new files become questions that can be dealt |
+
+Your papers stay on your machine: git ignores them. How it works is in [docs/sheets.md](docs/sheets.md).
 
 ### The ladder
 

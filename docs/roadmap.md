@@ -195,17 +195,23 @@ The owner's record exists and EE 120 is fully mapped. The user can run `onboard 
 
 ## The game
 
-The first slice is built: XP, rank, streak, daily and weekly challenges, unit and exam bosses, and the page
-(`docs/game.md`, decision 0015). What is left:
+It is built from features, each with its own page in `game/features/`: what it is for, its rules, its data, its steps and
+what done means. **What is left to build is in `game/BACKLOG.md`,** in order. "Build the next game feature" follows the
+`build-game-feature` skill, and `docs/game-framework.md` says how the parts fit. What was done:
 
 - [x] **14. Numeric drills that need no LLM.** Done 2026-12-22: 44 drills on 22 topics, 17 of them in EECS 127, in
   `drills/` (`docs/drills.md`, decision 0016). A topic can go from L0 to L2 in the page alone.
+- [x] **15. Reviews passed early do not widen the gap.** Done 2026-12-22: decision 0019, `docs/levels.md`, and four new
+  cases in the self-test of `scripts/learner.py`.
+- [x] **18. The framework, more challenges, badges, paper sheets and a new page.** Done 2026-12-22: decisions 0017 and 0018,
+  `docs/game-framework.md`, `docs/sheets.md`, `docs/game-page.md`.
 - [ ] **16. More drills.** Model: Sonnet. Read `docs/drills.md`. Take the heaviest topics of a course that have none
   (`python3 scripts/drill.py missing "EE 120"` lists them), two forms each. EE 120 has five and EE 105 has one.
   - Done: the ten heaviest topics of EE 120 that have a number for an answer have a drill.
-- [ ] **15. Reviews passed early should not widen the gap.** Model: Opus. In `topic_state`, every answer at the held
-  level moves the next review out, even several on one day: six L2 answers in one day put it 60 days away. Only a
-  review that is due should do that. This changes `docs/levels.md` and needs a decision record and self-test cases.
+- [ ] **19. EE 121: a curriculum, and its questions.** Model: Opus for the curriculum, Sonnet for the reading. Skills:
+  `add-course`, then `load-questions`. Local inputs: yes. The local folder holds homework and discussions, and no
+  exams.
+  - Done: `python3 scripts/sheet.py pool "EE 121"` counts the questions of every local paper.
 
 ## Tool updates
 

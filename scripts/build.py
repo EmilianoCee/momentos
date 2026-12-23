@@ -10,11 +10,14 @@ What is generated, and from what:
   README.md (the tool index)        from the map and each tool's comment header
   curricula/<course>.md             from curricula/<course>.json
   plans/BACKLOG.md                  from plans/*.md and the curricula
+  game/BACKLOG.md                   from game/features/*.md
+  game/CATALOGUE.md                 from game/*.json and what scripts/quests.py can count
 
 Never edit a generated part by hand: edit its source and run this again. Standard library only.
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -217,11 +220,39 @@ def build_backlog(problems):
     return {m.PLANS_DIR / "BACKLOG.md": "\n".join(out) + "\n"}
 
 
+# --------------------------------------------------------------------------------------- the game
+
+def build_game(problems):
+    """game/BACKLOG.md from the feature specs, and game/CATALOGUE.md from the tables and the measures."""
+    features = m.load_features(problems)
+    if not features:
+        return {}
+    import quests
+    if quests.table_problems():
+        return {}                                                          # check.py game says what is wrong with them
+    made = {f.get("id"): f for f in features if f.get("status") == "built"}
+    link = lambda f: f"[{f.get('title')}](features/{Path(f['_file']).name})"  # noqa: E731
+    essence = lambda f: re.split(r"(?<=[.?!])\s", re.sub(r"\s+", " ", f["_text"].split("## Purpose", 1)[-1].split("\n## ", 1)[0]).strip())[0]  # noqa: E731
+    out = ["# The game's features", "", "<!-- Generated from game/features/*.md by scripts/build.py. Do not edit. -->", "",
+           "Each feature has a page that says what it is for, its rules, its data, the steps, and what done means. How they fit together is in",
+           "[docs/game-framework.md](../docs/game-framework.md).", "", "## To build", "",
+           "\"Build the next game feature\" means the first row whose needs are all built.", "", "| # | Feature | Size | Still needs | What it is for |", "|---|---|---|---|---|"]
+    for n, f in enumerate(sorted((f for f in features if f.get("status") == "planned"), key=lambda f: (f.get("order", 99), f.get("id"))), 1):
+        out.append(f"| {n} | {link(f)} | {f.get('size')} | {', '.join(x for x in f.get('needs', []) if x not in made) or 'nothing'} | {essence(f)} |")
+    for status, head, lead in (("decide", "Waiting for an answer from the learner", None),
+                               ("parked", "Not now", "The learner was asked and does not need them today. The page of each says why, and what would bring it back.")):
+        rows = [f"| {link(f)} | {f.get('size')} | {essence(f)} |" for f in features if f.get("status") == status]
+        out += ["", f"## {head}", ""] + ([lead, ""] if lead and rows else []) + (["| Feature | Size | What it is for |", "|---|---|---|"] + rows if rows else ["None."])
+    out += ["", "## Built", "", "Their steps say how to change them.", "", "| Feature | What it is for |", "|---|---|"]
+    out += [f"| {link(f)} | {essence(f)} |" for f in features if f.get("status") == "built"]
+    return {m.FEATURES_DIR.parent / "BACKLOG.md": "\n".join(out) + "\n", m.FEATURES_DIR.parent / "CATALOGUE.md": "\n".join(quests.catalogue()) + "\n"}
+
+
 # ------------------------------------------------------------------------------------------- run it
 
 def build_all(problems):
     out = {}
-    for step in (build_index, build_tool_index, build_curricula, build_backlog):
+    for step in (build_index, build_tool_index, build_curricula, build_backlog, build_game):
         out.update(step(problems))
     return out
 

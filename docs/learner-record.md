@@ -20,7 +20,9 @@ A handle is lowercase letters, digits and hyphens. No names, no emails. Then fil
 |---|---|---|
 | `profile.md` | the learner | a small JSON block, then free prose about how they learn |
 | `evidence.jsonl` | `scripts/learner.py` | one graded answer per line, oldest first, append only. The record of truth. |
-| `game.jsonl` | `scripts/game.py` | what the game dealt: check-ins, weekly challenges, fights, drills. Never a result. See [game.md](game.md). |
+| `game.jsonl` | `scripts/game.py`, `scripts/sheet.py` | what the game dealt and what its page saw: check-ins, challenges, fights, drills, sheets. Never a result. See [game.md](game.md). |
+| `ladders/` | the agent, by the `sheet` skill | the cue, hint and solution of each past question worked so far. See [sheets.md](sheets.md). |
+| `scans/` | the page | the learner's handwritten work, by sheet. This folder's own git ignores it as well. |
 | `state.json` | generated | every topic's level, next review and what is missing for the next level |
 | `levels.js` | generated | the same, for the map to colour topics by level |
 | `progress.md` | generated | the "where am I" report |
@@ -56,13 +58,17 @@ something and it is recorded with `python3 scripts/learner.py add`.
   "handle": "your-handle",
   "started": "2026-11-15",
   "courses": { "EE 120": "now", "Math 53": "done" },
-  "exams": [{ "course": "EE 120", "name": "FINAL", "date": "2026-12-17" }],
+  "exams": [{ "course": "EE 120", "name": "FINAL", "date": "2026-12-17", "score": 91 }],
+  "reserved": ["EECS 127 FA23 FINAL"],
   "session_size": 8
 }
 ```
 
 - `courses`: ids from `curricula/courses.json`, each `now`, `done` or `next`. Reports cover these, `now` first.
-- `exams`: what is being prepared for. `name` is `FINAL`, `MT1`, `MT2` or `MT3`.
+- `exams`: what is being prepared for. `name` is `FINAL`, `MT1`, `MT2` or `MT3`. `score` is optional: the result in percent, once it is known. The game
+  gives badges for it. It is never evidence about a topic.
+- `reserved`: optional. Past papers that no practice sheet may take questions from, until they have been sat whole. The newest midterm and the newest final are
+  kept in any case.
 - `session_size`: how many questions a quiz session asks.
 
 The prose under the block ("About me") is read by every teaching session: what the learner is studying, what they
@@ -87,7 +93,9 @@ have done, what they work with, and what they want from an explanation.
 | `note` | one line | the reasoning, not just right or wrong |
 | `misstep` | one line, or null | the first step where the reasoning went wrong |
 | `by` | text | who graded: `claude-code`, `chat`, `tool:<path>`, `drill:<form>` |
-| `session` | text, optional | groups the answers of one sitting |
+| `session` | text, optional | groups the answers of one sitting. For a paper sheet, its id |
+| `item` | text, optional | the question it answers, by identifier, as in `EECS 127 SP24 MT Q7a`. Never its text |
+| `points`, `of` | numbers, optional | the points it earned, and how many there were |
 
 A self-rating is `{"date": ..., "topic": ..., "kind": "self", "shows": 3}`. It never counts for more than L1.
 

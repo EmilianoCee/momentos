@@ -17,6 +17,8 @@ The block below is checked by `python3 scripts/learner.py check`. The prose unde
 - `courses`: each course id from `curricula/courses.json` that matters to you, set to `now`, `done` or `next`.
   For example `{"EE 120": "now", "Math 53": "done"}`.
 - `exams`: the exams you are preparing for, for example `{"course": "EE 120", "name": "FINAL", "date": "2026-12-17"}`.
+  When you have the result, add `"score": 91`, in percent.
+- `reserved`: optional. Past papers to keep unseen for a timed run, for example `["EECS 127 FA23 FINAL"]`.
 - `session_size`: how many questions a quiz session asks.
 
 ## About me
