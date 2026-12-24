@@ -46,7 +46,7 @@ A label is 16 px italic serif with a 4 px `--surface` outline behind the letters
 - When b is below 10: a dot of radius 6 px in `--c1` at (A.speed, A.power).
 - The wall's handle at (b, `power(ways, b)`).
 - When A.power − F is 0: a dot of radius 4 px in `--c3` at (A.speed, A.power). It lies inside the ring of the pin, or on the answer's dot when b is below 10. So the floor can be seen to arrive.
-- Numbers for the speed at y = 398: 0 to 50, every 10, centred. Numbers for the power ending at x = 44, 3 px under their line: "−300", "0", "300", "600", "900", "1200", "1500". "speed, m/s" ends at x = 502, y = 415. "power, W" starts at x = 52, y = 12.
+- Numbers for the speed at y = 398: 0 to 50, every 10, centered. Numbers for the power ending at x = 44, 3 px under their line: "−300", "0", "300", "600", "900", "1200", "1500". "speed, m/s" ends at x = 502, y = 415. "power, W" starts at x = 52, y = 12.
 - Labels: "wall" in `--c4`, starting 8 px right of the wall at y = 372. "answer" in `--c1`, ending at x = 498, 8 px above its line. "floor" in `--c3`, ending at x = 498, 24 px under its line, or 12 px above it when F is below −180 W. It is not drawn when F is below −300 W.
 
 **Figure 2, `floors`, viewBox 520 by 420.** The floor against the price, with the same height for the same power as in figure 1, so that the floor and the answer run level from one figure to the other. Across: the price from 0 to 70 W per m/s, at x = 52 + 6.4 × price. Up: as in figure 1. The frame is x = 52 to 500, y = 20 to 380. In this order:
@@ -58,8 +58,8 @@ A label is 16 px italic serif with a 4 px `--surface` outline behind the letters
 - Clipped: a line across at F from the left edge of the frame to λ, 1 px, dotted (2 4), `--c3`.
 - Clipped: the distance, when A.power − F is above 0: an upright line at λ from F to A.power, 1.4 px, `--ink-2`.
 - The price's handle at λ, at the height F, or at y = 380 when F is below −300 W.
-- Numbers for the price at y = 398: 0 to 70, every 10, centred. Numbers for the power as in figure 1. "price, W per m/s" ends at x = 500, y = 415. "power, W" starts at x = 52, y = 12.
-- Labels: "answer" in `--c1`, starting at x = 60, 12 px above its line. "floor" in `--c3`, starting at x = 60, 40 px under the height of `floor(ways, b, 0)`. "gap" in `--ink-2`, centred on the line of the distance, 12 px above the answer. It is drawn only when λ is `highest(ways, b).price` and the distance is above 0.
+- Numbers for the price at y = 398: 0 to 70, every 10, centered. Numbers for the power as in figure 1. "price, W per m/s" ends at x = 500, y = 415. "power, W" starts at x = 52, y = 12.
+- Labels: "answer" in `--c1`, starting at x = 60, 12 px above its line. "floor" in `--c3`, starting at x = 60, 40 px under the height of `floor(ways, b, 0)`. "gap" in `--ink-2`, centered on the line of the distance, 12 px above the answer. It is drawn only when λ is `highest(ways, b).price` and the distance is above 0.
 
 **Figure 3, `string`, viewBox 640 by 352.** The same floor, with the curve left alone and a straight line held under it. Across: speed from 0 to 50 m/s, at x = 56 + 11.2 × speed. Up: power from 0 to 1762.5 W, at y = 302 − 0.16 × power, so that the point where the line touches is in the frame at every price. The frame is x = 56 to 616, y = 20 to 302. In this order:
 - Lines across at 0, 300, 600, 900, 1200 and 1500 W over the whole width of the frame, 1 px, in `--grid`, and in `--ink-3` for 0 W.
@@ -72,7 +72,7 @@ A label is 16 px italic serif with a 4 px `--surface` outline behind the letters
 - Clipped: the floor: a dot of radius 6 px in `--c3` on the wall at the height F.
 - The wall's handle at (b, `power(ways, b)`).
 - Clipped: the floor's dot once more, with radius 4 px, so that it stays in sight when the floor comes up to the pin.
-- Numbers for the speed at y = 320: 0 to 50, every 10, centred. Numbers for the power ending at x = 48, 3 px under their line. "speed, m/s" ends at x = 616, y = 343. "power, W" starts at x = 12, y = 14.
+- Numbers for the speed at y = 320: 0 to 50, every 10, centered. Numbers for the power ending at x = 48, 3 px under their line. "speed, m/s" ends at x = 616, y = 343. "power, W" starts at x = 12, y = 14.
 - Labels: "answer" in `--c1`, ending 12 px left of the point (A.speed, A.power) and 10 px above it. When b is below 10 it starts 12 px right of that point and 16 px above it. "floor" in `--c3`, starting 12 px right of the wall and 24 px under the floor's dot. It is not drawn when F is below 160 W.
 
 **How numbers are written.** A whole number has no decimals, every other number has one. b is whole and λ is even, so every speed and every power on the page is a multiple of 0.5. Rounding to the nearest such multiple before writing takes off the last bits of the floating-point result, and nothing else. A number below zero has the sign "−". Everywhere in the text of the page a non-breaking space joins a number and its unit, and a number and "%". In a formula every space is a non-breaking one too, except those before =, ≤, ≥, + and − outside brackets, so that a line can only break before a sign. The letters x, b, λ, L, g, f, p and d of a formula are in italics (`<var>`), without their index, star or exponent. A share of the time is a whole number of per cent, written as `Math.round(100 * share)` and " %", such as "50 %".
@@ -106,11 +106,11 @@ A label is 16 px italic serif with a 4 px `--surface` outline behind the letters
 - "with the price", the line of numbers: "1120.5 W − 38.5 m/s × 42 W per m/s". The sentence: the first version.
 - "between them", the sentence: "No price lifts the floor higher: this is the gap. A mix of two speeds closes it. With 95 % of the time at 40 m/s and the rest at 20 m/s the drone makes 39 m/s and takes 1060 W on average."
 
-**Coloured words.** In the lede, in the captions and in the paragraphs of "What should click", but not in their bold headings, the words "power" and "answer" are in `--c1`, "price" and "prices" in `--c2`, "floor" in `--c3`, "wall" and "pin" in `--c4`. No other form of these words is coloured, and the list "Where this shows up" stays plain.
+**Colored words.** In the lede, in the captions and in the paragraphs of "What should click", but not in their bold headings, the words "power" and "answer" are in `--c1`, "price" and "prices" in `--c2`, "floor" in `--c3`, "wall" and "pin" in `--c4`. No other form of these words is colored, and the list "Where this shows up" stays plain.
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | the power, and the answer | f, W | `--c1` |
 | the price, and the power with the price added | λ, L | `--c2` |
@@ -131,7 +131,7 @@ Colours, the same in the figure, the numbers and the prose:
 - Dragging the wall's handle sets b to the speed under the pointer, in figure 1 (X − 52)/9 and in figure 3 (X − 56)/11.2, and the handle slides along the power curve. Dragging the price's handle sets λ to the price under the pointer, (X − 52)/6.4, and the handle slides along the floor curve. Only the place across counts. Every value is rounded to its step and held in its range.
 - Pressing a handle without moving the pointer changes no value, so that a click can give it the focus. Only the first button drags. A drag ends when the button is up, also when the page never saw it go up.
 - On a touch screen a finger on a handle drags it, and a finger anywhere else on a figure scrolls the page. For this the tool's CSS sets `touch-action: manipulation` on the figures, and each handle prevents the default of `touchstart`, with a listener that is not passive.
-- Each handle has `role="slider"`, `tabindex="0"`, `aria-valuemin`, `aria-valuemax` and `aria-valuenow`. The wall's handles have `aria-label` "Wall, the least speed" and `aria-valuetext` such as "30 metres per second". The price's handle has `aria-label` "Price" and `aria-valuetext` such as "20 watts per metre per second, floor 800 watts".
+- Each handle has `role="slider"`, `tabindex="0"`, `aria-valuemin`, `aria-valuemax` and `aria-valuenow`. The wall's handles have `aria-label` "Wall, the least speed" and `aria-valuetext` such as "30 meters per second". The price's handle has `aria-label` "Price" and `aria-valuetext` such as "20 watts per meter per second, floor 800 watts".
 - What moves when each control changes: the wall moves its line and the pin, and above 10 m/s also the answer. It moves the priced curve up or down, so that it goes through the new pin, and tilts the floor curve about its start at the price 0. The price tilts the priced curve in figure 1, moves the dot along the floor curve in figure 2 and turns the line in figure 3. The power curve, the answer and the floor curve stay. The two buttons change the power curve and all that follows from it, and keep b and λ.
 - Best price: when λ is that price already, nothing is redrawn.
 - Reset: one way to fly, b = 30, λ = 20. When that is the state already, nothing is redrawn.
@@ -398,7 +398,7 @@ The `<title>` is "duality: a wall or a price · momentos".
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click" and "Where this shows up" with links to the map, and no practice questions.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

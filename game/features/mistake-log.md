@@ -24,7 +24,7 @@ Keep the mistakes in one place, in the words they were graded in. The first wron
 ## What the learner sees
 
 A second part of Climb, at `#climb/mistakes`. Open ones first: the first wrong step, the question it came from, the topic, the date. Closed ones below, folded, with the date and the answer that closed them. Each open one
-has two buttons: "practise this", which deals a sheet on the topic, and the words to copy for Claude: "quiz me on <topic>".
+has two buttons: "practice this", which deals a sheet on the topic, and the words to copy for Claude: "quiz me on <topic>".
 
 ## Rules
 
@@ -41,7 +41,7 @@ Reads the evidence. Writes nothing. New in the state: `mistakes: [{date, topic, 
 1. In `replay` in `scripts/game.py`, the facts already say when an answer closed a misstep. Collect each misstep there with its date and `item`, and set `closed_on` when a later fact closes it.
 2. Add `mistakes` to the state, and describe it in `docs/game-page.md`.
 3. In `climb.js`, draw it when the address ends in `/mistakes`, and add a link to it at the top of Climb with the number that are open.
-4. "Practise this" posts `/api/sheet` with the `topic` and 25 minutes.
+4. "Practice this" posts `/api/sheet` with the `topic` and 25 minutes.
 
 ## Checks
 

@@ -8,6 +8,6 @@
     }
   ],
   "links": [
-    { "from": "work", "to": "boltzmann-factor", "why": "Raising a barrier by V costs each charge qV of work, and the exponent counts that work in units of kT." }
+    { "from": "work", "to": "boltzmann-factor", "why": "Raising a barrier by V costs each charge qV of work, and the exponent counts that work in units of kT.", "helps": true }
   ]
 }

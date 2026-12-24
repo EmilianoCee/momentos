@@ -17,7 +17,7 @@
     {
       "id": "signal-operations",
       "title": "shift, flip, scale",
-      "essence": "Operations on the time axis move a signal without changing its shape: x(t − 2) is the same shape arriving 2 s later, x(−t) is it played backwards, x(2t) is it played twice as fast.",
+      "essence": "Operations on the time axis move a signal without changing its shape: x(t − 2) is the same shape arriving 2 s later, x(−t) is it played backward, x(2t) is it played twice as fast.",
       "check": "You want x(3 − 2t) from x(t). Where does the point that was at t = 0 end up, and is the result wider or narrower?"
     },
     {
@@ -87,18 +87,18 @@
   ],
   "links": [
     { "from": "eulers-formula", "to": "complex-exponential", "why": "Let the angle grow with time, θ = ωt, and the point on the circle starts to turn." },
-    { "from": "complex-exponential", "to": "periodicity", "why": "The signal repeats each time the phasor completes a whole number of turns: ωT = 2π." },
+    { "from": "complex-exponential", "to": "periodicity", "why": "The signal repeats each time the phasor completes a whole number of turns: ωT = 2π.", "helps": true },
     { "from": "unit-impulse", "to": "unit-step", "why": "The step is the running total of the impulse, so the impulse is the step's rate of change." },
     { "from": "unit-impulse", "to": "impulse-decomposition", "why": "Each sample of the signal is one shifted impulse, scaled by the signal's value there." },
     { "from": "complex-exponential", "to": "dt-frequency", "why": "Sampling the turning phasor once per step means a whole extra turn between samples cannot be seen." },
-    { "from": "periodicity", "to": "dt-frequency", "why": "The same counting of turns per step that decides whether a sequence repeats also decides which frequencies are distinct." },
+    { "from": "periodicity", "to": "dt-frequency", "why": "The same counting of turns per step that decides whether a sequence repeats also decides which frequencies are distinct.", "helps": true },
     { "from": "dot-product", "to": "signal-inner-product", "why": "The inner product of two signals is the dot product with one coordinate per sample, and a conjugate on the second signal." },
     { "from": "projection", "to": "orthogonal-expansion", "why": "Each coefficient is the projection of the signal onto one basis signal." },
     { "from": "signal-inner-product", "to": "orthogonal-expansion", "why": "Orthogonality, defined by the inner product, is what lets each coefficient be found by itself." },
     { "from": "signal-inner-product", "to": "correlation", "why": "Correlation is the inner product of one signal with a shifted copy of the other, as a function of the shift." },
     { "from": "signal-operations", "to": "even-odd-parts", "why": "The even and odd parts are built from x(t) and its flipped copy x(−t)." },
-    { "from": "signal-operations", "to": "energy-and-power", "why": "Shifting and flipping leave the energy alone. Squeezing in time by a changes it by 1/a." },
-    { "from": "cauchy-schwarz", "to": "correlation", "why": "It is why a signal matches itself best: no shifted copy can give a larger correlation than the unshifted one." },
-    { "from": "orthonormal-matrix", "to": "orthogonal-expansion", "why": "An orthogonal expansion reads off coordinates the way Qᵀ does: one inner product per direction." }
+    { "from": "signal-operations", "to": "energy-and-power", "why": "Shifting and flipping leave the energy alone. Squeezing in time by a changes it by 1/a.", "helps": true },
+    { "from": "cauchy-schwarz", "to": "correlation", "why": "It is why a signal matches itself best: no shifted copy can give a larger correlation than the unshifted one.", "helps": true },
+    { "from": "orthonormal-matrix", "to": "orthogonal-expansion", "why": "An orthogonal expansion reads off coordinates the way Qᵀ does: one inner product per direction.", "helps": true }
   ]
 }

@@ -35,21 +35,21 @@ top margin of 28 px and a bottom margin of 12 px.
 
 **Common to all figures.** An arrow has a head 11 px long and 9.2 px wide. An arrow shorter than 11 px is only a head, as long as the
 arrow. An arrow shorter than 1 px is not drawn. A label is 16 px italic serif with a 4 px `--surface` outline behind the letters. "A label at a
-point" means centred on it: `text-anchor` middle, baseline 5 px under it. Labels are drawn after everything else except the handles. What falls
+point" means centered on it: `text-anchor` middle, baseline 5 px under it. Labels are drawn after everything else except the handles. What falls
 outside a viewBox is cut off. On a screen up to 560 px wide the axis numbers are 15 px and the labels 21 px.
 
 **Figure 1, `input`, viewBox 520 by 420.** The plane of x. The point (x₁, x₂) is at (260 + 120x₁, 210 − 120x₂). In this order, the later
 over the earlier:
-- Grid lines in `--grid` at x₁ = −2, −1, 1, 2 and x₂ = −1, 1, and the two axes in `--line`. The numbers −2 to 2 stand at Y = 412, centred under
+- Grid lines in `--grid` at x₁ = −2, −1, 1, 2 and x₂ = −1, 1, and the two axes in `--line`. The numbers −2 to 2 stand at Y = 412, centered under
   their lines, and −1 to 1 at X = 8, 3 px under their lines, in `--ink-3`, 10 px `--mono`.
 - With the checkbox on, the error region: the polygon from `errorRegion(A, deg, 0.1, 120)`, filled in `--c1` at opacity 0.18, outlined in
   `--c1`, 1 px. When the function returns `null` nothing is drawn.
 - The unit circle in `--c1`, 1.6 px, no fill.
-- Two lines through the centre in `--c3`, 1.6 px: from −v₁ to v₁ and from −v₂ to v₂.
+- Two lines through the center in `--c3`, 1.6 px: from −v₁ to v₁ and from −v₂ to v₂.
 - The points (1, 0) and (0, 1): dots of radius 4 px in `--c4`.
 - p: a dashed (6 4) arrow from the origin in `--c1`, 2 px. x: an arrow from the origin in `--c1`, 2.6 px.
 - The right-angle mark at the origin between x and p, 13 px, `--ink-2`, 1 px.
-- Labels: "e₁" and "e₂" in `--c4`, 18 px from their dots towards the origin; "v₁" in `--c3`, 13 px to the clockwise side of the point 0.62v₁; "v₂" in
+- Labels: "e₁" and "e₂" in `--c4`, 18 px from their dots toward the origin; "v₁" in `--c3`, 13 px to the clockwise side of the point 0.62v₁; "v₂" in
   `--c3`, 13 px to the counterclockwise side of the point 0.62v₂; "x" and "p" in `--c1`, 16 px beyond their tips.
 - Over the tip of x, a transparent circle of radius 17 px: the handle that takes the keyboard focus.
 
@@ -103,9 +103,9 @@ minus sign is a real one, and "−0.00" is never shown. The big lines are 26 px 
   `norms(A).condition` is `null` the big line is "σ₁/σ₂: not finite", and the two lines are replaced by "σ₂ is zero. Every step along v₂ gives the same y, so y cannot
   tell you x." or, when σ₁ is zero too, "Every x gives y = 0, so y tells you nothing about x."
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | the input arrow, its partner, the unit circle, and the error in x | x, p | `--c1` |
 | what A makes of them: the output arrows, the ellipse, and the error in y | y = Ax, Ap | `--c2` |
@@ -129,8 +129,8 @@ Colours, the same in the figure, the numbers and the prose:
 - The seven buttons set A, written here row by row, and leave x where it is. Each carries `aria-pressed`, true when A has exactly these entries:
   "tilted" (1.6, 2.2; −0.2, 1.6), "thinner" (1.4, 2.3; 0.2, 1.4), "flat" (1.2, 2.4; 0.6, 1.2), "only a turn" (0.8, −0.6; 0.6, 0.8), "shear" (1, 1; 0, 1), "symmetric" (2, 1; 1, 2),
   "mirror" (1, 2; 2, 1). The first three have the same v₁, u₁ and σ₁ = 3, with σ₂ = 1, 0.5 and 0.
-- Dragging in figure 1 turns x to point at the pointer from the centre of the circle, wherever the drag starts. The angle is rounded to 1°, and then goes through `snap(A, deg, 1.5)`, so
-  that x can rest exactly on ±v₁ or ±v₂. A pointer less than 6 px from the centre changes nothing. The keys do not snap. Every angle is kept from 0° up to, but not including, 360°.
+- Dragging in figure 1 turns x to point at the pointer from the center of the circle, wherever the drag starts. The angle is rounded to 1°, and then goes through `snap(A, deg, 1.5)`, so
+  that x can rest exactly on ±v₁ or ±v₂. A pointer less than 6 px from the center changes nothing. The keys do not snap. Every angle is kept from 0° up to, but not including, 360°.
 - Dragging a column's handle puts the tip at the pointer, each entry rounded to 0.1 and held between −2.5 and 2.5. Pressing the
   handle without moving the pointer changes nothing, so that a click can give it the focus.
 - The three handles have `role="slider"` and `tabindex="0"`. x has `aria-label` "Direction of x, in degrees", `aria-valuemin` 0, `aria-valuemax` 360, `aria-valuenow`, and `aria-valuetext` such as
@@ -333,7 +333,7 @@ The same content is in `rubrics/maths/linear-algebra.json`.
 - Seeds, to be varied and never asked word for word:
   - predict: a matrix is multiplied by 0.01: what happens to its determinant, to its condition number, and to the relative error in x?
   - explain: why an error in y does most harm along the direction that the matrix stretches least.
-  - limit: two columns turned towards each other until they are parallel: what happens to the condition number, and to what y can tell you about x?
+  - limit: two columns turned toward each other until they are parallel: what happens to the condition number, and to what y can tell you about x?
   - transfer: two sensors that measure almost the same mix of two unknowns: which mix of the unknowns is known well, and which is not?
 
 ## Where this shows up
@@ -385,7 +385,7 @@ The same content is in `rubrics/maths/linear-algebra.json`.
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click" and "Where this shows up" with links to the map, and no practice questions.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

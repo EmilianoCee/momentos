@@ -43,16 +43,16 @@ Y = 320 − 60v. The plot area runs from X = 56 to 480 (0 to 4 s) and from Y = 2
   8 px to the right, the label e₁, e₂ or e₃ in `--c3`, italic, 13 px. The label is hidden when |eᵢ| is below 0.35 V.
 - The fitted point (tᵢ, (Ax)ᵢ): a dot of radius 3.5 px in `--c2`.
 - The reading (tᵢ, yᵢ): a dot of radius 7 px in `--c1`, with its number 1, 2 or 3 in `--c1`, 11 px, 9 px above
-  the dot's centre: ending 12 px to its left, or starting 12 px to its right for a reading at 0 s. Over each reading, a transparent circle of radius 17 px is the drag handle.
+  the dot's center: ending 12 px to its left, or starting 12 px to its right for a reading at 0 s. Over each reading, a transparent circle of radius 17 px is the drag handle.
 - When all three times are 2 s, the three readings with their misses and fitted points are drawn side by side, at X = 232,
-  268 and 304, and the note "all three at 2 s, drawn side by side" stands at (268, 372), centred, in `--ink-3`, 10 px.
+  268 and 304, and the note "all three at 2 s, drawn side by side" stands at (268, 372), centered, in `--ink-3`, 10 px.
 
 **Figure 2, `space`, viewBox 520 by 420.** The same thing with one axis per reading. A point p = (p₁, p₂, p₃) in volts is
 drawn at (260 + 56·right, 210 − 56·up), with right and up from `view(p, yaw, pitch, [2, 2, 2])`. The reading-2 axis is
 upright. The view starts at yaw −30° and pitch 22°. In this order, the later over the earlier:
 - The box from 0 to 4 V on every axis: its 12 edges in `--line`, 1 px. In `--ink-3`, 10 px italic: "0", 8 px left of and
-  12 px under the corner (0, 0, 0); "reading 1 = 4 V" centred 16 px under the corner (4, 0, 0); "reading 2 = 4 V" centred 8 px
-  above (0, 4, 0); "reading 3 = 4 V" centred 16 px under (0, 0, 4).
+  12 px under the corner (0, 0, 0); "reading 1 = 4 V" centered 16 px under the corner (4, 0, 0); "reading 2 = 4 V" centered 8 px
+  above (0, 4, 0); "reading 3 = 4 V" centered 16 px under (0, 0, 4).
 - The plane of every Ax, inside the box: the polygon with the corners from `reach(t, 4)`, filled in `--c4` at opacity 0.10
   and outlined in `--c4` at opacity 0.5, 1 px. When `reach` returns two corners it is a line between them, `--c4`, 1.6 px.
 - The path to Ax: a dotted (3 4) `--c4` line, 1.2 px, from the origin to x₁a₁ and on to x₁a₁ + x₂a₂.
@@ -79,7 +79,7 @@ length. Lengths come from `split(t, y, x)`. The scale is s = 60 px per volt, or 
   left, right-aligned at X = 110 and at its middle, "2.45 V" in `--c3`. This label is hidden when height is below 0.4 V.
 - The leftover e: a solid `--c3` line, 3 px, from Ax at (120 + s·along, 236) to y, with "|e| = 3.02 V" in `--c3` 12 px right of its
   middle and 12 px above it.
-- The distance along the plane: "1.77 V" in `--c2`, centred under the segment from the best point to Ax, at Y = 254.
+- The distance along the plane: "1.77 V" in `--c2`, centered under the segment from the best point to Ax, at Y = 254.
 - The right-angle mark at the best point, 12 px, `--ink-2`, only when s·height is above 20 px.
 - Dots: y in `--c1`, radius 6 px; the best point hollow as in figure 2; Ax in `--c2`, radius 5 px, drawn last.
 - A scale bar in `--ink-3` from (30, 282) to (30 + s, 282) with "1 V" 6 px to its right.
@@ -103,9 +103,9 @@ that they can still be read when the figures shrink.
   `bestFit(…).unique` is also false, the line is instead: "e is at right angles to both columns, but they point the same way: every line
   through 2.00 V at 2 s does equally well." The 2.00 is the first entry of `bestFit(…).fit`.
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | the readings | y | `--c1` |
 | the line's heights at the three times | Ax | `--c2` |
@@ -149,8 +149,8 @@ Colours, the same in the figure, the numbers and the prose:
   u²(3 − 2u) of the way. Touching any control during it stops it where it is and then applies the control. Under
   `prefers-reduced-motion` the move is immediate. The page redraws only when the state changes, at most once per frame.
 - From the console: `window.TOOL.state` is the object `{ t, y, x, keep, yaw, pitch }`, and `window.TOOL.set({ … })` changes the fields it is given and redraws.
-- The one thing that should click: while the leftover leans towards a column, moving that way shortens it. It is
-  shortest when it leans towards none of them, which is at right angles to the whole plane.
+- The one thing that should click: while the leftover leans toward a column, moving that way shortens it. It is
+  shortest when it leans toward none of them, which is at right angles to the whole plane.
 
 ## Maths
 
@@ -220,11 +220,11 @@ readings in V, x the list [x₁ in V, x₂ in V/s], and e a list of three misses
 - Valid for: any times and size > 0. The plane always holds the box's diagonal, because a₁ lies along it.
 - Approximation: none.
 
-### `view(p, yaw, pitch, centre)`
+### `view(p, yaw, pitch, center)`
 
-- Arguments: p and centre, points as lists of three numbers in V; yaw and pitch in degrees.
-- Returns: `{ right, up }` in V: where p is drawn, measured from where the centre is drawn.
-- Formula: with d = p − centre and front = d₁ sin(yaw) + d₃ cos(yaw), right = d₁ cos(yaw) − d₃ sin(yaw) and
+- Arguments: p and center, points as lists of three numbers in V; yaw and pitch in degrees.
+- Returns: `{ right, up }` in V: where p is drawn, measured from where the center is drawn.
+- Formula: with d = p − center and front = d₁ sin(yaw) + d₃ cos(yaw), right = d₁ cos(yaw) − d₃ sin(yaw) and
   up = d₂ cos(pitch) − front·sin(pitch).
 - Sign convention: right and up are positive to the right and up the screen; a positive pitch looks down on the box.
 - Valid for: any angles.
@@ -255,7 +255,7 @@ Computed by `plans/checks/least-squares.py`. Copy this block into the tool uncha
   {"fn": "bestFit", "args": [[1, 2, 3], [1, 2, 0], 0], "expect": {"x": [2, -0.5], "unique": true, "fit": [1.5, 1, 0.5], "leftover": [-0.5, 1, -0.5]}, "tol": 1e-09, "units": "V, V/s", "tag": "other", "note": "readings 1, 2, 3 V with the last one wrongly noted as 0 V: the slope turns from +1 to −0.5 V/s. One bad reading moves the whole line"},
   {"fn": "reach", "args": [[1, 2, 3], 4], "expect": [[0, 0, 0], [0, 2, 4], [4, 4, 4], [4, 2, 0]], "tol": 1e-09, "units": "V", "tag": "typical", "note": "where the plane for 1, 2 and 3 s cuts the box from 0 to 4 V: four corners, in order round the edge"},
   {"fn": "reach", "args": [[2, 2, 2], 4], "expect": [[0, 0, 0], [4, 4, 4]], "tol": 1e-09, "units": "V", "tag": "breaks", "note": "all times equal: the plane has shrunk to the box's diagonal, a line"},
-  {"fn": "view", "args": [[2, 4, 2], -30, 22, [2, 2, 2]], "expect": {"right": 0.0, "up": 1.8543677091335748}, "tol": 1e-09, "units": "V", "tag": "sign", "note": "2 V up the reading-2 axis from the centre is drawn straight up, foreshortened to 1.85 V"},
+  {"fn": "view", "args": [[2, 4, 2], -30, 22, [2, 2, 2]], "expect": {"right": 0.0, "up": 1.8543677091335748}, "tol": 1e-09, "units": "V", "tag": "sign", "note": "2 V up the reading-2 axis from the center is drawn straight up, foreshortened to 1.85 V"},
   {"fn": "view", "args": [[4, 2, 2], -30, 22, [2, 2, 2]], "expect": {"right": 1.7320508075688774, "up": 0.37460659341591196}, "tol": 1e-09, "units": "V", "tag": "sign", "note": "2 V along the reading-1 axis is drawn to the right and slightly up: that axis points away from the viewer"}
 ]
 ```
@@ -346,14 +346,14 @@ Computed by `plans/checks/least-squares.py`. Copy this block into the tool uncha
 - Header `Concept:` Every line you could fit is a point in a plane, and the best one is right under y, where the leftover is at right angles to the plane
 - Header `Course:` EECS 127 (least squares and projection, weeks 1 and 2)
 - Header `Play with:` Drag the three readings, set the intercept and the slope, change the times, turn the three-dimensional view
-- Header `Should click:` If the leftover leans towards a column, moving that way shortens it, so the shortest one is at right angles to every column
+- Header `Should click:` If the leftover leans toward a column, moving that way shortens it, so the shortest one is at right angles to every column
 - Title: Least squares
 - Lede: Three readings, and a straight line that cannot go through all of them. Stack the three readings into one arrow, **y**.
   Every line you could draw is a point in a flat plane, and the best line is the point right under **y**. What is left over, **e**, stands
   square to that plane. (y in `--c1`, "a flat plane" in `--c4`, e in `--c3`.)
 - Caption of `data`: Drag a reading up or down, or focus it and use the arrow keys. The upright bars are the three misses, e₁, e₂ and e₃.
 - Caption of `space`: The same readings and the same line, with one axis for each reading. The shaded plane is every line you could draw. Drag to
-  turn it, or use the arrow keys. Lengths look shorter when they point towards you.
+  turn it, or use the arrow keys. Lengths look shorter when they point toward you.
 - Caption of `cut`: A cut through the picture above, at true length. The slanted side is your leftover and the dashed side is the
   shortest one. They are the same only when your line is the best line.
 - What should click:
@@ -365,9 +365,9 @@ Computed by `plans/checks/least-squares.py`. Copy this block into the tool uncha
     upright side is the shortest leftover. The long side is always longer. So the best leftover is the one that meets the plane at 90°.
   - **Two checks, one for each column.** To be at right angles to the plane, e only has to be at right angles to a₁ and to a₂. a₁·e = 0 says the
     misses add up to zero. a₂·e = 0 says they still do when each is weighted by its time. Written together that is Aᵀ(y − Ax) = 0, or AᵀAx = Aᵀy.
-    The two columns lean towards each other, so putting one check right disturbs the other. That is why the two equations are solved together.
+    The two columns lean toward each other, so putting one check right disturbs the other. That is why the two equations are solved together.
   - **What is left cannot be explained.** y splits into two parts at right angles: Ax, which the columns can make, and e, which none of them can help
-    with. To do better you need a new column that leans towards e.
+    with. To do better you need a new column that leans toward e.
   - **When the columns agree.** Put all three readings at 2 s and a₂ points the same way as a₁. The plane shrinks to a line. There is still a closest
     point, but many pairs of intercept and slope reach it, and AᵀA cannot be inverted.
 
@@ -379,7 +379,7 @@ Computed by `plans/checks/least-squares.py`. Copy this block into the tool uncha
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click" and "Where this shows up" with links to the map, and no practice questions.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

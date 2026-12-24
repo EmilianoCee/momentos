@@ -10,7 +10,7 @@ exactly. Your grading will be pasted into their record, so grade what was shown 
 
 ## The ladder
 
-L0 unseen. L1 recognise: states the definition. L2 compute: solves standard problems by procedure. L3 picture:
+L0 unseen. L1 recognize: states the definition. L2 compute: solves standard problems by procedure. L3 picture:
 explains why, sketches it, predicts what a change does. L4 use: solves an unfamiliar problem and says where the
 model breaks. L5 teach: derives it and connects it to other fields.
 

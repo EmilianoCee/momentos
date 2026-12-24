@@ -11,6 +11,7 @@ import datetime
 import json
 import math
 import sys
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -19,6 +20,7 @@ import momentos as m  # noqa: E402
 
 LOG = "game.jsonl"
 READY_LEVEL = 2                       # a concept opens when its foundations in the course hold this
+KEYSTONE = 4                          # a topic that this many others build on directly is a keystone
 RUNGS = ("cue", "hint", "solution")   # the ladder on a paper sheet, in the order it opens
 FIGHT_SORTS = ("unit", "exam")
 MARKS = {"right": 1.0, "slip": 0.75, "wrong": 0.25, "blank": 0.0}     # what the learner says of a part after the lock, and the share of its points that it stands for
@@ -66,11 +68,12 @@ def area_of(rec, tid):
 
 
 def courses_of(rec):
-    """The learner's courses that have a curriculum: the one being taken first, a finished one last, and among equals the one whose final comes first."""
-    order = {"now": 0, "next": 1, "done": 3}
+    """The learner's courses that have a curriculum: the one being taken first, then next term's, one whose final is over,
+    a later term's, and a finished one last. Among equals, the one whose final comes first."""
+    order = {"now": 0, "next": 1, "later": 3, "done": 4}
     finals = [(e.get("course"), str(e.get("date", "9999"))) for e in rec.profile.get("exams", []) or [] if e.get("name") == "FINAL"]
     over = {c for c, day in finals if day < rec.today}
-    mine = [(2 if status == "now" and c in over else order.get(status, 3), min((day for x, day in finals if x == c and day >= rec.today), default="9999"), c)
+    mine = [(2 if status == "now" and c in over else order.get(status, 4), min((day for x, day in finals if x == c and day >= rec.today), default="9999"), c)
             for c, status in rec.profile.get("courses", {}).items() if c in rec.curricula]
     return [c for _, _, c in sorted(mine)]
 
@@ -84,18 +87,26 @@ def pick_course(rec, course):
     return course or mine[0]
 
 
-def links_of(rec):
-    """The links of the map, as (from, to), with renames followed. Read once a record."""
+def links_of(rec, needed=False):
+    """The links of the map, as (from, to), with renames followed. Read once a record. needed: without those that only help."""
     if not hasattr(rec, "map_links"):
-        rec.map_links = [(m.resolve_id(x["from"], rec.renames), m.resolve_id(x["to"], rec.renames)) for x in m.load_map([])["links"]]
-    return rec.map_links
+        rec.map_links = [(m.resolve_id(x["from"], rec.renames), m.resolve_id(x["to"], rec.renames), bool(x.get("helps"))) for x in m.load_map([])["links"]]
+    return [(a, b) for a, b, helps in rec.map_links if not (needed and helps)]
+
+
+def keystones(rec):
+    """The topics that many others on the map cannot do without. It is a fact about the map, so it is the same in every course."""
+    if not hasattr(rec, "map_keystones"):
+        count = Counter(a for a, _ in links_of(rec, needed=True))
+        rec.map_keystones = {t for t, n in count.items() if n >= KEYSTONE}
+    return rec.map_keystones
 
 
 def foundations(rec, course):
-    """topic id -> the topics of the same course it rests on, from the links on the map."""
+    """topic id -> the topics of the same course that it cannot do without, from the links on the map."""
     inside = {tid for tid, _, _, _ in rec.concepts(course)}
     out = {tid: [] for tid in inside}
-    for a, b in links_of(rec):
+    for a, b in links_of(rec, needed=True):
         if a in inside and b in inside and a not in out[b]:
             out[b].append(a)
     return out
@@ -103,6 +114,17 @@ def foundations(rec, course):
 
 def weak_foundations(rec, base, tid):
     return [p for p in base.get(tid, []) if rec.state(p)["level"] < READY_LEVEL]
+
+
+def units_open(rec, course):
+    """The topics of each unit in the course's order, up to and with the first unit that is less than half met."""
+    out = []
+    for unit in rec.curricula[course].get("units", []):
+        mine = [m.resolve_id(c["topic"], rec.renames) for c in rec.curricula[course]["concepts"] if c.get("unit") == unit["id"]]
+        out.append(set(mine))
+        if sum(rec.state(t)["level"] > 0 for t in mine) < len(mine) / 2:
+            break
+    return out
 
 
 # ------------------------------------------------------------------------------------------ the log

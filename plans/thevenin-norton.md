@@ -26,7 +26,7 @@ Figure 2 (420 by 360): v_AB (volts) against i (milliamps). The network is a stra
 
 Readouts: V_oc, I_sc, R_th = V_oc / I_sc, v_AB, i.
 
-Colours: `--c1` voltage (V_oc, v_AB), `--c2` current (I_sc, i), `--c3` resistance (R_th, R_L).
+Colors: `--c1` voltage (V_oc, v_AB), `--c2` current (I_sc, i), `--c3` resistance (R_th, R_L).
 
 ## Interaction
 
@@ -36,4 +36,4 @@ What should click: V_th is what the terminals see with nothing connected, R_th i
 
 ## Misconception
 
-"R_th is the resistors in series with the source." In the ladder, one resistor sits across the terminals and, with the source off, it is in parallel with the rest. Second: "the equivalent behaves like the original inside." Only the behaviour at the terminals matches; the power dissipated inside the network is different.
+"R_th is the resistors in series with the source." In the ladder, one resistor sits across the terminals and, with the source off, it is in parallel with the rest. Second: "the equivalent behaves like the original inside." Only the behavior at the terminals matches; the power dissipated inside the network is different.

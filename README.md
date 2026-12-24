@@ -65,14 +65,16 @@ The chat ends with an evidence block. Paste it back with `python3 scripts/learne
 python3 scripts/game.py play
 ```
 
-That opens a page with your rank, XP, daily and weekly challenges, badges, and a boss for every unit and exam. It runs on
-your machine only. Every point is worked out from answers you gave, so nobody can hand you XP, and XP never changes a
-level. The rules are in [docs/game.md](docs/game.md), and every challenge and badge is in [game/CATALOGUE.md](game/CATALOGUE.md).
+That opens a page with your rank, XP, daily and weekly challenges, badges, and a boss for every unit and exam. On a Mac, a
+double click on `Play.command` in this folder does the same. The large button at the top of the page, **Play**, puts a past
+question in front of you with the clock running. The game runs on your machine only. Every point is worked out from answers
+you gave, so nobody can hand you XP, and XP never changes a level. The rules are in [docs/game.md](docs/game.md), and every
+challenge and badge is in [game/CATALOG.md](game/CATALOG.md).
 
 The page also deals drills: number questions that a script writes, marks and explains, with no LLM. They take a topic
 to L2. After that the questions ask for reasons, and those need a reader.
 
-### Practise on paper
+### Practice on paper
 
 The climb from L2 to L4 is done by hand. The game deals a sheet of real past questions from the exams, homework and
 discussions you have collected. You work them on paper or a tablet with the clock running, lock each answer, and open the
@@ -86,6 +88,7 @@ moves after each of them. It is the points out of 100 that you would earn on a p
 |---|---|
 | `give me a sheet, 50 minutes` | questions that fit the time and what you need, with a cue, a hint and a solution for each part |
 | `grade my sheet` | points, level and the first wrong step for every part, recorded as evidence |
+| `fill the shelf for EECS 127` | the answers of the questions that come next are written beforehand, so **Play** finds them ready |
 | `write the ladders for my next ranked questions` | their answers are written beforehand, so you see each result at once |
 | `load the questions of EE 121` | your new files become questions that can be dealt |
 
@@ -97,8 +100,8 @@ Understanding belongs to a topic, not to a person, so a level is kept per topic.
 
 | Level | You can |
 |---|---|
-| L0 unseen | only recognise the name |
-| L1 recognise | state the definition with notes open |
+| L0 unseen | only recognize the name |
+| L1 recognize | state the definition with notes open |
 | L2 compute | solve the standard problems by procedure |
 | L3 picture | explain why, sketch it, predict what a parameter change does |
 | L4 use | solve an unfamiliar problem with it, and say where it breaks |
@@ -121,16 +124,18 @@ than L1. The rules are in [docs/levels.md](docs/levels.md), and why they are wha
 | [`devices/mos/mos-capacitor.html`](devices/mos/mos-capacitor.html) | MOS capacitor, flatband voltage, accumulation, depletion, inversion, threshold voltage, MOS C–V curve | Below threshold the body answers deeper, with depletion; above it, at the surface, with electrons: the depletion stops growing and every further volt buys C_ox worth of channel charge. |
 | [`devices/mos/mosfet-channel.html`](devices/mos/mosfet-channel.html) | MOSFET regions, triode region, pinch-off, square law | The current is the same in every slice, so a thinner sheet needs a stronger field; at V_DS = V_OV the sheet at the drain vanishes, the extra voltage drops across a short gap, and the current stops growing. |
 | [`devices/pn-junction/diode-current.html`](devices/pn-junction/diode-current.html) | forward bias, minority-carrier profiles, diode I–V, diode small-signal model, diffusion capacitance, recombination and lifetime | The current is exponential because the barrier sets the edge density exponentially and the current is the slope from there; the light side and the shorter of W and L set I_S. |
-| [`devices/pn-junction/pn-junction.html`](devices/pn-junction/pn-junction.html) | pn junction in equilibrium, depletion region, built-in potential, depletion width, reverse bias, depletion capacitance, diffusion current, Einstein relation | The light side holds the width; ρ, E and φ are each the integral of the one before; reverse bias widens the region as a square root and lowers C_j; and equilibrium is two large currents cancelling, which needs D/μ = kT/q. |
+| [`devices/pn-junction/pn-junction.html`](devices/pn-junction/pn-junction.html) | pn junction in equilibrium, depletion region, built-in potential, depletion width, reverse bias, depletion capacitance, diffusion current, Einstein relation | The light side holds the width; ρ, E and φ are each the integral of the one before; reverse bias widens the region as a square root and lowers C_j; and equilibrium is two large currents canceling, which needs D/μ = kT/q. |
 | [`devices/semiconductors/carriers-and-doping.html`](devices/semiconductors/carriers-and-doping.html) | energy bands, intrinsic carriers, mass-action law, doping, potential and doping | Adding electrons removes holes, the dopants cancel to their difference, and every decade of density moves the Fermi level the same 59.9 meV. |
 | [`devices/semiconductors/drift-and-mobility.html`](devices/semiconductors/drift-and-mobility.html) | mobility, drift current, resistivity, velocity saturation | The drift is a small bias on fast random motion; mobility is how much of each push survives to the next collision, so more dopants mean lower mobility and a resistivity that falls less than the doping rises. |
-| [`maths/linear-algebra/least-squares.html`](maths/linear-algebra/least-squares.html) | projection, least squares, orthogonal complement | If the leftover leans towards a column, moving that way shortens it, so the shortest one is at right angles to every column |
+| [`maths/linear-algebra/least-squares.html`](maths/linear-algebra/least-squares.html) | projection, least squares, orthogonal complement | If the leftover leans toward a column, moving that way shortens it, so the shortest one is at right angles to every column |
+| [`maths/linear-algebra/quadratic-form.html`](maths/linear-algebra/quadratic-form.html) | spectral theorem, Rayleigh quotient, positive semidefinite, shapes of a quadratic | Raising b makes one direction steeper and the other one flatter until the bowl is a trough and then a saddle. Ax lines up with x exactly where the height is largest and smallest |
 | [`maths/linear-algebra/svd.html`](maths/linear-algebra/svd.html) | singular value decomposition, matrix norm, condition number | When Ax and Ap are at right angles, one is the longest arrow on the ellipse and the other the shortest, and their ratio is how much worse an error in y can get in x |
 | [`maths/linear-algebra/vector-products.html`](maths/linear-algebra/vector-products.html) | dot product, projection, cross product | Both products come out of one right triangle: b split into a part along a and a part across a |
 | [`maths/optimization/gradient-descent.html`](maths/optimization/gradient-descent.html) | gradient descent, step size and speed | One step size has to serve both axes: too long for the steep one and the path runs away, too short for the flat one and it crawls |
 | [`maths/optimization/lagrangian-duality.html`](maths/optimization/lagrangian-duality.html) | Lagrangian, dual problem, weak duality, strong duality | The price tilts the power curve about a pin at the wall. When some tilt makes the pin the lowest point there is no gap, and on a bulge no tilt does |
 | [`maths/optimization/linear-program.html`](maths/optimization/linear-program.html) | complementary slackness, shadow price, linear program, corners of a polyhedron | A shadow price is the slope of the best value against a limit: zero while there is room left, and good only until another wall takes over |
-| [`maths/regression/ridge-lasso.html`](maths/regression/ridge-lasso.html) | ridge regression, LASSO, why the 1-norm gives zeros, soft thresholding | A disc is met at an ordinary point and a diamond often at a corner, and a corner is where a coefficient is exactly zero |
+| [`maths/probability/decision-regions.html`](maths/probability/decision-regions.html) | Q function, maximum likelihood decision, probability of error, constellation | The noise only has to cover half the distance to the nearest neighbor. Turning and shifting change no errors, and a shift costs energy |
+| [`maths/regression/ridge-lasso.html`](maths/regression/ridge-lasso.html) | ridge regression, LASSO, why the 1-norm gives zeros, soft thresholding | A disk is met at an ordinary point and a diamond often at a corner, and a corner is where a coefficient is exactly zero |
 | [`signals/complex-periodicity.html`](signals/complex-periodicity.html) | complex plane, Euler's formula, complex exponential, periodicity | Continuous time always closes the loop (T = 2π/ω). Discrete time closes it only if a whole number of steps makes a whole number of turns, and a whole extra turn per step changes nothing you can see. |
 | [`signals/sampling/aliasing.html`](signals/sampling/aliasing.html) | aliasing | The frequency axis folds like a paper strip at fs/2, fs, 3fs/2, …: going up past fs/2 the output comes back down. A fold mirrors the cosine, so its phase changes sign; a whole wrap by fs changes nothing. |
 | [`signals/sampling/sampling-copies.html`](signals/sampling/sampling-copies.html) | sampling theorem, aliasing, reconstruction | Overlapping copies add, and no filter can take them apart again. Above 2W there is a whole range of cutoffs that work, from W to ωs − W, and it shrinks to nothing as ωs comes down to 2W. |
@@ -171,7 +176,7 @@ To add a course of your own, paste [prompts/add-my-courses.md](prompts/add-my-co
 
 ## Accuracy
 
-A tool built by an LLM can look convincing and be subtly wrong: a sign error, a mislabelled axis, an approximation
+A tool built by an LLM can look convincing and be subtly wrong: a sign error, a mislabeled axis, an approximation
 that holds only in a special case. Three things guard against that here.
 
 - Every tool keeps its maths apart from its drawing, with check cases beside it, and

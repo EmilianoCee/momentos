@@ -26,12 +26,12 @@
 ## Purpose
 
 Know within seconds whether you have it. A game answers at once. A grade comes when an agent has read the scan, which can be hours later. Here the learner marks each part against the answer, and the page
-calls the question won or lost. Judging your own work is worth learning too, and the grade that comes later shows how good your judgement was.
+calls the question won or lost. Judging your own work is worth learning too, and the grade that comes later shows how good your judgment was.
 
 ## What the learner sees
 
 - The lock of a part opens a line under it: "The answer: ...", from its ladder, and four buttons: **right**, **slip**, **wrong step**, **nothing there**.
-- After a slip, one more line: "Find it before you go on." After a wrong step: "Find the line, and go on from there in a new colour." The ladder is open now, as after every lock.
+- After a slip, one more line: "Find it before you go on." After a wrong step: "Find the line, and go on from there in a new color." The ladder is open now, as after every lock.
 - The lock of the last printed part stops the clock: marking is not timed.
 - The mark of the last printed part gives the result: "Won, 7.5 of 10 points by your count. In 12:40 of 14:00. Last time: lost, 16:10." The tab of the question carries the same word. "Next question" is one press away, and starts its clock if this one was timed. After the last
   question the button says "Hand it in". Looking back at a finished question lets the clock wait.
@@ -49,7 +49,7 @@ calls the question won or lost. Judging your own work is worth learning too, and
 6. On a whole paper that has not been handed in, the answers stay shut and nothing can be marked. That also holds for one that was put away: it can still be sat.
 7. A part whose ladder has no `answer` cannot be marked, and its question has no result before the grade. The page says so. Homework that is still open for credit has no `answer` (`credit_until`, in [docs/sheets.md](../../docs/sheets.md)). The twist is not
    marked: it is left out of the result, as it is left out of the score, and its minutes are left out of the time.
-8. **After the lock, a new colour.** What the learner adds once the answer is on the screen goes in a colour that the page does not have yet, and the grader leaves it out. Work after a cue or a hint, in whatever colour, counts as before.
+8. **After the lock, a new color.** What the learner adds once the answer is on the screen goes in a color that the page does not have yet, and the grader leaves it out. Work after a cue or a hint, in whatever color, counts as before.
 9. The time stands next to the result and never alone. For homework and discussions the page says "of the usual 18:00", since no time was printed. When the topic of a printed part is below L2, the time is shown with nothing to compare it with.
    Speed pays nothing.
 

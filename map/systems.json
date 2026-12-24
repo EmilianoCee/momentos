@@ -120,7 +120,7 @@
     {
       "id": "filter-types",
       "title": "low-pass, high-pass, band-pass, notch",
-      "essence": "A filter is named for what its magnitude response does: which frequencies pass and which are stopped. Averaging neighbours smooths, which is low-pass. Differencing neighbours sharpens, which is high-pass.",
+      "essence": "A filter is named for what its magnitude response does: which frequencies pass and which are stopped. Averaging neighbors smooths, which is low-pass. Differencing neighbors sharpens, which is high-pass.",
       "check": "y[n] = x[n] − x[n − 1]. Without any algebra, is this low-pass or high-pass? What does it do to a constant input?"
     },
     {
@@ -199,7 +199,7 @@
     {
       "id": "region-of-convergence",
       "title": "region of convergence",
-      "essence": "The region of convergence is the set of s (or z) for which the transform's sum settles. It carries what the formula alone cannot say: whether the signal runs forwards or backwards in time, and whether the system is stable.",
+      "essence": "The region of convergence is the set of s (or z) for which the transform's sum settles. It carries what the formula alone cannot say: whether the signal runs forwards or backward in time, and whether the system is stable.",
       "check": "Two different signals share the transform 1/(s + 1). What distinguishes them, and which one decays?",
       "tools": ["systems/region-of-convergence.html", "systems/region-of-convergence-z.html"]
     },
@@ -231,7 +231,7 @@
     {
       "id": "inverse-by-partial-fractions",
       "title": "inverse transforms by partial fractions",
-      "essence": "Split a rational transform into one-pole pieces. Each piece is one exponential, and the region of convergence says whether it runs forwards or backwards in time.",
+      "essence": "Split a rational transform into one-pole pieces. Each piece is one exponential, and the region of convergence says whether it runs forwards or backward in time.",
       "check": "H(s) = 1/((s + 1)(s + 2)) for a causal system. Without finishing the algebra, what two exponentials make up h(t)?"
     },
     {
@@ -252,40 +252,6 @@
           "how": "Digital filters are designed by placing poles and zeros in the z-plane."
         }
       ]
-    },
-    {
-      "id": "state-space-model",
-      "title": "state-space model",
-      "essence": "The state is the smallest set of numbers that, with the input from now on, fixes the future. The model is ẋ = Ax + Bu, y = Cx + Du (or x[n + 1] = Ax[n] + Bu[n]).",
-      "check": "A circuit has two capacitors and one inductor, all independent. How many state variables does it need, and what is a natural choice for them?",
-      "later": [
-        {
-          "course": "EE 128",
-          "how": "Every design method in the course starts from this model."
-        },
-        {
-          "course": "EECS C106A",
-          "how": "A robot's dynamics are written and linearised in state-space form."
-        }
-      ]
-    },
-    {
-      "id": "state-modes",
-      "title": "modes of a state-space system",
-      "essence": "Start the state along an eigenvector of A and it stays on that line, scaling by e^(λt). Every free response is a sum of such modes, one per eigenvector.",
-      "check": "A has eigenvalues −1 and −10 per second. The state starts on the eigenvector of −10. What does the trajectory look like, and how long does it last?"
-    },
-    {
-      "id": "internal-stability",
-      "title": "internal stability",
-      "essence": "Every eigenvalue of A has a negative real part (or lies inside the unit circle), so every state decays from any start. This is stricter than BIBO stability: an unstable mode can hide by cancelling out of the transfer function.",
-      "check": "A system's transfer function is 1/(s + 1), but its A matrix also has an eigenvalue at +2. Is it BIBO stable? Is it internally stable? What could go wrong?"
-    },
-    {
-      "id": "state-space-to-transfer-function",
-      "title": "from state space to transfer function",
-      "essence": "H(s) = C(sI − A)⁻¹B + D. Every pole of H is an eigenvalue of A. An eigenvalue that cancels is a mode the input cannot excite or the output cannot see.",
-      "check": "A has eigenvalues −1 and −3 but H(s) has a pole only at −1. What happened to the mode at −3?"
     },
     {
       "id": "bode-plot",
@@ -315,22 +281,22 @@
   ],
   "links": [
     { "from": "complex-exponential", "to": "frequency-response", "why": "Put e^(jωt) into an LTI system and the same phasor comes out, scaled and turned by H(jω)." },
-    { "from": "eigenvectors", "to": "frequency-response", "why": "e^(jωt) is to an LTI system what an eigenvector is to a matrix, and H(jω) is its eigenvalue." },
-    { "from": "phasors-impedance", "to": "frequency-response", "why": "Solve the circuit with impedances, sweep ω, and V_out/V_in traces out H(jω)." },
+    { "from": "eigenvectors", "to": "frequency-response", "why": "e^(jωt) is to an LTI system what an eigenvector is to a matrix, and H(jω) is its eigenvalue.", "helps": true },
+    { "from": "phasors-impedance", "to": "frequency-response", "why": "Solve the circuit with impedances, sweep ω, and V_out/V_in traces out H(jω).", "helps": true },
     { "from": "system-linearity", "to": "impulse-response", "why": "Linearity is what lets the response to a sum of impulses be the sum of the responses." },
     { "from": "time-invariance", "to": "impulse-response", "why": "Time invariance makes the response to a shifted impulse the same h, shifted." },
     { "from": "impulse-decomposition", "to": "convolution", "why": "Write the input as a sum of impulses and replace each one with a copy of h: that sum is the convolution." },
     { "from": "impulse-response", "to": "convolution", "why": "The output is the input convolved with h, so h is all you need to know about the system." },
     { "from": "convolution", "to": "convolution-properties", "why": "Because convolution commutes and associates, a cascade of systems is one system and their order does not matter." },
-    { "from": "impulse-response", "to": "causality", "why": "An LTI system is causal exactly when h is zero before time zero." },
-    { "from": "impulse-response", "to": "bibo-stability", "why": "An LTI system is stable exactly when the area under |h| is finite." },
+    { "from": "impulse-response", "to": "causality", "why": "An LTI system is causal exactly when h is zero before time zero.", "helps": true },
+    { "from": "impulse-response", "to": "bibo-stability", "why": "An LTI system is stable exactly when the area under |h| is finite.", "helps": true },
     { "from": "impulse-response", "to": "step-response", "why": "The step response is the running integral of the impulse response." },
     { "from": "unit-step", "to": "step-response", "why": "The step is the input that defines it." },
-    { "from": "system-linearity", "to": "difference-equations", "why": "A linear difference equation started from rest obeys superposition." },
+    { "from": "system-linearity", "to": "difference-equations", "why": "A linear difference equation started from rest obeys superposition.", "helps": true },
     { "from": "impulse-response", "to": "fir-iir", "why": "FIR and IIR describe whether h ends or goes on forever." },
     { "from": "difference-equations", "to": "fir-iir", "why": "Feeding back past outputs is what makes the impulse response infinite." },
-    { "from": "difference-equations", "to": "block-diagrams", "why": "Each delay, gain and adder in the diagram is one term of the equation." },
-    { "from": "kvl", "to": "differential-equations-lti", "why": "KVL round a loop with a capacitor or an inductor in it is a differential equation." },
+    { "from": "difference-equations", "to": "block-diagrams", "why": "Each delay, gain and adder in the diagram is one term of the equation.", "helps": true },
+    { "from": "kvl", "to": "differential-equations-lti", "why": "KVL round a loop with a capacitor or an inductor in it is a differential equation.", "helps": true },
     { "from": "differential-equations-lti", "to": "first-order-system", "why": "One energy store gives a first-order equation with one characteristic root, −1/τ." },
     { "from": "differential-equations-lti", "to": "second-order-system", "why": "Two energy stores give a second-order equation whose two roots set ω₀ and ζ." },
     { "from": "frequency-response", "to": "magnitude-and-phase", "why": "Write H(jω) in polar form: its length scales the sinusoid and its angle shifts it." },
@@ -339,45 +305,37 @@
     { "from": "impulse-response", "to": "frequency-response", "why": "H(jω) is the Fourier transform of h: the same system seen in frequency." },
     { "from": "frequency-response", "to": "filter-types", "why": "A filter is named for the shape of |H|." },
     { "from": "frequency-response", "to": "ideal-filters", "why": "An ideal filter is a frequency response that is exactly 1 or 0." },
-    { "from": "causality", "to": "ideal-filters", "why": "The ideal filter's sinc impulse response starts before time zero, which is why it cannot be causal." },
-    { "from": "frequency-response", "to": "invertibility", "why": "A frequency where H is zero is lost, and no inverse can restore it." },
-    { "from": "first-order-system", "to": "second-order-system", "why": "Two first-order stores exchanging energy make the second-order response." },
+    { "from": "causality", "to": "ideal-filters", "why": "The ideal filter's sinc impulse response starts before time zero, which is why it cannot be causal.", "helps": true },
+    { "from": "frequency-response", "to": "invertibility", "why": "A frequency where H is zero is lost, and no inverse can restore it.", "helps": true },
+    { "from": "first-order-system", "to": "second-order-system", "why": "Two first-order stores exchanging energy make the second-order response.", "helps": true },
     { "from": "second-order-system", "to": "resonance", "why": "With light damping the gain near ω₀ rises to about Q." },
     { "from": "magnitude-and-phase", "to": "linear-phase", "why": "A phase proportional to frequency shifts every component by the same time." },
     { "from": "magnitude-and-phase", "to": "all-pass", "why": "An all-pass system is the case where only the phase changes." },
     { "from": "differential-equations-lti", "to": "transfer-function", "why": "Replace each derivative by s and the differential equation becomes a ratio of polynomials." },
-    { "from": "frequency-response", "to": "transfer-function", "why": "Set s = jω and the transfer function is the frequency response." },
+    { "from": "frequency-response", "to": "transfer-function", "why": "Set s = jω and the transfer function is the frequency response.", "helps": true },
     { "from": "complex-exponential", "to": "laplace-transform", "why": "Let the phasor grow or decay as it turns, e^(st) with s = σ + jω, and more signals can be built from it." },
     { "from": "laplace-transform", "to": "region-of-convergence", "why": "The transform only exists where its integral settles, and where that is tells which signal it came from." },
     { "from": "transfer-function", "to": "poles-and-zeros", "why": "The roots of the denominator are the poles and the roots of the numerator are the zeros." },
     { "from": "poles-and-zeros", "to": "pole-zero-geometry", "why": "Evaluating H at a point on the jω axis is multiplying and dividing distances to the zeros and poles." },
     { "from": "poles-and-zeros", "to": "stability-from-poles", "why": "Each pole is a natural response e^(pt), which decays only if the pole is in the left half-plane." },
-    { "from": "region-of-convergence", "to": "stability-from-poles", "why": "Stable means the region of convergence contains the jω axis. Causal means it lies to the right of every pole." },
+    { "from": "region-of-convergence", "to": "stability-from-poles", "why": "Stable means the region of convergence contains the jω axis. Causal means it lies to the right of every pole.", "helps": true },
     { "from": "bibo-stability", "to": "stability-from-poles", "why": "A finite area under |h| is the same condition, read off the pole positions." },
     { "from": "poles-and-zeros", "to": "inverse-by-partial-fractions", "why": "Each pole contributes one exponential term to the time signal." },
-    { "from": "laplace-transform", "to": "z-transform", "why": "The same idea for sequences, with z in place of e^(s)." },
+    { "from": "laplace-transform", "to": "z-transform", "why": "The same idea for sequences, with z in place of e^(s).", "helps": true },
     { "from": "difference-equations", "to": "z-transform", "why": "A delay of one sample becomes multiplication by z^(−1), so the equation becomes algebra." },
     { "from": "differential-equations-lti", "to": "zero-input-zero-state", "why": "The homogeneous solution is the zero-input part and the particular solution from rest is the zero-state part." },
-    { "from": "system-linearity", "to": "feedback", "why": "The closed-loop formula comes from adding signals round the loop, which needs superposition." },
+    { "from": "system-linearity", "to": "feedback", "why": "The closed-loop formula comes from adding signals round the loop, which needs superposition.", "helps": true },
     { "from": "transfer-function", "to": "feedback", "why": "With G and H as transfer functions the loop closes to G/(1 + GH)." },
-    { "from": "differential-equations-lti", "to": "state-space-model", "why": "Any nth-order equation can be rewritten as n first-order equations in n state variables." },
-    { "from": "linear-systems", "to": "state-space-model", "why": "A state-space model is a linear map applied at every instant." },
-    { "from": "eigenvectors", "to": "state-modes", "why": "Along an eigenvector the matrix only scales, so the state stays on that line." },
-    { "from": "state-space-model", "to": "state-modes", "why": "The free response ẋ = Ax splits into one mode per eigenvector of A." },
-    { "from": "state-modes", "to": "internal-stability", "why": "Every mode decays exactly when every eigenvalue has a negative real part." },
-    { "from": "bibo-stability", "to": "internal-stability", "why": "Internal stability implies BIBO stability, but not the other way round." },
-    { "from": "state-space-model", "to": "state-space-to-transfer-function", "why": "Transforming the state equations and eliminating the state gives H(s)." },
-    { "from": "poles-and-zeros", "to": "state-space-to-transfer-function", "why": "The poles of H are among the eigenvalues of A." },
-    { "from": "rect-and-sinc", "to": "ideal-filters", "why": "The ideal low-pass filter is a rectangle in frequency, so its impulse response is a sinc." },
+    { "from": "rect-and-sinc", "to": "ideal-filters", "why": "The ideal low-pass filter is a rectangle in frequency, so its impulse response is a sinc.", "helps": true },
     { "from": "poles-and-zeros", "to": "bode-plot", "why": "Each pole and each zero is one straight-line piece, and the plot is their sum in dB." },
     { "from": "magnitude-and-phase", "to": "bode-plot", "why": "Logarithms turn the product of factors in |H| into a sum, so each factor is drawn on its own." },
     { "from": "first-order-system", "to": "bode-plot", "why": "A single pole is the basic piece: flat, then −20 dB per decade after ω = 1/τ, with −45° at the corner." },
     { "from": "first-order-system", "to": "dominant-pole", "why": "Below the other poles the system's response is that of one pole and one time constant." },
-    { "from": "bode-plot", "to": "dominant-pole", "why": "On the plot, the first corner is the bandwidth when the next one is a decade or more away." },
+    { "from": "bode-plot", "to": "dominant-pole", "why": "On the plot, the first corner is the bandwidth when the next one is a decade or more away.", "helps": true },
     { "from": "poles-and-zeros", "to": "rhp-zero", "why": "It is an ordinary zero placed in the right half of the s-plane." },
     { "from": "bode-plot", "to": "rhp-zero", "why": "Its magnitude line is drawn like any zero's; only its phase line flips sign." },
     { "from": "common-source", "to": "rhp-zero", "why": "In a common-source stage C_gd carries the input straight to the output with the wrong sign, which puts a zero at +g_m/C_gd." },
-    { "from": "all-pass", "to": "hilbert-transform", "why": "Every magnitude stays as it is, and only the phase moves." },
+    { "from": "all-pass", "to": "hilbert-transform", "why": "Every magnitude stays as it is, and only the phase moves.", "helps": true },
     { "from": "frequency-response", "to": "hilbert-transform", "why": "Its response is −j at positive frequencies and +j at negative ones." }
   ]
 }

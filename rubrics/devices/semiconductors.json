@@ -3,9 +3,9 @@
     "L1": "States that mobility μ is drift speed per unit field, in cm²/(V·s), and that electrons have a higher mobility than holes.",
     "L2": "Reads μ off a mobility chart for a doping and uses it in v = μE and ρ = 1/(qNμ).",
     "L3": "Explains μ = qτ_c/m*: the field's push between collisions, undone at each collision; predicts that more doping, more scattering, lower μ; explains why electrons outrun holes; says why ρ falls less than the doping rises.",
-    "L4": "Uses the total ionised doping (N_D + N_A) in a compensated sample; knows μ falls with temperature from lattice scattering, and that a MOSFET channel's μ is lower than the bulk's because of the surface.",
+    "L4": "Uses the total ionized doping (N_D + N_A) in a compensated sample; knows μ falls with temperature from lattice scattering, and that a MOSFET channel's μ is lower than the bulk's because of the surface.",
     "missteps": [
-      "takes μ at the net doping instead of the total ionised doping",
+      "takes μ at the net doping instead of the total ionized doping",
       "assumes ρ falls in proportion to the doping",
       "treats μ as the same for electrons and holes"
     ],
@@ -70,7 +70,7 @@
     "L1": "States that donors (phosphorus, arsenic) give electrons and acceptors (boron) give holes, and that a few dopant atoms per million set which carrier dominates.",
     "L2": "Finds n and p for a given N_D or N_A with np = n_i²; takes N_D − N_A for a compensated sample.",
     "L3": "Explains why each donor's spare electron can fill an acceptor's missing bond, so only the difference counts; predicts that more majority carriers means fewer minority carriers; places E_F above E_i for n-type and below for p-type.",
-    "L4": "Knows the limits: freeze-out at low temperature, the intrinsic limit at high temperature, degenerate doping near 10¹⁹ cm⁻³; uses the total ionised doping, not the net, for mobility.",
+    "L4": "Knows the limits: freeze-out at low temperature, the intrinsic limit at high temperature, degenerate doping near 10¹⁹ cm⁻³; uses the total ionized doping, not the net, for mobility.",
     "missteps": [
       "adds N_D and N_A instead of taking the difference",
       "leaves the minority density at n_i after doping",
@@ -151,7 +151,7 @@
     "L1": "States J_n = qD_n·dn/dx and J_p = −qD_p·dp/dx.",
     "L2": "Computes a diffusion current from a concentration gradient with the right sign.",
     "L3": "Explains diffusion as random motion with no field carrying particles from crowded to sparse; gets the signs of the electron and hole currents from their charge; says why a junction in equilibrium has large diffusion currents that drift cancels.",
-    "L4": "Uses the slope of a minority profile at a depletion edge as a diode's current, and recognises diffusion as the current in a MOSFET below threshold.",
+    "L4": "Uses the slope of a minority profile at a depletion edge as a diode's current, and recognizes diffusion as the current in a MOSFET below threshold.",
     "missteps": [
       "gives electron and hole diffusion currents the same sign for the same gradient",
       "thinks diffusion needs a field"
@@ -159,14 +159,14 @@
     "seeds": {
       "predict": "Electrons are piled up at the left end of a bar: which way do they move, and which way does their current point?",
       "explain": "Why the diffusion current in a junction at equilibrium does not charge anything up.",
-      "limit": "The gradient made very steep, over a few nanometres: what else becomes large?",
+      "limit": "The gradient made very steep, over a few nanometers: what else becomes large?",
       "transfer": "The current of a diode from the shape of its minority-carrier profiles."
     }
   },
   "einstein-relation": {
     "L1": "States D/μ = kT/q, 26 mV at 300 K.",
     "L2": "Finds D from μ, or μ from D.",
-    "L3": "Explains that the same collisions limit drift and diffusion, and that drift and diffusion cancelling in a junction at equilibrium forces D/μ = kT/q.",
+    "L3": "Explains that the same collisions limit drift and diffusion, and that drift and diffusion canceling in a junction at equilibrium forces D/μ = kT/q.",
     "L4": "Derives the relation from the equilibrium balance in a Boltzmann profile, and knows it holds only near equilibrium (not for hot carriers at high fields).",
     "missteps": [
       "uses D = μ·kT without the q",

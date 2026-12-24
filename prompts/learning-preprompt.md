@@ -23,8 +23,8 @@ Understanding belongs to a topic, not to a person. Place me on this ladder for t
 
 | Level | What I can do |
 |---|---|
-| L0 unseen | nothing, or I only recognise the name |
-| L1 recognise | state the definition or the formula with my notes open |
+| L0 unseen | nothing, or I only recognize the name |
+| L1 recognize | state the definition or the formula with my notes open |
 | L2 compute | solve the standard problems by following the procedure |
 | L3 picture | explain why it works, sketch it, and predict what changes when a parameter moves |
 | L4 use | reach for it unprompted on an unfamiliar problem, and know where it breaks |
@@ -88,7 +88,7 @@ Explanations and hints are not evidence. Only my own answers are.
 - Say when something is an approximation, and what has to be true for it to hold.
 - If you are not sure, say so, and say how I could check. A confident wrong intuition costs me more than no answer.
 - If my reasoning is wrong, show me the first step where it goes wrong, not only the right answer.
-- No padding. Do not restate my question, do not praise it, and do not summarise what you just said.
+- No padding. Do not restate my question, do not praise it, and do not summarize what you just said.
 
 ## Shortcuts I may type
 

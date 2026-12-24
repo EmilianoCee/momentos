@@ -415,7 +415,7 @@ def variance_share(r):
     value = lambda t: a * math.cos(t) ** 2 + 2 * b * math.cos(t) * math.sin(t) + d * math.sin(t) ** 2  # noqa: E731
     low, high = around(value)
     return Question(
-        f"Centred data has the covariance matrix C = {mat([[a, b], [b, d]])}. What percentage of the total variance lies along the first principal direction?",
+        f"Centered data has the covariance matrix C = {mat([[a, b], [b, d]])}. What percentage of the total variance lies along the first principal direction?",
         100 * hi / (a + d), 100 * high / (low + high),
         f"The variance along the principal directions is the eigenvalues of C, {num(hi)} and {num(lo)}. The total is the trace, {num(a + d)}. The share is {num(hi)}/{num(a + d)}.", "%",
         [(100 * a / (a + d), "Used the largest diagonal entry. That is the variance along an axis, and the first principal direction is tilted to catch more."),
@@ -436,10 +436,10 @@ def variance_along(r):
             break
     pairs = sum((u - v) ** 2 for u in along for v in along) / (2 * 16)        # the variance from differences alone, with no mean
     return Question(
-        f"Four data points: {', '.join(vec(x) for x in pts)}. What is their variance along the direction ({num(p / 5)}, {num(q / 5)})? Centre them first, and divide by 4.",
+        f"Four data points: {', '.join(vec(x) for x in pts)}. What is their variance along the direction ({num(p / 5)}, {num(q / 5)})? Center them first, and divide by 4.",
         spread, pairs,
         f"Along the direction the points sit at {', '.join(num(v) for v in along)}, with mean {num(mean)}. The mean squared distance from it is {num(spread)}.", "",
-        [(sum(v * v for v in along) / 4, "Did not centre the data: the distances have to be measured from the mean, not from the origin."),
+        [(sum(v * v for v in along) / 4, "Did not center the data: the distances have to be measured from the mean, not from the origin."),
          (spread * 4 / 3, "Divided by 3. The question says to divide by 4."),
          (spread * 4, "Did not divide by the number of points."),
          (math.sqrt(spread), "That is the standard deviation. The variance is its square."),

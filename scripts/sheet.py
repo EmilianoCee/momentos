@@ -15,7 +15,7 @@
 
 The names of the questions and the topics they ask about are in curricula/*.json, which is shared. The questions, their
 pictures, the ladders and the scans are the learner's own and are never tracked (docs/sheets.md says where each one is).
-Without them a sheet still works: it names its questions, and the learner brings the paper. The grader supplies judgement
+Without them a sheet still works: it names its questions, and the learner brings the paper. The grader supplies judgment
 and nothing else: the points, the level shown, and the first wrong step. The topic, the kind of question and the help that
 was used come from the log. Standard library only.
 """
@@ -50,7 +50,7 @@ TASKS = {   # the task in the survey: the kind of question it is, the level it i
     "match": ("explain", 3, 3), "derive": ("transfer", 4, 8), "prove": ("transfer", 4, 9), "formulate": ("transfer", 4, 7),
     "design": ("transfer", 4, 10)}
 PLAIN = ("compute", 2, 6)             # a question that the survey says nothing about
-SORTS = {"MT": "exam", "FINAL": "exam", "QUIZ": "quiz", "HW": "homework", "PSET": "homework", "DIS": "discussion"}
+SORTS = {"MT": "exam", "FINAL": "exam", "MTP": "exam", "QUIZ": "quiz", "HW": "homework", "PSET": "homework", "DIS": "discussion"}
 LENGTHS = {"FINAL": 170, "MT": 80, "QUIZ": 20}     # minutes, when the paper does not say
 DEFAULT_POINTS = 4                    # a part with no printed points
 CHECK_SECONDS = 60                    # the longest that the check script of a ladder may take
@@ -61,6 +61,7 @@ FRESH_DAYS = 30                       # a question is not dealt twice inside thi
 TOUCHED = 60                          # seconds on the clock before a question counts as started
 EYE = 30                              # how many of the last marks are compared with their grades
 MAX_QUESTIONS = 12
+MOSTLY = 0.75                         # the share of a paper that must be about the course's topics, for it to be sat whole
 TWISTS = {"predict": 3, "limit": 4}   # the extra question at the end: L3 needs predictions, L4 needs a limit
 RUNG_HELP = {"cue": "hint", "hint": "hint", "solution": "worked"}
 SCAN_TYPES = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/heic": ".heic", "image/heif": ".heic", "application/pdf": ".pdf"}
@@ -186,16 +187,19 @@ def pool(rec, course):
         by_source.setdefault(q["source"], []).append(q)
     for source, qs in by_source.items():
         shot = shots.get(source) or {}
-        parts, length = [x for q in qs for x in q["parts"]], None
-        if qs[0]["sort"] in ("exam", "quiz"):                           # an exam sets its own pace: its length, shared out by points
+        place = {q["question"]: (shot.get("questions") or {}).get(q["question"][len(source) + 1:]) or {} for q in qs}
+        length, inside = None, 1
+        if qs[0]["sort"] in ("exam", "quiz") and qs[0]["kind"] != "MTP":    # an exam sets its own pace: its length, shared out. A practice midterm (MTP) is a set of problems
             length = shot.get("minutes") or LENGTHS.get(qs[0]["kind"].rstrip("0123456789"), 80)
-            by_points = all(x["of"] for x in parts)
-            total = sum(x["of"] if by_points else x["minutes"] for x in parts)
-            for x in parts:
-                x["minutes"] = max(1, round(length * (x["of"] if by_points else x["minutes"]) / total, 1))
+            named = {q["question"] + x["part"] for q in qs for x in q["parts"]}
+            share_time([x for q in qs for x in q["parts"]], [r for (paper, item), r in rows.items() if paper == source and f"{source} {item}" not in named], length)
+            inside = round(sum(x["share"] for q in qs if can_be_seen(shot, place[q["question"]]) for x in q["parts"]), 2)
         for q in qs:
-            here = (shot.get("questions") or {}).get(q["question"][len(source) + 1:]) or {}
-            q.update(length=length, file=shot.get("file"), solutions=shot.get("solutions"), page=here.get("page"), pictures=here.get("pictures") or [],
+            here = place[q["question"]]
+            if not can_be_seen(shot, here):
+                del out[q["question"]]
+                continue
+            q.update(length=length, inside=inside, file=shot.get("file"), solutions=shot.get("solutions"), page=here.get("page"), pictures=here.get("pictures") or [],
                      lines=[here["line"], here["end"]] if here.get("line") and here.get("end") else None, figure_missing=bool(here.get("figure_missing")),
                      minutes=B.rounded(sum(x["minutes"] for x in q["parts"])) or 1)
             for x in q["parts"]:
@@ -204,6 +208,24 @@ def pool(rec, course):
         _pools.clear()
     _pools[key] = out
     return out
+
+
+def share_time(parts, rest, length):
+    """Give each part its minutes, and its share of the paper: by points, or by the usual time of its task when a part has no points.
+
+    rest: the survey's rows for the parts of the paper that no concept of the course names. They keep their share of the time.
+    """
+    by_points = all(x["of"] for x in parts)
+    of = lambda x: x["of"] if by_points else x["minutes"]  # noqa: E731
+    total = sum(map(of, parts)) + sum((number(r.get("points")) or 0) if by_points else TASKS.get(r.get("task"), PLAIN)[2] for r in rest)
+    for x in parts:
+        x["share"] = of(x) / total
+        x["minutes"] = max(1, round(length * x["share"], 1))
+
+
+def can_be_seen(shot, here):
+    """False when the only file of the paper shows its answers, and nothing was cut out of it for this question."""
+    return bool(not shot.get("file") or shot["file"] != shot.get("solutions") or here.get("pictures") or here.get("line"))
 
 
 def part_order(part):
@@ -216,10 +238,10 @@ def part_order(part):
 
 
 def whole_exams(questions):
-    """{source: [questions, in order]} for the papers that can be sat whole."""
+    """{source: [questions, in order]} for the papers that can be sat whole: MOSTLY of the paper is about the course's topics, and can be shown."""
     out = {}
     for q in questions.values():
-        if q["sort"] == "exam" and q["kind"] != "MTP":
+        if q["sort"] == "exam" and q["kind"] != "MTP" and q["inside"] >= MOSTLY:
             out.setdefault(q["source"], []).append(q)
     for qs in out.values():
         qs.sort(key=lambda q: [int(n) for n in re.findall(r"\d+", q["question"][len(q["source"]):])])
@@ -473,18 +495,7 @@ def in_reach(rec, course):
     for tid in base:
         if rec.state(tid)["level"] or (base[tid] and not B.weak_foundations(rec, base, tid)):
             out.add(tid)
-    return out.union(*units_open(rec, course))
-
-
-def units_open(rec, course):
-    """The topics of each unit in the course's order, up to and with the first unit that is less than half met."""
-    out = []
-    for unit in rec.curricula[course].get("units", []):
-        mine = [m.resolve_id(c["topic"], rec.renames) for c in rec.curricula[course]["concepts"] if c.get("unit") == unit["id"]]
-        out.append(set(mine))
-        if sum(rec.state(t)["level"] > 0 for t in mine) < len(mine) / 2:
-            break
-    return out
+    return out.union(*B.units_open(rec, course))
 
 
 def ahead(q, last, share):
@@ -524,7 +535,7 @@ def weighed(rec, course, sheets, folder, sorts=None, focus=None, spin=0):
     targets = {tid: (target, w) for tid, target, w, _ in rec.concepts(course)}
     heaviest = max((w for _, w in targets.values()), default=1) or 1
     newest = max((q["year"] for q in questions.values()), default=0)
-    share, last = len(units_open(rec, course)) / max(1, len(rec.curricula[course].get("units", []))), {}
+    share, last = len(B.units_open(rec, course)) / max(1, len(rec.curricula[course].get("units", []))), {}
     for q in questions.values():
         last[q["term"], q["sort"]] = max(last.get((q["term"], q["sort"]), 0), int((re.findall(r"\d+$", q["kind"]) or [0])[0]))
     out = []
@@ -624,7 +635,7 @@ def lines_for(rec, folder, course, today, picked, mode, count):
         extra = twist_for(rec, folder, course, q["question"]) if mode == "practice" else None
         rows.append({"question": q["question"], "minutes": q["minutes"] + (extra["minutes"] if extra else 0), "parts": parts + ([extra] if extra else [])})
     return {"type": "sheet", "date": today, "id": f"sheet-{today}-{count + 1}", "course": course, "mode": mode,
-            "minutes": picked[0]["length"] if mode == "exam" else sum(r["minutes"] for r in rows), "questions": rows}
+            "minutes": round(picked[0]["length"] * picked[0]["inside"]) if mode == "exam" else sum(r["minutes"] for r in rows), "questions": rows}
 
 
 def deal(rec, sheets, folder, course, minutes=50, sorts=None, unit=None, topic=None, exam=None, ready=False):
@@ -661,7 +672,7 @@ def deal(rec, sheets, folder, course, minutes=50, sorts=None, unit=None, topic=N
 
 
 def stock(rec, sheets, folder, course):
-    """What there is to practise with, for the page: how many of each sort, how many can be dealt, the exams, and the shelf."""
+    """What there is to practice with, for the page: how many of each sort, how many can be dealt, the exams, and the shelf."""
     questions, on = pool(rec, course), shelf(rec, course, sheets, folder)
     kept, back, now = reserved(rec, questions, sheets), beaten_by(sheets, rec.today), {}
     for s in sheets:
@@ -681,7 +692,7 @@ def stock(rec, sheets, folder, course):
     for s in sheets:
         if s["mode"] == "exam" and s["status"] == "graded":
             sat.setdefault(s["questions"][0]["source"], []).append({"date": s["handed"], "share": s["share"]})
-    papers = [{"exam": source, "questions": len(qs), "points": sum(p["of"] for q in qs for p in q["parts"]), "minutes": qs[0]["length"],
+    papers = [{"exam": source, "questions": len(qs), "points": sum(p["of"] for q in qs for p in q["parts"]), "minutes": round(qs[0]["length"] * qs[0]["inside"]),
                "reserved": source in kept, "sat": sat.get(source, []), "when": [qs[0]["year"], qs[0]["term"].startswith("FA")],
                "shown": all(q["pictures"] or q["lines"] for q in qs)} for source, qs in whole_exams(questions).items()]
     papers.sort(key=lambda p: (p["when"], p["exam"]), reverse=True)
@@ -1096,6 +1107,7 @@ def cmd_selftest(args, folder):
         ("parts are put in order", sorted(["b", "aii", "ai", "c.i", "aiv", "a", "aiii"], key=part_order), ["a", "ai", "aii", "aiii", "aiv", "b", "c.i"]),
         ("a homework from the end of the term waits", [ahead({"sort": s, "kind": k, "term": "SP26"}, {("SP26", "homework"): 14, ("SP26", "exam"): 2}, 0.1)
                                                        for s, k in (("homework", "HW12"), ("homework", "HW3"), ("exam", "MT2"))], [True, False, False]),
+        ("a paper from the nineties is old, not from the future", [m.parse_assessed(x)["year"] for x in ("SP97 MT Q1", "SP00 MT Q1", "FA26 HW1 Q1")], [1997, 2000, 2026]),
         ("an item splits into question and part", [m.split_item(x) for x in ("Q7a", "MT3.1c.i", "HW11.4", "Q3b-ii")], [("Q7", "a"), ("MT3.1", "c.i"), ("HW11.4", ""), ("Q3", "b-ii")]),
         ("a full mark that shows nothing is refused", len(grade_problems(part("a"), {"points": 4, "shows": 0, "note": "x"})), 1),
         ("so are more points than there are", len(grade_problems(part("a"), {"points": 5, "shows": 2, "note": "x"})), 1),
@@ -1103,6 +1115,16 @@ def cmd_selftest(args, folder):
         ("a file that is not what it says is refused", looks_like("image/png", b"<html>"), False),
         ("a ladder with a rung missing is caught", len(ladder_problems({"schema": 1, "question": "q", "check": "c", "parts": {"a": {"cue": "x", "hint": "x", "solution": "x", "answer": "x"}}}, "q")), 1),
     ]
+    mine, plain = [part("a", 10), part("b", 10)], [part("a", None, minutes=6), part("b", None, minutes=2)]
+    share_time(mine, [{"points": "20", "task": "derive"}], 80)
+    share_time(plain, [{"points": "", "task": "derive"}], 80)
+    paper = lambda name, inside: {"question": f"X {name} Q1", "source": f"X {name}", "sort": "exam", "kind": "MT", "inside": inside}  # noqa: E731
+    own, both = {"file": "a.pdf", "solutions": "a.pdf"}, {"file": "a.pdf", "solutions": "b.pdf"}
+    cases += [("a part outside the course keeps its share of the paper's time: 20 of 40 points", [(x["minutes"], x["share"]) for x in mine], [(20, 0.25), (20, 0.25)]),
+              ("with no points printed, the usual time of the task decides: 6, 2 and 8", [x["minutes"] for x in plain], [30, 10]),
+              ("a paper is sat whole when three quarters of it can be asked", list(whole_exams({n: paper(n, i) for n, i in (("SP01 MT", 0.75), ("SP02 MT", 0.74))})), ["X SP01 MT"]),
+              ("a question that can be seen only next to its answer is not asked",
+               [can_be_seen(*x) for x in ((own, {}), (own, {"pictures": ["x.png"]}), (own, {"line": 3}), (both, {}), ({}, {}))], [False, True, True, True, True])]
     cases.append(("a wrong step that earned nothing is still what the learner said, and a blank is not",
                   [agrees({"blank": b, "result": None if b else {"points": 0}, "of": 4, "mark": k}) for k, b in (("wrong", False), ("wrong", True), ("blank", True), ("blank", False))], [True, False, True, True]))
     with tempfile.TemporaryDirectory() as tmp:

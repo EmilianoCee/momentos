@@ -20,7 +20,7 @@
   "mos-capacitor": {
     "L1": "States that a MOS capacitor is a gate on oxide over a doped body, and that an NMOS capacitor has a p-type body.",
     "L2": "Computes C_ox = ε_ox/t_ox and names the body's charge (holes, ions, electrons) for a given gate voltage.",
-    "L3": "Explains why the body plate is unlike a metal plate: it answers with holes, then depletion, then an electron sheet; splits the gate voltage into V_ox and ψ_s; says why the flavour is named after the inversion carriers.",
+    "L3": "Explains why the body plate is unlike a metal plate: it answers with holes, then depletion, then an electron sheet; splits the gate voltage into V_ox and ψ_s; says why the flavor is named after the inversion carriers.",
     "L4": "Uses the MOS capacitor to explain the MOSFET's channel charge and its gate capacitance; knows where the simple picture fails (oxide charge, quantum effects, poly depletion in thin oxides).",
     "missteps": [
       "calls the body of an NMOS capacitor n-type",
@@ -71,7 +71,7 @@
   "flatband-voltage": {
     "L1": "States V_FB = φ_p − φ_gate (with the course's signs) and that it is the gate voltage that leaves no charge.",
     "L2": "Computes V_FB for an n+ or p+ poly gate on a given body.",
-    "L3": "Explains V_FB as cancelling the built-in step between gate and body materials; predicts its sign for each gate and body combination.",
+    "L3": "Explains V_FB as canceling the built-in step between gate and body materials; predicts its sign for each gate and body combination.",
     "L4": "Adds fixed oxide charge to V_FB and knows why gate work function is chosen to set V_T.",
     "missteps": [
       "takes V_FB as zero",

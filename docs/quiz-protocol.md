@@ -75,7 +75,7 @@ numbers is `compute`, not `transfer`.
 | `shows` | The answer |
 |---|---|
 | 0 | has nothing usable: wrong, with no relevant idea in it, or "I do not know" |
-| 1 | recognises the idea: names the right concept or formula, but cannot use it |
+| 1 | recognizes the idea: names the right concept or formula, but cannot use it |
 | 2 | is right by procedure: the formula is applied correctly, with no mechanism, or with a wrong one |
 | 3 | is right and gives the mechanism in terms of the picture, with the direction and the rough size right |
 | 4 | does that on a problem it had to work out how to approach, and names the assumption the answer rests on and what happens when it fails |

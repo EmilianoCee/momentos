@@ -1,7 +1,7 @@
 # Checks every number in <course>/<ID>-<slug>.md. Run: python3 checks/<ID>.py
 #
 # The skeleton of a chapter's check script (see .claude/skills/write-chapter/SKILL.md). One block per worked
-# example, faded example and problem, labelled with the chapter's own names (WE1, Faded, P3), asserting every
+# example, faded example and problem, labeled with the chapter's own names (WE1, Faded, P3), asserting every
 # number that block of the chapter prints. Compute first, then copy the number into the chapter: never the other
 # way round. Exact fractions where the answer is exact; a stated tolerance where it is numerical; a simulation
 # where the chapter claims a closed form. Standard library first; NumPy only when a simulation needs it.

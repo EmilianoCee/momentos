@@ -4,7 +4,7 @@ Status: accepted, 2026-11-15.
 
 ## Context
 
-Sessions with different models will grade answers and record progress. If each model decided a level by its own judgement, two models would disagree and the record would drift. The record must also be plain text, clean in a diff, and safe for a small model to write.
+Sessions with different models will grade answers and record progress. If each model decided a level by its own judgment, two models would disagree and the record would drift. The record must also be plain text, clean in a diff, and safe for a small model to write.
 
 ## Options
 
@@ -20,6 +20,6 @@ Sessions with different models will grade answers and record progress. If each m
 
 - Every model applies the rules the same way, because no model applies them: the script does.
 - If the rules change, every level is recomputed from the same evidence.
-- The only judgement left to a model is grading one answer, which the anchors in `docs/quiz-protocol.md` pin down.
+- The only judgment left to a model is grading one answer, which the anchors in `docs/quiz-protocol.md` pin down.
 - A chat with no repo access returns the same lines as an evidence block, which the learner pastes in.
 - When a topic is renamed or merged, `map/renames.json` carries the old id to the new one, so old evidence still counts.

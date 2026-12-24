@@ -3,7 +3,7 @@
     "L1": "States that near a junction the free carriers are swept out, leaving bare ions: negative on the p side, positive on the n side.",
     "L2": "Draws the boxes of charge for given dopings and computes the charge per area on each side.",
     "L3": "Sketches ρ, E and φ across a junction and explains each from the one before; says the field peaks at the junction; explains the depletion approximation and why it is good to many decades.",
-    "L4": "Knows where the approximation fails: the smeared edges over a few nanometres, and forward bias near φ_bi; uses the same picture for a MOS body and a MOSFET's source and drain.",
+    "L4": "Knows where the approximation fails: the smeared edges over a few nanometers, and forward bias near φ_bi; uses the same picture for a MOS body and a MOSFET's source and drain.",
     "missteps": [
       "puts positive ions on the p side",
       "draws the field peak at a depletion edge",
@@ -19,7 +19,7 @@
   "pn-equilibrium": {
     "L1": "States that at equilibrium no net current flows across a junction.",
     "L2": "Writes the drift and diffusion currents for holes and for electrons and sets each sum to zero.",
-    "L3": "Explains equilibrium as diffusion and drift cancelling for each carrier separately, each current huge; explains why the junction is not a battery.",
+    "L3": "Explains equilibrium as diffusion and drift canceling for each carrier separately, each current huge; explains why the junction is not a battery.",
     "L4": "Derives the Einstein relation and φ_bi from the balance; explains forward and reverse bias as tipping it.",
     "missteps": [
       "says no current flows anywhere inside at equilibrium",
@@ -68,7 +68,7 @@
     "L1": "States that reverse bias raises the barrier and widens the depletion region, and the diode carries only a tiny current.",
     "L2": "Computes the widened W with φ_bi − V_D, V_D negative.",
     "L3": "Explains why reverse current does not grow with voltage: only the few minority carriers that reach the edge are swept across; says the extra voltage lands across the depletion region.",
-    "L4": "Knows the limits: generation in the depletion region, avalanche breakdown near 4×10⁵ V/cm, and Zener tunnelling at heavy doping.",
+    "L4": "Knows the limits: generation in the depletion region, avalanche breakdown near 4×10⁵ V/cm, and Zener tunneling at heavy doping.",
     "missteps": [
       "adds the reverse voltage with the wrong sign",
       "expects reverse current to grow like a resistor's"
@@ -100,7 +100,7 @@
     "L1": "States that forward bias lowers the barrier and lets current flow.",
     "L2": "Computes the minority density at a depletion edge as its equilibrium value times e^(V_D/(kT/q)).",
     "L3": "Explains that lowering the barrier lets e^(V_D/(kT/q)) times as many carriers over, arriving as minority carriers; says the rest of the story is diffusion.",
-    "L4": "Knows the edge law needs low-level injection, and recognises the same law at a BJT's emitter and in a MOSFET below threshold.",
+    "L4": "Knows the edge law needs low-level injection, and recognizes the same law at a BJT's emitter and in a MOSFET below threshold.",
     "missteps": [
       "says the field in the neutral regions drives the forward current",
       "uses e^(V_D/(kT/q)) for the majority density"
@@ -149,7 +149,7 @@
     "L1": "States r_d = (kT/q)/I_D, 26 Ω at 1 mA.",
     "L2": "Computes r_d at a bias current and uses it in a small-signal circuit.",
     "L3": "Explains r_d as the tangent of the exponential at the bias point, and why more current means a smaller r_d; says how small the signal must be (well under 26 mV).",
-    "L4": "Uses the bias current as a knob for a resistance; recognises 1/g_m of a BJT as the same idea.",
+    "L4": "Uses the bias current as a knob for a resistance; recognizes 1/g_m of a BJT as the same idea.",
     "missteps": [
       "uses V_D/I_D as the small-signal resistance",
       "keeps r_d fixed when the bias current changes"

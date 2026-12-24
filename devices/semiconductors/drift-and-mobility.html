@@ -39,7 +39,7 @@
     --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
     --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
     --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
-    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
        the same in the figure, the numbers and the prose. */
     --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
     --c2: light-dark(#c2410c, #ff9a62);          /* orange */
@@ -165,7 +165,7 @@
 
 <main>
   <h1>Drift and mobility</h1>
-  <p class="lede">Inside a silicon bar the carriers race about at ten million centimetres per second, bouncing off the
+  <p class="lede">Inside a silicon bar the carriers race about at ten million centimeters per second, bouncing off the
     lattice and the dopant ions. A field cannot stop that; it only tilts it. Between collisions each carrier gains a
     little speed along the field, and on average they creep along at v = μE. That creep is the current.</p>
 
@@ -232,7 +232,7 @@
       <p><b>Mobility is a push that survives.</b> Between collisions the field accelerates a carrier by qE/m*. A collision
         every τ_c undoes it, so the average drift is (qτ_c/m*)E = μE. Heavier carriers or more frequent collisions, lower
         μ.</p>
-      <p><b>Dopants are obstacles too.</b> Every ionised dopant scatters carriers. Tenfold doping gives tenfold carriers
+      <p><b>Dopants are obstacles too.</b> Every ionized dopant scatters carriers. Tenfold doping gives tenfold carriers
         but a lower μ, so ρ falls less than tenfold.</p>
       <p><b>Current follows the field.</b> Electrons drift against E, holes along it; both currents point along E:
         J = q(nμ_n + pμ_p)E. In a doped bar the majority term is all that matters.</p>
@@ -277,7 +277,7 @@ var MATHS = (function () {
   var FIT = { n: [88, 1252, 1.26e17, 0.88], p: [54.3, 407, 2.35e17, 0.88] };
   var VSAT = { n: [1e7, 2], p: [8e6, 1] };
 
-  // cm^2/(V s), against the total ionised doping N in cm^-3
+  // cm^2/(V s), against the total ionized doping N in cm^-3
   function mobility(carrier, N) { var f = FIT[carrier]; return f[0] + f[1] / (1 + Math.pow(N / f[2], f[3])); }
   // electron and hole densities for N donors ("n") or acceptors ("p")
   function carriers(kind, N) {

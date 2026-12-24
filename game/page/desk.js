@@ -75,7 +75,7 @@
   // ---- one part: lock it, mark it against its answer, climb its ladder, read its grade
   const HELP = { none: "no help", hint: "with a hint", worked: "after the solution", solution: "after the solution" };
   const MARKS = [["right", "right"], ["slip", "slip"], ["wrong", "wrong step"], ["blank", "nothing there"]];
-  const THEN = { slip: "Find it before you go on.", wrong: "Find the line, and go on from there in a new colour.", blank: "Open the ladder, and write it out in a new colour." };
+  const THEN = { slip: "Find it before you go on.", wrong: "Find the line, and go on from there in a new color.", blank: "Open the ladder, and write it out in a new color." };
   const paperParts = (q) => q.parts.filter((p) => p.part !== "twist");       // the twist is ours: it is neither timed nor marked
   const finished = (q) => paperParts(q).every((p) => p.locked);
   const timed = (q) => { const c = running(); return c && c.question === q.question; };

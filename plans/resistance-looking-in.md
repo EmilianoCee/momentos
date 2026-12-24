@@ -20,13 +20,13 @@ To find the resistance seen at a node, turn off the independent sources, apply a
 
 ## Picture
 
-Figure 1 (640 by 400): the small-signal circuit of the chosen stage, with the test source v_x drawn at the chosen node and the current i_x as an arrow whose thickness follows the current. The controlled current g_m·v_gs is drawn as a second arrow, and r_o, R_S and R_D as boxes labelled with their voltage drops. The loop of current through the controlled source is highlighted when it opposes i_x.
+Figure 1 (640 by 400): the small-signal circuit of the chosen stage, with the test source v_x drawn at the chosen node and the current i_x as an arrow whose thickness follows the current. The controlled current g_m·v_gs is drawn as a second arrow, and r_o, R_S and R_D as boxes labeled with their voltage drops. The loop of current through the controlled source is highlighted when it opposes i_x.
 
 Figure 2 (360 by 400): the solution as numbered lines that fill in one at a time: the v_gs the test source creates, the current in each branch, the sum at the node, then R = v_x / i_x.
 
 Readouts: the resistance at the chosen node, and what it would be with the controlled source off, so that the boost factor is visible.
 
-Colours: `--c1` test voltage v_x, `--c2` test current i_x, `--c3` controlled current g_m·v_gs, `--c4` resistances.
+Colors: `--c1` test voltage v_x, `--c2` test current i_x, `--c3` controlled current g_m·v_gs, `--c4` resistances.
 
 ## Interaction
 

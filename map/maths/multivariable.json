@@ -27,7 +27,7 @@
     {
       "id": "multivariable-chain-rule",
       "title": "chain rule for vectors",
-      "essence": "A small change passes through a chain of functions by multiplying Jacobians. Worked from the output backwards, the same rule gives a neural network all its gradients in one pass.",
+      "essence": "A small change passes through a chain of functions by multiplying Jacobians. Worked from the output backward, the same rule gives a neural network all its gradients in one pass.",
       "check": "In a long chain, every step has a derivative of about 0.1. What happens to the gradient at the first step, and why?"
     },
     {
@@ -50,12 +50,13 @@
     }
   ],
   "links": [
-    { "from": "level-sets", "to": "gradient", "why": "Moving along a level line changes nothing, so the gradient has no part along it." },
+    { "from": "level-sets", "to": "gradient", "why": "Moving along a level line changes nothing, so the gradient has no part along it.", "helps": true },
     { "from": "dot-product", "to": "directional-derivative", "why": "The slope along a unit vector u is the dot product of u with the gradient." },
     { "from": "gradient", "to": "directional-derivative", "why": "All the slopes at a point come from one arrow." },
-    { "from": "cauchy-schwarz", "to": "gradient", "why": "No unit direction gives a larger dot product with the gradient than the gradient's own, so it is the steepest way up." },
+    { "from": "cauchy-schwarz", "to": "gradient", "why": "No unit direction gives a larger dot product with the gradient than the gradient's own, so it is the steepest way up.", "helps": true },
     { "from": "gradient", "to": "jacobian", "why": "Each row of a Jacobian is the gradient of one output, laid on its side." },
-    { "from": "jacobian", "to": "hessian", "why": "The Hessian is the Jacobian of the gradient." },
+    { "from": "jacobian", "to": "hessian", "why": "The Hessian is the Jacobian of the gradient.", "helps": true },
+    { "from": "gradient", "to": "hessian", "why": "Differentiate once more: the Hessian says how the gradient changes as you move." },
     { "from": "jacobian", "to": "multivariable-chain-rule", "why": "Two linear maps in a row multiply, so the Jacobian of a composition is a product of Jacobians." },
     { "from": "gradient", "to": "taylor-approximation", "why": "The first-order copy is the value plus the gradient dotted with the step." },
     { "from": "hessian", "to": "taylor-approximation", "why": "The second-order copy adds half the step times the Hessian times the step." },

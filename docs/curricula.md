@@ -86,6 +86,7 @@ when it has left the course.
 
 The scope term's own materials decide what is in scope. Older exams show the style of question and add weight.
 A concept that appears only in old exams, or only in the text, is kept and flagged, so that the gap is visible.
+An idea that has left the course altogether, and that nothing in the present course builds on, gets no concept: `notes` names it.
 
 ## Adding or extending a course
 

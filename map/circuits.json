@@ -57,18 +57,18 @@
   "links": [
     { "from": "linear-systems", "to": "nodal-analysis", "why": "KCL at every unknown node gives Gv = i. Solving the circuit is solving a linear system." },
     { "from": "complex-exponential", "to": "phasors-impedance", "why": "Every voltage in the circuit turns at the same ω, so drop the e^(jωt) and keep the complex number in front." },
-    { "from": "dot-product", "to": "ac-power", "why": "Average power is ½|V||I|cos φ: half the dot product of the voltage and current phasors." },
-    { "from": "cross-product", "to": "ac-power", "why": "Reactive power is ½|V||I|sin φ: half their cross product, the part of the current that lies across the voltage." },
+    { "from": "dot-product", "to": "ac-power", "why": "Average power is ½|V||I|cos φ: half the dot product of the voltage and current phasors.", "helps": true },
+    { "from": "cross-product", "to": "ac-power", "why": "Reactive power is ½|V||I|sin φ: half their cross product, the part of the current that lies across the voltage.", "helps": true },
     { "from": "kvl", "to": "dividers", "why": "One loop: the source voltage is shared out across series resistors in proportion to R." },
     { "from": "kcl", "to": "dividers", "why": "One pair of nodes: the source current is shared out across parallel resistors in proportion to 1/R." },
     { "from": "ohms-law", "to": "nodal-analysis", "why": "Ohm's law turns each branch current into a difference of node voltages over R." },
     { "from": "kcl", "to": "nodal-analysis", "why": "One KCL equation for each unknown node voltage." },
-    { "from": "kvl", "to": "nodal-analysis", "why": "Describing the circuit by node voltages satisfies KVL automatically: every loop already closes." },
+    { "from": "kvl", "to": "nodal-analysis", "why": "Describing the circuit by node voltages satisfies KVL automatically: every loop already closes.", "helps": true },
     { "from": "ohms-law", "to": "phasors-impedance", "why": "Impedance is Ohm's law with complex numbers: V = ZI." },
     { "from": "nodal-analysis", "to": "phasors-impedance", "why": "Swap each R for a Z and every resistor-circuit method works for R, L and C at one frequency." },
     { "from": "phasors-impedance", "to": "ac-power", "why": "Power depends on the angle between the voltage phasor and the current phasor." },
-    { "from": "work", "to": "kvl", "why": "Voltage is work per unit charge. Around a closed loop the total work is zero." },
+    { "from": "work", "to": "kvl", "why": "Voltage is work per unit charge. Around a closed loop the total work is zero.", "helps": true },
     { "from": "dividers", "to": "thevenin-norton", "why": "A divider seen from its output is a source V·R2/(R1 + R2) behind R1 ∥ R2." },
-    { "from": "system-linearity", "to": "thevenin-norton", "why": "Linearity makes the terminal behaviour a straight line, fixed by two points: the open-circuit voltage and the short-circuit current." }
+    { "from": "system-linearity", "to": "thevenin-norton", "why": "Linearity makes the terminal behavior a straight line, fixed by two points: the open-circuit voltage and the short-circuit current.", "helps": true }
   ]
 }

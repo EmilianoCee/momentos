@@ -1,9 +1,9 @@
 <!doctype html>
 <!--
-  Concept:      Ridge's pull towards zero fades as a coefficient gets small, and LASSO's does not, so ridge only shrinks while LASSO makes some coefficients exactly zero
+  Concept:      Ridge's pull toward zero fades as a coefficient gets small, and LASSO's does not, so ridge only shrinks while LASSO makes some coefficients exactly zero
   Course:       EECS 127 (ridge regression, LASSO, why the 1-norm gives zeros)
   Play with:    Drag the least-squares answer, raise the price, make the two columns overlap
-  Should click: A disc is met at an ordinary point and a diamond often at a corner, and a corner is where a coefficient is exactly zero
+  Should click: A disk is met at an ordinary point and a diamond often at a corner, and a corner is where a coefficient is exactly zero
   Plan:         plans/ridge-lasso.md
   Checked:      All 35 of the plan's check cases pass. The reference script builds a real A and y, solves ridge from its equations and
                 finds LASSO by stepping downhill, and the maths block agrees with it on 25,716 random comparisons. In headless
@@ -36,7 +36,7 @@
     --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
     --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
     --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
-    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
        the same in the figure, the numbers and the prose. */
     --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
     --c2: light-dark(#c2410c, #ff9a62);          /* orange */
@@ -185,18 +185,18 @@
 <main>
   <h1>Ridge against LASSO</h1>
   <p class="lede">Least squares alone would answer <b class="cx"><var>x̂</var></b>. Now charge for the size of the answer, at the price <b class="cp">λ</b>, and
-  it moves towards zero. <b class="cr">Ridge</b> charges for the squared length of x. <b class="cl">LASSO</b> charges for |<var>x</var><sub>1</sub>| + |<var>x</var><sub>2</sub>|. The bills look
+  it moves toward zero. <b class="cr">Ridge</b> charges for the squared length of x. <b class="cl">LASSO</b> charges for |<var>x</var><sub>1</sub>| + |<var>x</var><sub>2</sub>|. The bills look
   alike, but ridge makes the numbers smaller, and LASSO makes some of them exactly zero.</p>
 
   <div class="pair top">
     <figure class="stage">
-      <svg id="disc" viewBox="0 0 520 360" role="group" aria-label="Ridge in the plane of x₁ and x₂: rings of equal misfit around the least-squares answer x̂, touching a disc around zero"></svg>
-      <figcaption><span class="live cr" id="live-disc"></span>Ridge. Around <span class="cx">x̂</span> the misfit grows ring by ring. The answer is where a ring
-      first touches the disc. Drag <span class="cx">x̂</span>, or focus it and use the arrow keys.</figcaption>
+      <svg id="disk" viewBox="0 0 520 360" role="group" aria-label="Ridge in the plane of x₁ and x₂: rings of equal misfit around the least-squares answer x̂, touching a disk around zero"></svg>
+      <figcaption><span class="live cr" id="live-disk"></span>Ridge. Around <span class="cx">x̂</span> the misfit grows ring by ring. The answer is where a ring
+      first touches the disk. Drag <span class="cx">x̂</span>, or focus it and use the arrow keys.</figcaption>
     </figure>
     <figure class="stage">
       <svg id="diamond" viewBox="0 0 520 360" role="group" aria-label="LASSO in the plane of x₁ and x₂: rings of equal misfit around the least-squares answer x̂, touching a diamond around zero"></svg>
-      <figcaption><span class="live cl" id="live-diamond"></span>LASSO. The same rings, and a diamond in place of the disc. Its corners are on the axes, where one
+      <figcaption><span class="live cl" id="live-diamond"></span>LASSO. The same rings, and a diamond in place of the disk. Its corners are on the axes, where one
       of the numbers is zero.</figcaption>
     </figure>
   </div>
@@ -249,7 +249,7 @@
       becomes 0.40. <span class="cl">LASSO</span> slides both by 1: 2.5 becomes 1.5, and 0.8 gets to zero on the way. There it stops, because on the other side of zero
       the pull would turn round.</p>
       <p><b>The corner.</b> Charging a price gives the same answers as setting a budget. So let the rings grow until one touches the region that the budget allows. A
-      <span class="cr">disc</span> has no corners, and the touching point is nearly always one where both numbers are in use. A <span class="cl">diamond</span> has corners that
+      <span class="cr">disk</span> has no corners, and the touching point is nearly always one where both numbers are in use. A <span class="cl">diamond</span> has corners that
       stick out, and they are on the axes. Drag <span class="cx"><var>x̂</var></span> about: with no overlap and a price of 1, <span class="cl">LASSO</span> has a zero for more
       than half of the places it can be.</p>
       <p><b>Near copies: ridge shares.</b> Set the overlap to 0.9. The two columns now say almost the same thing. The data knows <var>x</var><sub>1</sub> + <var>x</var><sub>2</sub> well and hardly knows
@@ -266,18 +266,18 @@
     <div>
       <h2>Where this shows up</h2>
       <ul>
-        <li><a href="../../index.html#least-squares">Least squares</a>: the answer with no price, and the centre of the rings.</li>
+        <li><a href="../../index.html#least-squares">Least squares</a>: the answer with no price, and the center of the rings.</li>
         <li><a href="../../index.html#svd">Singular value decomposition</a>: along each singular direction ridge keeps σ²/(σ² + λ) of the least-squares answer. Here the directions are (1, 1) and (1, −1).</li>
         <li><a href="../../index.html#condition-number">Condition number</a>: near copies make the rings long and thin. Ridge adds λ to both curvatures, which makes them rounder.</li>
         <li><a href="../../index.html#tikhonov-regularization">Tikhonov regularization</a>: ridge with its own price for each coordinate and its own rest point.</li>
         <li><a href="../../index.html#pc-regression">Principal component regression</a>: ridge turns the weak direction down. This shuts it off.</li>
         <li><a href="../../index.html#penalty-constraint-equivalence">A price or a budget</a>: why a price on the size of x may be drawn as a region that x has to stay in.</li>
         <li><a href="../../index.html#mle-map-regression">Fitting as the likeliest guess</a>: ridge is the best guess when you believe that x is near zero, with a Gaussian spread.</li>
-        <li><a href="../../index.html#norm">Norm</a>: the disc and the diamond are the balls of the 2-norm and the 1-norm.</li>
+        <li><a href="../../index.html#norm">Norm</a>: the disk and the diamond are the balls of the 2-norm and the 1-norm.</li>
         <li><a href="../../index.html#quadratic-program">Quadratic program</a>: with one lid for each |x|, LASSO is a bowl over a region with flat walls.</li>
         <li><a href="../../index.html#coordinate-descent">Coordinate descent</a>: solve for one coefficient at a time, each time with the same slide and stop.</li>
         <li>Later, CS 189: choosing which features a model may use, and keeping its weights small.</li>
-        <li>Later, EE 123: cleaning a noisy signal by sliding its transform coefficients towards zero.</li>
+        <li>Later, EE 123: cleaning a noisy signal by sliding its transform coefficients toward zero.</li>
       </ul>
     </div>
   </section>
@@ -292,7 +292,7 @@ var MATHS = (function () {
   "use strict";
   const EPS = 1e-12;                                       // "equal", in floating point
 
-  // LASSO for one coefficient: slide z towards zero by lam, and stop there
+  // LASSO for one coefficient: slide z toward zero by lam, and stop there
   function soft(z, lam) { return z > lam ? z - lam : z < -lam ? z + lam : 0; }
 
   // ridge for one coefficient: divide it
@@ -319,7 +319,7 @@ var MATHS = (function () {
     return [m + h, m - h];
   }
 
-  // while LASSO uses both, each of them moves towards zero by lam / this
+  // while LASSO uses both, each of them moves toward zero by lam / this
   function stiffness(xh, rho) { return 1 + (xh[0] * xh[1] < 0 ? -rho : rho); }
 
   // the prices at which LASSO's coefficients reach zero, and which one gets there first (0: both together)
@@ -357,8 +357,8 @@ var MATHS = (function () {
 
 <script type="application/json" id="check-cases">
 [
-  {"fn": "soft", "args": [2.5, 1], "expect": 1.5, "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "slid towards zero by the price, 1"},
-  {"fn": "soft", "args": [-3, 2], "expect": -1, "tol": 1e-09, "units": "no unit", "tag": "sign", "note": "a negative number slides up, towards zero"},
+  {"fn": "soft", "args": [2.5, 1], "expect": 1.5, "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "slid toward zero by the price, 1"},
+  {"fn": "soft", "args": [-3, 2], "expect": -1, "tol": 1e-09, "units": "no unit", "tag": "sign", "note": "a negative number slides up, toward zero"},
   {"fn": "soft", "args": [0.8, 1], "expect": 0.0, "tol": 1e-09, "units": "no unit", "tag": "breaks", "note": "smaller than the price: it stops at zero and does not come out as −0.2"},
   {"fn": "soft", "args": [0.8, 0], "expect": 0.8, "tol": 1e-09, "units": "no unit", "tag": "limit-zero", "note": "no price: nothing happens"},
   {"fn": "shrink", "args": [2.5, 1], "expect": 1.25, "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "ridge with a price of 1 halves the number"},
@@ -371,7 +371,7 @@ var MATHS = (function () {
   {"fn": "lasso", "args": [[2.5, 0.8], 0, 1], "expect": [1.5, 0.0], "tol": 1e-09, "units": "no unit", "tag": "typical", "note": "the starting picture: 2.5 slides to 1.5, and 0.8 is less than the price, so it is exactly 0"},
   {"fn": "lasso", "args": [[2.4, 0.6], 0.9, 1], "expect": [1.8736842105263145, 0.07368421052631702], "tol": 1e-09, "units": "no unit", "tag": "breaks", "note": "with overlap the answer is not x̂ slid by λ: 1.87 and 0.07, not 1.4 and 0"},
   {"fn": "lasso", "args": [[2.4, 0.6], 0.9, 1.2], "expect": [1.7399999999999995, 0.0], "tol": 1e-09, "units": "no unit", "tag": "other", "note": "a little more, and one of the near copies is dropped"},
-  {"fn": "lasso", "args": [[-3, 3], 0.3, 0.4], "expect": [-2.428571428571429, 2.428571428571429], "tol": 1e-09, "units": "no unit", "tag": "sign", "note": "one coefficient below zero and one above: both move towards zero"},
+  {"fn": "lasso", "args": [[-3, 3], 0.3, 0.4], "expect": [-2.428571428571429, 2.428571428571429], "tol": 1e-09, "units": "no unit", "tag": "sign", "note": "one coefficient below zero and one above: both move toward zero"},
   {"fn": "lasso", "args": [[0.4, -3], -0.9, 2], "expect": [0.0, -1.36], "tol": 1e-09, "units": "no unit", "tag": "other", "note": "here x₁ is the one at zero"},
   {"fn": "lasso", "args": [[2.7, 2], 0.6, 3.9], "expect": [0.0, 0.0], "tol": 0, "units": "no unit", "tag": "other", "note": "exactly the price at which the last one reaches zero: both are exactly 0, with no rounding left over"},
   {"fn": "lasso", "args": [[2.5, 0.8], 0.5, 0], "expect": [2.5, 0.8], "tol": 1e-09, "units": "no unit", "tag": "limit-zero", "note": "no price: the least-squares answer"},
@@ -497,7 +497,7 @@ var MATHS = (function () {
     };
   }
 
-  const drawDisc = plane("disc", "r", "ridge", "circle",
+  const drawDisk = plane("disk", "r", "ridge", "circle",
     (el, x) => { spot(el, ZERO); el.setAttribute("r", px(50 * MATHS.sizes(x)[0])); },
     () => Array.from({ length: 100 }, (_, k) => MATHS.ridge(st.xh, st.rho, 2 * k / (100 - k))).concat([[0, 0]]));
   const drawDiamond = plane("diamond", "l", "LASSO", "polygon",
@@ -608,7 +608,7 @@ var MATHS = (function () {
 
   function drawNumbers(answers, z) {
     const r = answers[0], l = answers[1];
-    $("live-disc").textContent = "length of x " + num(MATHS.sizes(r)[0]) + ", extra misfit " + num(MATHS.excess(st.xh, st.rho, r));
+    $("live-disk").textContent = "length of x " + num(MATHS.sizes(r)[0]) + ", extra misfit " + num(MATHS.excess(st.xh, st.rho, r));
     $("live-diamond").textContent = "|x₁| + |x₂| = " + num(MATHS.sizes(l)[1]) + ", extra misfit " + num(MATHS.excess(st.xh, st.rho, l));
     $("c-ridge").textContent = pair(r);
     $("c-ridge-say").textContent = ridgeSays();
@@ -627,7 +627,7 @@ var MATHS = (function () {
 
   function draw() {
     const answers = [MATHS.ridge(st.xh, st.rho, st.lam), MATHS.lasso(st.xh, st.rho, st.lam)], z = MATHS.zeros(st.xh, st.rho);
-    drawDisc(answers[0]); drawDiamond(answers[1]); drawPrices(answers, z); drawGate(answers); drawNumbers(answers, z);
+    drawDisk(answers[0]); drawDiamond(answers[1]); drawPrices(answers, z); drawGate(answers); drawNumbers(answers, z);
   }
 
   // ------------------------------------------------------------ interaction

@@ -39,7 +39,7 @@
     "L1": "Lists the steps: find the bias, replace each device by its model, turn DC sources off, solve the linear circuit.",
     "L2": "Carries out the steps on a common-source stage: draws the small-signal circuit and writes A_v = −g_m(r_o ∥ R_D).",
     "L3": "Explains the model as the tangent to the device curve at the bias point; says why a DC voltage source becomes a short and a DC current source an open; says what \"small\" is measured against and estimates the error from v̂/(4V_OV).",
-    "L4": "Knows when the method fails (large signals, a bias near a region edge, a signal that crosses into cut-off) and switches to large-signal analysis there; uses superposition of bias and signal knowing it holds only for the linearised circuit.",
+    "L4": "Knows when the method fails (large signals, a bias near a region edge, a signal that crosses into cut-off) and switches to large-signal analysis there; uses superposition of bias and signal knowing it holds only for the linearized circuit.",
     "missteps": [
       "uses the small-signal model without checking that the transistor is in saturation",
       "treats g_m as a constant of the transistor instead of a function of the bias",
@@ -158,7 +158,7 @@
     "L1": "States that a diode-connected transistor has its gate tied to its drain and is always saturated.",
     "L2": "Computes its V_GS for a given current, and its small-signal resistance 1/g_m.",
     "L3": "Explains why it is always saturated (V_DS = V_GS > V_GS − V_T); explains its small-signal resistance as 1/g_m ∥ r_o and why it differs from V_GS/I.",
-    "L4": "Uses it as a load or a level shifter and knows its large-signal behaviour is the square law, not a resistor.",
+    "L4": "Uses it as a load or a level shifter and knows its large-signal behavior is the square law, not a resistor.",
     "missteps": [
       "takes its resistance as V_GS/I",
       "thinks it can enter triode",

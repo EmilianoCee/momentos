@@ -33,7 +33,7 @@ The op-amp model: v_out = A·(v₊ − v₋), no current into either input, no o
 **Figure 1, `circuit`, viewBox 640 by 360.** The circuit, wires and elements in `--ink`, 1.6 px. The op-amp is a
 triangle with its left edge at x = 330 from y = 130 to y = 250 and its apex, the output, at (440, 190). Its top input
 pin is at (330, 165) and its bottom one at (330, 215), marked "−" and "+" inside the triangle (and "+" and "−" when
-the inputs are swapped). The output wire runs from (440, 190) to (560, 190), ending in an open circle labelled
+the inputs are swapped). The output wire runs from (440, 190) to (560, 190), ending in an open circle labeled
 "v_out". The feedback path leaves the node N at (220, 165), goes up to y = 80, right to x = 500, and down to the
 output wire at (500, 190).
 - Inverting: an open circle "v_in" at (70, 165), R₁ horizontal from x = 120 to x = 200 at y = 165, a wire on to N,
@@ -49,14 +49,14 @@ On the figure:
 - Voltages in `--c1`: v_in beside its circle, v_out beside its circle, "v₋ = …" just left of the − pin and
   "v₊ = …" just left of the + pin.
 - Currents in `--c2`: an arrow along R₁ and one along R₂, pointing the way the current flows, whose stroke width is
-  1.5 + 5·min(1, |i| / 2 mA) px, labelled "0.500 mA". In the inverting circuit i₁ is taken from v_in into N and i₂
+  1.5 + 5·min(1, |i| / 2 mA) px, labeled "0.500 mA". In the inverting circuit i₁ is taken from v_in into N and i₂
   from N to v_out; in the non-inverting circuit i₂ from v_out into N and i₁ from N to ground; a negative value flips
   the arrow. Beside each input pin, a small "0 A" in `--c2`.
 - Resistances in `--c4`: "R₁ = 1.00 kΩ" above R₁ and "R₂ = 10.0 kΩ" above R₂.
 - The gauge for v_diff = v₊ − v₋, in `--c3`, under the triangle: a horizontal track from x = 300 to x = 470 at
-  y = 300 with its centre at x = 385, and a bar from the centre whose length is 85·clamp((log₁₀|v_diff| + 7)/8, 0, 1)
+  y = 300 with its center at x = 385, and a bar from the center whose length is 85·clamp((log₁₀|v_diff| + 7)/8, 0, 1)
   px, to the right when v_diff is positive and to the left when negative. Tick marks at 1 µV, 1 mV and 1 V on each
-  side; the three on the right are labelled "1 µV", "1 mV" and "1 V" under the track. Above it: "v_diff = −50.0 µV".
+  side; the three on the right are labeled "1 µV", "1 mV" and "1 V" under the track. Above it: "v_diff = −50.0 µV".
 - When the output is held by a rail: the text "at the rail: −12 V" beside v_out, in `--accent`.
 
 **Recipe panel, at the top of the aside,** headed "The recipe", three numbered lines in `--ink`:
@@ -75,16 +75,16 @@ significant figures and an SI prefix (µ, m, k, M).
 **Figure 2, `gain`, viewBox 480 by 300.** The closed-loop gain |G| against A. Plot area from x = 56 to x = 460 and
 from y = 20 to y = 250. The A axis is logarithmic, 10¹ to 10⁶, with a grid line and label at each decade and "A" at
 the right end. The |G| axis is linear from 0 to 1.25·|G_ideal|, with five grid lines and labels, and "|G|" at the
-top left. Drawn: the ideal |G_ideal| as a dashed (6 4) `--ink-2` line labelled "ideal 10" at its right end; the
+top left. Drawn: the ideal |G_ideal| as a dashed (6 4) `--ink-2` line labeled "ideal 10" at its right end; the
 curve |`closedGain`| against A in `--c1`, 2.4 px, 200 points evenly spaced in log A; a `--c1` dot at the current A;
-a dotted `--ink-3` vertical line where Aβ = 1, labelled "Aβ = 1".
+a dotted `--ink-3` vertical line where Aβ = 1, labeled "Aβ = 1".
 
 **Loop-gain readout, beside figure 2:** "β = R₁/(R₁ + R₂) = 0.0909", "Aβ = 9.09 k", "error = 1/(1 + Aβ) = 0.011 %",
 and one sentence in `--ink-2`: "Ten times more A, ten times less error."
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | voltages, and the gain v_out/v_in | v_in, v_out, v₊, v₋, G | `--c1` |
 | currents | i₁, i₂ | `--c2` |
@@ -288,7 +288,7 @@ These go on the page word for word. The answer is folded away under "why".
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click", "Predict, then try" with the prompts above, and "Where this shows up" with links to the map.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

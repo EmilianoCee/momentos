@@ -1,0 +1,237 @@
+{
+  "topics": [
+    {
+      "id": "state-space-model",
+      "title": "state-space model",
+      "essence": "The state is the smallest set of numbers that, with the input from now on, fixes the future. The model is ẋ = Ax + Bu, y = Cx + Du (or x[n + 1] = Ax[n] + Bu[n]).",
+      "check": "A circuit has two capacitors and one inductor, all independent. How many state variables does it need, and what is a natural choice for them?",
+      "later": [
+        {
+          "course": "EE 128",
+          "how": "Every design method in the course starts from this model."
+        },
+        {
+          "course": "EECS C106A",
+          "how": "A robot's dynamics are written and linearized in state-space form."
+        }
+      ]
+    },
+    {
+      "id": "state-modes",
+      "title": "modes of a state-space system",
+      "essence": "Start the state along an eigenvector of A and it stays on that line, scaling by e^(λt). Every free response is a sum of such modes, one per eigenvector.",
+      "check": "A has eigenvalues −1 and −10 per second. The state starts on the eigenvector of −10. What does the trajectory look like, and how long does it last?"
+    },
+    {
+      "id": "internal-stability",
+      "title": "internal stability",
+      "essence": "Every eigenvalue of A has a negative real part (or lies inside the unit circle), so every state decays from any start. This is stricter than BIBO stability: an unstable mode can hide by canceling out of the transfer function.",
+      "check": "A system's transfer function is 1/(s + 1), but its A matrix also has an eigenvalue at +2. Is it BIBO stable? Is it internally stable? What could go wrong?"
+    },
+    {
+      "id": "state-space-to-transfer-function",
+      "title": "from state space to transfer function",
+      "essence": "H(s) = C(sI − A)⁻¹B + D. Every pole of H is an eigenvalue of A. An eigenvalue that cancels is a mode the input cannot excite or the output cannot see.",
+      "check": "A has eigenvalues −1 and −3 but H(s) has a pole only at −1. What happened to the mode at −3?"
+    },
+    {
+      "id": "equilibrium-point",
+      "title": "equilibrium",
+      "essence": "A state at which nothing moves while the input is held constant. A pendulum has two, hanging and upright, and only a small push tells them apart.",
+      "check": "A cart carries a pole and no force acts on it. Name its two kinds of equilibrium. Which one does a small push leave for good, and why?"
+    },
+    {
+      "id": "system-linearization",
+      "title": "linearizing a system",
+      "essence": "Close to an equilibrium, a curved law of motion looks straight. Its slopes with respect to the state and the input are the A and B that small deviations obey.",
+      "check": "You linearize a pendulum about hanging down and then release it from 120°. What does the linear model get wrong, and why?"
+    },
+    {
+      "id": "change-of-state",
+      "title": "change of state coordinates",
+      "essence": "The same motion, described along new axes: A becomes T⁻¹AT. The numbers in A, B and C change, while the eigenvalues and the transfer function stay.",
+      "check": "Two engineers write down different A matrices for the same motor. What can you compare to tell whether both can be right?"
+    },
+    {
+      "id": "matrix-exponential",
+      "title": "matrix exponential",
+      "essence": "e^(At) carries a state from time 0 to time t. Along each eigenvector it is an ordinary e^(λt), and every other start is a mix of these.",
+      "check": "A is singular. Is e^(At) singular too? Answer from its eigenvalues."
+    },
+    {
+      "id": "state-trajectory",
+      "title": "solution of the state equation",
+      "essence": "The state now is the old state carried forward by e^(At), plus every slice of input carried forward from the moment it arrived.",
+      "check": "An input acts only during the first second. How do you get the state at t = 5 s from the state at t = 1 s alone?"
+    },
+    {
+      "id": "marginal-stability",
+      "title": "marginal stability",
+      "essence": "Eigenvalues on the border itself: the state neither dies out nor blows up, as long as each of them has an eigenvector of its own. A repeated one that lacks an eigenvector drifts away.",
+      "check": "Two systems both have the eigenvalues 0 and 0. One stays where it is put, the other drifts off without bound. How do their matrices differ?"
+    },
+    {
+      "id": "time-varying-systems",
+      "title": "time-varying linear systems",
+      "essence": "When A changes with time, a matrix Φ(t, t₀) still carries the state forward. The eigenvalues of A at each moment no longer say whether the state grows.",
+      "check": "At every moment, A(t) has both eigenvalues at −1. Can the state still grow without bound? What would have to happen?"
+    },
+    {
+      "id": "discretization",
+      "title": "discretizing a plant",
+      "essence": "Hold the input between samples and look only at the sampling instants. A pole at s moves to e^(sT), so the left half-plane lands inside the unit circle.",
+      "check": "A loop around an integrator is stable for every positive gain. You sample it with period T. What happens to the largest gain you may use as T doubles?"
+    },
+    {
+      "id": "controllability",
+      "title": "controllability",
+      "essence": "Can the input drive the state anywhere? It pushes along B, and the dynamics turn that push into AB, A²B and so on. When these directions fill the space, every state can be reached.",
+      "check": "One pipe feeds two identical tanks equally. Which states can the pipe not reach, and what do B and AB look like?"
+    },
+    {
+      "id": "controllability-gramian",
+      "title": "controllability Gramian",
+      "essence": "Controllability says whether a state can be reached. The Gramian says at what cost: one unit of input energy reaches an ellipsoid, long in the easy directions and thin in the hard ones.",
+      "check": "The ellipsoid of a system is a thin needle. What does that say about reaching a state at right angles to the needle?"
+    },
+    {
+      "id": "controllable-canonical-form",
+      "title": "controllable canonical form",
+      "essence": "Coordinates in which the last row of A holds the coefficients of the characteristic polynomial, and feedback changes only that row.",
+      "check": "In this form, why can you write down the feedback gains for a wanted polynomial by subtracting, without solving equations?"
+    },
+    {
+      "id": "state-feedback",
+      "title": "state feedback",
+      "essence": "u = −Kx: every component of the state pushes back with its own weight. The closed loop follows A − BK, so the feedback rewrites the dynamics.",
+      "check": "A ball hangs under a magnet, held by feedback of its position and speed. What do you see if the gain on the speed is set to 0?"
+    },
+    {
+      "id": "pole-placement",
+      "title": "pole placement",
+      "essence": "When the pair (A, B) is controllable, a K exists that puts the eigenvalues of A − BK anywhere. Moving them far to the left costs large inputs.",
+      "check": "You ask for closed-loop poles ten times as fast. What happens to the gains, and what goes wrong on a real motor?"
+    },
+    {
+      "id": "stabilizability",
+      "title": "stabilizability",
+      "essence": "A mode that the input cannot reach does no harm if it dies out by itself. A system can be stabilized when every mode that does not decay can be reached.",
+      "check": "A system has the eigenvalues 2 and −3, and one of them cannot be reached by the input. Which one may it be, and what does feedback do to it?"
+    },
+    {
+      "id": "kalman-decomposition",
+      "title": "Kalman decomposition",
+      "essence": "Every linear system splits into four parts: reached by the input or not, seen by the output or not. The transfer function shows only the part that is both.",
+      "check": "A plant has three states, and its transfer function has one pole. Where are the other two?"
+    },
+    {
+      "id": "observability",
+      "title": "observability",
+      "essence": "Can the output tell where the state started? It shows Cx, its slope shows CAx, and so on. When these views leave no direction hidden, the start can be worked out.",
+      "check": "You measure only the speed of a cart that rolls freely. Can you work out where it started? Which direction is hidden?"
+    },
+    {
+      "id": "observer",
+      "title": "state observer",
+      "essence": "A copy of the model runs beside the plant and is corrected by the difference between the two outputs. The error follows A − LC, so L sets how fast the copy catches up.",
+      "check": "You make an observer five times faster. The estimate settles sooner, but the motor starts to buzz. Why?"
+    },
+    {
+      "id": "separation-principle",
+      "title": "separation principle",
+      "essence": "Feed back the estimate in place of the state, and the closed-loop poles are those of the controller together with those of the observer. Each can be designed alone.",
+      "check": "A controller and an observer were designed apart and both are stable. Why can their combination not be unstable, if the model is right?"
+    },
+    {
+      "id": "lyapunov-equation",
+      "title": "Lyapunov equation",
+      "essence": "A stable linear system always runs downhill on some bowl xᵀPx. Solving AᵀP + PA = −Q finds that bowl, and a positive definite P exists exactly when the system is stable.",
+      "check": "Level curves of xᵀPx are ellipses around the origin. How does a trajectory of a stable system cross them, and what would it mean if one crossed outward?"
+    },
+    {
+      "id": "realization",
+      "title": "minimal realization",
+      "essence": "Many state models give the same transfer function. The smallest has one state for each pole that is left after canceling, and it is both controllable and observable.",
+      "check": "A transfer function has a factor (s + 2) above and below. What is lost if you cancel it, and when does that matter?"
+    },
+    {
+      "id": "lqr",
+      "title": "linear quadratic regulator",
+      "essence": "Charge a price for being away from the goal and a price for pushing, and minimize the sum over time. The best input is a state feedback, with a K that the two prices decide.",
+      "check": "You make the input ten times as expensive. What happens to the gains, to the inputs and to the time that the state needs to settle?"
+    },
+    {
+      "id": "riccati-equation",
+      "title": "Riccati equation",
+      "essence": "The best cost from a state is always a bowl xᵀPx. The Riccati equation carries this bowl backward from the end, and far from the end it stops changing.",
+      "check": "With a long horizon the optimal gain is almost constant and changes only near the end. Why there?"
+    },
+    {
+      "id": "balanced-truncation",
+      "title": "balanced truncation",
+      "essence": "Choose coordinates in which each state is as easy to reach as it is to see. States that are hard on both counts can be dropped, and the response hardly changes.",
+      "check": "A state is easy to reach but almost invisible at the output. May you drop it? What do the balanced coordinates say about it?"
+    }
+  ],
+  "links": [
+    { "from": "differential-equations-lti", "to": "state-space-model", "why": "Any nth-order equation can be rewritten as n first-order equations in n state variables." },
+    { "from": "linear-systems", "to": "state-space-model", "why": "A state-space model is a linear map applied at every instant.", "helps": true },
+    { "from": "eigenvectors", "to": "state-modes", "why": "Along an eigenvector the matrix only scales, so the state stays on that line." },
+    { "from": "state-space-model", "to": "state-modes", "why": "The free response ẋ = Ax splits into one mode per eigenvector of A." },
+    { "from": "state-modes", "to": "internal-stability", "why": "Every mode decays exactly when every eigenvalue has a negative real part." },
+    { "from": "bibo-stability", "to": "internal-stability", "why": "Internal stability implies BIBO stability, but not the other way round.", "helps": true },
+    { "from": "state-space-model", "to": "state-space-to-transfer-function", "why": "Transforming the state equations and eliminating the state gives H(s)." },
+    { "from": "poles-and-zeros", "to": "state-space-to-transfer-function", "why": "The poles of H are among the eigenvalues of A.", "helps": true },
+    { "from": "state-space-model", "to": "equilibrium-point", "why": "An equilibrium is a state whose derivative in the model is 0." },
+    { "from": "equilibrium-point", "to": "system-linearization", "why": "The deviations are measured from an equilibrium, where the constant term is 0." },
+    { "from": "jacobian", "to": "system-linearization", "why": "A and B are the Jacobians of the law of motion, taken at the equilibrium." },
+    { "from": "taylor-approximation", "to": "system-linearization", "why": "Linearizing keeps the first-order term of the Taylor series and drops the rest." },
+    { "from": "change-of-basis", "to": "change-of-state", "why": "Changing the state coordinates is a change of basis of the state space." },
+    { "from": "state-space-model", "to": "change-of-state", "why": "The model is what gets rewritten along the new axes." },
+    { "from": "diagonalization", "to": "matrix-exponential", "why": "Along the eigenvectors, the exponential acts on each coordinate alone." },
+    { "from": "taylor-approximation", "to": "matrix-exponential", "why": "e^(At) is defined by the series of e^x, with powers of A in place of powers of x." },
+    { "from": "state-modes", "to": "matrix-exponential", "why": "Each mode is one term of the exponential.", "helps": true },
+    { "from": "jordan-form", "to": "matrix-exponential", "why": "A chain of too few eigenvectors gives the terms with t in front of e^(λt).", "helps": true },
+    { "from": "matrix-exponential", "to": "state-trajectory", "why": "It carries both the start and every slice of input forward in time." },
+    { "from": "convolution", "to": "state-trajectory", "why": "The part due to the input is a convolution of the input with e^(At)B." },
+    { "from": "internal-stability", "to": "marginal-stability", "why": "It is the border case of the same test on the eigenvalues." },
+    { "from": "jordan-form", "to": "marginal-stability", "why": "On the border, a missing eigenvector decides between staying and drifting away." },
+    { "from": "state-trajectory", "to": "time-varying-systems", "why": "The same formula holds with Φ(t, t₀) in place of e^(A(t − t₀))." },
+    { "from": "state-trajectory", "to": "discretization", "why": "The solution over one period, with a constant input, gives the matrices of the sampled model." },
+    { "from": "zero-order-hold", "to": "discretization", "why": "The hold is what makes the input constant between samples." },
+    { "from": "state-trajectory", "to": "controllability", "why": "The part of the solution that comes from the input says which states can be reached.", "helps": true },
+    { "from": "range-nullspace", "to": "controllability", "why": "The states that can be reached are the range of [B AB … Aⁿ⁻¹B]." },
+    { "from": "cayley-hamilton", "to": "controllability", "why": "It is why the test can stop at Aⁿ⁻¹B.", "helps": true },
+    { "from": "controllability", "to": "controllability-gramian", "why": "The Gramian refines the yes or no into how much energy each direction costs." },
+    { "from": "positive-semidefinite", "to": "controllability-gramian", "why": "The Gramian is a positive semidefinite matrix, and its ellipsoid is what unit energy reaches." },
+    { "from": "controllability", "to": "controllable-canonical-form", "why": "These coordinates exist exactly when the system is controllable." },
+    { "from": "change-of-state", "to": "controllable-canonical-form", "why": "The form is reached by a change of state coordinates." },
+    { "from": "state-space-model", "to": "state-feedback", "why": "Feeding back the state turns A into A − BK." },
+    { "from": "feedback", "to": "state-feedback", "why": "It is feedback in which every state is measured, instead of the output alone.", "helps": true },
+    { "from": "internal-stability", "to": "state-feedback", "why": "The first goal is to give A − BK eigenvalues that decay." },
+    { "from": "state-feedback", "to": "pole-placement", "why": "Placing the poles means choosing K so that A − BK has them." },
+    { "from": "controllability", "to": "pole-placement", "why": "Every set of poles can be placed exactly when the pair (A, B) is controllable." },
+    { "from": "controllable-canonical-form", "to": "pole-placement", "why": "In this form the gains can be read off by comparing coefficients.", "helps": true },
+    { "from": "controllability", "to": "stabilizability", "why": "It asks for the same reach, but only for the modes that do not decay." },
+    { "from": "internal-stability", "to": "stabilizability", "why": "A mode that decays by itself needs no help from the input." },
+    { "from": "controllability", "to": "kalman-decomposition", "why": "It tells the reached part of the state space from the rest." },
+    { "from": "observability", "to": "kalman-decomposition", "why": "It tells the part that the output sees from the part it does not." },
+    { "from": "state-trajectory", "to": "observability", "why": "The output over time is C e^(At) times the start, and the question is whether that can be undone.", "helps": true },
+    { "from": "range-nullspace", "to": "observability", "why": "The hidden directions are the nullspace of C, CA, … stacked." },
+    { "from": "controllability", "to": "observability", "why": "It is the same test, applied to the transposed matrices.", "helps": true },
+    { "from": "observability", "to": "observer", "why": "The estimate can be made to converge at any speed exactly when nothing is hidden." },
+    { "from": "pole-placement", "to": "observer", "why": "Choosing L for A − LC is pole placement on the transposed system." },
+    { "from": "observer", "to": "separation-principle", "why": "The estimate takes the place of the measured state." },
+    { "from": "state-feedback", "to": "separation-principle", "why": "The controller keeps the gains that were designed for the true state." },
+    { "from": "internal-stability", "to": "lyapunov-equation", "why": "A solution that is positive definite proves stability without the eigenvalues." },
+    { "from": "positive-semidefinite", "to": "lyapunov-equation", "why": "The bowl xᵀPx is one only when P is positive definite." },
+    { "from": "state-space-to-transfer-function", "to": "realization", "why": "A realization goes the other way, from the transfer function to a state model." },
+    { "from": "kalman-decomposition", "to": "realization", "why": "Only the part that is both reached and seen is needed." },
+    { "from": "state-feedback", "to": "lqr", "why": "The answer has the form u = −Kx, with K chosen by a cost instead of by poles." },
+    { "from": "positive-semidefinite", "to": "lqr", "why": "The prices on state and input are quadratic forms, and they must not be negative." },
+    { "from": "dynamic-programming", "to": "lqr", "why": "Working backward from the end finds the best input at every step." },
+    { "from": "lqr", "to": "riccati-equation", "why": "Put a quadratic cost to go into the backward step, and an equation for its matrix P is left." },
+    { "from": "controllability-gramian", "to": "balanced-truncation", "why": "It measures how hard each state is to reach." },
+    { "from": "svd", "to": "balanced-truncation", "why": "The balanced coordinates come from a singular value decomposition, and the small values are what is dropped." }
+  ]
+}

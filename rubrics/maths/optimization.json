@@ -14,7 +14,7 @@
     "seeds": {
       "predict": "A bowl whose contour lines are circles and one whose contour lines are long ellipses, with the same start: how do the first steps differ in direction?",
       "explain": "Why the steps get shorter near the bottom although the step size is never changed.",
-      "limit": "The step size goes towards zero while the number of steps grows: what curve does the path follow, and where does it cross the contour lines?",
+      "limit": "The step size goes toward zero while the number of steps grows: what curve does the path follow, and where does it cross the contour lines?",
       "transfer": "A quantity you can only measure at the point where you stand, together with its slope: find the setting that makes it smallest, and say what could make the method stop in the wrong place."
     }
   },
@@ -71,7 +71,7 @@
       "predict": "A region in the plane is cut by one more wall that slices off a corner: how does the number of corners change, and what if the wall passes exactly through the corner?",
       "explain": "Why a point inside an edge can never be better than both ends of that edge.",
       "limit": "A region has 20 variables, each between 0 and 1: how many corners has it, and what does that say about trying them all?",
-      "transfer": "You mix three paints of given colours in any proportions: which mix has the most red, and which part of the argument did you use?"
+      "transfer": "You mix three paints of given colors in any proportions: which mix has the most red, and which part of the argument did you use?"
     }
   },
   "shadow-price": {
@@ -90,7 +90,7 @@
       "predict": "All profits are doubled, for instance by counting in another currency: what happens to the best plan and to every shadow price?",
       "explain": "Why the best value as a function of one limit bends downwards and never upwards.",
       "limit": "One limit goes from zero to very large: describe its price all the way.",
-      "transfer": "The dose for a patient is planned so that a tumour gets the most while two organs stay below their limits: what does the price of each organ's limit tell the doctor?"
+      "transfer": "The dose for a patient is planned so that a tumor gets the most while two organs stay below their limits: what does the price of each organ's limit tell the doctor?"
     }
   },
   "complementary-slackness": {
@@ -183,6 +183,24 @@
       "explain": "Why a straight line that touches the cost at the wall and stays below it everywhere proves that there is no gap.",
       "limit": "The wall moves slowly from the first to the second point where one straight line touches the cost from below: how does the gap begin, grow and end?",
       "transfer": "A colleague sends a plan and calls it the cheapest there is, with one number for each limit and nothing else: how do you check the claim without solving the problem again, and how can the check fail although the claim is right?"
+    }
+  },
+  "unconstrained-quadratic": {
+    "L1": "States that a quadratic with a positive definite matrix has one lowest point, and recognizes Ax = b as the condition for the lowest point of xᵀAx − 2bᵀx with notes open.",
+    "L2": "Finds the lowest point and the lowest value of xᵀAx − 2bᵀx for a given positive definite A, and spots a negative eigenvalue as the sign that there is none.",
+    "L3": "Sketches the bowl, the trough with a level floor, the trough with a sloping floor and the saddle; explains why b moves the bottom of a bowl but can tip a trough; predicts the number of lowest points from A and b.",
+    "L4": "Sorts a problem that is not presented as a quadratic into one of the cases, finds all the lowest points when there is a line of them, and says what a very small eigenvalue does to the answer in practice.",
+    "missteps": [
+      "solves Ax = b and calls the answer a minimum without looking at the signs of the eigenvalues",
+      "says that a zero eigenvalue always gives a line of lowest points, whatever b is",
+      "loses the 2 and sets Ax equal to 2b or to b/2",
+      "thinks that b changes the shape of the surface, and not only where it sits"
+    ],
+    "seeds": {
+      "predict": "A bowl gets a straight slope added: what happens to its lowest point, to its lowest value, and to its axes?",
+      "explain": "Why a trough with a slope across it still has lowest points, and a trough with a slope along it has none.",
+      "limit": "The smaller eigenvalue of a bowl goes to zero while b stays the same, with a part along that axis: where does the lowest point go, and how low does it get?",
+      "transfer": "The power lost in a circuit is a quadratic in two currents, and only their sum is ever dissipated: which settings give the least loss when a cost for each current is added?"
     }
   }
 }

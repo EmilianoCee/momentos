@@ -62,7 +62,7 @@ aliasing and reconstruction are one chapter). Two pictures make two chapters.
    - **Slips** name concrete wrong steps. **Answers** cover every blank and every problem, with units and the
      check.
 6. **Draw the figure** if the picture needs one. Write an SVG from a script in `checks/` (no plotting library is
-   needed), one colour per quantity, labels that do not overlap. Look at it: render it with
+   needed), one color per quantity, labels that do not overlap. Look at it: render it with
    `qlmanage -t -s 900 -o <folder> <file>.svg` or headless Chrome, and read the image.
 7. **Put it in the plan.** Add the chapter to the workbook README's chapter table and schedule, with its time
    budget. P5 goes on the next day, against a timer, as a spaced test.
@@ -92,7 +92,7 @@ aliasing and reconstruction are one chapter). Two pictures make two chapters.
 ## Checks
 
 - `python3 learner/workbook/<course>/checks/<ID>.py` prints that all checks pass.
-- Every worked example, the faded example and every problem has a labelled block in the script.
+- Every worked example, the faded example and every problem has a labeled block in the script.
 - The figure was rendered and looked at. Every relative link in the chapter opens.
 - `git status` in the shared repo shows nothing new from this chapter.
 

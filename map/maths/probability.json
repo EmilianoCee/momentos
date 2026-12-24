@@ -3,7 +3,7 @@
     {
       "id": "gaussian-random-variable",
       "title": "Gaussian random variable",
-      "essence": "The bell curve. Two numbers fix it: where it is centred and how wide it is. Shift it, scale it, or add an independent Gaussian, and the result is Gaussian again.",
+      "essence": "The bell curve. Two numbers fix it: where it is centered and how wide it is. Shift it, scale it, or add an independent Gaussian, and the result is Gaussian again.",
       "check": "You add two independent Gaussian noises of the same spread. Is the sum twice as wide?",
       "later": [
         { "course": "EECS 126", "how": "Sums of many small independent effects tend to it, which is the central limit theorem." }
@@ -13,7 +13,8 @@
       "id": "q-function",
       "title": "Q function",
       "essence": "Q(x) is the area under the bell curve's tail, beyond x standard deviations. Measure any distance in units of σ, and every Gaussian tail is the same Q.",
-      "check": "The threshold is 3σ away, and the noise power halves. Does the tail shrink a little, by half, or by far more?"
+      "check": "The threshold is 3σ away, and the noise power halves. Does the tail shrink a little, by half, or by far more?",
+      "tools": ["maths/probability/decision-regions.html"]
     },
     {
       "id": "ml-decision",
@@ -22,12 +23,13 @@
       "check": "Two cases have the same mean, one with narrow noise and one with wide noise. Which observations point to the wide one?",
       "later": [
         { "course": "EECS 126", "how": "Hypothesis testing compares the same two likelihoods, and asks which kind of mistake you would rather make." }
-      ]
+      ],
+      "tools": ["maths/probability/decision-regions.html"]
     },
     {
       "id": "log-likelihood-ratio",
       "title": "log-likelihood ratio",
-      "essence": "One number for the evidence. Its sign says which of two cases is favoured, and its size says how strongly. The evidence of independent observations adds.",
+      "essence": "One number for the evidence. Its sign says which of two cases is favored, and its size says how strongly. The evidence of independent observations adds.",
       "check": "Two independent samples give +2 and −0.5. What do they say together, and why do you add them instead of averaging?"
     },
     {
@@ -40,17 +42,32 @@
       "id": "error-probability",
       "title": "probability of error",
       "essence": "Draw the density for each case. The part on the wrong side of the threshold is the chance of a mistake. Average the parts by how often each case is sent.",
-      "check": "You move the best threshold a tiny step to one side. One kind of mistake falls and the other rises. Why does the average hardly change?"
+      "check": "You move the best threshold a tiny step to one side. One kind of mistake falls and the other rises. Why does the average hardly change?",
+      "tools": ["maths/probability/decision-regions.html"]
+    },
+    {
+      "id": "expectation-variance",
+      "title": "expectation and variance",
+      "essence": "The expectation is where the density balances, and the variance is how far it spreads around that point. For independent variables both simply add.",
+      "check": "You average 100 independent readings of the same noisy voltage. What happens to the expectation, and what to the spread?"
+    },
+    {
+      "id": "stationary-process",
+      "title": "stationary random process",
+      "essence": "A random signal whose statistics look the same whenever you look. Its mean is constant, and its correlation depends only on the time between two samples.",
+      "check": "A sinusoid of fixed phase in stationary noise: is the sum stationary? What changes when the phase is random and uniform?"
     }
   ],
   "links": [
     { "from": "gaussian-random-variable", "to": "q-function", "why": "It is the tail area of the standard bell curve, with mean 0 and spread 1." },
-    { "from": "gaussian-random-variable", "to": "ml-decision", "why": "The likelihoods are two bell curves, and they cross halfway between their centres." },
-    { "from": "mle-map-regression", "to": "ml-decision", "why": "It is the same rule with a few candidates instead of a continuous unknown." },
+    { "from": "gaussian-random-variable", "to": "ml-decision", "why": "The likelihoods are two bell curves, and they cross halfway between their centers." },
+    { "from": "mle-map-regression", "to": "ml-decision", "why": "It is the same rule with a few candidates instead of a continuous unknown.", "helps": true },
     { "from": "ml-decision", "to": "log-likelihood-ratio", "why": "It is the comparison of two likelihoods written as one number, with the decision at zero." },
     { "from": "ml-decision", "to": "map-decision", "why": "MAP is maximum likelihood with each likelihood multiplied by its prior." },
-    { "from": "log-likelihood-ratio", "to": "map-decision", "why": "The priors only move the threshold on the ratio away from zero." },
+    { "from": "log-likelihood-ratio", "to": "map-decision", "why": "The priors only move the threshold on the ratio away from zero.", "helps": true },
     { "from": "q-function", "to": "error-probability", "why": "With Gaussian noise each wrong-side area is a Q of a distance over σ." },
-    { "from": "ml-decision", "to": "error-probability", "why": "The decision regions say which parts of each density count as mistakes." }
+    { "from": "ml-decision", "to": "error-probability", "why": "The decision regions say which parts of each density count as mistakes." },
+    { "from": "gaussian-random-variable", "to": "expectation-variance", "why": "Its two parameters are the expectation and the variance.", "helps": true },
+    { "from": "expectation-variance", "to": "stationary-process", "why": "A constant mean and variance are the first things that must not change with time." }
   ]
 }

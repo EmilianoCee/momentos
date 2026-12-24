@@ -28,35 +28,35 @@ tenfold step in density, which is where every potential in a pn junction and a M
 The page has a `.bench`: the left column holds figure 1 and the controls under it; the right column (`aside`) holds the
 readouts. Figure 2 sits in the left column too, under the controls.
 
-The material: silicon with E_g = 1.12 eV, E_i at mid-gap, every dopant ionised. kT/q = 0.026 V × T/300 K, and
+The material: silicon with E_g = 1.12 eV, E_i at mid-gap, every dopant ionized. kT/q = 0.026 V × T/300 K, and
 n_i(T) = 10¹⁰ cm⁻³ × (T/300 K)^1.5 × e^(E_g/(2 × 0.026 eV) − E_g/(2kT)), so the course's 26 mV and 10¹⁰ cm⁻³ hold at
 300 K.
 
 **Figure 1, `ladder`, viewBox 640 by 380.** One vertical axis, energy measured from E_i, from −0.70 eV at y = 360 to
 +0.70 eV at y = 20: y = 190 − 242.857 × (E − E_i) in eV. Two panels share it.
 - The band panel, from x = 70 to x = 330.
-  - E_c at +0.56 eV and E_v at −0.56 eV: `--ink` lines, 2.4 px, labelled "E_c" and "E_v" at x = 62, end-anchored.
+  - E_c at +0.56 eV and E_v at −0.56 eV: `--ink` lines, 2.4 px, labeled "E_c" and "E_v" at x = 62, end-anchored.
   - The conduction band, from y = 20 down to E_c, and the valence band, from E_v down to y = 360: rectangles filled
-    `--grid` (the figure's own background is `--surface`), labelled "conduction band" (x = 200, y = 30) and "valence
+    `--grid` (the figure's own background is `--surface`), labeled "conduction band" (x = 200, y = 30) and "valence
     band" (x = 200, y = 357) in `--ink-2`.
   - The gap: a double-headed `--ink-3` arrow at x = 90 from E_c to E_v, with "E_g = 1.12 eV" beside it at x = 96,
     start-anchored, at y = 230 when E_F ≥ E_i and at y = 160 otherwise, so it stays clear of the E_F − E_i label.
-  - E_i: a dashed (4 3) `--ink-3` line, 1.2 px, from x = 70 to x = 470, labelled "E_i" at x = 62, end-anchored.
-  - E_F: a `--c3` line, 2.4 px, from x = 70 to x = 470, labelled "E_F" at x = 62, end-anchored, in `--c3`. When E_F is
+  - E_i: a dashed (4 3) `--ink-3` line, 1.2 px, from x = 70 to x = 470, labeled "E_i" at x = 62, end-anchored.
+  - E_F: a `--c3` line, 2.4 px, from x = 70 to x = 470, labeled "E_F" at x = 62, end-anchored, in `--c3`. When E_F is
     within 10 px of E_i, the "E_i" label moves 12 px down. When E_F is within 12 px of E_c its label goes to E_c + 18 px,
     and within 12 px of E_v to E_v − 10 px, so it never sits on the "E_c" or "E_v" label.
   - An arrow in `--c3` at x = 300 from E_i to E_F, with "E_F − E_i = 0.359 eV" at x = 294, end-anchored, halfway between
     them. It is hidden when |E_F − E_i| < 0.02 eV.
   - Donor levels, drawn only when N_D > 0: eight short `--ink-2` dashes, 14 px long, at E_c − 0.045 eV from x = 120 to
-    x = 260, labelled "donors" at x = 266, start-anchored, 10 px (clear of the n and p labels, which end at x = 458). Acceptor levels, drawn only when N_A > 0: the same at
-    E_v + 0.045 eV, labelled "acceptors".
+    x = 260, labeled "donors" at x = 266, start-anchored, 10 px (clear of the n and p labels, which end at x = 458). Acceptor levels, drawn only when N_A > 0: the same at
+    E_v + 0.045 eV, labeled "acceptors".
   - The carriers, to scale: the more numerous carrier gets 30 symbols, the other 30 × (fewer/more) rounded to the
     nearest whole number, so a minority 10¹² times rarer gets none. Electrons are `--c1` dots of radius 3 in two rows of
     15, at E_c − 7 px and E_c − 14 px (in the conduction band), from x = 110 to x = 320; holes are `--c2` open circles
     of radius 3, 1.4 px stroke, in two rows at E_v + 7 px and E_v + 14 px. The rows fill left to right, the first row
     first.
   - The warning, shown only when `edgeMargin` is under 3kT: "E_F is within 3kT of a band edge:" and "the Boltzmann
-    formulas fail here" on two lines in `--ink`, 12 px, centred at x = 200, on a `--surface` rectangle with a `--line`
+    formulas fail here" on two lines in `--ink`, 12 px, centered at x = 200, on a `--surface` rectangle with a `--line`
     border from x = 52, 296 by 36 px. The rectangle's top is at y = 246 when E_F ≥ E_i and at y = 98 otherwise: on the
     side of E_i away from E_F, so it never covers the E_F − E_i label.
 - The density panel, from x = 400 to x = 620.
@@ -64,7 +64,7 @@ n_i(T) = 10¹⁰ cm⁻³ × (T/300 K)^1.5 × e^(E_g/(2 × 0.026 eV) − E_g/(2kT
     x = 470, y = 12.
   - A tick for every whole decade 10^k whose energy (kT/q)·ln(10^k/n_i) lies inside ±0.70 eV, from x = 464 to x = 476,
     and the label "10^k" (with a superscript) at x = 482, start-anchored, for even k only.
-  - The mirror line: a dashed (5 4) `--c2` line, 1.6 px, at −(E_F − E_i), from x = 330 to x = 470, labelled "mirror of
+  - The mirror line: a dashed (5 4) `--c2` line, 1.6 px, at −(E_F − E_i), from x = 330 to x = 470, labeled "mirror of
     E_F" at x = 340, 14 px below it, in `--c2`, 11 px; the label is hidden when |E_F − E_i| < 0.03 eV.
   - n: a `--c1` dot of radius 5 at (470, E_F), with "n = 1.00×10¹⁶" 6 px above the line at x = 458, end-anchored, in
     `--c1`. p: a `--c2` dot at (470, the mirror), with "p = 1.00×10⁴" the same way, in `--c2`. n_i: an `--ink-2` dot at
@@ -75,10 +75,10 @@ n_i(T) = 10¹⁰ cm⁻³ × (T/300 K)^1.5 × e^(E_g/(2 × 0.026 eV) − E_g/(2kT
 200 K to 700 K, grid every 50 K, labels every 100 K) and from y = 20 to y = 250 (log₁₀ of the density from 0 at the
 bottom to 20 at the top, grid every 2 decades, labels "10⁰" to "10²⁰"). Drawn, each from 201 points spaced 2.5 K and
 clipped to the plot area:
-- n in `--c1`, 2.2 px; p in `--c2`, 2.2 px; n_i as a dashed (5 4) `--ink-2` line, 1.6 px. Each is labelled at its right
-  end, x = 614, start-anchored, in its colour: "n", "p", "n_i", pushed apart so that each is at least 11 px below the
+- n in `--c1`, 2.2 px; p in `--c2`, 2.2 px; n_i as a dashed (5 4) `--ink-2` line, 1.6 px. Each is labeled at its right
+  end, x = 614, start-anchored, in its color: "n", "p", "n_i", pushed apart so that each is at least 11 px below the
   one above it. When N_D = N_A, n and p both lie on n_i and only "n = p = n_i" is written, end-anchored at x = 614.
-- |N_D − N_A| as a dotted (2 3) `--ink-3` horizontal line labelled "|N_D − N_A|" at x = 76, 5 px above it,
+- |N_D − N_A| as a dotted (2 3) `--ink-3` horizontal line labeled "|N_D − N_A|" at x = 76, 5 px above it,
   start-anchored, drawn only when it is at least 1 cm⁻³.
 - The cursor at T: a dashed `--ink-2` vertical line, with a 14 px triangle handle under the axis at y = 262 and a dot
   on each curve.
@@ -98,9 +98,9 @@ clipped to the plot area:
 - Densities are written with three significant figures as a.bc×10^k cm⁻³; energies in eV with three decimals; kT/q
   in mV with one decimal.
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | electrons | n | `--c1` |
 | holes | p | `--c2` |
@@ -149,7 +149,7 @@ in eV, densities in cm⁻³. E_g = 1.12 eV.
   n_i²/(majority). The majority is n when N ≥ 0 and p otherwise. kind is "n-type" when n ≥ 100p, "p-type" when
   p ≥ 100n, and "nearly intrinsic" otherwise.
 - Sign convention: N > 0 is net donors.
-- Approximation: every dopant ionised (fails below about 100 K, outside the range); charge neutrality; Boltzmann
+- Approximation: every dopant ionized (fails below about 100 K, outside the range); charge neutrality; Boltzmann
   statistics (see `edgeMargin`).
 
 ### `fermiLevel(ND, NA, T)`
@@ -290,7 +290,7 @@ These go on the page word for word. The answer is folded away under "why".
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click", "Predict, then try" with the prompts above, and "Where this shows up" with links to the map.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

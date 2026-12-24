@@ -1,0 +1,57 @@
+{
+  "q-function": {
+    "L1": "States that Q(x) is the area under the standard bell curve beyond x, and that Q(0) is one half.",
+    "L2": "Turns a question about a Gaussian with any mean and σ into Q of a distance counted in σ, uses Q(−x) = 1 − Q(x), and reads the value from a table.",
+    "L3": "Sketches the tail for a given distance and σ; predicts what happens to it when either one doubles; explains why equal steps in x cut the tail by larger and larger factors.",
+    "L4": "Finds the Q in a problem that never names it, turns a wanted error rate back into a needed distance or σ, and says when the tail of a real noise is not Gaussian and the number cannot be trusted.",
+    "missteps": [
+      "divides by the variance instead of by σ",
+      "takes the area of both tails for Q",
+      "loses the minus sign when the limit lies on the near side of the mean",
+      "expects half the distance to give twice the chance"
+    ],
+    "seeds": {
+      "predict": "A limit lies 3σ from the mean and the noise power doubles: about how much more often is the limit passed, ten percent, twice or ten times and more?",
+      "explain": "Why one table of Q serves every Gaussian, whatever its mean and spread.",
+      "limit": "σ goes to zero, and then grows without end, with the limit held on one side of the mean: where does the chance to pass it go at each end?",
+      "transfer": "A resistor is made with a Gaussian spread around its nominal value, and parts above a limit are thrown away: how much smaller must the spread become to throw away a thousandth of the parts instead of a hundredth?"
+    }
+  },
+  "ml-decision": {
+    "L1": "States the rule: choose the possibility under which the received value has the largest density.",
+    "L2": "Writes the density for each possibility, compares them and finds the threshold, halfway between two levels in Gaussian noise.",
+    "L3": "Draws the regions for a few points in the plane; explains from the bell curve why the largest density means the shortest distance; predicts how the borders move when one point is moved.",
+    "L4": "Applies the rule to noise that is not equal in all directions or not Gaussian, where nearest is no longer best, and says when unequal chances of sending call for the MAP rule instead.",
+    "missteps": [
+      "puts the threshold at zero although the levels are not balanced about zero",
+      "chooses the point that is most often sent, without looking at what was received",
+      "moves the threshold when σ changes, although σ is the same for all points",
+      "takes the density at the received value for the chance that the decision is right"
+    ],
+    "seeds": {
+      "predict": "Two levels share the same noise, and the noise grows by half: does the threshold move, and what does change?",
+      "explain": "Why the border between two points is a straight line at a right angle to the line that joins them.",
+      "limit": "In one direction the noise gets much weaker than in the other: which way do the borders between points turn, and what do they look like in the end?",
+      "transfer": "A light sensor counts photons, and the spread of the count grows with its mean: is the best threshold between a dim and a bright lamp still halfway, and if not, which way does it move?"
+    }
+  },
+  "error-probability": {
+    "L1": "States that an error happens when the noise carries the received value across the threshold, and that the total is an average over what was sent.",
+    "L2": "Computes Q(d/2σ) for two levels in Gaussian noise, and averages over the cases when they differ.",
+    "L3": "Sketches both densities and marks the parts on the wrong side; explains the factor one half in d/2σ; predicts what turning, shifting and scaling the points does to the errors.",
+    "L4": "Traps the chance for many points between the nearest neighbor's Q and the sum over all, says which end is close to the truth and when neither is, and designs for a wanted error rate.",
+    "missteps": [
+      "uses the whole distance in place of half of it",
+      "adds the two error chances instead of averaging them",
+      "takes the sum over all other points for the exact chance",
+      "counts only one neighbor when several are equally near",
+      "expects ten times fewer errors from a fixed step in signal power anywhere on the curve"
+    ],
+    "seeds": {
+      "predict": "All levels of a transmitter get the same extra offset, and the receiver knows it: what happens to the error rate and to the power?",
+      "explain": "Why a point between two neighbors goes wrong about twice as often as a point at the end of the row.",
+      "limit": "Many points and very large noise: where does the true chance of an error go, and where does the sum of the Q go?",
+      "transfer": "A memory cell stores one of four charge levels, and leakage brings the top two closer together: which errors grow first, and would you move the levels or the thresholds?"
+    }
+  }
+}

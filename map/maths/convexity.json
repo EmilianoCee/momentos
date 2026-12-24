@@ -4,7 +4,7 @@
       "id": "convex-set",
       "title": "convex set",
       "essence": "A set with no dents and no holes: the straight line between any two of its points stays inside.",
-      "check": "Two discs overlap. Is the part they share convex? Is the shape made of both of them convex?"
+      "check": "Two disks overlap. Is the part they share convex? Is the shape made of both of them convex?"
     },
     {
       "id": "convex-hull",
@@ -70,21 +70,21 @@
   "links": [
     { "from": "convex-set", "to": "convex-hull", "why": "The hull is the smallest convex set that holds the points." },
     { "from": "dot-product", "to": "hyperplane-halfspace", "why": "The wall is all the points whose dot product with a has one fixed value." },
-    { "from": "hyperplane-halfspace", "to": "convex-set", "why": "Half-spaces are convex, and so is anything cut out by many of them at once." },
+    { "from": "hyperplane-halfspace", "to": "convex-set", "why": "Half-spaces are convex, and so is anything cut out by many of them at once.", "helps": true },
     { "from": "hyperplane-halfspace", "to": "separating-hyperplane", "why": "One set lies on each side of the wall, so the sign of aᵀx − b tells them apart." },
     { "from": "convex-set", "to": "separating-hyperplane", "why": "With no dents, the closest pair of points gives a wall that neither set crosses." },
-    { "from": "projection", "to": "separating-hyperplane", "why": "The segment between the closest pair is the normal of the wall, just as the leftover is at right angles in a projection." },
+    { "from": "projection", "to": "separating-hyperplane", "why": "The segment between the closest pair is the normal of the wall, just as the leftover is at right angles in a projection.", "helps": true },
     { "from": "convex-set", "to": "cones", "why": "A cone with no dents is the setting in which \"greater than zero\" makes sense for vectors and matrices." },
-    { "from": "positive-semidefinite", "to": "cones", "why": "Adding or scaling up PSD matrices gives PSD matrices, so together they form a convex cone." },
+    { "from": "positive-semidefinite", "to": "cones", "why": "Adding or scaling up PSD matrices gives PSD matrices, so together they form a convex cone.", "helps": true },
     { "from": "convex-set", "to": "epigraph", "why": "The test for a set, applied to the region above a graph, is the test for a function." },
-    { "from": "epigraph", "to": "convex-function", "why": "A chord above the graph is a segment that stays inside the filled region." },
+    { "from": "epigraph", "to": "convex-function", "why": "A chord above the graph is a segment that stays inside the filled region.", "helps": true },
     { "from": "convex-function", "to": "first-order-convexity", "why": "Shrink a chord to nothing and it becomes a tangent, which ends up below the graph." },
     { "from": "taylor-approximation", "to": "first-order-convexity", "why": "The first-order copy of a convex function is a floor under it everywhere, not only nearby." },
     { "from": "hessian", "to": "second-order-convexity", "why": "The Hessian holds the curvature in every direction, and convex means none of it is negative." },
     { "from": "positive-semidefinite", "to": "second-order-convexity", "why": "The test on the Hessian is that it is positive semidefinite at every point." },
     { "from": "convex-function", "to": "convexity-preserving-operations", "why": "Each rule is checked once against the chord test and then used for free." },
-    { "from": "epigraph", "to": "convexity-preserving-operations", "why": "The larger of two functions has the overlap of their filled regions, and an overlap of convex sets is convex." },
+    { "from": "epigraph", "to": "convexity-preserving-operations", "why": "The larger of two functions has the overlap of their filled regions, and an overlap of convex sets is convex.", "helps": true },
     { "from": "convexity-preserving-operations", "to": "perspective-function", "why": "It is one more operation that keeps convexity, and it turns x² into x²/t." },
-    { "from": "cones", "to": "perspective-function", "why": "Its filled region is the cone made by drawing rays from the origin through the original region." }
+    { "from": "cones", "to": "perspective-function", "why": "Its filled region is the cone made by drawing rays from the origin through the original region.", "helps": true }
   ]
 }

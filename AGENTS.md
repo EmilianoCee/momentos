@@ -17,7 +17,7 @@ of the rules. `CLAUDE.md` only imports it.
 | write a study chapter: "write a chapter on sampling" | `templates/chapter.md`, `docs/learner-record.md` | `write-chapter` |
 | report progress: "where am I" | `docs/levels.md` | `where-am-i` |
 | play: "check in", "play my challenges", "boss fight" | `docs/game.md`, `docs/quiz-protocol.md` | `play` |
-| give practice problems on paper: "give me a sheet", "write the ladders", "my next ranked questions" | `docs/sheets.md` | `sheet` |
+| give practice problems on paper: "give me a sheet", "write the ladders", "fill the shelf", "my next ranked questions" | `docs/sheets.md` | `sheet` |
 | grade handwritten work: "grade my sheet", or a scan | `docs/sheets.md`, `docs/quiz-protocol.md` | `grade` |
 | load past exams, homework or discussions into the pool | `docs/sheets.md`, `docs/curricula.md` | `load-questions` |
 | build or change a part of the game: "build the next game feature", "add a badge" | `docs/game-framework.md`, the feature's page in `game/features/` | `build-game-feature` |
@@ -41,7 +41,7 @@ looks like. An agent that cannot load skills reads the file and follows it.
    work opened from disk and in a preview that shows a single file. Wrap storage in try/catch.
 2. **The house style is not edited in a tool.** Change it in `templates/tool-template.html`, then run
    `python3 scripts/sync-house-style.py`.
-3. **Colour is for quantities.** One colour per quantity (`--c1` to `--c4`), the same in the figure, the numbers
+3. **Color is for quantities.** One color per quantity (`--c1` to `--c4`), the same in the figure, the numbers
    and the prose. Controls stay neutral.
 4. **`j` is the imaginary unit, everywhere,** including content for courses that write `i`.
 5. **Units on every number.** Define each symbol once.
@@ -58,11 +58,11 @@ looks like. An agent that cannot load skills reads the file and follows it.
     `python3 scripts/learner.py add`. The script works out the level. XP is the same: `scripts/game.py` works it out
     from the evidence. Never award it, promise it, or write to `learner/game.jsonl`. The same holds for the ranked number (`scripts/ranked.py`).
 12. **Never edit a generated file:** the `map-data` block of `index.html`, the tool index in `README.md`,
-    `curricula/*.md`, `plans/BACKLOG.md`, `game/BACKLOG.md`, `game/CATALOGUE.md`, and `state.json`, `levels.js`,
+    `curricula/*.md`, `plans/BACKLOG.md`, `game/BACKLOG.md`, `game/CATALOG.md`, and `state.json`, `levels.js`,
     `progress.md` in `learner/`.
     Edit the source and run `python3 scripts/build.py`.
 13. **Before you finish any change:** `python3 scripts/build.py`, then `python3 scripts/check.py`. It must pass.
-14. **Write plainly.** Short sentences. The picture first, then the formula. No hype, and nothing that only
+14. **Write plainly, in American spelling** (color, center, modeling, to practice), with one exception: the word *maths* stays. `python3 scripts/spelling.py` lists what slipped through, and `--fix` changes it. Short sentences. The picture first, then the formula. No hype, and nothing that only
     sounds like an explanation.
 
 ## Where things are
@@ -70,8 +70,8 @@ looks like. An agent that cannot load skills reads the file and follows it.
 | Path | What it holds |
 |---|---|
 | `index.html` | the knowledge map. Its data block is generated. |
-| `game.html`, `game/page/` | the game's page, served by `python3 scripts/game.py play`. It holds no rules. Format: `docs/game-page.md` |
-| `game/` | the challenges and badges as rows of data, one page per feature in `game/features/`, and the generated backlog and catalogue |
+| `game.html`, `game/page/` | the game's page, served by `python3 scripts/game.py play`, or by a double click on `Play.command`. It holds no rules. Format: `docs/game-page.md` |
+| `game/` | the challenges and badges as rows of data, one page per feature in `game/features/`, and the generated backlog and catalog |
 | `map/<folder>.json` | the map's source: topics, and the links that lead to them. Format: `docs/map.md` |
 | `maths/`, `physics/`, `signals/`, `systems/`, `circuits/`, `devices/` | the tools, one folder per area of the map |
 | `drills/` | number questions that a script writes and marks, up to L2. Format: `docs/drills.md` |
@@ -80,7 +80,7 @@ looks like. An agent that cannot load skills reads the file and follows it.
 | `plans/` | one plan per tool, a reference script per plan in `plans/checks/`, and the generated backlog |
 | `prompts/` | the learning pre-prompt, and the quiz protocol for a chat with no repo access |
 | `templates/` | the starting point for a tool, a game feature, a chapter, and a learner's record |
-| `scripts/` | `build.py`, `check.py`, `learner.py`, `drill.py`, `assessed.py`, `sync-house-style.py`, `test-tools.js`, and the game: `game.py`, `gamebase.py`, `quests.py`, `sheet.py`, `ranked.py`, `materials.py`, `test-page.js` |
+| `scripts/` | `build.py`, `check.py`, `learner.py`, `drill.py`, `assessed.py`, `sync-house-style.py`, `test-tools.js`, and the game: `game.py`, `gamebase.py`, `quests.py`, `foundations.py`, `sheet.py`, `ranked.py`, `materials.py`, `test-page.js` |
 | `docs/` | the charter, the conventions, the decision records, and the roadmap of work left |
 | `learner/` | **not in the shared repo.** This checkout's learner record. |
 | `course-materials/`, `course-survey/` | **not in the shared repo.** Local course files and notes about them. |

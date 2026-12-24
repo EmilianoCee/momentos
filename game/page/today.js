@@ -107,6 +107,7 @@
   const card = (c, state) => h("article", { class: "card " + c.group + (c.done ? " done" : "") },
     h("header", {}, h("div", { class: "seal" }, icon(c.done ? "tick" : c.icon, 21)), h("div", {}, h("p", { class: "small" }, GROUP[c.group] + (c.done ? ", done" : "")), h("h3", {}, c.name))),
     h("p", { class: "do" }, cap(c.line)), c.picture && !c.done && h("p", { class: "picture" }, c.picture),
+    c.recall.length > 0 && !c.done && h("p", { class: "small" }, "builds on ", c.recall.map((x, n) => [n ? ", " : "", h("a", { class: "topic", href: "#foundations/" + x.id }, x.title), x.asked ? " L" + x.level : ""])),
     c.tools && c.tools.length > 0 && !c.done && h("p", { class: "small" }, "tool: ", c.tools.map((t, i) => [i > 0 && ", ", h("a", { class: "topic", href: t.path || t.href || t }, t.title || "open it")])),
     h("p", { class: "small" }, how(c)),
     h("footer", {}, h("span", {}, c.goal > 1 && h("span", { class: "pips", role: "img", "aria-label": c.have + " of " + c.goal }, Array.from({ length: c.goal }, (_, i) => h("i", { class: i < c.have ? "on" : "" })))), action(c, state)));
@@ -157,7 +158,7 @@
     const share = (b) => { const last = b.tiers.filter((t) => t.on).length, from = last ? b.tiers[last - 1].need : 0; return (b.have - from) / (b.next - from); };
     const rows = state.badges.filter((b) => b.next && b.have > 0).sort((a, b) => share(b) - share(a) || (a.next - a.have) - (b.next - b.have)).slice(0, 3);
     return rows.length > 0 && h("section", { "aria-label": "Badges that are close" }, h("div", { class: "head" }, h("h2", {}, "Close to a badge"), h("a", { class: "small topic", href: "#badges" }, "all badges")),
-      h("ul", { class: "near" }, rows.map((b) => h("li", {}, Game.disc(b, true), h("div", {}, h("h3", {}, b.name), h("p", {}, b.have + " of " + b.next + ". " + b.line + "."))))));
+      h("ul", { class: "near" }, rows.map((b) => h("li", {}, Game.disk(b, true), h("div", {}, h("h3", {}, b.name), h("p", {}, b.have + " of " + b.next + ". " + b.line + "."))))));
   }
   const recent = (state) => state.recent.length > 0 && h("section", { "aria-label": "What paid lately" }, h("h2", {}, "What paid lately"),
     h("ul", { class: "log" }, state.recent.slice(0, 6).map((p) => h("li", {}, h("b", { class: "num" }, "+" + p.xp), h("span", {}, p.title || p.what[0].toUpperCase() + p.what.slice(1), h("span", { class: "small" }, day(p.date) + (p.title ? ": " + p.what : "")))))));

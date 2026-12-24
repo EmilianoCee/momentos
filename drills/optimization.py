@@ -40,10 +40,10 @@ def contour_crossing(r):
 def slope_from_spacing(r):
     step, gap = r.choice([2, 5, 10, 20]), r.choice([0.2, 0.25, 0.4, 0.8, 1.6, 2.5])
     return Question(
-        f"A temperature map has a contour every {step} °C. Near your town neighbouring contours are {num(gap)} km apart. How large is the gradient of the temperature there, in °C per km?",
+        f"A temperature map has a contour every {step} °C. Near your town neighboring contours are {num(gap)} km apart. How large is the gradient of the temperature there, in °C per km?",
         step / gap, root(lambda g: g * gap - step, 0, 1000),
         f"Going straight across the contours, the temperature changes by {step} °C in {num(gap)} km. The gradient has that size and points across the contours. Close contours mean steep.", "°C/km",
-        [(gap / step, "Turned the ratio over: that is kilometres per degree."),
+        [(gap / step, "Turned the ratio over: that is kilometers per degree."),
          (1 / gap, f"Counted contours. Each contour is worth {step} °C."),
          (step * gap, "Multiplied. The change in temperature has to be divided by the distance.")])
 

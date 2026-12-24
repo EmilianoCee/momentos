@@ -80,7 +80,7 @@
     {
       "id": "photodiode-solar-cell",
       "title": "photodiodes and solar cells",
-      "essence": "Light makes electron-hole pairs, and those born within a diffusion length of the junction are swept across: current flowing backwards through the diode. With a load attached the diode's forward current pushes back, and the cell delivers power.",
+      "essence": "Light makes electron-hole pairs, and those born within a diffusion length of the junction are swept across: current flowing backward through the diode. With a load attached the diode's forward current pushes back, and the cell delivers power.",
       "check": "The short-circuit current of a lit solar cell doubles. Does its open-circuit voltage double too? Say why or why not."
     }
   ],
@@ -90,7 +90,7 @@
     { "from": "pn-equilibrium", "to": "depletion-region", "why": "The carriers that diffused away are what leave the ions bare." },
     { "from": "poisson-equation", "to": "depletion-region", "why": "Integrate the boxes of charge once for the field and again for the potential." },
     { "from": "potential-vs-doping", "to": "built-in-potential", "why": "The step is the n side's potential minus the p side's, each about 60 mV per decade from intrinsic." },
-    { "from": "depletion-region", "to": "built-in-potential", "why": "The bare charge of the depletion region is what holds up the potential step." },
+    { "from": "depletion-region", "to": "built-in-potential", "why": "The bare charge of the depletion region is what holds up the potential step.", "helps": true },
     { "from": "depletion-region", "to": "depletion-width", "why": "Equal and opposite charge in the two boxes fixes how far each one reaches." },
     { "from": "built-in-potential", "to": "depletion-width", "why": "The total potential across the region sets the width, as its square root." },
     { "from": "pn-equilibrium", "to": "pn-reverse-bias", "why": "Raise the barrier and the balance of drift and diffusion tips toward drift alone." },
@@ -109,6 +109,6 @@
     { "from": "minority-carrier-diffusion", "to": "diffusion-capacitance", "why": "The area under the minority profile is the stored charge, and it scales with the current." },
     { "from": "incremental-capacitance", "to": "diffusion-capacitance", "why": "The stored charge depends exponentially on voltage, so only the slope dQ/dV acts as a capacitance." },
     { "from": "diode-iv", "to": "photodiode-solar-cell", "why": "The cell's curve is the diode curve shifted down by the light-generated current." },
-    { "from": "minority-carrier-diffusion", "to": "photodiode-solar-cell", "why": "Only carriers born within about one diffusion length of the junction are collected." }
+    { "from": "minority-carrier-diffusion", "to": "photodiode-solar-cell", "why": "Only carriers born within about one diffusion length of the junction are collected.", "helps": true }
   ]
 }

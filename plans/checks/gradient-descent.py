@@ -136,8 +136,8 @@ for l1, l2, eta in grid + [(F(2), F(1, 5), F(4, 5)), (F(1), F(1), F(1)), (F(2), 
     assert all(worst(l1, l2, F(k, 50) * c["limit"]) >= c["bestFactor"] for k in range(51))    # no step does better
     # the first step leaves at right angles to the contour line, and points at x* only on a round bowl or from an axis
     x, g = to_plane(e), times(matrix(l1, l2), to_plane(e))
-    towards = x[0] * g[1] - x[1] * g[0] == 0
-    assert towards == (l1 == l2 or e[0] == 0 or e[1] == 0 or (l1 * e[0] == 0 and l2 * e[1] == 0))
+    toward = x[0] * g[1] - x[1] * g[0] == 0
+    assert toward == (l1 == l2 or e[0] == 0 or e[1] == 0 or (l1 * e[0] == 0 and l2 * e[1] == 0))
     if any(e):
         a, b = (float(v) if v is not None else None for v in contour(l1, l2, float(bowl(l1, l2, e)))) if bowl(l1, l2, e) else (0, 0)
         if a and b:

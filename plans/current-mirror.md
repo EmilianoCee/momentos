@@ -33,19 +33,19 @@ W/L = n × 10, both with the same λ; the square law with (1 + λV_DS) in triode
 
 **Figure 1, `circuit`, viewBox 640 by 300.** The mirror, wires in `--ink`, 1.6 px. A rail "V_DD" at y = 30 from x = 80 to
 x = 260. The reference current source (a circle with a downward arrow) from the rail down to M1's drain at x = 160,
-labelled "I_REF = 100 µA" in `--c1`. M1 at x = 160 (drain at y = 120, source at y = 200, to ground at y = 230), its
+labeled "I_REF = 100 µA" in `--c1`. M1 at x = 160 (drain at y = 120, source at y = 200, to ground at y = 230), its
 gate wired to its own drain (the diode connection, a wire from the drain left and down to the gate, with a junction dot),
-labelled "M1, W/L = 10". The gates joined by a wire at y = 160 running right to M2's gate at x = 420, labelled
-"V_GS = 0.804 V" in `--c3`. M2 at x = 450, source to ground, labelled "M2, W/L = 10 × n" with n written; its drain wired up
-to y = 70 and right to a voltage source V_out (a circle with "+" and "−") at x = 600 down to ground, labelled "V_out"
-and "1.50 V" under it, left of the wire above the source, in `--ink`; an `--c2` arrow down into M2's drain labelled "I_out = 106 µA". When M2 is in triode, the
+labeled "M1, W/L = 10". The gates joined by a wire at y = 160 running right to M2's gate at x = 420, labeled
+"V_GS = 0.804 V" in `--c3`. M2 at x = 450, source to ground, labeled "M2, W/L = 10 × n" with n written; its drain wired up
+to y = 70 and right to a voltage source V_out (a circle with "+" and "−") at x = 600 down to ground, labeled "V_out"
+and "1.50 V" under it, left of the wire above the source, in `--ink`; an `--c2` arrow down into M2's drain labeled "I_out = 106 µA". When M2 is in triode, the
 words "M2 in triode" in `--accent` beside it.
 
 **Figure 2, `iout`, viewBox 480 by 320.** I_out against V_out. Plot area from x = 60 to x = 460 (V_out from 0 to 3 V, grid
-every 0.25 V, labels every 0.5 V) and y = 20 to y = 270 (I_out from 0 to 1.3 × n·I_REF, five grid lines labelled with
-SI prefixes). Drawn: the stretch V_out < V_OV shaded `--grid` and labelled "triode"; a dashed `--c4` vertical line at
-V_OV labelled "V_OV, the lowest V_out"; a dashed (6 4) `--c1` horizontal line at n·I_REF labelled "n·I_REF, the ideal copy";
-a dotted `--c3` vertical line at V_out = V_GS labelled "V_out = V_GS: exact"; the curve `mirror(…).Iout` against V_out in
+every 0.25 V, labels every 0.5 V) and y = 20 to y = 270 (I_out from 0 to 1.3 × n·I_REF, five grid lines labeled with
+SI prefixes). Drawn: the stretch V_out < V_OV shaded `--grid` and labeled "triode"; a dashed `--c4` vertical line at
+V_OV labeled "V_OV, the lowest V_out"; a dashed (6 4) `--c1` horizontal line at n·I_REF labeled "n·I_REF, the ideal copy";
+a dotted `--c3` vertical line at V_out = V_GS labeled "V_out = V_GS: exact"; the curve `mirror(…).Iout` against V_out in
 `--c2`, 2.4 px, 200 points; the operating point, a 6 px `--c2` dot with a 16 px focusable ring handle. Axis names
 "V_out (V)" and "I_out".
 
@@ -55,10 +55,10 @@ diode-connected M1, "its resistance to a small signal: 1/g_m ∥ r_o = 1.50 kΩ,
 
 **Figure 3, `load`, viewBox 640 by 240.** The mirror as a load. Left (x from 20 to 300): a common-source stage, wires in
 `--ink`: the rail V_DD = 3 V at y = 30; the load from the rail to the output node at (160, 110), drawn as a resistor
-labelled "R_D = 15 kΩ" in the resistor view or as a current source (a circle with a downward arrow) labelled "mirror,
+labeled "R_D = 15 kΩ" in the resistor view or as a current source (a circle with a downward arrow) labeled "mirror,
 r_o = 100 kΩ" in the mirror view; the amplifying transistor from the output node to ground at y = 210, its gate driven by
 "v_in" from the left; the output "v_out" at the right of the output node. Right (x from 340 to 620): two horizontal bars
-for |A_v|, one per load, scaled so that 60 fills 260 px, the chosen one in `--c2` and the other in `--ink-3`, each labelled
+for |A_v|, one per load, scaled so that 60 fills 260 px, the chosen one in `--c2` and the other in `--ink-3`, each labeled
 with its value: "R_D load: A_v = −13.0" and "mirror load: A_v = −50.0". Under them, in `--ink-2`, on two lines: "same current
 I_out;" and "amplifier V_OV = 0.2 V, λ = 0.10 /V". The current is the mirror's I_out; R_D = (3 V/2)/I_out, so the
 resistor-loaded output also sits at mid-supply.
@@ -67,9 +67,9 @@ resistor-loaded output also sits at mid-supply.
 "n = 1"; "I_out = 106 µA" in `--c2`, large (`.big`); "ideal n·I_REF = 100 µA"; "M2: saturation" or "M2: triode, below
 V_OV" (`--accent`); "V_out = 1.50 V".
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | reference current | I_REF | `--c1` |
 | output current | I_out | `--c2` |
@@ -90,7 +90,7 @@ Colours, the same in the figure, the numbers and the prose:
 - Each slider has its value beside it with its unit: "I_REF = 100 µA", "λ = 0.10 /V".
 - What moves when each control changes: I_REF, n and λ redraw every figure and readout; V_out moves the operating point,
   figure 1's labels, the copy panel and figure 3's numbers; the load buttons change figure 3's drawing and which bar is
-  coloured.
+  colored.
 - Reset: I_REF = 100 µA, n = 1, λ = 0.1 /V, V_out = 1.5 V, mirror load.
 - Motion: nothing animates. The figures are redrawn only when a control changes, so prefers-reduced-motion needs
   nothing different.
@@ -258,7 +258,7 @@ These go on the page word for word. The answer is folded away under "why".
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click", "Predict, then try" with the prompts above, and "Where this shows up" with links to the map.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

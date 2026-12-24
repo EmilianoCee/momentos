@@ -8,7 +8,7 @@ A learner wants the climb to L4 to feel like a game: XP, daily and weekly challe
 rules. But most of this repo runs on an LLM that reads, asks and grades, and an LLM that also hands out points would
 hand out different points each day.
 
-Only one step needs judgement: deciding what one answer showed. Decision 0002 already isolates it. The LLM writes one
+Only one step needs judgment: deciding what one answer showed. Decision 0002 already isolates it. The LLM writes one
 line of evidence, and a script does the rest.
 
 ## Options

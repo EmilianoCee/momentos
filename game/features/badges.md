@@ -23,7 +23,7 @@ Mark what took months. XP counts everything. A badge says one particular thing: 
 
 ## What the learner sees
 
-Discs like the ones that surveyors leave on a summit, in five families: areas of the map, exams and bosses, paper, craft, habit. Each has up to four tiers: Foothill, Ridge,
+Disks like the ones that surveyors leave on a summit, in five families: areas of the map, exams and bosses, paper, craft, habit. Each has up to four tiers: Foothill, Ridge,
 High camp, Summit. A triangle fills for each tier, with the date it was earned. Today shows the three that are closest.
 
 ## Rules
@@ -43,7 +43,7 @@ added today is dated in the past if it was earned in the past.
 
 1. Add a row with `family`, `count` and `tiers`. The first tier should be within reach in two weeks, and the last in a year or more.
 2. For a new area of the map, add two rows: one that counts L2, and one that counts L4.
-3. Run `python3 scripts/quests.py check`, and look at the disc: a name of more than 18 letters does not fit round the rim.
+3. Run `python3 scripts/quests.py check`, and look at the disk: a name of more than 18 letters does not fit round the rim.
 
 ## Checks
 

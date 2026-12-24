@@ -14,8 +14,8 @@ A level belongs to one topic for one learner.
 
 | Level | What the learner can do |
 |---|---|
-| L0 unseen | nothing, or only recognise the name |
-| L1 recognise | state the definition or the formula with notes open |
+| L0 unseen | nothing, or only recognize the name |
+| L1 recognize | state the definition or the formula with notes open |
 | L2 compute | solve the standard problems by following the procedure |
 | L3 picture | explain why it works, sketch it, and predict what changes when a parameter moves |
 | L4 use | reach for it on an unfamiliar problem, and know where it breaks |
@@ -47,7 +47,7 @@ that carries exam weight and L3 on the rest. L5 is optional.
 4. **The picture first.** An explanation that leaves the picture missing has not done its job, however correct.
 5. **Nothing unchecked is called checked.** A number marked verified was computed by a script that was run.
 6. **Small models can follow it.** Every recurring task has written steps, a checker, and a definition of done.
-   When a judgement call comes up twice, it is made once and written down.
+   When a judgment call comes up twice, it is made once and written down.
 7. **One command says whether the repo is sound:** `python3 scripts/check.py`.
 
 The working rules for an agent are in [`AGENTS.md`](../AGENTS.md). The reasons behind the design are in

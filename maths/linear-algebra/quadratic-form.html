@@ -1,0 +1,740 @@
+<!doctype html>
+<!--
+  Concept:      A symmetric matrix gives every direction a height. Along two axes at right angles the height is as steep and as shallow as it gets, and the signs there say bowl, trough or saddle
+  Course:       EECS 127 (positive semidefinite matrices, spectral theorem, quadratics), EE 128 (Lyapunov functions, LQR costs)
+  Play with:    Change the three entries of the matrix, and drag x round the unit circle
+  Should click: Raising b makes one direction steeper and the other one flatter until the bowl is a trough and then a saddle. Ax lines up with x exactly where the height is largest and smallest
+  Plan:         plans/quadratic-form.md
+  Checked:      All 57 of the plan's check cases pass. The reference script finds the axes by halving a quarter turn and the shape from
+                exact fractions, where the tool uses formulas, and the maths block agrees with it on 4,500 random comparisons. In
+                headless Chrome: x by mouse and by arrow keys, each slider by keyboard to both ends, all five buttons, no
+                redraw at rest, no console errors. In 6,174 settings at 1280 px and at 640 px no label leaves its figure. Looked
+                at in light at 1280 px (long bowl, and all entries at 3), in dark at 1280 px (trough, saddle), and in light at
+                640 px (dome).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>a symmetric matrix as a bowl · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }      /* the same surface twice: from above and from the side */
+  var { font-style: italic; font-family: var(--serif); }
+  .c1 { color: var(--c1); } .c2 { color: var(--c2); } .c3 { color: var(--c3); } .c4 { color: var(--c4); }
+  .f1 { fill: var(--c1); } .f2 { fill: var(--c2); } .f3 { fill: var(--c3); } .f4 { fill: var(--c4); } .f0 { fill: var(--ink); }
+  .s1 { stroke: var(--c1); } .s2 { stroke: var(--c2); } .s3 { stroke: var(--c3); } .s4 { stroke: var(--c4); } .s0 { stroke: var(--ink); }
+
+  .rule { stroke: var(--grid); stroke-width: 1; }
+  .rule.axis { stroke: var(--ink-3); }
+  .tick { font: 11px var(--mono); fill: var(--ink-3); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+  .lbl { font: italic 16px var(--serif); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  .level { fill: none; stroke: var(--c1); stroke-width: 1; stroke-opacity: 0.6; }
+  .level.below { stroke-dasharray: 5 4; }
+  .zero { stroke: var(--c1); stroke-width: 8; stroke-opacity: 0.22; }
+  .circle { fill: none; stroke: var(--ink-2); stroke-width: 1.4; }
+  .eigen { fill: none; stroke-width: 1.6; }
+  .arrow { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .arrow.wide { stroke-width: 5; }
+  .grip { fill: var(--surface); stroke: var(--ink); stroke-width: 2.2; }
+  .mesh { fill: var(--c1); fill-opacity: 0.05; stroke: var(--c1); stroke-opacity: 0.3; stroke-width: 0.8; }
+  .path { fill: none; stroke: var(--c1); stroke-width: 2.6; stroke-linejoin: round; }
+  .drop { stroke: var(--c1); stroke-width: 1.4; stroke-dasharray: 3 3; }
+
+  .handle { fill: transparent; stroke: transparent; stroke-width: 1.5; cursor: grab; outline: none; }
+  .handle:hover, .handle:focus-visible { stroke: var(--ink-2); stroke-dasharray: 3 3; }
+  .handle.held { cursor: grabbing; }
+
+  .shape { margin-top: 16px; min-height: 104px; }
+  .shape .word { font: 400 34px/1.15 var(--serif); }
+  .shape .name { font: 12px/1.5 var(--mono); color: var(--ink-3); }
+  .shape p { margin: 4px 0 0; font: 16px/1.4 var(--serif); color: var(--ink-2); }
+
+  .knobs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 22px; }
+  .matrix { display: inline-flex; align-items: center; gap: 8px; font: 14px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+  .matrix .cells { display: grid; grid-template-columns: 6ch 6ch; text-align: center; border: 1px solid var(--ink-2); border-width: 0 1px; border-radius: 6px; padding: 2px 4px; }
+  .knob { display: inline-flex; align-items: center; gap: 8px; font: 13px/1 var(--mono); font-variant-numeric: tabular-nums; }
+  .knob var { font-size: 18px; }
+  .knob input { width: 170px; }
+  .knob output { width: 5ch; }
+
+  .wide-figure { margin-top: 22px; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 24px; }
+  .card { border-top: 1px solid var(--line); padding-top: 12px; font: 13px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
+  .card .big { font: 400 26px/1.25 var(--serif); }
+  .card p { margin: 4px 0 0; min-height: 42px; font: 15px/1.4 var(--serif); color: var(--ink-2); }
+
+  /* the letters in a figure grow as the figure shrinks, so that they stay 11 px or more on the screen */
+  @media (max-width: 1000px) {
+    .twin .tick { font-size: 14px; } .twin .lbl { font-size: 19px; }
+    #wave .tick { font-size: 14px; } #wave .lbl { font-size: 18px; }
+    .knob input { width: 130px; }
+  }
+  @media (max-width: 780px) {
+    .twin { gap: 18px; }
+    .twin .tick { font-size: 20px; } .twin .lbl { font-size: 25px; } .twin .handle { r: 24px; }
+    #wave .tick { font-size: 20px; } #wave .lbl { font-size: 20px; }
+    .cards { grid-template-columns: 1fr; gap: 18px; }
+    .card p { min-height: 0; }
+  }
+  @media (max-width: 560px) {
+    .twin { grid-template-columns: 1fr; }
+    .twin .tick { font-size: 16px; } .twin .lbl { font-size: 20px; }
+    .scroll { overflow-x: auto; } .scroll svg { min-width: 600px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#positive-semidefinite">← map</a>
+  <span>maths / linear algebra</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>A symmetric matrix as a bowl</h1>
+  <p class="lede">A symmetric matrix <var>A</var> gives every point <var>x</var> of the plane a <b class="c1">height</b>. Together the heights make a surface: a bowl, a trough or a saddle. Walk
+  <var>x</var> round a circle and the <span class="c1">height</span> goes up and down. Where is it highest, where is it lowest, and where does the arrow <b class="c2"><var>Ax</var></b> point just then?</p>
+
+  <div class="twin">
+    <figure class="stage">
+      <svg id="plan" viewBox="0 0 440 440" role="group" aria-label="The plane from above: lines of equal height, the unit circle with the point x on it, the arrow Ax, and the two eigenvector axes"></svg>
+      <figcaption id="cap-plan">From above. Each thin line joins points of one <span class="c1">height</span>, one apart: solid above zero, dashed below. Close lines mean steep ground. A pale band, where there is one, is <span class="c1">height</span> zero. The arrow <span class="c2"><var>Ax</var></span> is
+      drawn at a third of its length. Drag <var>x</var> round the circle, or focus it and use the arrow keys.</figcaption>
+    </figure>
+    <div>
+      <figure class="stage">
+        <svg id="side" viewBox="0 0 440 330" role="img" aria-label="The same surface seen from the side as a wire mesh over the unit disk, with the path of the unit circle drawn heavier"></svg>
+        <figcaption id="cap-side">From the side. The gray ring is the unit circle at <span class="c1">height</span> zero. The heavy line is the surface above or below it.</figcaption>
+      </figure>
+      <div class="shape" aria-live="polite">
+        <div class="word" id="word"></div>
+        <div class="name" id="name"></div>
+        <p id="lowest"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="knobs">
+    <span class="matrix"><var>A</var> = <span class="cells"><span id="m-a"></span><span id="m-b"></span><span id="m-b2"></span><span id="m-c"></span></span></span>
+    <label class="knob"><var>a</var><input type="range" id="a" min="-3" max="3" step="0.05"><output id="out-a" for="a"></output></label>
+    <label class="knob"><var>b</var><input type="range" id="b" min="-3" max="3" step="0.05"><output id="out-b" for="b"></output></label>
+    <label class="knob"><var>c</var><input type="range" id="c" min="-3" max="3" step="0.05"><output id="out-c" for="c"></output></label>
+  </div>
+  <div class="controls">
+    <button type="button" data-matrix="1,0,1">round bowl</button>
+    <button type="button" data-matrix="2,0.8,1">long bowl</button>
+    <button type="button" data-matrix="1,1,1">trough</button>
+    <button type="button" data-matrix="1,2,1">saddle</button>
+    <button type="button" id="reset">reset</button>
+  </div>
+
+  <figure class="stage wide-figure">
+    <div class="scroll"><svg id="wave" viewBox="0 0 900 262" role="img" aria-label="The height against the angle of x: a cosine that goes round twice between the two eigenvalues"></svg></div>
+    <figcaption id="cap-wave">The <span class="c1">height</span> on one walk round the circle. It swings between <span class="c3">λ₁</span> and <span class="c4">λ₂</span>, twice per turn, because <var>x</var> and −<var>x</var> have the same <span class="c1">height</span>. The dots mark the
+    two axes. The scale of the heights here and in the side view shrinks once an eigenvalue passes 3 or −3.</figcaption>
+  </figure>
+
+  <div class="cards">
+    <div class="card">
+      <h2>the two axes</h2>
+      <div class="big"><span class="c3" id="l1"></span></div>
+      <div class="big"><span class="c4" id="l2"></span></div>
+      <p id="axes-say"></p>
+    </div>
+    <div class="card">
+      <h2>from the entries</h2>
+      <div>trace <var>a</var> + <var>c</var> = <span id="trace"></span></div>
+      <div>= <span class="c3">λ₁</span> + <span class="c4">λ₂</span></div>
+      <div>determinant <var>ac</var> − <var>b</var>² = <span id="det"></span></div>
+      <div>= <span class="c3">λ₁</span> · <span class="c4">λ₂</span></div>
+      <p id="entries-say"></p>
+    </div>
+    <div class="card">
+      <h2>at the point x</h2>
+      <div class="big c1" id="height"></div>
+      <div><var>x</var> at <span id="deg"></span></div>
+      <div>between <var>x</var> and <span class="c2"><var>Ax</var></span>: <span id="turn"></span></div>
+      <p id="point-say"></p>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div id="click">
+      <h2>What should click</h2>
+      <p><b>A matrix that gives heights.</b> <span class="c2"><var>Ax</var></span> is an arrow. The part of it that lies along <var>x</var>, times the length of <var>x</var>, is the <span class="c1">height</span> <var>x</var>ᵀ<var>Ax</var>. On the unit circle the length is 1, so the
+      <span class="c1">height</span> is just that part. When <span class="c2"><var>Ax</var></span> leans back against <var>x</var> by more than 90°, the <span class="c1">height</span> is below zero. Twice as far from the origin the surface is four times as high, so the unit circle tells all of it.</p>
+      <p><b>Two axes at right angles.</b> Stand on the circle and take a small step sideways. The <span class="c1">height</span> changes by twice the sideways part of <span class="c2"><var>Ax</var></span> for each unit of the step. At the top and at the bottom of the curve it does not change, so
+      <span class="c2"><var>Ax</var></span> has no sideways part there: it lies along <var>x</var>, or points straight back. That is what an eigenvector is. The top has the <span class="c1">height</span> <span class="c3">λ₁</span>, the bottom <span class="c4">λ₂</span>, and
+      they are a quarter turn apart. This is the spectral theorem in two dimensions.</p>
+      <p><b>Between the two, always.</b> With φ the angle from the first axis to <var>x</var>, the <span class="c1">height</span> on the circle is <span class="c3">λ₁</span> cos² φ + <span class="c4">λ₂</span> sin² φ. The two weights add up to 1, so it is an average and can never leave the range from
+      <span class="c4">λ₂</span> to <span class="c3">λ₁</span>. For any other length, divide by it squared: <var>x</var>ᵀ<var>Ax</var> / <var>x</var>ᵀ<var>x</var> is the Rayleigh quotient.</p>
+      <p><b>What b does.</b> Press “round bowl” and raise <var>b</var>. The diagonal stays, so <span class="c3">λ₁</span> + <span class="c4">λ₂</span> stays at 2. But one direction gets steeper and the other one flatter: the eigenvalues are 1 + <var>b</var> and 1 − <var>b</var>. At <var>b</var> = 1 the
+      flat direction is level and the bowl is a trough. Beyond that it is a saddle.</p>
+      <p><b>Positive entries are not enough.</b> Every entry of the saddle [[1, 2], [2, 1]] is above zero, and its eigenvalues are 3 and −1. At 135° one part of <var>x</var> is above zero and the other below, so the two <var>b</var> terms pull the <span class="c1">height</span> down. A bowl needs <var>a</var> and
+      <var>c</var> above zero, and <var>b</var>² below <var>ac</var>.</p>
+      <p><b>The steepest way is seldom x₁ or x₂.</b> The entry <var>a</var> is the <span class="c1">height</span> at 0° and <var>c</var> the <span class="c1">height</span> at 90°. Those are two points of the curve, not its top and bottom. They are the top and the bottom only when <var>b</var> = 0.</p>
+      <p><b>How many lowest points.</b> A bowl has one, a trough a whole line of them, a saddle none. Now add a straight slope to the surface. A bowl only moves its lowest point. A trough keeps a line of them if the slope runs across it. If the slope has any part along the flat line, the floor falls without end and no
+      lowest point is left. So a zero eigenvalue is the case to look at twice.</p>
+      <p><b>Near zero, take care.</b> With computed numbers an eigenvalue is hardly ever exactly zero. This page takes one closer to zero than 0.000000001 for zero. With [[1, 1], [1, 1.000000001]] it would say trough, and the truth is a very flat bowl. The sliders never come that close: their smallest eigenvalue
+      that is not zero is about 0.0004.</p>
+    </div>
+    <div id="where">
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#spectral-theorem">Spectral theorem</a>: every symmetric matrix has such axes at right angles to each other, one for each dimension.</li>
+        <li><a href="../../index.html#rayleigh-quotient">Rayleigh quotient</a>: the curve of the third figure, for a vector of any length.</li>
+        <li><a href="../../index.html#unconstrained-quadratic">Shapes of a quadratic</a>: this surface with a straight slope added. The eigenvalues decide whether it has a floor.</li>
+        <li><a href="../../index.html#second-order-convexity">Second-order convexity</a>: the second derivatives of a function form a symmetric matrix. If it makes a bowl or a trough at every point, the function is convex.</li>
+        <li><a href="../../index.html#gd-convergence">Convergence of gradient descent</a>: a long bowl is slow to walk down, because one step size has to serve a steep and a flat direction.</li>
+        <li><a href="../../index.html#pca">PCA</a>: the spread of data along a unit direction is such a height, with the covariance matrix as <var>A</var>. The top of the curve is the first principal direction.</li>
+        <li><a href="../../index.html#svd">SVD</a>: the squared length of <var>Mx</var> is the height for the matrix <var>M</var>ᵀ<var>M</var>, which never goes below zero.</li>
+        <li><a href="../../index.html#lyapunov-equation">Lyapunov equation</a>: a bowl over the state of a system. If the state always runs downhill on it, the system is stable.</li>
+        <li><a href="../../index.html#lqr">LQR</a>: the costs on state and input are such surfaces, and they must not dip below zero.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. A = [[a, b], [b, c]] holds plain numbers, x is a unit vector
+// at the angle deg, in degrees, counterclockwise from the x1 axis.
+var MATHS = (function () {
+  "use strict";
+  var EPS = 1e-9;                                    // an eigenvalue closer to zero than this counts as zero
+  var REACH = 1.5;                                   // degrees within which a drag lands on an axis
+  function rad(deg) { return deg * Math.PI / 180; }
+  function wrap(deg, turn) { return ((deg % turn) + turn) % turn; }
+  function clean(v) { return Math.abs(v) < EPS ? 0 : v; }
+
+  // the eigenvalues, l1 the larger, and the angles of their axes, from 0 up to 180 degrees
+  function eigen(a, b, c) {
+    var mid = (a + c) / 2, half = Math.hypot((a - c) / 2, b);
+    var deg1 = wrap(Math.atan2(2 * b, a - c) * 90 / Math.PI, 180);
+    return { l1: clean(mid + half), l2: clean(mid - half), deg1: deg1, deg2: wrap(deg1 + 90, 180) };
+  }
+  function trace(a, b, c) { return a + c; }
+  function products(a, b, c) { return { ac: a * c, bb: b * b }; }
+  function det(a, b, c) { return a * c - b * b; }
+
+  function shape(a, b, c) {
+    var e = eigen(a, b, c);
+    if (e.l2 > 0) return "bowl";
+    if (e.l1 < 0) return "dome";
+    if (e.l1 > 0) return e.l2 < 0 ? "saddle" : "trough";
+    return e.l2 < 0 ? "ridge" : "flat";
+  }
+  function lowest(a, b, c) {
+    return { bowl: "one", trough: "line", flat: "all" }[shape(a, b, c)] || "none";
+  }
+
+  function unit(deg) { return [Math.cos(rad(deg)), Math.sin(rad(deg))]; }
+  function surface(a, b, c, x1, x2) { return a * x1 * x1 + 2 * b * x1 * x2 + c * x2 * x2; }
+  function times(a, b, c, deg) { var x = unit(deg); return [a * x[0] + b * x[1], b * x[0] + c * x[1]]; }
+  function height(a, b, c, deg) { var x = unit(deg); return surface(a, b, c, x[0], x[1]); }
+  // the angle between x and Ax, 0 to 180 degrees, or null when Ax is zero
+  function turn(a, b, c, deg) {
+    var x = unit(deg), ax = times(a, b, c, deg);
+    if (Math.hypot(ax[0], ax[1]) < EPS) return null;
+    return Math.atan2(Math.abs(x[0] * ax[1] - x[1] * ax[0]), x[0] * ax[0] + x[1] * ax[1]) * 180 / Math.PI;
+  }
+
+  // the directions, 0 up to 180 degrees, along which the surface stays at height zero. For the zero matrix, where it is all of them: none
+  function zeroLines(a, b, c) {
+    var e = eigen(a, b, c);
+    if (e.l1 === e.l2 || e.l1 < 0 || e.l2 > 0) return [];
+    var off = Math.atan2(Math.sqrt(e.l1), Math.sqrt(-e.l2)) * 180 / Math.PI;
+    if (off === 0 || off === 90) return [wrap(e.deg1 + off, 180)];
+    return [wrap(e.deg1 - off, 180), wrap(e.deg1 + off, 180)].sort(function (p, q) { return p - q; });
+  }
+  // the whole heights, zero left out, that the surface reaches within `reach` of the origin
+  function levels(a, b, c, reach) {
+    var e = eigen(a, b, c), out = [];
+    // the origin has height zero, so the heights run from zero or below it to zero or above it
+    var low = Math.ceil(Math.min(0, e.l2 * reach * reach)), high = Math.max(0, e.l1 * reach * reach);
+    for (var h = low; h <= high; h++) if (h !== 0) out.push(h);
+    return out;
+  }
+  // the points of height h: one closed ellipse, or two branches that run from -reach to reach across the axis they open along
+  function levelCurve(a, b, c, h, reach, n) {
+    var e = eigen(a, b, c), u = unit(e.deg1), out = [], k, side, branch, t;
+    function at(p, q) { return [p * u[0] - q * u[1], p * u[1] + q * u[0]]; }
+    if (e.l1 * h > 0 && e.l2 * h > 0) {
+      branch = [];
+      for (k = 0; k <= n; k++) { t = 2 * Math.PI * k / n; branch.push(at(Math.sqrt(h / e.l1) * Math.cos(t), Math.sqrt(h / e.l2) * Math.sin(t))); }
+      return [branch];
+    }
+    var first = e.l1 * h > 0;
+    if (!first && !(e.l2 * h > 0)) return [];
+    for (side = 1; side >= -1; side -= 2) {
+      branch = [];
+      for (k = 0; k <= n; k++) {
+        t = reach * (2 * k / n - 1);
+        var far = side * Math.sqrt((h - (first ? e.l2 : e.l1) * t * t) / (first ? e.l1 : e.l2));
+        branch.push(first ? at(far, t) : at(t, far));
+      }
+      out.push(branch);
+    }
+    return out;
+  }
+  // the largest height the figures have to show, up or down, and never less than 3
+  function span(a, b, c) { var e = eigen(a, b, c); return Math.max(3, Math.abs(e.l1), Math.abs(e.l2)); }
+
+  // the angle of a point, 0 up to 360 degrees
+  function angle(x1, x2) { return wrap(Math.atan2(x2, x1) * 180 / Math.PI, 360); }
+  // the four angles where x lies on an axis. None when the eigenvalues are equal, because then every angle is one
+  function stops(a, b, c) {
+    var e = eigen(a, b, c);
+    return e.l1 === e.l2 ? [] : [0, 90, 180, 270].map(function (k) { return wrap(e.deg1 + k, 360); });
+  }
+  function apart(p, q) { return Math.abs(wrap(p - q + 180, 360) - 180); }
+  function onAxis(a, b, c, deg) {
+    var e = eigen(a, b, c);
+    if (e.l1 === e.l2) return "all";
+    var k = stops(a, b, c).findIndex(function (s) { return apart(s, deg) < 1e-6; });
+    return k < 0 ? "" : k % 2 ? "second" : "first";
+  }
+  // where a drag to deg lands: on an axis within 1.5 degrees, else on a whole degree
+  function snap(a, b, c, deg) {
+    var near = stops(a, b, c).filter(function (s) { return apart(s, deg) <= REACH; });
+    return near.length ? near[0] : wrap(Math.round(deg), 360);
+  }
+  // where a key press goes, way 1 or -1: to the next multiple of 5 degrees, or to an axis that comes before it
+  function step(a, b, c, deg, way) {
+    var best = wrap(way > 0 ? Math.floor(deg / 5 + 1e-7) * 5 + 5 : Math.ceil(deg / 5 - 1e-7) * 5 - 5, 360);
+    stops(a, b, c).forEach(function (s) {
+      var d = wrap((s - deg) * way, 360);
+      if (d > 1e-6 && d < 360 - 1e-6 && d < wrap((best - deg) * way, 360)) best = s;
+    });
+    return best;
+  }
+
+  return { eigen: eigen, trace: trace, products: products, det: det, shape: shape, lowest: lowest, surface: surface, times: times, height: height, turn: turn,
+    zeroLines: zeroLines, levels: levels, levelCurve: levelCurve, span: span, unit: unit, angle: angle, onAxis: onAxis, snap: snap, step: step };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  {"fn": "eigen", "args": [2, 0.8, 1], "expect": {"l1": 2.4433981132056606, "l2": 0.5566018867943396, "deg1": 28.997308395958246, "deg2": 118.99730839595824}, "tol": 1e-09, "units": "l1 and l2 plain numbers, deg1 and deg2 in degrees", "tag": "typical", "note": "the long bowl: 2.44 along 29 degrees and 0.56 along 119 degrees"},
+  {"fn": "eigen", "args": [1, 2, 1], "expect": {"l1": 3.0, "l2": -1.0, "deg1": 45.0, "deg2": 135.0}, "tol": 1e-09, "units": "l1 and l2 plain numbers, deg1 and deg2 in degrees", "tag": "typical", "note": "every entry above zero, and still one eigenvalue is -1"},
+  {"fn": "eigen", "args": [1, 1, 1], "expect": {"l1": 2.0, "l2": 0.0, "deg1": 45.0, "deg2": 135.0}, "tol": 1e-09, "units": "l1 and l2 plain numbers, deg1 and deg2 in degrees", "tag": "typical", "note": "the trough: 2 and exactly 0"},
+  {"fn": "eigen", "args": [2, -0.8, 1], "expect": {"l1": 2.4433981132056606, "l2": 0.5566018867943395, "deg1": 151.00269160404173, "deg2": 61.002691604041736}, "tol": 1e-09, "units": "l1 and l2 plain numbers, deg1 and deg2 in degrees", "tag": "sign", "note": "b below zero: the same eigenvalues, and the axes are the mirror image"},
+  {"fn": "eigen", "args": [-3, 3, 3], "expect": {"l1": 4.242640687119285, "l2": -4.242640687119285, "deg1": 67.5, "deg2": 157.5}, "tol": 1e-09, "units": "l1 and l2 plain numbers, deg1 and deg2 in degrees", "tag": "typical", "note": "the axis of the larger eigenvalue is past 45 degrees"},
+  {"fn": "eigen", "args": [1, 0, 2], "expect": {"l1": 2, "l2": 1, "deg1": 90.0, "deg2": 0.0}, "tol": 1e-09, "units": "l1 and l2 plain numbers, deg1 and deg2 in degrees", "tag": "limit-zero", "note": "b = 0: the eigenvalues are the diagonal, and the axes are x1 and x2"},
+  {"fn": "eigen", "args": [1, 0, 1], "expect": {"l1": 1, "l2": 1, "deg1": 0.0, "deg2": 90.0}, "tol": 1e-09, "units": "l1 and l2 plain numbers, deg1 and deg2 in degrees", "tag": "limit-zero", "note": "a = c and b = 0: every direction is an eigenvector, and the tool draws x1 and x2"},
+  {"fn": "eigen", "args": [1, 1000000, 1], "expect": {"l1": 1000001.0, "l2": -999999.0, "deg1": 45.0, "deg2": 135.0}, "tol": 1e-09, "units": "l1 and l2 plain numbers, deg1 and deg2 in degrees", "tag": "limit-infinity", "note": "b far above a and c: the eigenvalues go to +b and -b, at 45 and 135 degrees"},
+  {"fn": "shape", "args": [2, 0.8, 1], "expect": "bowl", "tol": 1e-09, "units": "", "tag": "sign", "note": "ac = 2 is above b^2 = 0.64"},
+  {"fn": "lowest", "args": [2, 0.8, 1], "expect": "one", "tol": 1e-09, "units": "", "tag": "typical", "note": "how many lowest points the bowl has"},
+  {"fn": "shape", "args": [1, 1, 1], "expect": "trough", "tol": 1e-09, "units": "", "tag": "sign", "note": "ac = b^2"},
+  {"fn": "lowest", "args": [1, 1, 1], "expect": "line", "tol": 1e-09, "units": "", "tag": "typical", "note": "how many lowest points the trough has"},
+  {"fn": "shape", "args": [1, 2, 1], "expect": "saddle", "tol": 1e-09, "units": "", "tag": "sign", "note": "ac = 1 is below b^2 = 4"},
+  {"fn": "lowest", "args": [1, 2, 1], "expect": "none", "tol": 1e-09, "units": "", "tag": "typical", "note": "how many lowest points the saddle has"},
+  {"fn": "shape", "args": [-1, 1, -1], "expect": "ridge", "tol": 1e-09, "units": "", "tag": "sign", "note": "one eigenvalue zero, the other below it"},
+  {"fn": "lowest", "args": [-1, 1, -1], "expect": "none", "tol": 1e-09, "units": "", "tag": "typical", "note": "how many lowest points the ridge has"},
+  {"fn": "shape", "args": [-2, 0.5, -1], "expect": "dome", "tol": 1e-09, "units": "", "tag": "sign", "note": "both eigenvalues below zero"},
+  {"fn": "lowest", "args": [-2, 0.5, -1], "expect": "none", "tol": 1e-09, "units": "", "tag": "typical", "note": "how many lowest points the dome has"},
+  {"fn": "shape", "args": [0, 0, 0], "expect": "flat", "tol": 1e-09, "units": "", "tag": "sign", "note": "the zero matrix"},
+  {"fn": "lowest", "args": [0, 0, 0], "expect": "all", "tol": 1e-09, "units": "", "tag": "typical", "note": "how many lowest points the flat has"},
+  {"fn": "shape", "args": [3, 0.05, 0.05], "expect": "bowl", "tol": 1e-09, "units": "", "tag": "typical", "note": "one small eigenvalue, 0.049: still a bowl"},
+  {"fn": "shape", "args": [1, 1, 1.000000001], "expect": "trough", "tol": 1e-09, "units": "", "tag": "breaks", "note": "the smaller eigenvalue is 5e-10, so this is a bowl. The tool takes anything under 1e-9 for zero and says trough. The sliders cannot come nearer to zero than 0.0004 without reaching it"},
+  {"fn": "times", "args": [2, 0.8, 1, 0], "expect": [2.0, 0.8], "tol": 1e-09, "units": "", "tag": "typical", "note": "x along x1: Ax is the first column"},
+  {"fn": "height", "args": [2, 0.8, 1, 0], "expect": 2.0, "tol": 1e-09, "units": "", "tag": "typical", "note": "x along x1: the height is a"},
+  {"fn": "height", "args": [2, 0.8, 1, 90], "expect": 1.0, "tol": 1e-09, "units": "", "tag": "typical", "note": "x along x2: the height is c"},
+  {"fn": "height", "args": [1, 2, 1, 135], "expect": -1.0, "tol": 1e-09, "units": "", "tag": "sign", "note": "the saddle at 135 degrees: below zero"},
+  {"fn": "height", "args": [1, 2, 1, 315], "expect": -1.0, "tol": 1e-09, "units": "", "tag": "sign", "note": "the opposite x has the same height"},
+  {"fn": "surface", "args": [1, 2, 1, 1.5, -0.5], "expect": -0.5, "tol": 1e-09, "units": "", "tag": "typical", "note": "a point off the unit circle"},
+  {"fn": "turn", "args": [2, 0.8, 1, 0], "expect": 21.801409486351798, "tol": 1e-09, "units": "degrees", "tag": "typical", "note": "x along x1: Ax is turned by 21.8 degrees"},
+  {"fn": "turn", "args": [1, 2, 1, 45], "expect": 0.0, "tol": 1e-06, "units": "degrees", "tag": "typical", "note": "x on the first axis: Ax points the same way"},
+  {"fn": "turn", "args": [1, 2, 1, 135], "expect": 180.0, "tol": 1e-06, "units": "degrees", "tag": "sign", "note": "x on the axis with -1: Ax points the opposite way"},
+  {"fn": "turn", "args": [1, 1, 1, 135], "expect": null, "tol": 1e-09, "units": "", "tag": "limit-zero", "note": "x along the flat line of the trough: Ax is zero and has no direction"},
+  {"fn": "trace", "args": [2, 0.8, 1], "expect": 3.0, "tol": 1e-09, "units": "", "tag": "typical", "note": "a + c is the sum of the eigenvalues"},
+  {"fn": "det", "args": [2, 0.8, 1], "expect": 1.36, "tol": 1e-09, "units": "", "tag": "typical", "note": "ac - b^2 is the product of the eigenvalues"},
+  {"fn": "products", "args": [2, 0.8, 1], "expect": {"ac": 2.0, "bb": 0.64}, "tol": 1e-09, "units": "", "tag": "typical", "note": "the two parts of the determinant"},
+  {"fn": "onAxis", "args": [1, 2, 1, 225], "expect": "first", "tol": 1e-09, "units": "", "tag": "typical", "note": "the saddle at 225 degrees: on the first axis, on its far side"},
+  {"fn": "onAxis", "args": [1, 2, 1, 315], "expect": "second", "tol": 1e-09, "units": "", "tag": "typical", "note": "on the second axis"},
+  {"fn": "onAxis", "args": [1, 2, 1, 50], "expect": "", "tol": 1e-09, "units": "", "tag": "typical", "note": "5 degrees beside an axis is not on it"},
+  {"fn": "onAxis", "args": [1, 0, 1, 50], "expect": "all", "tol": 1e-09, "units": "", "tag": "typical", "note": "round bowl: every direction is an axis"},
+  {"fn": "zeroLines", "args": [1, 2, 1], "expect": [104.99999999999999, 165.0], "tol": 1e-09, "units": "degrees", "tag": "typical", "note": "the saddle is level along two directions"},
+  {"fn": "zeroLines", "args": [1, 1, 1], "expect": [135.0], "tol": 1e-06, "units": "degrees", "tag": "typical", "note": "the trough is level along one"},
+  {"fn": "zeroLines", "args": [2, 0.8, 1], "expect": [], "tol": 1e-09, "units": "", "tag": "typical", "note": "a bowl is level along none"},
+  {"fn": "levels", "args": [1, 2, 1, 1.5], "expect": [-2, -1, 1, 2, 3, 4, 5, 6], "tol": 1e-09, "units": "", "tag": "typical", "note": "the whole heights that a saddle with 3 and -1 reaches within 1.5 of the origin"},
+  {"fn": "levels", "args": [2, 0.8, 1, 1.5], "expect": [1, 2, 3, 4, 5], "tol": 1e-09, "units": "", "tag": "typical", "note": "the long bowl: from the first whole height above the origin"},
+  {"fn": "levelCurve", "args": [2, 0, 0.5, 2, 3, 4], "expect": [[[1.0, 0.0], [6.123233995736766e-17, 2.0], [-1.0, 2.4492935982947064e-16], [-1.8369701987210297e-16, -2.0], [1.0, -4.898587196589413e-16]]], "tol": 1e-09, "units": "", "tag": "typical", "note": "height 2 on a bowl: an ellipse that reaches 1 along x1 and 2 along x2"},
+  {"fn": "levelCurve", "args": [1, 1, 1, 2, 3, 2], "expect": [[[2.82842712474619, -1.4142135623730954], [0.7071067811865476, 0.7071067811865475], [-1.414213562373095, 2.8284271247461903]], [[1.414213562373095, -2.8284271247461903], [-0.7071067811865476, -0.7071067811865475], [-2.82842712474619, 1.4142135623730954]]], "tol": 1e-09, "units": "", "tag": "typical", "note": "height 2 on the trough: two straight lines 1 from the origin"},
+  {"fn": "levelCurve", "args": [1, 2, 1, -1, 3, 2], "expect": [[[-5.862977730333585, 1.6203370432142994], [-0.7071067811865475, 0.7071067811865476], [-1.6203370432142985, 5.862977730333585]], [[1.6203370432142985, -5.862977730333585], [0.7071067811865475, -0.7071067811865476], [5.862977730333585, -1.6203370432142994]]], "tol": 1e-09, "units": "", "tag": "sign", "note": "height -1 on the saddle: two branches along the second axis"},
+  {"fn": "levelCurve", "args": [1, 0, 1, -1, 3, 2], "expect": [], "tol": 1e-09, "units": "", "tag": "typical", "note": "a bowl never comes below zero"},
+  {"fn": "span", "args": [2, 0.8, 1], "expect": 3, "tol": 1e-09, "units": "", "tag": "typical", "note": "the figures show heights up to 3"},
+  {"fn": "span", "args": [3, 3, 3], "expect": 6.0, "tol": 1e-09, "units": "", "tag": "limit-infinity", "note": "all sliders at their end: the largest height is 6"},
+  {"fn": "angle", "args": [-1, -1], "expect": 225.0, "tol": 1e-09, "units": "degrees", "tag": "sign", "note": "down and to the left is 225 degrees, not -135"},
+  {"fn": "snap", "args": [2, 0.8, 1, 30.2], "expect": 28.997308395958246, "tol": 1e-09, "units": "degrees", "tag": "typical", "note": "a drag within 1.5 degrees of an axis lands on it"},
+  {"fn": "snap", "args": [2, 0.8, 1, 40.4], "expect": 40, "tol": 1e-09, "units": "degrees", "tag": "typical", "note": "elsewhere a drag lands on a whole degree"},
+  {"fn": "snap", "args": [1, 0, 1, 359.7], "expect": 0, "tol": 1e-09, "units": "degrees", "tag": "typical", "note": "round bowl: no axis is special, and 360 degrees is 0"},
+  {"fn": "step", "args": [2, 0.8, 1, 25, 1], "expect": 28.997308395958246, "tol": 1e-09, "units": "degrees", "tag": "typical", "note": "a key press stops at an axis on its way"},
+  {"fn": "step", "args": [2, 0.8, 1, 20, -1], "expect": 15.0, "tol": 1e-09, "units": "degrees", "tag": "typical", "note": "otherwise it goes to the next multiple of 5 degrees"},
+  {"fn": "step", "args": [2, 0.8, 1, 0, -1], "expect": 355.0, "tol": 1e-09, "units": "degrees", "tag": "sign", "note": "down from 0 degrees comes 355 degrees"}
+]
+</script>
+<script>
+(function () {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent, text) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (text !== undefined) el.textContent = text;
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function put(el, attrs) { for (const k in attrs) el.setAttribute(k, attrs[k]); }
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function fmt(v, d) {
+    let s = v.toFixed(d === undefined ? 2 : d);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (s === "-0") s = "0";
+    return s.replace("-", "−");
+  }
+  // two decimals, and more for a small number that is not zero, so that it does not read as zero
+  const num = (v) => fmt(v, Math.abs(v) < 0.05 && Math.abs(v) > 1e-9 ? 4 : 2);
+  const degrees = (v) => fmt(v, 1) + "°";
+  const line = (pts) => "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
+
+  // ---- state
+  const START = { a: 2, b: 0.8, c: 1, deg: 70 };
+  const state = Object.assign({}, START);
+
+  // ---- figure 1: the plane from above
+  const plan = $("plan"), U = 100, O = 220, EDGE = 3.2;             // px per unit, the origin, and farther out than any corner
+  const P = (p) => [O + U * p[0], O - U * p[1]];
+  for (let i = -2; i <= 2; i++) {
+    S("line", { class: "rule" + (i ? "" : " axis"), x1: O + U * i, x2: O + U * i, y1: 0, y2: 440 }, plan);
+    S("line", { class: "rule" + (i ? "" : " axis"), y1: O + U * i, y2: O + U * i, x1: 0, x2: 440 }, plan);
+  }
+  const zero = S("path", { class: "zero" }, plan);
+  const above = S("path", { class: "level" }, plan), below = S("path", { class: "level below" }, plan);
+  for (let i = -2; i <= 2; i++) {
+    S("text", { class: "tick", x: O + U * i, y: 434, "text-anchor": "middle" }, plan, fmt(i));
+    if (i > -2) S("text", { class: "tick", x: 5, y: O - U * i + 4 }, plan, fmt(i));
+  }
+  const nameRight = S("text", { class: "lbl f0", x: 434, y: O - 20, "text-anchor": "end" }, plan, "x₁");
+  S("text", { class: "lbl f0", x: O + 7, y: 28 }, plan, "x₂");
+  S("circle", { class: "circle", cx: O, cy: O, r: U }, plan);
+  const axis1 = S("path", { class: "eigen s3" }, plan), axis2 = S("path", { class: "eigen s4" }, plan);
+  const arrowAx = S("path", { class: "arrow wide s2" }, plan), noAx = S("circle", { class: "f2", cx: O, cy: O, r: 5 }, plan);
+  const arrowX = S("path", { class: "arrow s0" }, plan);
+  const name1 = S("text", { class: "lbl f3", "text-anchor": "middle" }, plan), name2 = S("text", { class: "lbl f4", "text-anchor": "middle" }, plan);
+  const nameX = S("text", { class: "lbl f0", "text-anchor": "middle" }, plan, "x"), nameAx = S("text", { class: "lbl f2", "text-anchor": "middle" }, plan, "Ax");
+  const grip = S("circle", { class: "grip", r: 6 }, plan);
+  const handle = S("circle", { class: "handle", r: 18, tabindex: 0, role: "slider", "aria-label": "The point x on the unit circle, by its angle", "aria-valuemin": 0, "aria-valuemax": 360 }, plan);
+
+  function arrow(from, to, size) {
+    const dx = to[0] - from[0], dy = to[1] - from[1], n = Math.hypot(dx, dy) || 1, s = Math.min(size, n * 0.6), ux = dx / n * s, uy = dy / n * s;
+    return line([from, to]) + line([[to[0] - ux + uy * 0.5, to[1] - uy - ux * 0.5], to, [to[0] - ux - uy * 0.5, to[1] - uy + ux * 0.5]]);
+  }
+  const through = (deg, r) => { const u = MATHS.unit(deg); return line([P([-r * u[0], -r * u[1]]), P([r * u[0], r * u[1]])]); };
+  // a label beside the point p, `off` px away in the direction (dx, dy) of the plane, kept inside the figure
+  function beside(el, p, dx, dy, off) {
+    const q = P(p), half = el.getBBox().width / 2 + 5;
+    put(el, { x: clamp(q[0] + dx * off, half, 440 - half).toFixed(1), y: clamp(q[1] - dy * off + 6, 20, 412).toFixed(1) });
+  }
+
+  // ---- figure 2: the same surface from the side, over the unit disk
+  const side = $("side"), CX = 240, CY = 165, WIDE = 150, DEEP = 55, TALL = 100, RINGS = 5, SPOKES = 24;
+  let perHeight = 1;                                                // px per unit of height
+  const V = (x1, x2, h) => [CX + WIDE * x1, CY - DEEP * x2 - perHeight * h];
+  const ruler2 = S("g", {}, side);
+  S("ellipse", { class: "circle", cx: CX, cy: CY, rx: WIDE, ry: DEEP }, side);
+  S("text", { class: "tick", x: 6, y: 34 }, side, "height");
+  const cells = [];
+  for (let k = 0; k < SPOKES; k++) for (let r = 0; r < RINGS; r++) cells.push({ el: S("path", { class: "mesh" }, side), r: r, k: k });
+  const ridge1 = S("path", { class: "eigen s3" }, side), ridge2 = S("path", { class: "eigen s4" }, side);
+  const rim = S("path", { class: "path" }, side), drop = S("line", { class: "drop" }, side);
+  const foot = S("circle", { class: "f0", r: 3.5 }, side), bead = S("circle", { class: "f1", r: 6 }, side);
+  S("text", { class: "lbl f0", x: CX + WIDE + 10, y: CY + 5 }, side, "x₁");
+
+  // ---- figure 3: the height against the angle of x
+  const wave = $("wave"), L = 56, R = 756, MID = 120, HALF = 84;
+  const WX = (deg) => L + (R - L) * deg / 360;
+  for (let d = 0; d <= 360; d += 45) {
+    S("line", { class: "rule", x1: WX(d), x2: WX(d), y1: MID - HALF, y2: MID + HALF }, wave);
+    S("text", { class: "tick", x: WX(d), y: 230, "text-anchor": "middle" }, wave, d + "°");
+  }
+  S("text", { class: "tick", x: R, y: 254, "text-anchor": "end" }, wave, "angle of x");
+  S("text", { class: "tick", x: 6, y: 18 }, wave, "height");
+  const ruler3 = S("g", {}, wave);
+  const line1 = S("line", { class: "eigen s3", x1: L, x2: R }, wave), line2 = S("line", { class: "eigen s4", x1: L, x2: R }, wave);
+  const curve = S("path", { class: "path" }, wave);
+  const dots = [0, 1, 2, 3].map((k) => S("circle", { class: k % 2 ? "f4" : "f3", r: 4.5 }, wave));
+  const fall = S("line", { class: "drop" }, wave), mark = S("circle", { class: "f1", r: 7 }, wave);
+  const end1 = S("text", { class: "lbl f3", x: R + 10 }, wave), end2 = S("text", { class: "lbl f4", x: R + 10 }, wave);
+
+  function ruler(group, span, y, x, from, to) {
+    group.textContent = "";
+    const by = span > 3 ? 3 : 1;
+    for (let h = -Math.floor(span / by) * by; h <= span; h += by) {
+      S("line", { class: "rule" + (h ? "" : " axis"), x1: from, x2: to, y1: y(h), y2: y(h) }, group);
+      S("text", { class: "tick", x: x, y: y(h) + 4, "text-anchor": "end" }, group, fmt(h));
+    }
+  }
+
+  // ---- words
+  const WORDS = {
+    bowl: ["positive definite", "One lowest point, at the origin."],
+    trough: ["positive semidefinite", "A whole line of lowest points, along the λ₂ axis."],
+    saddle: ["indefinite", "No lowest point. Along the λ₂ axis the surface falls without end."],
+    ridge: ["negative semidefinite", "No lowest point. Level along the λ₁ axis, it falls away on both sides."],
+    dome: ["negative definite", "No lowest point. From the origin it falls in every direction."],
+    flat: ["the zero matrix", "Every point is a lowest point."]
+  };
+  const ENTRIES = {
+    bowl: "b² is below ac, so both eigenvalues have the same sign.",
+    trough: "b² is exactly ac, so one eigenvalue is zero.",
+    saddle: "b² is above ac, so one eigenvalue is above zero and one below.",
+    flat: "Nothing is left, so both eigenvalues are zero."
+  };
+  ENTRIES.dome = ENTRIES.bowl; ENTRIES.ridge = ENTRIES.trough;
+
+  function render() {
+    const a = state.a, b = state.b, c = state.c, deg = state.deg;
+    const e = MATHS.eigen(a, b, c), x = MATHS.unit(deg), ax = MATHS.times(a, b, c, deg), h = MATHS.height(a, b, c, deg);
+    const turn = MATHS.turn(a, b, c, deg), on = MATHS.onAxis(a, b, c, deg), span = MATHS.span(a, b, c), shape = MATHS.shape(a, b, c);
+    const text1 = "λ₁ = " + num(e.l1), text2 = "λ₂ = " + num(e.l2);
+
+    // figure 1
+    const up = [], down = [];
+    MATHS.levels(a, b, c, EDGE).forEach((v) => MATHS.levelCurve(a, b, c, v, EDGE, 72).forEach((q) => (v > 0 ? up : down).push(line(q.map(P)))));
+    above.setAttribute("d", up.join("")); below.setAttribute("d", down.join(""));
+    zero.setAttribute("d", MATHS.zeroLines(a, b, c).map((d) => through(d, EDGE)).join(""));
+    axis1.setAttribute("d", through(e.deg1, EDGE)); axis2.setAttribute("d", through(e.deg2, EDGE));
+    const third = [ax[0] / 3, ax[1] / 3], gone = turn === null;
+    arrowAx.setAttribute("d", gone ? "" : arrow(P([0, 0]), P(third), 14));
+    noAx.style.display = gone ? "" : "none";
+    arrowX.setAttribute("d", arrow(P([0, 0]), P([x[0] * 0.94, x[1] * 0.94]), 10));
+    // the names of the axes stand at the ends that Ax and x do not point to, beside their line and above it
+    name1.textContent = text1; name2.textContent = text2;
+    [[name1, e.deg1], [name2, e.deg2]].forEach((n) => {
+      const u = MATHS.unit(n[1]), lead = gone ? x : ax, s = u[0] * lead[0] + u[1] * lead[1] > 0 ? -1 : 1;
+      const up = u[0] < 0 ? -1 : 1, across = [-u[1] * up, u[0] * up], half = n[0].getBBox().width / 2;
+      beside(n[0], [1.5 * s * u[0], 1.5 * s * u[1]], across[0], across[1], Math.abs(across[0]) * half + Math.abs(across[1]) * 11 + 5);
+    });
+    // x₁ goes under its line when the name of an axis comes near
+    const near = [name1, name2].some((t) => Number(t.getAttribute("x")) > 300 && Math.abs(Number(t.getAttribute("y")) - O + 20) < 30);
+    nameRight.setAttribute("y", near ? O + 36 : O - 20);
+    const left = x[0] * ax[1] - x[1] * ax[0] >= 0 ? 1 : -1;          // the side of x on which Ax lies
+    beside(nameX, [x[0] * 0.72, x[1] * 0.72], left * x[1], -left * x[0], 17);
+    beside(nameAx, gone ? [0, 0] : third, -left * x[1], left * x[0], 22);
+    const at = P(x);
+    [grip, handle].forEach((el) => put(el, { cx: at[0], cy: at[1] }));
+    put(handle, { "aria-valuenow": Math.round(deg), "aria-valuetext": fmt(deg, 1) + " degrees, height " + num(h) });
+
+    // figure 2
+    perHeight = TALL / span;
+    const point = (r, t) => { const u = MATHS.unit(t), p = [r * u[0], r * u[1]]; return V(p[0], p[1], MATHS.surface(a, b, c, p[0], p[1])); };
+    ruler(ruler2, span, (v) => CY - perHeight * v, 34, 40, 48);
+    cells.forEach((q) => {
+      const r0 = q.r / RINGS, r1 = (q.r + 1) / RINGS, t0 = 360 * q.k / SPOKES, t1 = 360 * (q.k + 1) / SPOKES;
+      q.el.setAttribute("d", line([point(r0, t0), point(r1, t0), point(r1, t1), point(r0, t1)]) + "Z");
+    });
+    const track = (t) => { const q = []; for (let k = -10; k <= 10; k++) q.push(point(k / 10, t)); return line(q); };
+    ridge1.setAttribute("d", track(e.deg1)); ridge2.setAttribute("d", track(e.deg2));
+    const round = []; for (let t = 0; t <= 360; t += 4) round.push(point(1, t));
+    rim.setAttribute("d", line(round));
+    const low = V(x[0], x[1], 0), high = V(x[0], x[1], h);
+    put(foot, { cx: low[0], cy: low[1] }); put(bead, { cx: high[0], cy: high[1] });
+    put(drop, { x1: low[0], y1: low[1], x2: high[0], y2: high[1] });
+
+    // figure 3
+    const WY = (v) => MID - HALF / span * v;
+    ruler(ruler3, span, WY, L - 8, L, R);
+    const walk = []; for (let t = 0; t <= 360; t += 3) walk.push([WX(t), WY(MATHS.height(a, b, c, t))]);
+    curve.setAttribute("d", line(walk));
+    put(line1, { y1: WY(e.l1), y2: WY(e.l1) }); put(line2, { y1: WY(e.l2), y2: WY(e.l2) });
+    dots.forEach((el, k) => put(el, { cx: WX((e.deg1 + 90 * k) % 360), cy: WY(k % 2 ? e.l2 : e.l1) }));
+    put(mark, { cx: WX(deg), cy: WY(h) }); put(fall, { x1: WX(deg), x2: WX(deg), y1: WY(h), y2: MID + HALF });
+    end1.textContent = text1; end2.textContent = text2;
+    const push = Math.max(0, 24 - (WY(e.l2) - WY(e.l1))) / 2;         // keep the two names apart when the lines are close
+    const y2 = Math.min(MID + HALF - 6, WY(e.l2) + 5 + push), y1 = Math.max(22, Math.min(y2 - 24, WY(e.l1) + 5 - push));     // and above the ticks
+    end1.setAttribute("y", y1); end2.setAttribute("y", Math.max(y1 + 24, y2));
+
+    // the controls and the numbers
+    ["a", "b", "c"].forEach((k) => { $(k).value = state[k]; $("out-" + k).textContent = fmt(state[k]); $("m-" + k).textContent = fmt(state[k]); });
+    $("m-b2").textContent = fmt(b);
+    document.querySelectorAll("[data-matrix]").forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.matrix === [a, b, c].join(","))));
+    $("word").textContent = shape; $("name").textContent = WORDS[shape][0]; $("lowest").textContent = WORDS[shape][1];
+    $("l1").textContent = text1 + " at " + degrees(e.deg1); $("l2").textContent = text2 + " at " + degrees(e.deg2);
+    $("axes-say").textContent = on === "all" ? "The two are equal, so every direction is an eigenvector. The axes drawn are one choice." : "The two axes stand at right angles, whatever the entries are.";
+    const q = MATHS.products(a, b, c);
+    $("trace").textContent = fmt(MATHS.trace(a, b, c));
+    $("det").textContent = fmt(q.ac, 4) + " − " + fmt(q.bb, 4) + " = " + fmt(MATHS.det(a, b, c), 4);
+    $("entries-say").textContent = ENTRIES[shape];
+    $("height").textContent = "xᵀAx = " + num(h);
+    $("deg").textContent = degrees(deg);
+    $("turn").textContent = gone ? "none, Ax is 0" : degrees(turn);
+    $("point-say").textContent = gone ? "Ax has shrunk to zero. The surface is level along this line."
+      : on === "all" ? "Ax lies along x, wherever x is."
+      : on === "first" ? "On the λ₁ axis: Ax = " + num(e.l1) + " x. This is the top of the curve."
+      : on === "second" ? "On the λ₂ axis: Ax = " + num(e.l2) + " x. This is the bottom of the curve."
+      : "The height is the part of Ax that lies along x.";
+  }
+
+  // ---- changes. Nothing is drawn when nothing changed
+  function set(next) {
+    const was = JSON.stringify(state);
+    ["a", "b", "c"].forEach((k) => { if (k in next) state[k] = clamp(Math.round(next[k] * 20) / 20, -3, 3) || 0; });
+    if ("deg" in next) state.deg = next.deg;
+    if (JSON.stringify(state) !== was) render();
+  }
+  const here = () => [state.a, state.b, state.c];
+  ["a", "b", "c"].forEach((k) => $(k).addEventListener("input", () => set({ [k]: Number($(k).value) })));
+  document.querySelectorAll("[data-matrix]").forEach((el) => el.addEventListener("click", () => {
+    const m = el.dataset.matrix.split(",").map(Number);
+    set({ a: m[0], b: m[1], c: m[2] });
+  }));
+  $("reset").addEventListener("click", () => set(START));
+
+  let held = null;                                                  // where the press began, until the pointer moves
+  handle.addEventListener("pointerdown", (ev) => {
+    if (ev.button) return;
+    ev.preventDefault();
+    held = { x: ev.clientX, y: ev.clientY, moved: false };
+    try { handle.setPointerCapture(ev.pointerId); } catch (_) { /* fine without capture */ }
+    handle.classList.add("held");
+    handle.focus({ preventScroll: true });
+  });
+  handle.addEventListener("pointermove", (ev) => {
+    if (!held) return;
+    if (!ev.buttons) return release();
+    if (!held.moved && ev.clientX === held.x && ev.clientY === held.y) return;
+    held.moved = true;
+    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(plan.getScreenCTM().inverse());
+    if (p.x !== O || p.y !== O) set({ deg: MATHS.snap(...here(), MATHS.angle(p.x - O, O - p.y)) });
+  });
+  function release() { held = null; handle.classList.remove("held"); }
+  handle.addEventListener("pointerup", release);
+  handle.addEventListener("pointercancel", release);
+  handle.addEventListener("keydown", (ev) => {
+    const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key];
+    if (!way || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    ev.preventDefault();
+    set({ deg: MATHS.step(...here(), state.deg, way) });
+  });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: state, set: set };
+  render();
+})();
+</script>
+</body>
+</html>

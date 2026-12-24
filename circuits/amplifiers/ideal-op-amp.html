@@ -38,7 +38,7 @@
     --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
     --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
     --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
-    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
        the same in the figure, the numbers and the prose. */
     --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
     --c2: light-dark(#c2410c, #ff9a62);          /* orange */
@@ -446,7 +446,7 @@ var MATHS = (function () {
     T(304, 182, "t2", "0 A"); T(304, 232, "t2", "0 A");
     T(632, 214, "t1", "v_out = " + eng(r.vout, "V"), "end");
     if (r.saturated) T(632, 232, "ta", "at the rail: " + eng(r.vout, "V"), "end");
-    // the gauge: v_diff on a log scale, centre at x = 385
+    // the gauge: v_diff on a log scale, center at x = 385
     S("line", { class: "track", x1: 300, x2: 470, y1: 300, y2: 300 }, layer);
     [1e-6, 1e-3, 1].forEach((v) => {
       const L = gaugeLen(v);

@@ -35,7 +35,7 @@
     --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
     --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
     --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
-    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
        the same in the figure, the numbers and the prose. */
     --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
     --c2: light-dark(#c2410c, #ff9a62);          /* orange */
@@ -270,7 +270,7 @@
       <h2>What should click</h2>
       <p><b>Multiplying is turning.</b> Every number on the unit circle is <var>e</var><sup><var>j</var>Ω</sup> = cos Ω + <var>j</var> sin Ω for some angle Ω, and multiplying by it turns a point through that angle without changing its distance from the origin. So <var>e</var><sup><var>j</var>Ω<var>n</var></sup> is simply where you are after <var>n</var> equal turns. With Ω a quarter turn the multiplier is <var>j</var> itself, and <var>j</var><sup>4</sup> = 1 is the smallest example of something that repeats.</p>
       <p><b>Periodic means the walk closes.</b> The sequence repeats when some whole number of steps <var>N</var> lands exactly on the starting point: <var>N</var>Ω = 2π<var>k</var> for whole numbers <var>N</var> and <var>k</var>. That is only possible when Ω is a fraction <var>k</var>/<var>N</var> of a full turn. Then the period is the denominator <var>N</var>, and <var>k</var> counts how many times the point goes round before it repeats. One radian per step is not such a fraction, because π is irrational, so that walk never closes.</p>
-      <p><b>A whole turn is invisible.</b> Step by 9/8 of a turn and you land exactly where 1/8 of a turn would have put you. Looking only at the landing points you cannot tell Ω from Ω + 2π, and 7/8 of a turn forwards is indistinguishable from 1/8 of a turn backwards. That is all aliasing is.</p>
+      <p><b>A whole turn is invisible.</b> Step by 9/8 of a turn and you land exactly where 1/8 of a turn would have put you. Looking only at the landing points you cannot tell Ω from Ω + 2π, and 7/8 of a turn forwards is indistinguishable from 1/8 of a turn backward. That is all aliasing is.</p>
       <p><b>Turning smoothly always closes.</b> Let the angle grow continuously, <var>e</var><sup><var>j</var>ω<var>t</var></sup>, and it passes through every value on the way, so it always completes a turn: after <var>T</var> = 2π/ω. Cosine and sine are the two shadows of that one turning point, which is why they repeat together, a quarter turn apart.</p>
       <p><b>Why carry the imaginary part at all.</b> A cosine on its own cannot say which way the point is turning. The pair of shadows, kept together as one complex number, can. And moving forward in time becomes one more multiplication, which is far easier to work with than trigonometric identities.</p>
     </div>
@@ -284,7 +284,7 @@
         <li><button type="button" class="try" data-try="9/8">9/8 of a turn</button> <button type="button" class="try" data-try="1/8">1/8 of a turn</button><br>More than a full turn per step. How will the samples differ from 1/8?
           <details><summary>why</summary><span>They do not differ at all. Only the faint path between the steps shows the extra turn.</span></details></li>
         <li><button type="button" class="try" data-try="7/8">7/8 of a turn</button><br>Which way does the point seem to be going?
-          <details><summary>why</summary><span>Backwards, an eighth of a turn at a time. The cosine samples match those of 1/8 and the sine samples are flipped.</span></details></li>
+          <details><summary>why</summary><span>Backward, an eighth of a turn at a time. The cosine samples match those of 1/8 and the sine samples are flipped.</span></details></li>
         <li><button type="button" class="try" data-try="rad">one radian</button><br>Will it ever land exactly on 1 again?
           <details><summary>why</summary><span>No. It comes close at step 44, because 44 radians is nearly 7 full turns (22/7 ≈ π), and closer still at step 333. Close is not the same as closed.</span></details></li>
         <li><button type="button" class="try" data-try="smooth">smoothly</button><br>Is there any speed at which this does not repeat?
@@ -639,7 +639,7 @@ var MATHS = (function () {
       if (whole !== 0 && st.p !== 0) {
         const same = twin.p === 0 ? "not moving at all"
           : "a step of " + fracText(Math.abs(twin.p), twin.q) + " of a turn" + (twin.p < 0 ? " the other way" : "");
-        put("alias", "These are exactly the landing points of " + same + ". " + Math.abs(whole) + " whole turn" + (Math.abs(whole) > 1 ? "s" : "") + " per step " + (Math.abs(whole) > 1 ? "leave" : "leaves") + " no trace in the samples." + (twin.p < 0 && st.p > 0 ? " The point appears to turn backwards." : ""));
+        put("alias", "These are exactly the landing points of " + same + ". " + Math.abs(whole) + " whole turn" + (Math.abs(whole) > 1 ? "s" : "") + " per step " + (Math.abs(whole) > 1 ? "leave" : "leaves") + " no trace in the samples." + (twin.p < 0 && st.p > 0 ? " The point appears to turn backward." : ""));
       } else {
         put("alias", "");
       }

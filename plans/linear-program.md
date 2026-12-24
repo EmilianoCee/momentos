@@ -30,45 +30,45 @@ then the `.notes` section. The tool's own CSS sets `margin-top: 0` on that `.pai
 
 **Common to all figures.** A label is 16 px italic serif with a 4 px `--surface` outline behind the letters. The place given for a text is the start, the middle or the end of its baseline, as the text says. Labels are drawn after everything else except the transparent handles. Axis numbers and axis titles are 10 px `--mono` in `--ink-3`. What falls outside a viewBox is cut off. On a screen up to 560 px wide,
 labels are 21 px in figures 1 and 2 and 22 px in figure 3, and axis numbers and titles are 14 px in figures 1 and 2 and 18 px in figure 3. "An arrow from P to Q" is a line from P that stops 0.8h before Q, and a filled triangle with its tip at Q, the length h and the half width 0.45h, with h = 10 px or the length of the arrow
-if that is less. An arrow shorter than 2 px is not drawn. One machine is the picked one: `pick`, 0, 1 or 2. Its handles are filled with its colour. The handles of the other two are filled with `--surface`. Every machine handle is a circle of radius 7 px, outlined 2.4 px in the machine's colour. The transparent circles over the handles have the template's class `handle`. On a screen up to 560 px wide their radius is 21 px in figures 1 and 2 and 26 px in figure 3, in place of 17 px, so that a finger finds them.
+if that is less. An arrow shorter than 2 px is not drawn. One machine is the picked one: `pick`, 0, 1 or 2. Its handles are filled with its color. The handles of the other two are filled with `--surface`. Every machine handle is a circle of radius 7 px, outlined 2.4 px in the machine's color. The transparent circles over the handles have the template's class `handle`. On a screen up to 560 px wide their radius is 21 px in figures 1 and 2 and 26 px in figure 3, in place of 17 px, so that a finger finds them.
 
 **Figure 1, `floor`, viewBox 520 by 420.** The plans. The point [x₁, x₂] is at (44 + 56x₁, 384 − 56x₂). Things marked "clipped" are cut off outside x = 44 to 508, y = 20 to 384. With found = `best(c, b)` and m = `middle(found.points)`, in this order:
 - Upright lines at x₁ = 0 to 8 from x₂ = 0 to 6.5, and lines across at x₂ = 0 to 6 from x₁ = 0 to 8.3, 1 px, in `--grid`, and in `--ink-3` for the two axes.
 - The region: the polygon through `corners(b)`, filled with `--ink` at opacity 0.06.
-- Clipped: for each machine i, its wall: with [p, q] = `ends(MATHS.USE[i], b[i])`, a line from [0, q] to [p, 0] in its colour, 1.4 px, opacity 0.55. Over it, 3 px at full opacity, the piece between the first and the last of the corners whose `left(b, corner)[i]` is 0, when there are at least two of them.
+- Clipped: for each machine i, its wall: with [p, q] = `ends(MATHS.USE[i], b[i])`, a line from [0, q] to [p, 0] in its color, 1.4 px, opacity 0.55. Over it, 3 px at full opacity, the piece between the first and the last of the corners whose `left(b, corner)[i]` is 0, when there are at least two of them.
 - Clipped: lines of equal profit in `--c4`. For k = 1 to 4, with [p, q] = `ends(c, found.profit·k/4)`, a line from [0, q] to [p, 0]. The fourth goes through the best plan: 1.8 px, dashed (7 4). The other three: 1 px, opacity 0.45.
 - When found.points has two points: a line of 6 px between them in `--c4`, opacity 0.45, round ends.
 - The way to more profit: an arrow of 2 px in `--c4` from m, 46 px long, in the direction of c: on the screen (c₁, −c₂) divided by its length.
 - The three machine handles, at `grip(i, b[i])`.
 - The best plans: a dot of radius 6 px in `--c4` at each of found.points. It comes after the handles, so that it still shows inside the ring when a handle stands in the best corner.
 - Last of all, after the labels: over each machine handle a transparent circle of radius 17 px, which takes the focus.
-- Numbers for x₁ at y = 398: 0 to 8, centred. Numbers for x₂ ending at x = 36, 3 px under their line: 1 to 6. "x₁, amplifiers a day" ends at x = 508, y = 415. "x₂, supplies a day" starts at x = 12, y = 12.
+- Numbers for x₁ at y = 398: 0 to 8, centered. Numbers for x₂ ending at x = 36, 3 px under their line: 1 to 6. "x₁, amplifiers a day" ends at x = 508, y = 415. "x₂, supplies a day" starts at x = 12, y = 12.
 - Labels: "winding" in `--c1`, starting 11 px right of its handle and 10 px above it. "soldering" in `--c2`, 13 px right and 8 px above. "testing" in `--c3`, 14 px right and 3 px under.
 
 **Figure 2, `rays`, viewBox 520 by 420.** What a product earns, and what its hours are worth. Across: dollars per amplifier, at x = 44 + 6 × dollars. Up: dollars per supply, at y = 384 − 6 × dollars. Things marked "clipped" are cut off outside x = 44 to 512, y = 20 to 384. In this order:
 - Upright lines at $0 to $70 from y = 20 to 384, and lines across at $0 to $60 from x = 44 to 512, every $10, 1 px, in `--grid`, and in `--ink-3` at $0.
 - Clipped: the wedge. When `wedge(c, b)` is not `null`, with [u, v] = `wedge(c, b)`: the triangle with the corners [0, 0], 300u and 300v, filled with `--c4` at opacity 0.09.
-- Clipped: for each machine i a ray from [0, 0] to 200 times `MATHS.USE[i]`, in its colour, 1.4 px. Its opacity is 0.55 when at least one of `corners(b)` has `left(b, corner)[i]` equal to 0. Otherwise it is 0.2 and the ray is dashed (3 5): that wall does not touch the region.
-- Clipped: the prices. With w = `split(c, b)`, start at P = [0, 0]. For i = 0, 1, 2, when w[i] is above 0: an arrow of 6 px in the machine's colour from P to P + w[i] times `MATHS.USE[i]`, which becomes the new P. When P is then further than 10⁻⁶ from c: an arrow of 2 px in `--ink-2` from P to c.
+- Clipped: for each machine i a ray from [0, 0] to 200 times `MATHS.USE[i]`, in its color, 1.4 px. Its opacity is 0.55 when at least one of `corners(b)` has `left(b, corner)[i]` equal to 0. Otherwise it is 0.2 and the ray is dashed (3 5): that wall does not touch the region.
+- Clipped: the prices. With w = `split(c, b)`, start at P = [0, 0]. For i = 0, 1, 2, when w[i] is above 0: an arrow of 6 px in the machine's color from P to P + w[i] times `MATHS.USE[i]`, which becomes the new P. When P is then further than 10⁻⁶ from c: an arrow of 2 px in `--ink-2` from P to c.
 - The profit: an arrow of 2 px in `--c4` from [0, 0] to c, a dot of radius 7 px in `--c4` at c, and over it a transparent circle of radius 17 px: the handle.
-- Numbers for the amplifier at y = 398: "$0" to "$70", every $10, centred. Numbers for the supply ending at x = 36, 3 px under their line: "$10" to "$50", which is as far as the handle goes. "$ per amplifier" ends at x = 512, y = 415. "$ per supply" starts at x = 12, y = 12.
+- Numbers for the amplifier at y = 398: "$0" to "$70", every $10, centered. Numbers for the supply ending at x = 36, 3 px under their line: "$10" to "$50", which is as far as the handle goes. "$ per amplifier" ends at x = 512, y = 415. "$ per supply" starts at x = 12, y = 12.
 - Labels: "winding" in `--c1`, ending at [27, 56]. "soldering" in `--c2`, ending at [54, 56]. "testing" in `--c3`, starting at [63, 28]. "profit" in `--c4`, starting 14 px right of the dot and 8 px above it.
 
 **Figure 3, `gain`, viewBox 640 by 326.** The best profit against the hours of one machine, with the other two held. Across: hours a day from 0 to 14, at x = 56 + 40h. Up: dollars a day from 0 to 450, at y = 276 − 0.56 × dollars. In this order:
 - Lines across from x = 56 to 616 at $0, $100, $200, $300 and $400, 1 px, in `--grid`, and in `--ink-3` at $0. Their numbers "$0" to "$400" end at x = 48, 3 px under the line.
 - A line across at found.profit from x = 56 to 616 in `--c4`, 1 px, dotted (2 4).
-- For each machine a line through the points of `curve(c, b, i, 14)` in its colour, the picked one last. The picked one: 2.6 px. The others: 1.8 px, opacity 0.6.
-- The price line of the picked machine, 1.4 px, dashed (4 4), in its colour: with p = `prices(c, b, 14)[pick]`, from its dot to h = 14 with the slope p.more, and from its dot back to h = 0 with the slope p.less.
+- For each machine a line through the points of `curve(c, b, i, 14)` in its color, the picked one last. The picked one: 2.6 px. The others: 1.8 px, opacity 0.6.
+- The price line of the picked machine, 1.4 px, dashed (4 4), in its color: with p = `prices(c, b, 14)[pick]`, from its dot to h = 14 with the slope p.more, and from its dot back to h = 0 with the slope p.less.
 - The three machine handles at (b[i], found.profit), the picked one last, and over each a transparent circle of radius 17 px. A press takes the machine whose dot is nearest to the pointer. When two are equally near, to within half a px, it takes the picked one, and when neither is picked the later one.
-- Numbers for the hours at y = 294: 0 to 14, every 2 h, centred. "hours a day" ends at x = 616, y = 317. "best profit a day" starts at x = 12, y = 18.
-- Label: the name of the picked machine in its colour. It starts 12 px right of its dot and 24 px under it, or 14 px above it when found.profit is $70 or less.
+- Numbers for the hours at y = 294: 0 to 14, every 2 h, centered. "hours a day" ends at x = 616, y = 317. "best profit a day" starts at x = 12, y = 18.
+- Label: the name of the picked machine in its color. It starts 12 px right of its dot and 24 px under it, or 14 px above it when found.profit is $70 or less.
 
 **How numbers are written.** Dollars have two decimals: "$22.50". An exact 0 is "$0". c₁ and c₂ are whole and have none: "$30". The hours a machine has: one decimal, "10.0 h". The hours up to which a price holds: two decimals, "7.00 h". Hours left over: two decimals, an exact 0 is "0 h". Amounts made: two decimals, an exact 0 is "0". A price from `prices` or `split` below 10⁻⁷ counts as an exact 0. In the second decimal an exact half goes up: 1.325 h is "1.33 h".
 
 **Live lines.** Each caption starts with its numbers, 12.5 px `--mono`, above the caption's text.
 - Figure 1, in `--c4`: "best plan: $220.00 a day".
 - Figure 2, two lines: "amplifier: earns $30, its hours are worth $30.00" and "supply: earns $40, its hours are worth $40.00", from `worth(split(c, b))`, with "earns $30" and "earns $40" in `--c4`. When the hours are worth more than 10⁻⁷ above what the product earns, the line ends with ", so none is made". The two lines always take the height of their longest words, so that no figure moves under the pointer when one of them breaks.
-- Figure 3, in the colour of the picked machine, with p as above: "soldering, 6.0 h: $20.00 for each extra hour, up to 7.00 h". When p.until is `null` the end is ", as far as this figure goes". When p.more is 0 the line is "testing, 11.0 h: an extra hour is worth $0". When p.less is more than 10⁻⁷ above p.more, ", an hour less costs at least $20.00"
+- Figure 3, in the color of the picked machine, with p as above: "soldering, 6.0 h: $20.00 for each extra hour, up to 7.00 h". When p.until is `null` the end is ", as far as this figure goes". When p.more is 0 the line is "testing, 11.0 h: an extra hour is worth $0". When p.less is more than 10⁻⁷ above p.more, ", an hour less costs at least $20.00"
   is added at the end. It is "at least" because the curve only gets steeper on the way down.
 
 **The three cards,** each with an `h2` and a rule above it. Big lines are 26 px `--serif`, lines of numbers 13 px `--mono`, sentences 15 px `--serif` in `--ink-2`.
@@ -77,16 +77,16 @@ if that is less. An arrow shorter than 2 px is not drawn. One machine is the pic
   - Two best points: "A tie. Every plan on the edge of soldering earns this, both ends included."
   - x₁ is 0: "Winding is used up, and only supplies are made." x₂ is 0: "Testing is used up, and only amplifiers are made." With two names: "Winding and soldering are used up, and only supplies are made." With three: "Winding, soldering and testing are used up, and only supplies are made."
   - Otherwise: "Winding and soldering are used up. Their walls meet in this corner." With three names: "Winding, soldering and testing are used up. Their walls meet in this corner."
-- "the hours and their prices": a table, 12 px `--mono`, the full width of the card, in a box that scrolls sideways if the table does not fit, all columns but the first aligned right. Head, 10 px in `--ink-3`: nothing, "per amplifier", "per supply", "has", "left over", "price per h". A head of more than one word breaks after its first word, and a number never breaks. On a screen up to 560 px wide the table is 11 px and its head 9 px. One row for each machine, in its colour: "winding", "1 h", "2 h", "10.0 h", "0 h", "$10.00".
+- "the hours and their prices": a table, 12 px `--mono`, the full width of the card, in a box that scrolls sideways if the table does not fit, all columns but the first aligned right. Head, 10 px in `--ink-3`: nothing, "per amplifier", "per supply", "has", "left over", "price per h". A head of more than one word breaks after its first word, and a number never breaks. On a screen up to 560 px wide the table is 11 px and its head 9 px. One row for each machine, in its color: "winding", "1 h", "2 h", "10.0 h", "0 h", "$10.00".
   The hours left over are `left(b, m)`. The price is p.more. When p.less is more than 10⁻⁷ above it, a second line in the same cell says "or $16.67". Under the table one sentence:
   - When some p.less is more than 10⁻⁷ above its p.more: "More walls meet here than it takes to make a corner, so a price depends on the direction. The first number is for a little more time, the second for a little less."
   - When there are two best points: "The hours left over are for the plan in the middle of the edge. In every row, the hours left over or the price is zero."
   - Otherwise: "In every row, the hours left over or the price is zero."
-- "all hours at their prices": a line of numbers "10.0 h × $10.00/h + 6.0 h × $20.00/h + 11.0 h × $0/h = $220.00", which may break before a "+" or the "=", with w = `split(c, b)` and the sum `value(b, w)`, each product in the colour of its machine and the sum in `--c4`. Then a sentence: "At these prices, all the hours of the day are worth exactly the best profit." When some p.less is more than 10⁻⁷ above its p.more it is "Several lists of prices fit this corner. This is one of them. With each of them, all the hours of the day are worth exactly the best profit." When a price is not a whole number of cents, this is added: "The prices are shown to the cent, and the sum uses them unrounded."
+- "all hours at their prices": a line of numbers "10.0 h × $10.00/h + 6.0 h × $20.00/h + 11.0 h × $0/h = $220.00", which may break before a "+" or the "=", with w = `split(c, b)` and the sum `value(b, w)`, each product in the color of its machine and the sum in `--c4`. Then a sentence: "At these prices, all the hours of the day are worth exactly the best profit." When some p.less is more than 10⁻⁷ above its p.more it is "Several lists of prices fit this corner. This is one of them. With each of them, all the hours of the day are worth exactly the best profit." When a price is not a whole number of cents, this is added: "The prices are shown to the cent, and the sum uses them unrounded."
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | winding: its hours, its wall, its price | b₁ | `--c1` |
 | soldering: its hours, its wall, its price | b₂ | `--c2` |
@@ -199,7 +199,7 @@ Every function below goes on `MATHS`, with exactly this name and these arguments
 - How: take x = `middle(best(c, b).points)` and T = `touching(b, x)`, and start with three zeros. The rays of winding, soldering and testing have the slopes 2, 1 and ½. Let s = c₂/c₁, and let f and l be the first and the last machine in T.
   - s is at least the slope of f, less EPS: w[f] = c₂/`USE[f]`₂, and the others are 0.
   - Otherwise, s is at most the slope of l, plus EPS: w[l] = c₁/`USE[l]`₁, and the others are 0.
-  - Otherwise: take the two neighbours i and j in the list T with s at most the slope of i and at least the slope of j, the first such pair, and solve w[i]·`USE[i]` + w[j]·`USE[j]` = c.
+  - Otherwise: take the two neighbors i and j in the list T with s at most the slope of i and at least the slope of j, the first such pair, and solve w[i]·`USE[i]` + w[j]·`USE[j]` = c.
 - Why it works: the profit of the plan is then exactly what its hours are worth, and no product earns more than its hours are worth. Two such sides that meet prove that the plan is best.
 - Valid for: c₁ and c₂ above 0, and b above 0.
 - Approximation: the margin EPS.
@@ -314,7 +314,7 @@ The same content is in `rubrics/maths/optimization.json`.
   - predict: a region in the plane is cut by one more wall that slices off a corner: how does the number of corners change, and what if the wall passes exactly through the corner?
   - explain: why a point inside an edge can never be better than both ends of that edge.
   - limit: a region has 20 variables, each between 0 and 1: how many corners has it, and what does that say about trying them all?
-  - transfer: you mix three paints of given colours in any proportions: which mix has the most red, and which part of the argument did you use?
+  - transfer: you mix three paints of given colors in any proportions: which mix has the most red, and which part of the argument did you use?
 
 ### `shadow-price`
 
@@ -331,7 +331,7 @@ The same content is in `rubrics/maths/optimization.json`.
   - predict: all profits are doubled, for instance by counting in another currency: what happens to the best plan and to every shadow price?
   - explain: why the best value as a function of one limit bends downwards and never upwards.
   - limit: one limit goes from zero to very large: describe its price all the way.
-  - transfer: the dose for a patient is planned so that a tumour gets the most while two organs stay below their limits: what does the price of each organ's limit tell the doctor?
+  - transfer: the dose for a patient is planned so that a tumor gets the most while two organs stay below their limits: what does the price of each organ's limit tell the doctor?
 
 ### `complementary-slackness`
 
@@ -354,7 +354,7 @@ The same content is in `rubrics/maths/optimization.json`.
 - `active-constraints`: the walls that meet in the best corner. The others could be taken away without any change.
 - `lp-duality`: finding the cheapest prices at which every product's hours are worth at least what it earns is a linear program too. At the start its best value is the same $220.
 - `strong-duality`: all hours at their prices are worth exactly the best profit. There is no gap.
-- `kkt-conditions`: one of them says that the profit arrow is built from the arrows of the walls that are touched, with weights that are not negative. A grey arrow, when there is one, comes from an axis, which is a wall too.
+- `kkt-conditions`: one of them says that the profit arrow is built from the arrows of the walls that are touched, with weights that are not negative. A gray arrow, when there is one, comes from an axis, which is a wall too.
 - `lagrangian`: with the right prices you could sell hours in place of enforcing limits, and the workshop would do no better.
 - `penalty-constraint-equivalence`: a price in place of a budget, here with three budgets at once.
 - `quadratic-program`: keep the walls and let the profit curve. Then the best point can also be inside an edge, or inside the region.
@@ -372,7 +372,7 @@ The same content is in `rubrics/maths/optimization.json`.
 - Lede: A workshop makes amplifiers and power supplies. Three machines limit it: **winding**, **soldering** and **testing**. Every plan that fits into the day is a point of a region with flat walls. Push the line of equal **profit** outwards as far as it goes, and it leaves the region at a corner. The walls that meet there are what the workshop is short of.
   Their prices say how short. ("winding" in `--c1`, "soldering" in `--c2`, "testing" in `--c3`, "profit" in `--c4`.)
 - Caption of `floor`: The plans that fit into a day. A plan need not be whole: half an amplifier is finished tomorrow. Every plan on the dashed line earns the same, and the arrow points to more. An amplifier takes 1 h, 1 h and 2 h on the three machines, a supply 2 h, 1 h and 1 h. The two axes are walls too, since nobody makes fewer than zero. Drag a wall by its handle, or focus the handle and use the arrow keys.
-- Caption of `rays`: The profit arrow again, built from prices. A price on a machine's hours adds to the worth of both products, along that machine's ray. Each ray is at right angles to its wall. While the arrow stays inside the shaded wedge, the best corner stays the same. Drag its tip. A grey arrow goes back from what a product's hours are worth to what it earns.
+- Caption of `rays`: The profit arrow again, built from prices. A price on a machine's hours adds to the worth of both products, along that machine's ray. Each ray is at right angles to its wall. While the arrow stays inside the shaded wedge, the best corner stays the same. Drag its tip. A gray arrow goes back from what a product's hours are worth to what it earns.
 - Caption of `gain`: The best profit against the hours of one machine, with the other two held. The slope at the dot is the price. The dashed line is what you would get if that price held for ever. The curve is never above it. Drag a dot along its curve.
 - What should click:
   - **Why a corner.** Stand anywhere inside the region: a step along the arrow earns more. Stand on a wall: unless the wall runs along the profit line, one way along it earns more. In a corner both ways can cost. That is where you stop. With two products you could compare all the corners. With a hundred there are far too many, and a computer can walk from corner to corner instead.
@@ -392,7 +392,7 @@ The same content is in `rubrics/maths/optimization.json`.
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click" and "Where this shows up" with links to the map, and no practice questions.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

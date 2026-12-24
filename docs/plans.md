@@ -61,7 +61,7 @@ A **full tool plan** has these sections, in this order.
 
 1. **Concept.** The idea in one sentence.
 2. **Picture.** Everything on the screen: each figure with its `viewBox`, its axes with units and ranges, what is
-   drawn in it, and which colour variable (`--c1` to `--c4`) each quantity takes, everywhere it appears.
+   drawn in it, and which color variable (`--c1` to `--c4`) each quantity takes, everywhere it appears.
 3. **Interaction.** A table of controls: what kind (a draggable handle, a slider, buttons, a checkbox), the
    quantity and its symbol, the range, the step, the starting value, and the keys that move it. Then what moves
    when each changes, what the reset does, what happens under `prefers-reduced-motion`, and the one thing that

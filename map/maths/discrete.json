@@ -44,16 +44,16 @@
     }
   ],
   "links": [
-    { "from": "parity-check", "to": "hamming-distance", "why": "One parity bit makes every two codewords differ in at least two places, which is why one flip is always noticed." },
-    { "from": "hamming-distance", "to": "code-rate", "why": "Moving codewords further apart takes extra bits, and the rate counts them." },
+    { "from": "parity-check", "to": "hamming-distance", "why": "One parity bit makes every two codewords differ in at least two places, which is why one flip is always noticed.", "helps": true },
+    { "from": "hamming-distance", "to": "code-rate", "why": "Moving codewords further apart takes extra bits, and the rate counts them.", "helps": true },
     { "from": "hamming-distance", "to": "repetition-code", "why": "Its two codewords differ everywhere, so n copies give a distance of n." },
-    { "from": "code-rate", "to": "repetition-code", "why": "Sending n copies gives the rate 1/n, which is what the protection costs." },
+    { "from": "code-rate", "to": "repetition-code", "why": "Sending n copies gives the rate 1/n, which is what the protection costs.", "helps": true },
     { "from": "parity-check", "to": "hamming-code", "why": "It is several parity checks, each over a different set of positions." },
     { "from": "hamming-distance", "to": "hamming-code", "why": "Its codewords are at least three apart, so one flip still leaves the right one nearest." },
     { "from": "parity-check", "to": "convolutional-code", "why": "Each output bit is a parity over a sliding window of the data." },
-    { "from": "convolution", "to": "convolutional-code", "why": "The outputs are the data convolved with short binary patterns, with sums taken modulo 2." },
+    { "from": "convolution", "to": "convolutional-code", "why": "The outputs are the data convolved with short binary patterns, with sums taken modulo 2.", "helps": true },
     { "from": "convolutional-code", "to": "viterbi-algorithm", "why": "The contents of the shift register are the states of the trellis." },
     { "from": "hamming-distance", "to": "viterbi-algorithm", "why": "The length of a path is the number of received bits that it disagrees with." },
-    { "from": "ml-decision", "to": "viterbi-algorithm", "why": "When flips are independent, equally likely and rarer than one in two, the path with the fewest is the likeliest message." }
+    { "from": "ml-decision", "to": "viterbi-algorithm", "why": "When flips are independent, equally likely and rarer than one in two, the path with the fewest is the likeliest message.", "helps": true }
   ]
 }

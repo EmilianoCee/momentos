@@ -84,10 +84,10 @@ def reach(t, size):
     return [[0, 0, 0], q, [size] * 3, [size - s for s in q]]
 
 
-def view(p, yaw, pitch, centre):
+def view(p, yaw, pitch, center):
     """orthographic: turn about the reading-2 axis by yaw, then tip by pitch. Rotation matrices, written out."""
     a, b = math.radians(yaw), math.radians(pitch)
-    d = [float(u) - float(v) for u, v in zip(p, centre)]
+    d = [float(u) - float(v) for u, v in zip(p, center)]
     right = [math.cos(a), 0, -math.sin(a)]
     front = [math.sin(a), 0, math.cos(a)]
     up = [-math.sin(b) * front[0], math.cos(b), -math.sin(b) * front[2]]
@@ -162,7 +162,7 @@ fit_case(T, [1, 2, 0], 0, "other",
          "readings 1, 2, 3 V with the last one wrongly noted as 0 V: the slope turns from +1 to −0.5 V/s. One bad reading moves the whole line")
 case("reach", [T, 4], reach(exact(T), F(4)), "V", "typical", "where the plane for 1, 2 and 3 s cuts the box from 0 to 4 V: four corners, in order round the edge")
 case("reach", [[2, 2, 2], 4], reach(exact([2, 2, 2]), F(4)), "V", "breaks", "all times equal: the plane has shrunk to the box's diagonal, a line")
-case("view", [[2, 4, 2], -30, 22, [2, 2, 2]], view([2, 4, 2], -30, 22, [2, 2, 2]), "V", "sign", "2 V up the reading-2 axis from the centre is drawn straight up, foreshortened to 1.85 V")
+case("view", [[2, 4, 2], -30, 22, [2, 2, 2]], view([2, 4, 2], -30, 22, [2, 2, 2]), "V", "sign", "2 V up the reading-2 axis from the center is drawn straight up, foreshortened to 1.85 V")
 case("view", [[4, 2, 2], -30, 22, [2, 2, 2]], view([4, 2, 2], -30, 22, [2, 2, 2]), "V", "sign", "2 V along the reading-1 axis is drawn to the right and slightly up: that axis points away from the viewer")
 
 print(json.dumps(cases, ensure_ascii=False))

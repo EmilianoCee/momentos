@@ -28,7 +28,7 @@ ladder, and every number in it is computed by a script. It can be dealt like any
 
 ## What the learner sees
 
-Under "From where", next to exam, homework and discussion, a fourth choice: `fresh`. On the desk the question is drawn as text and not as a picture, and is labelled "written for you, after SP23 MT Q7".
+Under "From where", next to exam, homework and discussion, a fourth choice: `fresh`. On the desk the question is drawn as text and not as a picture, and is labeled "written for you, after SP23 MT Q7".
 When a unit has fewer than three unseen questions left, Practice says so, with a button that copies "write fresh questions for <unit>" for Claude.
 
 ## Rules

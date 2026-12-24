@@ -16,7 +16,7 @@
     }
   ],
   "links": [
-    { "from": "dot-product", "to": "complex-plane", "why": "Multiply the conjugate of a by b as complex numbers: the real part is a·b and the imaginary part is a × b." },
+    { "from": "dot-product", "to": "complex-plane", "why": "Multiply the conjugate of a by b as complex numbers: the real part is a·b and the imaginary part is a × b.", "helps": true },
     { "from": "complex-plane", "to": "eulers-formula", "why": "Once numbers are points in a plane, e^(jθ) is simply the point at angle θ on the unit circle." }
   ]
 }

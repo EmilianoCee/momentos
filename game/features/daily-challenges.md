@@ -59,4 +59,4 @@ To add a type, follow "Which kind of change is it?" in [docs/game-framework.md](
 ## Done means
 
 - A learner who reads only the card knows what to do.
-- `game/CATALOGUE.md` lists the new type, after `python3 scripts/build.py`.
+- `game/CATALOG.md` lists the new type, after `python3 scripts/build.py`.

@@ -24,6 +24,7 @@ Needs poppler (pdftotext and pdftoppm) for PDF files. Standard library only.
 import argparse
 import csv
 import json
+import math
 import re
 import shutil
 import struct
@@ -45,7 +46,7 @@ INDEX = PICTURES / "index.json"
 
 DPI = 160
 SLIDE_DPI = 110                  # a slide is much wider than a page
-DARK = 235                       # a grey level below this is ink
+DARK = 235                       # a gray level below this is ink
 TO_INK = bytes(1 if v < DARK else 0 for v in range(256))
 MIN_PROSE = 60                   # letters. A range with fewer is an answer space, not a question
 
@@ -125,6 +126,9 @@ STYLES = (                       # the first style that finds the most numbers w
     ("problem", re.compile(r"^(?:Problem|PROBLEM|Prob\.?|Question)\s*(\d{1,2})(?!\d)")),
     ("number", re.compile(r"^(\d{1,2})\.(?!\d)")),
     ("paren", re.compile(r"^\((\d{1,2})\)")),
+    ("bracket", re.compile(r"^(\d{1,2})\)(?!\d)")),
+    ("exercise", re.compile(r"^(?:Exercise\s*|Problem\s*#\s*)(\d{1,2})(?!\d)")),
+    ("titled", re.compile(r"^(\d{1,2})\s+(?=[A-Z])")),
 )
 
 
@@ -132,7 +136,11 @@ SCORE_LINE = re.compile(r":\s*_*\s*/\s*\d+\s*$")     # "Question 1: /30" on a co
 
 
 def sequence(pages, pattern, wanted):
-    """Headings 1, 2, 3 ... in order, near one left margin. -> {number: (page, y, x)}"""
+    """Headings 1, 2, 3 ... in order, near one left margin. -> {number: (page, y, x)}
+
+    The rules on a cover, its score table and a formula sheet can have the same numbers. So every "1" is tried, and of
+    the runs that find the most numbers, the one with the most room between its headings holds the questions.
+    """
     candidates = []
     for p, page in enumerate(pages):
         for line in page["lines"]:
@@ -143,8 +151,23 @@ def sequence(pages, pattern, wanted):
                            if abs(other["y0"] - line["y0"]) < 4)        # "/30" can be a line of its own
             if not SCORE_LINE.search(row):
                 candidates.append((int(got.group(1)), p, line["y0"], line["x0"]))
+    best, most = {}, (0, 0.0)
+    for first in [c for c in candidates if c[0] == 1] or [None]:
+        found = run_from(first, candidates, wanted)
+        at = sorted((p * pages[0]["h"] + y) for p, y, _ in found.values())
+        size = (sum(n <= wanted for n in found), sum(math.log(max(1.0, b - a)) for a, b in zip(at, at[1:])))
+        if size > most:
+            best, most = found, size
+    return best
+
+
+def run_from(first, candidates, wanted):
+    """The run of headings that starts with this "1", or without one."""
     found, last, margin = {}, (-1, -1.0), None
     number = 1
+    if first:
+        found[1] = first[1:]
+        number, last, margin = 2, first[1:3], first[3]
     while True:
         here = [c for c in candidates if c[0] == number and (c[1], c[2]) > last
                 and (margin is None or -20 <= c[3] - margin <= 19)]
@@ -190,8 +213,11 @@ HEADER_WORDS = re.compile(r"student ID|Name and SID|\bSID\b.*[:#]|your name|©|A
                           r"EECS 127/227AT (?:Quiz|Midterm|Final)|^Page \d", re.I)
 
 
-def page_edges(pages):
-    """[(top, bottom)] in points: what is left of each page without its running header and footer."""
+def page_edges(pages, headings=()):
+    """[(top, bottom)] in points: what is left of each page without its running header and footer.
+
+    headings: the (page, y) of each question. "Problem 2 (30 points)" at the top of a page is no running header.
+    """
     seen = {}
     for p, page in enumerate(pages):
         for line in page["lines"]:
@@ -201,9 +227,12 @@ def page_edges(pages):
     for p, page in enumerate(pages):
         top, bottom = 0.0, page["h"]
         def furniture(line, high):
+            if (p, line["y0"]) in headings:
+                return False
             key = (re.sub(r"\d+", "#", line["text"]), round(line["y0"] / 8))
             place = line["x0"] > 0.8 * page["w"] if high else line["y0"] > 0.89 * page["h"] or line["text"] == str(p + 1)
-            number = re.fullmatch(r"\d{1,3}(?: ?/ ?\d{1,3})?", line["text"]) and place           # a bare page number
+            outside = (top == 0 or line["y0"] < top + 20) if high else (bottom == page["h"] or line["y1"] > bottom - 20)
+            number = re.fullmatch(r"\d{1,3}(?: ?/ ?\d{1,3})?", line["text"]) and place and outside      # a bare page number. Further in, it is a number of the text
             margin = line["y0"] < 0.085 * page["h"] if high else line["y0"] > 0.9 * page["h"]
             return (margin and len(seen.get(key, ())) >= max(3, len(pages) // 4)) or number or HEADER_WORDS.search(line["text"])
 
@@ -231,11 +260,11 @@ def page_edges(pages):
 
 
 SCRATCH = re.compile(r"extra page|scratch ?(?:work|paper|space)|doodle page|intentionally (?:left )?blank|"
-                     r"additional space|will not be graded|"
-                     r"blank work ?sheet", re.I)
+                     r"additional space|extra space for|will not be graded|"
+                     r"blank work ?sheet|^\W*blank\W*\d*\W*$", re.I)
 APPENDIX = re.compile(r"read the following instructions|(?:midterm|final)(?: \d)? instructions|"
                       r"^\W*(?:some |useful )?(?:equations|formula sheet|notes)\W*$|equations and constants|"
-                      r"^Laplace Transform Pairs|^(?:periodic table)", re.I | re.M)
+                      r"^Laplace Transform Pairs|^\W*(?:\d\.)?\s*Table of Laplace Transforms|not all of the equations here are required|^(?:periodic table)", re.I | re.M)
 
 
 def page_kind(page, edges):
@@ -312,7 +341,7 @@ def part_strips(pages, start, end):
 # ---------------------------------------------------------------- pixels
 
 def read_pgm(data):
-    """A binary PGM -> (width, height, grey bytes)."""
+    """A binary PGM -> (width, height, gray bytes)."""
     got = re.match(rb"P5\s+(?:#[^\n]*\n\s*)*(\d+)\s+(\d+)\s+(\d+)\s", data)
     if not got:
         raise ValueError("not a binary PGM")
@@ -351,7 +380,7 @@ def bars(rows, width):
 
 
 def erase_empty_boxes(width, lines, least=40):
-    """Whiten answer boxes: two long rules, two sides, and nothing inside. lines: a list of grey rows."""
+    """Whiten answer boxes: two long rules, two sides, and nothing inside. lines: a list of gray rows."""
     rows = [line.translate(TO_INK) for line in lines]
     found = bars(rows, width)
     for upper, lower in zip(found, found[1:]):
@@ -405,7 +434,7 @@ class Renderer:
         return self.cache[p]
 
     def cut(self, p, top, bottom):
-        """-> (width, [grey rows]) for one part of a page, empty boxes and long gaps removed."""
+        """-> (width, [gray rows]) for one part of a page, empty boxes and long gaps removed."""
         width, height, pixels = self.page(p)
         scale = self.dpi / 72
         first, last = max(0, int(top * scale)), min(height, int(bottom * scale) + 1)
@@ -466,6 +495,19 @@ def question_number(question):
     return int(got[-1]) if got else 0
 
 
+def hand_cuts(entry, pages):
+    """{question: [(page, top, bottom)]} from "cuts" in files.json: for a scan, or a paper that shows answers. There
+    [2, 0.1, 0.45] is page 2, from a tenth to 45% of its height. A question that it does not name gets no picture."""
+    out = {}
+    for question, strips in entry["cuts"].items():
+        for page, top, bottom in strips:
+            if not (1 <= page <= len(pages) and 0 <= top < bottom <= 1):
+                raise Missing(f"{entry['file']}: the cut [{page}, {top}, {bottom}] of {question} is not on a page of the file")
+            height = pages[page - 1]["h"]
+            out.setdefault(question, []).append((page - 1, top * height, bottom * height))
+    return out
+
+
 def scan_pdf(source, entry, questions, folder):
     need_poppler()
     path = MATERIALS / entry["file"]
@@ -474,6 +516,12 @@ def scan_pdf(source, entry, questions, folder):
     deck = pages[0]["w"] >= 900 and pages[0]["w"] > pages[0]["h"]
     renderer = Renderer(path, SLIDE_DPI if deck else DPI)
     found = {}
+    if "cuts" in entry:
+        for question, strips in hand_cuts(entry, pages).items():
+            got = save_pictures(renderer, strips, folder, slug(question)) if question in questions else []
+            if got:
+                found[question] = {"page": strips[0][0] + 1, "pictures": got}
+        return found
     if deck:
         starts = slide_headings(pages)
         for number, question in sorted(numbers.items()):
@@ -484,8 +532,8 @@ def scan_pdf(source, entry, questions, folder):
                     found[question] = {"page": p + 1, "pictures": got}
         return found
 
-    edges = page_edges(pages)
     headings = find_headings(pages, max(numbers))
+    edges = page_edges(pages, {(p, y) for p, y, _ in headings.values()})
     order = sorted((p, y) for p, y, _ in headings.values())
     shared = []
     if source.startswith("EE 105") and headings:            # constants printed once, above the first question
@@ -524,7 +572,7 @@ MD_STYLES = (                    # (name, pattern, which number of the question 
     ("page-top", re.compile(r"^(\d{1,2})\.\s+\S"), "first"),
     ("dot", re.compile(r"^(\d{1,2})\.\s+\S"), "first"),
 )
-LOOSE = {                        # for a heading that the scan glued to other text, tried only between its neighbours
+LOOSE = {                        # for a heading that the scan glued to other text, tried only between its neighbors
     "mt": re.compile(r"(?:MT|E)\d\.(\d+)\s*\(\s*\d+\s*[Pp]oints"),
 }
 SOLUTION_LINE = re.compile(r"^[\s*#>_]*(?:Solutions?|SOLUTIONS?|Sol\.)(?:\s*[:.*]|\s*$)")
@@ -586,7 +634,7 @@ def md_questions(lines, questions):
         count = len(numbers & set(got))
         if count / len(numbers) > best_count:
             best, best_count, which, chosen_style = got, count / len(numbers), kind, name
-    for number in range(1, max(best, default=0) + 2):     # a number the chosen style missed, between its neighbours
+    for number in range(1, max(best, default=0) + 2):     # a number the chosen style missed, between its neighbors
         if number in best or not best:
             continue
         low = max((i for n, i in best.items() if n < number), default=-1)
@@ -663,7 +711,7 @@ def scan(course=None, source=None):
     if not MATERIALS.is_dir():
         raise Missing("course-materials/ is not in this checkout. Sheets still work: the learner brings their own copy.")
     sources, mapping = tables(), files_map()
-    index, failed, unmapped = read_index(), [], []
+    mine, failed, unmapped = {}, [], []                     # mine: what this run found out, None for a paper it could not read
     for name in chosen(sources, course, source):
         entry = mapping.get(name)
         if not entry:
@@ -671,7 +719,7 @@ def scan(course=None, source=None):
             continue
         if not (MATERIALS / entry["file"]).is_file():
             failed.append(f"{name}: no file course-materials/{entry['file']}")
-            index.pop(name, None)
+            mine[name] = None
             continue
         course_slug = slug(source_course(name))
         folder = PICTURES / course_slug / slug(" ".join(name.split()[2:]))
@@ -684,12 +732,13 @@ def scan(course=None, source=None):
                      else scan_md(entry, sources[name]))
         except (subprocess.CalledProcessError, ET.ParseError, ValueError) as error:
             failed.append(f"{name}: {type(error).__name__} while reading {entry['file']}")
-            index.pop(name, None)
+            mine[name] = None
             continue
-        index[name] = {"file": entry["file"], "kind": kind, "solutions": entry.get("solutions"),
+        mine[name] = {"file": entry["file"], "kind": kind, "solutions": entry.get("solutions"),
                        "minutes": entry.get("minutes"), "questions": found}
         print(f"{name}: {len(found)} of {len(sources[name])}")
     PICTURES.mkdir(parents=True, exist_ok=True)
+    index = {name: found for name, found in {**read_index(), **mine}.items() if found}      # read now: another scan may have ended meanwhile
     INDEX.write_text(json.dumps(index, indent=1) + "\n", encoding="utf-8")
     if unmapped:
         print(f"not in files.json, so not scanned: {len(unmapped)} sources, such as {unmapped[0]}")
@@ -791,15 +840,26 @@ def selftest():
     expect("a repeated line below real text stays", page_edges(again)[0][0], 43)
     words = [page((80, 100, "Problem 1: Kites"), (80, 200, "1. not a heading here"), (80, 300, "Problem 2: Drums"))]
     expect("problem style", sorted(find_headings(words, 2)), [1, 2])
+    for style, rows in (("exercise", ("Exercise 1 (Kites.)", "Exercise 2 (Drums.)")), ("number sign", ("Problem #1", "Problem #2")), ("bracket", ("1) [2 points] Kites", "2) [3 points] Drums")),
+                        ("title with no dot", ("1 Kites on a string", "2 Drums"))):
+        got = find_headings([page((80, 100, rows[0]), (80, 200, "1. not a heading here"), (80, 300, rows[1]))], 2)
+        expect(f"{style} style", {n: at[:2] for n, at in got.items()}, {1: (0, 100), 2: (0, 300)})
+    scanned = [page((80, 100, "a scan")), page((80, 100, "its second page"))]
+    expect("cuts placed by hand", hand_cuts({"file": "x.pdf", "cuts": {"Q1": [[1, 0.5, 1], [2, 0, 0.25]]}}, scanned), {"Q1": [(0, 396, 792), (1, 0, 198)]})
+    try:
+        hand_cuts({"file": "x.pdf", "cuts": {"Q1": [[3, 0, 1]]}}, scanned)
+        failures.append("a cut on a page that is not there was accepted")
+    except Missing:
+        pass
     quiz = [page((48, 60, "1. Shapes"), (100, 90, "(a) Name one."), (120, 120, "Solution: square"),
                  (100, 200, "(b) Name two."), (120, 230, "Solution: square, circle"))]
     strips = part_strips(quiz, (0, 57), (0, 792))
     expect("strips", strips, [((0, 57), (0, 118)), ((0, 197), (0, 228))])
 
     width, height = 200, 100
-    grey = bytearray(b"\xff" * (width * height))
-    grey[60 * width + 10] = 0
-    pgm = b"P5\n200 100\n255\n" + bytes(grey)
+    gray = bytearray(b"\xff" * (width * height))
+    gray[60 * width + 10] = 0
+    pgm = b"P5\n200 100\n255\n" + bytes(gray)
     w, h, pixels = read_pgm(pgm)
     expect("pgm size", (w, h, len(pixels)), (200, 100, 20000))
     expect("last ink", last_ink(w, pixels), 60)

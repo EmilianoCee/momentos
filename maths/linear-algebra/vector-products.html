@@ -32,7 +32,7 @@
     --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
     --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
     --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
-    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
        the same in the figure, the numbers and the prose. */
     --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
     --c2: light-dark(#c2410c, #ff9a62);          /* orange */
@@ -403,7 +403,7 @@ var MATHS = (function () {
     head.setAttribute("points", [x2, y2, bx - uy * h * 0.42, by + ux * h * 0.42, bx + uy * h * 0.42, by - ux * h * 0.42].map((v) => v.toFixed(2)).join(" "));
   }
   function place(text, x, y) { text.setAttribute("x", x.toFixed(2)); text.setAttribute("y", (y + 4).toFixed(2)); }
-  // text centred on (x, y) and turned to run along a direction, never upside down
+  // text centered on (x, y) and turned to run along a direction, never upside down
   function placeAlong(text, x, y, dx, dy) {
     let deg = Math.atan2(dy, dx) * DEG;
     if (deg > 90) deg -= 180;
@@ -494,7 +494,7 @@ var MATHS = (function () {
     $("r-dot-say").textContent = !m.ok ? "One of the arrows has no length, so there is nothing to compare."
       : Math.abs(cos) < 0.02 ? "Perpendicular: b has no part along a."
       : m.dot > 0 ? "Positive: b leans the same way as a."
-      : "Negative: b leans against a, so the part along a points backwards.";
+      : "Negative: b leans against a, so the part along a points backward.";
 
     $("r-cross").textContent = fmt(m.cross);
     $("r-cross-c").textContent = par(a.x) + "·" + par(b.y) + " − " + par(a.y) + "·" + par(b.x);

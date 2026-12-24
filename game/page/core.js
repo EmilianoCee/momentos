@@ -31,12 +31,12 @@ const Game = (function () {
   const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
   const num = (x) => (Math.round(10 * x) / 10).toString();
   const clock = (sec) => Math.floor(sec / 60) + ":" + String(Math.floor(sec % 60)).padStart(2, "0");
-  const day = (iso, more) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", Object.assign({ day: "numeric", month: "short" }, more));
+  const day = (iso, more) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", Object.assign({ day: "numeric", month: "short" }, more));
   const topic = (id, title) => h("a", { class: "topic", href: "index.html#" + encodeURIComponent(id) }, title);
   const paperName = (text, course) => (text.startsWith(course + " ") ? text.slice(course.length + 1) : text);
 
-  // a bar for a quantity. colour: the class of the quantity, one of xp, health, level, time
-  const bar = (share, colour, label) => h("div", { class: "track " + colour, role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(100 * Math.min(1, share)) },
+  // a bar for a quantity. color: the class of the quantity, one of xp, health, level, time
+  const bar = (share, color, label) => h("div", { class: "track " + color, role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": Math.round(100 * Math.min(1, share)) },
     h("i", { style: "width:" + 100 * Math.max(0, Math.min(1, share)) + "%" }));
 
   // a ring that fills, with something in the middle
@@ -118,6 +118,11 @@ const Game = (function () {
     if (why) { put("off-title", "The game cannot start yet"); put("off-why", why); }
     $("off-how").hidden = !!why;
   }
+  // Opened from disk, as the map's link does: go on to the running game, or say how to start it and wait for it.
+  function fromDisk() {
+    const game = $("off").dataset.game + "game.html";
+    fetch(game, { mode: "no-cors" }).then(() => location.replace(game + location.hash), () => { off(null); $("off-wait").hidden = false; setTimeout(fromDisk, 1500); });
+  }
   const tiers = (st) => { const out = {}; for (const b of st.badges) for (const t of b.tiers) if (t.on) out[b.id + t.name] = b.name + ", " + t.name; return out; };
 
   function accept(got) {
@@ -171,7 +176,7 @@ const Game = (function () {
     const r = state.rank, k = state.streak;
     put("strip",
       h("div", { class: "rank", title: "Rank " + r.rank }, h("span", {}, "rank"), h("b", { class: "num" }, r.rank)),
-      h("div", { class: "xp" }, h("p", {}, h("span", {}, h("b", { class: "num" }, r.xp.toLocaleString("en-GB")), " XP"), h("span", { class: "num" }, r.size - r.into + " to rank " + (r.rank + 1))), bar(r.into / r.size, "xp", "XP toward the next rank")),
+      h("div", { class: "xp" }, h("p", {}, h("span", {}, h("b", { class: "num" }, r.xp.toLocaleString("en-US")), " XP"), h("span", { class: "num" }, r.size - r.into + " to rank " + (r.rank + 1))), bar(r.into / r.size, "xp", "XP toward the next rank")),
       h("dl", {},
         h("div", {}, h("dt", {}, "today"), h("dd", { class: "num" + (state.xp_today ? " xp-text" : "") }, "+" + state.xp_today)),
         h("div", {}, h("dt", {}, "this week"), h("dd", { class: "num" + (state.xp_week ? " xp-text" : "") }, "+" + state.xp_week)),
@@ -184,8 +189,10 @@ const Game = (function () {
     put("note", notes.map((n) => h("p", {}, n)));
   }
 
+  function turnTo(name) { course = name; store.set("course", course); stamp = ""; refresh(); }
+
   function start() {
-    $("course").addEventListener("change", (e) => { course = e.target.value; store.set("course", course); stamp = ""; refresh(); });
+    $("course").addEventListener("change", (e) => turnTo(e.target.value));
     $("theme").addEventListener("click", () => {
       const root = document.documentElement, dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
       root.dataset.theme = dark ? "light" : "dark";
@@ -196,12 +203,12 @@ const Game = (function () {
       if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
       if (order[+e.key - 1]) go(order[+e.key - 1]);
     });
-    if (location.protocol === "file:") return off(null);
+    if (location.protocol === "file:") return fromDisk();
     refresh();
     setInterval(() => { if (!document.hidden) refresh(); }, 4000);
     addEventListener("focus", refresh);
   }
 
-  return { $, h, s, put, icon, button, count, pct, cap, num, clock, day, topic, paperName, bar, ring, rich, prose, say, toast, store, act, call, refresh, view, go, land, arrive, deal, start, draw,
+  return { $, h, s, put, icon, button, count, pct, cap, num, clock, day, topic, paperName, bar, ring, rich, prose, say, toast, store, act, call, refresh, view, go, land, arrive, deal, turnTo, start, draw,
     get state() { return state; }, get course() { return course; } };
 })();

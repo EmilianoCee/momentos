@@ -23,4 +23,4 @@ The same loop as a quiz, with the topics chosen by exam weight. The protocol is 
 ## Done means
 
 - Every answered question is recorded.
-- The learner has the three heaviest gaps and the identifiers of past items to practise on.
+- The learner has the three heaviest gaps and the identifiers of past items to practice on.

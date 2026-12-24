@@ -16,7 +16,7 @@
     {
       "id": "aliasing",
       "title": "aliasing",
-      "essence": "When the copies overlap, a frequency above half the sampling rate lands on top of a lower one and cannot be told apart from it afterwards.",
+      "essence": "When the copies overlap, a frequency above half the sampling rate lands on top of a lower one and cannot be told apart from it afterward.",
       "check": "A 7 kHz tone is sampled at 10 kHz. What frequency does it appear as?",
       "tools": ["signals/sampling/aliasing.html", "signals/sampling/sampling-copies.html"],
       "later": [
@@ -30,7 +30,7 @@
       "id": "reconstruction",
       "title": "reconstruction",
       "essence": "To get the signal back, keep one copy of the spectrum with a low-pass filter. In time, that is placing a sinc on every sample and adding them up.",
-      "check": "Between two samples, what decides the value of the rebuilt signal: its two neighbours only, or all the samples?",
+      "check": "Between two samples, what decides the value of the rebuilt signal: its two neighbors only, or all the samples?",
       "tools": ["signals/sampling/sampling-copies.html"]
     },
     {
@@ -78,6 +78,6 @@
     { "from": "aliasing", "to": "downsampling", "why": "Keeping every Mth sample is sampling again, and it aliases for the same reason." },
     { "from": "dtft", "to": "downsampling", "why": "The effect is read off the DTFT: stretched by M and added to its shifted copies." },
     { "from": "dtft", "to": "upsampling", "why": "Inserting zeros squeezes the DTFT by M." },
-    { "from": "reconstruction", "to": "upsampling", "why": "The low-pass filter after the zeros is interpolation, the discrete version of reconstruction." }
+    { "from": "reconstruction", "to": "upsampling", "why": "The low-pass filter after the zeros is interpolation, the discrete version of reconstruction.", "helps": true }
   ]
 }

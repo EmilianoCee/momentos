@@ -133,16 +133,11 @@ The owner's record exists and EE 120 is fully mapped. The user can run `onboard 
 
 ## Tier 2: EE 128
 
-- [ ] **7. EE 128 topics and curriculum.** Model: Opus. Skills: `add-topic`, `add-course`. Local inputs: yes.
-  - The materials are a friend's Fall 2026 offering: `course-survey/ee128-reader-ch01-05.md` and
-    `ee128-reader-ch06-10.md` (Arcak and Poolla, *Linear Control Systems*), `ee128-hw-notes.md`,
-    `ee128-labs-notes.md`. The catalog now calls the course EECS C128, "Invitation to Intelligent Control"; the
-    registry already says so.
-  - About 60 new topics, mostly in `systems/control` and `maths/linear-algebra`; reuse `state-space-model`,
-    `state-modes`, `internal-stability`, `eigenvectors`.
-  - In `notes`: the book writes state feedback as u = Lx + v (closed loop A + BL); the homework writes u = −Kx.
-  - `assessed` from `python3 scripts/assessed.py "EE 128" <tags> --tier 2`, scope `FA26`.
-  - Done: the file curricula/ee-128.json exists and passes. Then tasks 2 to 4 apply to it, after tier 1.
+- [x] **7. EE 128 topics and curriculum.** Done 2026-12-23: 46 new topics, most of them in `map/systems/state-space.json` and `map/systems/control.json`, and
+  `curricula/ee-128.json` with 69 concepts. Weights come from seven past exams, nine homework sets and the labs.
+  - The book writes state feedback as u = Lx + v (closed loop A + BL). The homework, and this repo, write u = −Kx.
+  - Still missing: a clean copy of the Spring 2015 final, and of the last question of the Spring 2017 midterm: the ones on disk have the answers written on the page.
+- [ ] **24. Level descriptors for EE 128** (`rubrics/`), heaviest concepts first. Model: Sonnet, from a plan.
 
 ## Tier 1: EECS 127
 
@@ -207,13 +202,23 @@ what done means. **What is left to build is in `game/BACKLOG.md`,** in order. "B
   `docs/game-framework.md`, `docs/sheets.md`, `docs/game-page.md`.
 - [x] **20. The result at once, and Ranked.** Done 2026-12-23: decisions 0020 and 0021, `scripts/ranked.py`,
   `game/features/result-at-once.md` and `game/features/ranked.md`.
+- [x] **21. The Play button.** Done 2026-12-23: `game/features/play-button.md`, `Play.command`, and
+  `python3 scripts/sheet.py next`, which names the ladders to write so that the button finds its questions ready.
 - [ ] **16. More drills.** Model: Sonnet. Read `docs/drills.md`. Take the heaviest topics of a course that have none
   (`python3 scripts/drill.py missing "EE 120"` lists them), two forms each. EE 120 has five and EE 105 has one.
   - Done: the ten heaviest topics of EE 120 that have a number for an answer have a drill.
-- [x] **19. EE 121: a curriculum, and its questions.** Done 2026-12-23: `curricula/ee-121.json` with 72 concepts, and
-  `python3 scripts/sheet.py pool "EE 121"` counts 57 questions from homework and discussions.
+- [x] **19. EE 121: a curriculum, and its questions.** Done 2026-12-23: `curricula/ee-121.json` with 74 concepts. 14 past exams, 1994 to 2013, give the exam
+  weights. An old exam counts for less than a present homework, and parts on what the course no longer teaches carry no topic. Three of the papers exist only with their answers, so their questions are counted and never dealt.
   - Left out: 20 homework problems that are set from the textbook by number, since their text is not on disk.
-  - Still missing: past exams. Until some are loaded, the course has no exam weights, no ranked number and no paper to sit.
+- [x] **22. Foundations.** Done 2026-12-23: decision 0022, `scripts/foundations.py`, `game/features/foundations.md`. Every link on the map is now either needed or only a help.
+
+## Tools next
+
+- [ ] **23. Six tools for the topics that carry the most and have none.** Model: Opus for the plan, Sonnet or Opus to build. Skills: `write-plan`, `build-tool`. Chosen on 2026-12-23 from the
+  topics with no tool, across all courses, by three questions: how much weight does the topic carry in the courses that come next, how many topics build on it, and is there something to see that a formula hides?
+  The six stubs fix the design: `plans/quadratic-form.md`, `plans/range-nullspace.md`, `plans/decision-regions.md`, `plans/nyquist-pulses.md`, `plans/complex-envelope.md` and `plans/state-flow.md`. Built on 2026-12-23: `maths/linear-algebra/quadratic-form.html` and `maths/probability/decision-regions.html`. The other four are stubs.
+  - Heavy topics that were passed over, because a picture adds little: `norm`, `linear-systems` by itself, `optimization-problem`, `parity-check`, `convolutional-code`.
+  - Next in line: the KKT conditions as balanced pushes, linearization at an equilibrium, and the frequency response in discrete time.
 
 ## Tool updates
 

@@ -15,7 +15,7 @@ The charter says that questions are written fresh, and decision 0013 that tools 
 - **Put the papers in the repo.** Simple, and not ours to publish.
 - **Deal real questions from the learner's own files, on their own machine.** The repo holds the names, the topics and the rules. The text stays where the learner put it.
 
-And for the help: to trust what the learner says about how much of it they used, to read it from the colour of the pen, or to let the page record it.
+And for the help: to trust what the learner says about how much of it they used, to read it from the color of the pen, or to let the page record it.
 
 ## Decision
 
@@ -31,7 +31,7 @@ And for the help: to trust what the learner says about how much of it they used,
 
 ## Consequences
 
-- How much there is to practise depends on what the learner has collected. A paper has to be indexed before it can be dealt: named, tabled, tagged, cut. The `load-questions` skill does that.
+- How much there is to practice depends on what the learner has collected. A paper has to be indexed before it can be dealt: named, tabled, tagged, cut. The `load-questions` skill does that.
 - Someone without the files still gets a sheet. It names the questions, and they bring their own copy.
 - The page can be fooled: a solution read somewhere else leaves no trace. It is the learner's own record.
 - A grade from a scan takes an agent some minutes. The program never waits for it: the sheet stands as handed in.

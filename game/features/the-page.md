@@ -34,7 +34,7 @@ Five views: Today, Practice, Bosses, Badges, Climb. Above them, always: rank, XP
 ## Rules
 
 - The page holds no rule and no number of its own.
-- One colour for each quantity: XP blue, a boss's health orange, a level teal, time purple. Everything else is ink.
+- One color for each quantity: XP blue, a boss's health orange, a level teal, time purple. Everything else is ink.
 - Everything works from the keyboard. Nothing moves when the system asks for less motion.
 - Text from a file or from a grade is never read as markup.
 

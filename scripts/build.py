@@ -11,7 +11,7 @@ What is generated, and from what:
   curricula/<course>.md             from curricula/<course>.json
   plans/BACKLOG.md                  from plans/*.md and the curricula
   game/BACKLOG.md                   from game/features/*.md
-  game/CATALOGUE.md                 from game/*.json and what scripts/quests.py can count
+  game/CATALOG.md                 from game/*.json and what scripts/quests.py can count
 
 Never edit a generated part by hand: edit its source and run this again. Standard library only.
 """
@@ -223,7 +223,7 @@ def build_backlog(problems):
 # --------------------------------------------------------------------------------------- the game
 
 def build_game(problems):
-    """game/BACKLOG.md from the feature specs, and game/CATALOGUE.md from the tables and the measures."""
+    """game/BACKLOG.md from the feature specs, and game/CATALOG.md from the tables and the measures."""
     features = m.load_features(problems)
     if not features:
         return {}
@@ -245,7 +245,7 @@ def build_game(problems):
         out += ["", f"## {head}", ""] + ([lead, ""] if lead and rows else []) + (["| Feature | Size | What it is for |", "|---|---|---|"] + rows if rows else ["None."])
     out += ["", "## Built", "", "Their steps say how to change them.", "", "| Feature | What it is for |", "|---|---|"]
     out += [f"| {link(f)} | {essence(f)} |" for f in features if f.get("status") == "built"]
-    return {m.FEATURES_DIR.parent / "BACKLOG.md": "\n".join(out) + "\n", m.FEATURES_DIR.parent / "CATALOGUE.md": "\n".join(quests.catalogue()) + "\n"}
+    return {m.FEATURES_DIR.parent / "BACKLOG.md": "\n".join(out) + "\n", m.FEATURES_DIR.parent / "CATALOG.md": "\n".join(quests.catalog()) + "\n"}
 
 
 # ------------------------------------------------------------------------------------------- run it

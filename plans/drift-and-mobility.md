@@ -29,7 +29,7 @@ The page has a `.bench`: the left column holds figure 1 and the controls under i
 readouts. Under the bench, a `.pair`: figure 2 on the left and figure 3 on the right.
 
 Silicon at 300 K: n_i = 10¹⁰ cm⁻³, q = 1.602×10⁻¹⁹ C, kT/q = 0.02585 V; conductivity masses m*_n = 0.26 m₀ and
-m*_p = 0.39 m₀ with m₀ = 9.109×10⁻³¹ kg. One kind of dopant at a time, fully ionised.
+m*_p = 0.39 m₀ with m₀ = 9.109×10⁻³¹ kg. One kind of dopant at a time, fully ionized.
 
 **Figure 1, `lattice`, viewBox 640 by 300.** A slowed-down picture of the majority carriers. The box runs from x = 20 to
 x = 620 and from y = 50 to y = 290, drawn with a `--line` border: 600 nm by 240 nm, 1 px per nm.
@@ -41,7 +41,7 @@ x = 620 and from y = 50 to y = 290, drawn with a `--line` border: 600 nm by 240 
   its last 40 positions (0.2 ps) at opacity 0.35. Carrier 0 is drawn larger (radius 5 px) with a trail of its last 600
   positions (3 ps),
   so its zigzag between collisions is visible.
-- The field: an arrow along the top from x = 60 to x = 580 at y = 26, pointing right, in `--c3`, labelled at its left end
+- The field: an arrow along the top from x = 60 to x = 580 at y = 26, pointing right, in `--c3`, labeled at its left end
   "E = 1.00 kV/cm".
 - The time line, top right, `--ink-3`: "t = 12.40 ps (1 s of animation is 1 ps)".
 - Each carrier starts at a random place with speed v_th in a random direction. Every frame the simulation advances in
@@ -51,14 +51,14 @@ x = 620 and from y = 50 to y = 290, drawn with a `--line` border: 600 nm by 240 
 
 **Figure 2, `mobility`, viewBox 480 by 300.** μ against N, both log. Plot area from x = 60 to x = 460 (N from 10¹⁴ to
 10²⁰ cm⁻³) and y = 20 to y = 260 (μ from 50 to 2000 cm²/(V·s)), grid lines at each decade of N and at 50, 100, 200,
-500, 1000 and 2000. Drawn: `mobility("n", N)` in `--c1` and `mobility("p", N)` in `--c2`, 2.4 px, 200 points, labelled
+500, 1000 and 2000. Drawn: `mobility("n", N)` in `--c1` and `mobility("p", N)` in `--c2`, 2.4 px, 200 points, labeled
 "μ_n" and "μ_p" at their left ends; a dashed `--ink-2` vertical line at the current N; a dot on each curve there. Axis
 names "N (cm⁻³)" and "μ (cm²/V·s)".
 
 **Figure 3, `velocity`, viewBox 480 by 300.** Drift speed against field, both log. Plot area as figure 2, E from 10 to
 10⁶ V/cm across, v from 10³ to 10⁸ cm/s up. Drawn: `velocity` for electrons in `--c1` and holes in `--c2`, 2.4 px;
-`driftVelocity` (the plain μE) for each, dashed (5 4) 1.2 px in the same colours; a dotted `--ink-3` horizontal line at
-`thermalVelocity("n")` labelled "electrons' thermal speed"; a dashed `--c3` vertical line at the current E; a dot on each
+`driftVelocity` (the plain μE) for each, dashed (5 4) 1.2 px in the same colors; a dotted `--ink-3` horizontal line at
+`thermalVelocity("n")` labeled "electrons' thermal speed"; a dashed `--c3` vertical line at the current E; a dot on each
 solid curve there. Axis names "E (V/cm)" and "v (cm/s)".
 
 **Readouts, in the aside,** in `.read`:
@@ -66,7 +66,7 @@ solid curve there. Axis names "E (V/cm)" and "v (cm/s)".
 - "n = 1.00×10¹⁶ cm⁻³" in `--c1`, "p = 1.00×10⁴ cm⁻³" in `--c2`, from `carriers`.
 - "μ_n = 1218 cm²/V·s" in `--c1`, "μ_p = 437 cm²/V·s" in `--c2`.
 - For the majority carrier: "τ_c = μm*/q = 0.180 ps", "thermal speed = 2.29×10⁷ cm/s", "drift μE = 1.22×10⁶ cm/s", and
-  "with saturation: 1.21×10⁶ cm/s" from `velocity`, in the carrier's colour.
+  "with saturation: 1.21×10⁶ cm/s" from `velocity`, in the carrier's color.
 - "J = 1.95 kA/cm²" in `--c4`, large (`.big`), then "J = q(nμ_n + pμ_p)E, along E; ρ = 0.512 Ω·cm" (ρ in Ω·cm, three
   significant figures, no prefix), "R_□ = 5.12 kΩ/□ for a layer 1 µm thick", "R = 51.2 kΩ for a bar 100 µm × 10 µm × 1 µm".
 - From the simulation: "measured drift so far: 1.19×10⁶ cm/s over 12.4 ps (the simulation's μE: 1.22×10⁶ cm/s)", the mean
@@ -74,9 +74,9 @@ solid curve there. Axis names "E (V/cm)" and "v (cm/s)".
 - Above 10 kV/cm, in `--accent`: "the simulation keeps τ_c fixed, so it never saturates; real carriers are slower (figure 3)".
 - Numbers have three significant figures; densities are written as a×10ⁿ, and other values with SI prefixes.
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | electrons: density, mobility, velocity | n, μ_n | `--c1` |
 | holes: density, mobility, velocity | p, μ_p | `--c2` |
@@ -115,13 +115,13 @@ Every function below goes on `MATHS`, with exactly this name and these arguments
 
 - Returns: μ in cm²/(V·s): μ_min + Δ/(1 + (N/N_ref)^0.88), with electrons μ_min = 88, Δ = 1252, N_ref = 1.26×10¹⁷ and
   holes μ_min = 54.3, Δ = 407, N_ref = 2.35×10¹⁷.
-- Valid for: silicon at 300 K, N the total ionised doping (N_D + N_A).
+- Valid for: silicon at 300 K, N the total ionized doping (N_D + N_A).
 - Approximation: a fit to measured silicon (the Caughey–Thomas form with Arora's 300 K parameters), good to about 10 %.
 
 ### `carriers(kind, N)`
 
 - Returns: `{ n, p }` in cm⁻³: the majority density N/2 + √((N/2)² + n_i²) and the minority density n_i²/(majority).
-- Formula: charge neutrality with full ionisation and np = n_i².
+- Formula: charge neutrality with full ionization and np = n_i².
 
 ### `conductivity(kind, N)`, `resistivity(kind, N)`, `currentDensity(kind, N, E)`
 
@@ -229,9 +229,9 @@ These go on the page word for word. The answer is folded away under "why".
   electrons are faster; predicts how ρ changes when doping changes, including the fall in μ; says why minority
   carriers can be ignored; gets the directions of drift and current right for both carriers.
 - L4 looks like: knows μE fails at high field and what velocity saturation does to short transistors; uses total
-  ionised doping (N_D + N_A) for μ in a compensated sample; estimates a resistor's value and its sensitivity to doping.
+  ionized doping (N_D + N_A) for μ in a compensated sample; estimates a resistor's value and its sensitivity to doping.
 - Missteps:
-  - takes μ at the net doping instead of the total ionised doping
+  - takes μ at the net doping instead of the total ionized doping
   - assumes ρ falls in proportion to the doping
   - gives the electron current the electrons' direction
   - uses the drift velocity as the carriers' speed
@@ -264,7 +264,7 @@ These go on the page word for word. The answer is folded away under "why".
 - Header `Should click:` The drift is a small bias on fast random motion; mobility is how much of each push survives to the
   next collision, so more dopants mean lower mobility and a resistivity that falls less than the doping rises.
 - Title: Drift and mobility
-- Lede: Inside a silicon bar the carriers race about at ten million centimetres per second, bouncing off the lattice and
+- Lede: Inside a silicon bar the carriers race about at ten million centimeters per second, bouncing off the lattice and
   the dopant ions. A field cannot stop that; it only tilts it. Between collisions each carrier gains a little speed
   along the field, and on average they creep along at v = μE. That creep is the current.
 - Caption of `lattice`: 600 nm of silicon, slowed so that 1 s is 1 ps. The large dot leaves its full trail: a zigzag
@@ -276,7 +276,7 @@ These go on the page word for word. The answer is folded away under "why".
     average of about 10⁶ cm/s along it: a small tilt on a fast random walk.
   - **Mobility is a push that survives.** Between collisions the field accelerates a carrier by qE/m*. A collision every
     τ_c undoes it, so the average drift is (qτ_c/m*)E = μE. Heavier carriers or more frequent collisions, lower μ.
-  - **Dopants are obstacles too.** Every ionised dopant scatters carriers. Tenfold doping gives tenfold carriers but a
+  - **Dopants are obstacles too.** Every ionized dopant scatters carriers. Tenfold doping gives tenfold carriers but a
     lower μ, so ρ falls less than tenfold.
   - **Current follows the field.** Electrons drift against E, holes along it; both currents point along E:
     J = q(nμ_n + pμ_p)E. In a doped bar the majority term is all that matters.
@@ -289,7 +289,7 @@ These go on the page word for word. The answer is folded away under "why".
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click", "Predict, then try" with the prompts above, and "Where this shows up" with links to the map.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

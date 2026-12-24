@@ -34,9 +34,9 @@ The device: an NMOS capacitor (p-type body). kT/q = 0.026 V, n_i = 10¹⁰ cm⁻
 positive for holes and negative for ions and electrons.
 
 **Figure 1, `stack`, viewBox 640 by 340.** Two panels sharing one vertical axis, depth.
-- Left panel, the cross-section, from x = 20 to x = 300: the gate from y = 20 to y = 60 (fill `--grid`, labelled
-  "gate, n+ poly" or "gate, p+ poly"); the oxide from y = 60 to y = 90 (fill `--surface`, `--line` border, labelled
-  "oxide, t_ox = 20 nm (not to scale)"); the body from y = 90 to y = 330, labelled "p-type body, N_A = 5.00×10¹⁶ cm⁻³" at its
+- Left panel, the cross-section, from x = 20 to x = 300: the gate from y = 20 to y = 60 (fill `--grid`, labeled
+  "gate, n+ poly" or "gate, p+ poly"); the oxide from y = 60 to y = 90 (fill `--surface`, `--line` border, labeled
+  "oxide, t_ox = 20 nm (not to scale)"); the body from y = 90 to y = 330, labeled "p-type body, N_A = 5.00×10¹⁶ cm⁻³" at its
   bottom. The body's depth scale: 240 px stand for D = 1.25 × x_d,max (x_d at 2|φ_p|), so the depletion always fits;
   ticks on the panel's right edge in nm.
 - The charges, each drawn as symbols whose number is round(|Q| / 10 nC/cm²), at most 40, evenly spaced across the panel:
@@ -44,12 +44,12 @@ positive for holes and negative for ions and electrons.
   small `--c2` circles with "+" just under the oxide at y = 97; the inversion electrons as `--c1` dots in a band from
   y = 92 to y = 98; the depletion region as a rectangle from y = 90 down to x_d, filled `--c4` at opacity 0.12, with "−"
   ion marks in `--c4` every 20 px across and down.
-- The region's name, centred under the panel title: "accumulation", "depletion" or "inversion".
+- The region's name, centered under the panel title: "accumulation", "depletion" or "inversion".
 - Right panel, the potential, from x = 360 to x = 620 on the same vertical axis: the potential relative to the neutral
   body, in `--c3`, 2.4 px: V_GB − V_FB in the gate, falling linearly across the oxide by V_ox to ψ_s at the surface,
   then `potentialAt` down through the depletion region to 0. The potential axis runs across from
   min(−0.5, V_GB − V_FB) to max(1, V_GB − V_FB) V, with ticks every 0.5 V and "potential (V)" at the top; a dotted
-  `--ink-3` vertical line at 2|φ_p| labelled "2|φ_p|" near its top; the labels "V_GB − V_FB" (gate),
+  `--ink-3` vertical line at 2|φ_p| labeled "2|φ_p|" near its top; the labels "V_GB − V_FB" (gate),
   "V_ox" (oxide) and "ψ_s" (surface) in `--c3`, each at the height of its layer (V_ox at y = 72 when ψ_s ≥ V_GB − V_FB and at y = 88 otherwise, clear of the
   sloping line), 8 px to the right of the curve, or to
   its left when there is no room before x = 620. Their values are in the readouts.
@@ -57,13 +57,13 @@ positive for holes and negative for ions and electrons.
 **Figure 2, `charge`, viewBox 480 by 300.** The body's charges against V_GB. Plot area from x = 60 to x = 460 (V_GB from
 −3 V to 3 V, grid every 0.5 V, labels every 1 V) and y = 20 to y = 260 (|Q| from 0 to the largest value on the plot,
 rounded up to a multiple of 100 nC/cm², five grid lines with labels in nC/cm²). Drawn: |Q_acc| in `--c2`, |Q_dep| in
-`--c4`, |Q_inv| in `--c1`, 2.2 px, 300 points; dashed `--ink-2` vertical lines at V_FB and V_T, labelled; the cursor at
+`--c4`, |Q_inv| in `--c1`, 2.2 px, 300 points; dashed `--ink-2` vertical lines at V_FB and V_T, labeled; the cursor at
 the current V_GB, an `--ink-2` dashed vertical line with a 14 px triangle handle under the axis, and a dot on each
 curve. Axis names "V_GB (V)" and "|Q| (nC/cm²)".
 
 **Figure 3, `cv`, viewBox 480 by 300.** C/C_ox against V_GB, plot area and V_GB axis as figure 2, C/C_ox from 0 to 1.1
-with grid lines every 0.2. Drawn: `capacitance(…, false)`/C_ox in `--ink`, 2.2 px, labelled "measured slowly";
-`capacitance(…, true)`/C_ox dashed (5 4) in `--ink-2`, labelled "measured fast"; the same V_FB and V_T lines and the
+with grid lines every 0.2. Drawn: `capacitance(…, false)`/C_ox in `--ink`, 2.2 px, labeled "measured slowly";
+`capacitance(…, true)`/C_ox dashed (5 4) in `--ink-2`, labeled "measured fast"; the same V_FB and V_T lines and the
 same cursor, with a dot on each curve.
 
 **Readouts, in the aside,** in `.read`:
@@ -75,9 +75,9 @@ same cursor, with a dot on each curve.
   "C = 61.7 nF/cm² (0.357 C_ox)".
 - Every number has three significant figures and an SI prefix, except the doping, written 5.00×10¹⁶ cm⁻³.
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | inversion electrons | Q_inv | `--c1` |
 | accumulated holes | Q_acc | `--c2` |
@@ -266,7 +266,7 @@ These go on the page word for word. The answer is folded away under "why".
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click", "Predict, then try" with the prompts above, and "Where this shows up" with links to the map.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

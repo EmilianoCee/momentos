@@ -18,7 +18,7 @@
 
 ## Purpose
 
-<What it is for, in two or three sentences. Say what the learner can do afterwards that they cannot do now.>
+<What it is for, in two or three sentences. Say what the learner can do afterward that they cannot do now.>
 
 ## What the learner sees
 

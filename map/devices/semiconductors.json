@@ -10,7 +10,7 @@
     {
       "id": "electrons-and-holes",
       "title": "electrons and holes",
-      "essence": "Break one bond and you get two carriers: a free electron, and a vacancy that neighbouring electrons hop into, so the vacancy moves like a positive particle. The hole is the bookkeeping for a band that is almost full.",
+      "essence": "Break one bond and you get two carriers: a free electron, and a vacancy that neighboring electrons hop into, so the vacancy moves like a positive particle. The hole is the bookkeeping for a band that is almost full.",
       "check": "A field points to the right inside a piece of silicon. Which way do the electrons drift, which way do the holes drift, and which way does each one's current point?"
     },
     {
@@ -94,8 +94,8 @@
   "links": [
     { "from": "electrons-and-holes", "to": "intrinsic-carriers", "why": "Each broken bond makes one electron and one hole, which is why n = p in pure silicon." },
     { "from": "energy-bands", "to": "intrinsic-carriers", "why": "The gap E_g is the energy each pair must be given, so a wider gap means exponentially fewer carriers." },
-    { "from": "boltzmann-factor", "to": "intrinsic-carriers", "why": "The share of electrons lifted across the gap is a Boltzmann factor, which is where the exponential in temperature comes from." },
-    { "from": "energy-bands", "to": "electrons-and-holes", "why": "An empty state in a nearly full valence band is what moves as a hole." },
+    { "from": "boltzmann-factor", "to": "intrinsic-carriers", "why": "The share of electrons lifted across the gap is a Boltzmann factor, which is where the exponential in temperature comes from.", "helps": true },
+    { "from": "energy-bands", "to": "electrons-and-holes", "why": "An empty state in a nearly full valence band is what moves as a hole.", "helps": true },
     { "from": "intrinsic-carriers", "to": "mass-action-law", "why": "Pure silicon fixes the product: np = n_i·n_i, and doping changes the split but not the product." },
     { "from": "mass-action-law", "to": "doping", "why": "Doping sets the majority density, and np = n_i² then fixes the minority density." },
     { "from": "electrons-and-holes", "to": "doping", "why": "A donor adds electrons without holes and an acceptor adds holes without electrons." },
@@ -103,15 +103,15 @@
     { "from": "doping", "to": "potential-vs-doping", "why": "The doping sets n or p, and the log of its ratio to n_i sets the potential." },
     { "from": "doping", "to": "mobility", "why": "Ionized dopants are charged obstacles, so more doping means more scattering and lower mobility." },
     { "from": "mobility", "to": "drift-current", "why": "Mobility turns a field into a drift velocity, v = μE." },
-    { "from": "ohms-law", "to": "drift-current", "why": "J = σE is Ohm's law written per unit area and per unit length." },
+    { "from": "ohms-law", "to": "drift-current", "why": "J = σE is Ohm's law written per unit area and per unit length.", "helps": true },
     { "from": "drift-current", "to": "resistivity", "why": "Resistivity is 1/σ, and σ = q(nμ_n + pμ_p) is the drift current per unit field." },
-    { "from": "mass-action-law", "to": "resistivity", "why": "np = n_i² makes the minority density so small that only the majority term in σ counts." },
+    { "from": "mass-action-law", "to": "resistivity", "why": "np = n_i² makes the minority density so small that only the majority term in σ counts.", "helps": true },
     { "from": "electrons-and-holes", "to": "diffusion-current", "why": "Both carriers spread down their own gradients, and their opposite charges set the signs of the two currents." },
     { "from": "diffusion-current", "to": "einstein-relation", "why": "D measures how fast carriers spread, which is the quantity the relation ties to μ." },
     { "from": "mobility", "to": "einstein-relation", "why": "The same collision time sets both the drift speed per unit field and the spreading rate." },
-    { "from": "boltzmann-factor", "to": "einstein-relation", "why": "In equilibrium drift must cancel diffusion in a Boltzmann-shaped profile, and that forces D/μ = kT/q." },
+    { "from": "boltzmann-factor", "to": "einstein-relation", "why": "In equilibrium drift must cancel diffusion in a Boltzmann-shaped profile, and that forces D/μ = kT/q.", "helps": true },
     { "from": "drift-current", "to": "velocity-saturation", "why": "v = μE holds only at low fields; velocity saturation is where that straight line flattens." },
     { "from": "mass-action-law", "to": "recombination-and-lifetime", "why": "Recombination is the process that pulls np back to n_i² after it is disturbed." },
-    { "from": "first-order-system", "to": "recombination-and-lifetime", "why": "The excess decays at a rate proportional to itself, so it falls like any first-order system with time constant τ." }
+    { "from": "first-order-system", "to": "recombination-and-lifetime", "why": "The excess decays at a rate proportional to itself, so it falls like any first-order system with time constant τ.", "helps": true }
   ]
 }

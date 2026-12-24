@@ -39,11 +39,11 @@ minus the n side.
 
 **Figure 1, `profiles`, viewBox 640 by 340.** The excess minority carriers in the two neutral regions.
 - Regions: the p side's neutral region from x = 60 (its contact) to x = 290 (its depletion edge), the depletion region
-  from x = 290 to x = 330 as a `--surface` rectangle labelled "depletion, not to scale" at x = 310, y = 37, 10 px,
-  `--ink-3`, centred, and the n side's neutral region from x = 330 (its depletion edge) to x = 560 (its contact). Each
+  from x = 290 to x = 330 as a `--surface` rectangle labeled "depletion, not to scale" at x = 310, y = 37, 10 px,
+  `--ink-3`, centered, and the n side's neutral region from x = 330 (its depletion edge) to x = 560 (its contact). Each
   neutral region is W long, mapped onto its 230 px. The contacts are `--ink-2` bars 4 px wide at x = 56 and x = 564
-  from y = 40 to y = 260, each labelled "contact" at y = 276, centred. Region titles on two lines at y = 14 and
-  y = 27, 11 px, centred: "p side, N_A = 10¹⁸ cm⁻³:" over "electrons are the minority" at x = 175, and "n side,
+  from y = 40 to y = 260, each labeled "contact" at y = 276, centered. Region titles on two lines at y = 14 and
+  y = 27, 11 px, centered: "p side, N_A = 10¹⁸ cm⁻³:" over "electrons are the minority" at x = 175, and "n side,
   N_D = 10¹⁷ cm⁻³:" over "holes are the minority" at x = 445.
 - The vertical axis, linear, rescaled to the current V_D: when V_D ≥ 0, 0 at y = 260 and 1.1 × max(Δn(0), Δp(0)) at
   y = 40; when V_D < 0, 0 at y = 60 and −1.1 × max(|Δn(0)|, |Δp(0)|) at y = 260. The zero line in `--line`, the top or
@@ -52,20 +52,20 @@ minus the n side.
   (cm⁻³)" rotated at x = 18.
 - Δn(x) on the p side in `--c1`, 2.4 px, and Δp(x) on the n side in `--c2`, 2.4 px, each from 150 points between its
   depletion edge and its contact, x measured from the edge toward the contact. The area between each curve and the zero
-  line is filled in its colour at opacity 0.15: the stored charge.
-- The edge slopes: from each depletion edge a dashed (4 3) line in that carrier's colour, 1.4 px, with the curve's slope
+  line is filled in its color at opacity 0.15: the stored charge.
+- The edge slopes: from each depletion edge a dashed (4 3) line in that carrier's color, 1.4 px, with the curve's slope
   at the edge, drawn until it reaches the zero line or the contact. These are what set the current.
 - The edge values: "Δp(0) = 7.20×10¹³ cm⁻³" in `--c2` at x = 336, 8 px above the curve's edge point, start-anchored;
   "Δn(0) = 7.20×10¹² cm⁻³" in `--c1` at x = 284, 8 px above its edge point, end-anchored.
-- The diffusion lengths, only when L < W: a `--c2` tick 8 px tall on the zero line at L_p from the n edge, labelled
+- The diffusion lengths, only when L < W: a `--c2` tick 8 px tall on the zero line at L_p from the n edge, labeled
   "L_p" in `--c2` 26 px under the zero line (18 px above it under reverse bias); a `--c1` tick at L_n from the p edge,
-  labelled "L_n" the same way.
-- Under the zero line, "0" at each edge and "W = 1.00 µm" centred under each neutral region, in `--ink-2`, 10 px.
-- At V_D = 0 (within 0.0025 V) both profiles are flat on zero and "V_D = 0: no excess" is written centred at x = 310,
+  labeled "L_n" the same way.
+- Under the zero line, "0" at each edge and "W = 1.00 µm" centered under each neutral region, in `--ink-2`, 10 px.
+- At V_D = 0 (within 0.0025 V) both profiles are flat on zero and "V_D = 0: no excess" is written centered at x = 310,
   y = 150.
 - The injection warning, shown only when `injectionRatio` exceeds 0.1: "The injected holes are more than a tenth of
   N_D: low-level injection" over "is failing, and the real current grows more slowly than this", two lines in `--ink`,
-  12 px, centred at x = 320, on a `--surface` rectangle with a `--line` border from (70, 300), 500 by 34 px. With the starting W and τ it appears from
+  12 px, centered at x = 320, on a `--surface` rectangle with a `--line` border from (70, 300), 500 by 34 px. With the starting W and τ it appears from
   V_D = 0.779 V.
 
 **Figure 2, `iv`, viewBox 480 by 300.** The I–V curve, linear. Plot area from x = 60 to x = 460 (V_D from −0.3 V to
@@ -78,8 +78,8 @@ vertical with a 14 px triangle handle under the axis at y = 262 and a dot on the
 **Figure 3, `log`, viewBox 480 by 300.** The same curve on a log scale. The same V_D axis; y from 10⁻¹⁶ A at y = 250 to
 10⁻¹ A at y = 20, grid every decade, labels every 3 decades. |I_D| in `--ink`, 2.2 px, drawn first; its hole part
 |I_p| = I_Sp·|e^(V_D/(kT/q)) − 1| in `--c2`, 1.4 px, and its electron part |I_n| in `--c1`, 1.4 px, drawn over it, each
-from 400 points and clipped. "holes" in `--c2` at (64, 34) and "electrons" in `--c1` at (64, 48) name the two parts. A dotted `--ink-3` horizontal at I_S labelled "I_S" at x = 64, 4 px above it, start-anchored. A slope triangle
-in `--ink-3` at the cursor, 59.9 mV across and one decade up, labelled "59.9 mV" under it and "×10" to its right, drawn
+from 400 points and clipped. "holes" in `--c2` at (64, 34) and "electrons" in `--c1` at (64, 48) name the two parts. A dotted `--ink-3` horizontal at I_S labeled "I_S" at x = 64, 4 px above it, start-anchored. A slope triangle
+in `--ink-3` at the cursor, 59.9 mV across and one decade up, labeled "59.9 mV" under it and "×10" to its right, drawn
 only when 0.1 V ≤ V_D ≤ 0.72 V. The same cursor and handle as figure 2; both handles set V_D. Axis names "V_D (V)" and
 "|I_D| (A), log scale".
 
@@ -96,9 +96,9 @@ only when 0.1 V ≤ V_D ≤ 0.72 V. The same cursor and handle as figure 2; both
 - "Q_s = 63.4 fC, C_d = dQ_s/dV_D = 2.44 pF, Q_s/I_D = 592 ps" in `--c4`.
 - Every number has three significant figures and an SI prefix; densities are written a.bc×10^k cm⁻³.
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | minority electrons on the p side, and their current | Δn, I_n, L_n | `--c1` |
 | minority holes on the n side, and their current | Δp, I_p, L_p | `--c2` |
@@ -258,7 +258,7 @@ These go on the page word for word. The answer is folded away under "why".
   dominates I_S and why reverse current saturates; reads 60 mV per decade off a log plot; explains why r_d and C_d
   depend on the bias current.
 - L4 looks like: knows where the exponential fails (high-level injection, series resistance, recombination in the
-  depletion region at low current, breakdown in reverse) and recognises the same edge law in a MOSFET below threshold
+  depletion region at low current, breakdown in reverse) and recognizes the same edge law in a MOSFET below threshold
   and in a BJT's emitter; uses r_d and C_d to set a diode's small-signal bandwidth.
 - Missteps:
   - takes the diode as off below 0.7 V
@@ -278,7 +278,7 @@ These go on the page word for word. The answer is folded away under "why".
 
 ## Where this shows up
 
-- `pn-equilibrium`: forward bias tips the equilibrium balance, and the diffusion that was cancelled is now the current.
+- `pn-equilibrium`: forward bias tips the equilibrium balance, and the diffusion that was canceled is now the current.
 - `diffusion-current`: the current in each neutral region is pure diffusion, qD times the slope of the profile.
 - `mass-action-law`: the minority densities n_i²/N_A and n_i²/N_D set the size of I_S.
 - `small-signal-analysis`: r_d = (kT/q)/I_D is the first small-signal model: the tangent of a curve at its bias point.
@@ -325,7 +325,7 @@ These go on the page word for word. The answer is folded away under "why".
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click", "Predict, then try" with the prompts above, and "Where this shows up" with links to the map.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

@@ -22,10 +22,11 @@ python3 scripts/game.py play
 | Grade a scan of that work | an LLM, by the `grade` skill | one line of evidence for each part |
 | Levels, reviews, fall-backs | `scripts/learner.py`, by [levels.md](levels.md) | generated files |
 | XP, rank, streak, challenges, badges, boss health | `scripts/game.py` and `scripts/quests.py`, by this page | what they dealt, in `learner/game.jsonl` |
+| What builds on what, and which foundation to see to first | `scripts/foundations.py`, by [game/features/foundations.md](../game/features/foundations.md) | the map, the curriculum and the levels |
 | The ranked number, and which question it asks next | `scripts/ranked.py`, by this page | the ranked sheets that it deals, in `learner/game.jsonl` |
 | Show it | `game.html` | nothing: it asks `scripts/game.py` |
 
-The LLM's judgement enters in one place, the grade of one answer, and a drill does not need even that. The learner's own judgement enters in one place too, the mark. Only two things use it, and
+The LLM's judgment enters in one place, the grade of one answer, and a drill does not need even that. The learner's own judgment enters in one place too, the mark. Only two things use it, and
 only until the grade is there: the result that the page shows at once, and the ranked number. Everything after that is arithmetic, and gives the
 same score every time. `python3 scripts/check.py game` runs the rules on this page against made-up records.
 
@@ -70,14 +71,15 @@ streak pays no XP: rest is part of pacing.
 
 Checking in asks how many minutes you have, and deals up to six challenges that fit. They come in three groups, so that two days are seldom alike:
 
-- **Questions.** Reviews that are due, then the next step up in the chosen course, on concepts that are open. A concept is open when everything it rests on in the course, by the links on the map, holds L2. A concept at L0 is
+- **Questions.** Reviews that are due, then the next step up in the chosen course, on concepts that are open. A concept is open when everything it builds on directly in the course, by the links on the map, holds L2. Links that only help to picture it do not count. Among the open ones, a step is worth more when
+  other concepts wait for it ([game/features/foundations.md](../game/features/foundations.md)). A concept at L0 is
   taught first, so it is given 12 minutes more. Reviews take at most half the time.
 - **Twists.** A topic you already hold, asked from an unusual side: explain it to someone, draw it from memory, push a parameter to its limits, link it to another topic, predict what a tool will show, or fix an old
   mistake.
 - **Side quests.** Something to count over the day: a past question on paper, one inside its time, a rematch, drills in a row, confidence that turned out right, three areas in one day.
 
 The places are given out in the order question, twist, side quest, question, question, twist, until the time is used up. Among twists and side quests, the one that has waited longest comes first. The first question is always dealt, even
-when it does not fit. [game/CATALOGUE.md](../game/CATALOGUE.md) lists all of them.
+when it does not fit. [game/CATALOG.md](../game/CATALOG.md) lists all of them.
 
 A question or a twist is done when that day's evidence holds an answer without help, on the same topic, of the same kind and aim, that showed at least L1. It does not have to be right. One answer settles one challenge. What is dealt is
 written down, so it does not change during the day.
@@ -111,6 +113,16 @@ a question that beat you comes back.
 
 When the answer to a part was written beforehand, the lock shows it. You mark yourself, right, slip, wrong step or nothing there, and the page says at once whether the question is won: 70% of its points, with no help. The mark is yours, and so it pays
 nothing. The grade comes later and counts.
+
+## Play
+
+One press on Today, or the key P, deals a sheet of 15, 25 or 50 minutes, normal or ranked, opens its first question and starts the clock.
+
+- **What is ready comes first.** A question is *ready* when practice could deal it today and every part of it has its answer written. All of these together are the *shelf*. When the shelf cannot fill half of the minutes, Play deals from everything, as Practice does.
+- **One press, one sheet.** With a sheet open the button says "Go on", and leads back to the question that is next. A sheet that waits for its grade does not stand in the way.
+- **It checks you in** when the day has no check-in yet, with the minutes of the last one, or 30.
+- **A wrong press uses up nothing.** A question that you never touched is free again as soon as its sheet is put away: no rung, no lock, and less than 60 seconds on its clock.
+- It pays nothing. The answers do.
 
 ## Ranked
 

@@ -40,6 +40,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import drill as D  # noqa: E402
+import foundations as F  # noqa: E402
 import gamebase as B  # noqa: E402
 import learner as L  # noqa: E402
 import momentos as m  # noqa: E402
@@ -104,7 +105,7 @@ def good_call(e):
     return e["shows"] >= 1 and abs(e["confidence"] / 100 - outcome) <= Q.GOOD_CALL + 1e-9
 
 
-def replay_answers(events, area=None):
+def replay_answers(events, area=None, keystones=()):
     """Walk the evidence once. Returns (facts, pay): what each answer did to the record, and the XP it earned."""
     facts, pay, seen, paid, mastered = [], [], {}, {}, set()
     for number, e in enumerate(events):
@@ -119,7 +120,8 @@ def replay_answers(events, area=None):
                 "sure": unaided and e.get("confidence") is not None, "area": area(tid) if area else None, "by": answered_by(e),
                 "review": before["due"] and unaided and e["aim"] >= held and e["shows"] >= held,
                 "regained": bool(before["regain"]) and after["level"] > held,
-                "mended": bool(before["misstep"]) and not after["misstep"], "climbed": [], "first": not any(p["kind"] != "self" for p in prior)}
+                "mended": bool(before["misstep"]) and not after["misstep"], "climbed": [], "first": not any(p["kind"] != "self" for p in prior),
+                "keystone": tid in keystones}
         fact["call"] = fact["sure"] and good_call(e)
 
         def add(xp, what):
@@ -166,9 +168,9 @@ def fight_state(entry, facts, today):
                 status="open" if not over else "won" if points >= need else "lost")
 
 
-def replay(events, log, today, area=None, units=None, exams=()):
+def replay(events, log, today, area=None, units=None, exams=(), keystones=()):
     """Everything the scoreboard needs from the two logs. units: a function from the facts to (date, unit) of each cleared unit."""
-    facts, pay = replay_answers(events, area)
+    facts, pay = replay_answers(events, area, keystones)
     sheets, sat, beaten = S.sheets_of(log, events), set(), {}
     fights = [fight_state(e, facts, today) for e in log if e["type"] == "fight"]
     world = Q.World(facts, sheets, fights, units(facts) if units else (), exams, today)
@@ -324,7 +326,7 @@ class Game:
         self.problems = []
         self.log = B.read_log(folder, set(rec.topics), rec.renames, Q.names(), self.problems)
         self.events = valid_events(rec)
-        self.replayed = replay(self.events, self.log, today, lambda t: B.area_of(rec, t), lambda facts: cleared_units(rec, facts), real_exams(rec))
+        self.replayed = replay(self.events, self.log, today, lambda t: B.area_of(rec, t), lambda facts: cleared_units(rec, facts), real_exams(rec), B.keystones(rec))
         self.sheets, self.stands = self.replayed["sheets"], {}
         self.drills = D.load()
 
@@ -612,6 +614,8 @@ class Game:
                 continue
             item = dict(self.rec.item(c["topic"], c.get("mode", "grow"), step=(c["aim"], c["kind"], c["why"])), challenge=c["name"], line=c["line"], brief=c["brief"],
                         learn=c.get("learn", False), minutes=c["minutes"], answer_on="paper" if c["aim"] >= 3 else "typed")
+            if c.get("learn"):
+                item["builds_on"] = [{"title": self.rec.topics[a].get("title", a), "level": self.rec.state(a)["level"]} for a in F.direct(self.rec, c["topic"])]
             if c.get("with"):
                 item["with"] = {k: self.rec.topics[c["with"]].get(k) for k in ("id", "title", "essence")}
             out["questions"].append(item)
@@ -634,6 +638,7 @@ class Game:
             concepts[tid] = {"id": tid, "title": title(tid), "area": B.area_of(rec, tid), "level": st["level"], "earned": st["earned"], "target": target,
                              "due": st["due"], "mastered": st["mastered"], "next": f"{kind} at L{aim}", "why": why, "misstep": (st["misstep"] or {}).get("text"),
                              "needs": [title(p) for p in weak_foundations(rec, base, tid)] if st["level"] < B.READY_LEVEL else [],
+                             "builds": F.tower(rec, course).builds[tid],
                              "drill": self.drillable(tid)}
         units = []
         for u in rec.curricula[course].get("units", []):
@@ -650,7 +655,7 @@ class Game:
             t = rec.topics[c["topic"]] if c.get("topic") else {}
             show = c.get("learn") or c["type"] == "foresee"
             return dict({k: c.get(k) for k in ("type", "name", "group", "icon", "where", "line", "why", "minutes", "have", "goal", "done", "topic", "title", "kind", "aim", "learn")},
-                        picture=t.get("essence") if c.get("learn") else None, tools=t.get("tools", []) if show else [],
+                        picture=t.get("essence") if c.get("learn") else None, recall=[F.brief(rec, a) for a in F.direct(rec, c["topic"])] if c.get("learn") else [], tools=t.get("tools", []) if show else [],
                         drill=bool(c.get("topic")) and not c["done"] and (c["kind"], c["aim"]) == ("compute", D.AIM) and self.drillable(c["topic"]))
 
         days, first = {}, L.add_days(self.today, 1 - CALENDAR_DAYS)
@@ -672,7 +677,7 @@ class Game:
                       "unit": drill[1].unit} if drill else None,
             "fight": dict({k: fight[k] for k in ("boss", "title", "minutes", "points", "need", "total", "status")},
                           questions=[{"title": title(t), "points": fight["answered"].get(t)} for t in fight["topics"]]) if fight else None,
-            "bosses": listed, "units": units, "badges": play["badges"],
+            "bosses": listed, "units": units, "badges": play["badges"], "foundations": F.board(rec, course, self.drillable),
             "ranked": self.standing(course).state(self.drillable), "eye": S.eye(self.sheets),
             "sheet": self.view(in_hand) if in_hand else None,
             "waiting": [s["id"] for s in self.sheets if s["status"] == "handed"],
@@ -682,6 +687,10 @@ class Game:
             "calendar": [{"date": d, "xp": x} for d, x in sorted(days.items())],
             "recent": [dict(p, title=title(p["topic"])) for p in by_answer(play["pay"], 12)],
         }
+
+    def topic(self, tid, course=None):
+        """One topic with what it builds on and what it leads to, for the page's foundations."""
+        return F.page(self.rec, tid, course, self.drillable)
 
     def past_sheet(self, sheet_id):
         """One finished sheet, for the page's review."""
@@ -785,6 +794,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(work)
         if url.path == "/api/sheet":
             return self.reply(lambda: Game(self.folder, self.today()).past_sheet(ask.get("id")))
+        if url.path == "/api/topic":
+            return self.reply(lambda: Game(self.folder, self.today()).topic(ask.get("id"), ask.get("course")))
         file = self.file_for(unquote(url.path).lstrip("/") or "game.html")
         if not file or not file.is_file():
             return self.send(404, {"error": "Not found."})
@@ -1011,6 +1022,7 @@ def cmd_selftest(args, folder):
         return extra([worked(d1, "sheet-1", 1), worked("2026-01-20", "sheet-2", 4)], log)
 
     cases = [
+        ("a page opened from disk looks for the game on the port that the program uses", f'data-game="http://127.0.0.1:{PORT}/"' in (m.ROOT / "game.html").read_text(encoding="utf-8"), True),
         ("a self-rating pays nothing", xp([{"date": d1, "topic": "t", "kind": "self", "shows": 4}]), 0),
         ("checking in pays nothing", xp([], [daily, weekly]), 0),
         ("a first right answer pays the answer and the first", xp(one), 20),
@@ -1036,9 +1048,9 @@ def cmd_selftest(args, folder):
         ("sure and right is a good call", good_call(ev(d1, "compute", 2, 2, confidence=80)), True),
         ("sure and wrong is not", good_call(ev(d1, "predict", 3, 1, confidence=80)), False),
         ("an empty answer is no call at all", good_call(ev(d1, "predict", 3, 0, confidence=0)), False),
-        ("the course that is taken comes first, then the one whose final is nearest, and a finished one last", courses_of(SimpleNamespace(
-            curricula=dict.fromkeys("ABCDEF"), today=d1, profile={"courses": {"A": "next", "B": "done", "C": "next", "D": "now", "E": "now", "G": "now"},
-                                                                  "exams": [{"course": "C", "name": "FINAL", "date": d2}, {"course": "E", "name": "FINAL", "date": "2025-12-01"}]})), ["D", "C", "A", "E", "B"]),
+        ("the course that is taken comes first, then the one whose final is nearest, then a later term's, and a finished one last", courses_of(SimpleNamespace(
+            curricula=dict.fromkeys("ABCDEF"), today=d1, profile={"courses": {"A": "next", "B": "done", "C": "next", "D": "now", "E": "now", "F": "later", "G": "now"},
+                                                                  "exams": [{"course": "C", "name": "FINAL", "date": d2}, {"course": "E", "name": "FINAL", "date": "2025-12-01"}]})), ["D", "C", "A", "E", "F", "B"]),
         ("a perfect paper pays in full", paper(4, "exam"), 200 + 25),
         ("half the points pay half, and the second sitting pays no exam XP", (paper(2, "exam"), paper(4, "exam", twice=True) - paper(4, "exam")), (100 + 25, 25)),
         ("a practice sheet pays for being finished", paper(4, "practice"), 25),
@@ -1086,7 +1098,14 @@ def cmd_selftest(args, folder):
             base = foundations(g.rec, course)
             cases += [
                 ("a check-in deals challenges that fit the time", bool(asked) and sum(c["minutes"] for c in dealt) <= 60, True),
-                ("a new learner starts on concepts with no foundations in the course", all(not base[c["topic"]] for c in asked), True),
+                ("a new learner starts on concepts with no foundations in the course", all(not base.get(c["topic"]) for c in asked), True),
+                ("and one of them tests a foundation at the level where it holds", [(c["kind"], c["aim"], c["topic"] in F.tower(g.rec, course).leads) for c in asked if c["type"] == "footing"],
+                 [("compute", B.READY_LEVEL, True)]),
+                ("a new topic comes with what it builds on", [[x["title"] for x in q["builds_on"]] for q in g.questions()["questions"] if q["learn"]],
+                 [[g.rec.topics[a]["title"] for a in F.direct(g.rec, c["topic"])] for c in asked if c.get("learn")]),
+                ("every topic of the course stands in one row", sorted(t for row in g.state()["foundations"]["rows"] for t in row), sorted(base)),
+                ("a topic of the map can be asked for", (g.topic(asked[0]["topic"])["id"], refused(lambda: g.topic("no-such-topic"))), (asked[0]["topic"], "refused")),
+                ("a keystone is known from the map", replay_answers([ev(d1, "compute", 2, 2)], None, {"t"})[0][0]["keystone"], True),
                 ("the questions left are the ones dealt", [q["topic"] for q in g.questions()["questions"]], [c["topic"] for c in asked]),
                 ("no two challenges of a day are of the same side quest", len({c["type"] for c in dealt if not c.get("topic")}), len(dealt) - len(asked)),
                 ("a week holds one challenge from each group", [w["group"] for w in g.this_week()], list(Q.GROUPS["weekly"])),

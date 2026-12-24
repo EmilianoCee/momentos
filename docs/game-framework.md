@@ -26,6 +26,7 @@ whole history is counted again by the new rule. Nothing has to be migrated, and 
  scripts/quests.py   what can be counted (measures), what is dealt (supplies, picks), from the tables in game/*.json
  scripts/sheet.py    paper sheets: which past questions, their ladder, their scans, their grades, the learner's own marks
  scripts/ranked.py   the ranked number of a course, and which question it asks next
+ scripts/foundations.py   what a course builds on, and which foundation to see to first
  scripts/drill.py    drills: questions a script writes and marks
  scripts/game.py     XP, ranks, bosses, the state for the page, the server
                         │  GET /api/state
@@ -39,7 +40,8 @@ whole history is counted again by the new rule. Nothing has to be migrated, and 
 | what can be counted | the measures in `scripts/quests.py` |
 | what gets dealt, and when | `SUPPLIES`, `PICKS`, `deal_day` and `deal_week` in `scripts/quests.py` |
 | what pays, and how much | the constants at the top of `scripts/game.py`, and `replay` |
-| which past question comes next | `choose` in `scripts/sheet.py`, and `draw` in `scripts/ranked.py` for a ranked sheet |
+| which past question comes next | `weighed` for the scores and `choose` for the picks in `scripts/sheet.py`, and `draw` in `scripts/ranked.py` for a ranked sheet |
+| which topic counts as a foundation, and which to see to first | the links in `map/`, and `Tower` in `scripts/foundations.py` |
 | how the ranked number moves | the constants at the top of `scripts/ranked.py`, `form` and `number` |
 | what the log may hold | `LINES` in `scripts/gamebase.py` |
 | what the page is told | `Game.state` in `scripts/game.py`, and [game-page.md](game-page.md) |
@@ -72,11 +74,11 @@ Take the first line that fits. The higher up, the less can go wrong.
 ### 1. A new challenge or badge that counts something already counted
 
 This is one row, and no code. `python3 scripts/quests.py list` shows every row and what it counts, and
-[game/CATALOGUE.md](../game/CATALOGUE.md) lists the measures with their filters.
+[game/CATALOG.md](../game/CATALOG.md) lists the measures with their filters.
 
 1. Add the row to `game/daily.json`, `game/weekly.json` or `game/badges.json`. The fields are below.
 2. If it needs an icon that is not there, add one line to `game/page/icons.js`: one path, in a 24 by 24 box, no fill.
-3. Run `python3 scripts/quests.py check`. It says in words what is wrong with a row. Look in the catalogue first: the name or the count may be taken.
+3. Run `python3 scripts/quests.py check`. It says in words what is wrong with a row. Look in the catalog first: the name or the count may be taken.
    A row needs a case in `cmd_selftest` only when it uses its filters in a way that no case covers yet.
 4. Look at it on a copy of the record (see "Trying it out").
 
@@ -84,7 +86,7 @@ This is one row, and no code. `python3 scripts/quests.py list` shows every row a
 
 1. Write the measure in `scripts/quests.py`: a function of the world `w` that yields `(date, how much, key)`. Two things with
    the same key count once in a window. Use `None` when each one counts. Its filters are its arguments. The first line of its docstring is
-   printed in the catalogue, so write it for a reader.
+   printed in the catalog, so write it for a reader.
 2. Add it to `MEASURES`. If it needs a fact that `World` does not have, add the fact in `replay` in `scripts/game.py`.
 3. Add a case to `cmd_selftest` in the same file: one record that should count, and one that should not.
 4. Then add the row, as in 1.

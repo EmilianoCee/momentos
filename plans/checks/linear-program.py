@@ -147,7 +147,7 @@ def wedge(c, b):
     x, all_ = points[0], corners(b)
     k = all_.index(x)
     after, before = all_[(k + 1) % len(all_)], all_[k - 1]
-    # straight up and straight right when the neighbour is reached by giving up a product that is at 0
+    # straight up and straight right when the neighbor is reached by giving up a product that is at 0
     return [side(x, after) if x[0] != 0 else [0, 1], side(before, x) if x[1] != 0 else [1, 0]]
 
 

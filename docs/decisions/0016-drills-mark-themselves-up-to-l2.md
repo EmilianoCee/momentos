@@ -14,7 +14,7 @@ understanding that it cannot see.
 - **A fixed bank of questions.** Easy to check once. The learner remembers the answers by the third review.
 - **The LLM writes questions ahead of time and a script marks them.** Fresh, but nobody has checked the answer key.
 - **Functions that make a question from random numbers,** each with its answer computed twice. More work per question, and any number of questions after that.
-- **Multiple choice.** Can be marked at any level, but it tests recognising an answer and rewards guessing.
+- **Multiple choice.** Can be marked at any level, but it tests recognizing an answer and rewards guessing.
 
 ## Decision
 

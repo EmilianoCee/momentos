@@ -28,7 +28,7 @@ Figure 3 (480 by 240): the closed-loop step response against time. It is smooth 
 
 Readouts: closed-loop gain, closed-loop bandwidth, gain-bandwidth product, phase margin in degrees, overshoot in percent.
 
-Colours: `--c1` open-loop gain, `--c2` phase, `--c3` the crossover and the 1/β line, `--c4` the step response.
+Colors: `--c1` open-loop gain, `--c2` phase, `--c3` the crossover and the 1/β line, `--c4` the step response.
 
 ## Interaction
 

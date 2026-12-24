@@ -35,7 +35,7 @@ how many of five, and the time for each.
 
 - The four moves are the `move` of the part's own ladder and three others from ladders of the same course, on other topics. The program picks them from a seed.
 - Only parts that have a ladder, and that the learner has not been graded on in the last 30 days. Never a part from a paper that is kept unseen.
-- An answer is evidence of kind `recall`, at L1, on the part's topic: it shows that the learner recognises it, and nothing more. It cannot raise a topic past L1, and cannot lower one.
+- An answer is evidence of kind `recall`, at L1, on the part's topic: it shows that the learner recognizes it, and nothing more. It cannot raise a topic past L1, and cannot lower one.
 - A round is five parts. It takes about 6 minutes. One round a day.
 - A move chosen after more than 60 seconds counts as answered, and is marked as slow on the page. Time never changes the evidence.
 

@@ -15,7 +15,7 @@
     {
       "id": "random-symbols",
       "title": "random symbols",
-      "essence": "A stream of data is a list of random amplitudes. Its mean, its power, and how each symbol relates to its neighbours are all that the power spectrum needs to know about it.",
+      "essence": "A stream of data is a list of random amplitudes. Its mean, its power, and how each symbol relates to its neighbors are all that the power spectrum needs to know about it.",
       "check": "The symbols are ±1 and independent, but +1 becomes more common. What happens to the mean, to the power, and to the average product of two different symbols?"
     },
     {
@@ -28,12 +28,12 @@
       "id": "pulse-shaping",
       "title": "pulse shaping",
       "essence": "Each symbol sends one copy of a pulse, scaled by its amplitude, and the copies add up. The symbols carry the data. The shape of the pulse decides how much band they take.",
-      "check": "The pulses are stretched until each one overlaps its neighbours. What gets better, and what may go wrong?"
+      "check": "The pulses are stretched until each one overlaps its neighbors. What gets better, and what may go wrong?"
     },
     {
       "id": "intersymbol-interference",
       "title": "intersymbol interference",
-      "essence": "The tails of neighbouring pulses add to the one being sampled. What you read is the symbol you want plus leftovers of the symbols around it.",
+      "essence": "The tails of neighboring pulses add to the one being sampled. What you read is the symbol you want plus leftovers of the symbols around it.",
       "check": "A channel adds an echo half as strong and one symbol late. The symbols are ±1. Which values can a sample take?"
     },
     {
@@ -64,7 +64,8 @@
       "id": "constellation",
       "title": "constellation",
       "essence": "Each symbol is a point in the I-Q plane. Noise blurs every point into a cloud, so what counts is how far apart the points are.",
-      "check": "Every point is turned by 45°. What happens to the chance of an error, and to the energy? What if every point is moved to the right instead?"
+      "check": "Every point is turned by 45°. What happens to the chance of an error, and to the energy? What if every point is moved to the right instead?",
+      "tools": ["maths/probability/decision-regions.html"]
     },
     {
       "id": "pam",
@@ -110,7 +111,7 @@
     },
     {
       "id": "orthogonal-signaling",
-      "title": "orthogonal signalling",
+      "title": "orthogonal signaling",
       "essence": "Give each symbol its own waveform, with no inner product between any two. Each correlator then hears only its own symbol, and the points sit on separate axes.",
       "check": "Compare sending p or −p with sending one of two orthogonal pulses of the same energy. Which two points are further apart, and by what factor?"
     },
@@ -128,8 +129,8 @@
     }
   ],
   "links": [
-    { "from": "rect-and-sinc", "to": "line-codes", "why": "Most line codes are built from rectangles, one or two for each bit." },
-    { "from": "energy-and-power", "to": "line-codes", "why": "The DC level of a line code is power that carries no data." },
+    { "from": "rect-and-sinc", "to": "line-codes", "why": "Most line codes are built from rectangles, one or two for each bit.", "helps": true },
+    { "from": "energy-and-power", "to": "line-codes", "why": "The DC level of a line code is power that carries no data.", "helps": true },
     { "from": "line-codes", "to": "symbol-timing", "why": "Whether the clock can be recovered depends on how often the line code makes a transition." },
     { "from": "energy-and-power", "to": "random-symbols", "why": "The power of the stream is the average of the squared symbol, and a mean that is not zero is power at DC." },
     { "from": "autocorrelation-psd", "to": "random-symbols", "why": "For random data, the comparison with a shifted copy becomes the average product of two symbols." },
@@ -139,34 +140,34 @@
     { "from": "rect-and-sinc", "to": "psd-of-line-codes", "why": "A rectangle one bit long puts the nulls at multiples of the bit rate." },
     { "from": "psd-of-line-codes", "to": "pulse-shaping", "why": "The spectrum follows |P(f)|², so a smoother pulse gives a narrower one." },
     { "from": "time-bandwidth", "to": "pulse-shaping", "why": "A pulse kept inside one symbol needs a wide band, so a narrow band forces pulses to overlap." },
-    { "from": "pulse-shaping", "to": "intersymbol-interference", "why": "Once pulses are longer than a symbol, each sample can contain more than one of them." },
+    { "from": "pulse-shaping", "to": "intersymbol-interference", "why": "Once pulses are longer than a symbol, each sample can contain more than one of them.", "helps": true },
     { "from": "convolution", "to": "intersymbol-interference", "why": "The channel's impulse response smears each symbol over the ones that follow." },
     { "from": "intersymbol-interference", "to": "nyquist-criterion", "why": "It is the condition for the interference to be zero at the sampling instants." },
     { "from": "sampling-theorem", "to": "nyquist-criterion", "why": "Sampling the pulse once a symbol makes shifted copies of its spectrum. Here the copies should overlap and add to a constant." },
-    { "from": "impulse-train", "to": "nyquist-criterion", "why": "Sampling is multiplying by an impulse train, which is what turns zeros in time into a flat sum in frequency." },
+    { "from": "impulse-train", "to": "nyquist-criterion", "why": "Sampling is multiplying by an impulse train, which is what turns zeros in time into a flat sum in frequency.", "helps": true },
     { "from": "nyquist-criterion", "to": "raised-cosine", "why": "Its edges are odd-symmetric about half the symbol rate, so the shifted copies add to a constant." },
-    { "from": "rect-and-sinc", "to": "raised-cosine", "why": "With β = 0 it is the rectangle in frequency and the sinc in time." },
+    { "from": "rect-and-sinc", "to": "raised-cosine", "why": "With β = 0 it is the rectangle in frequency and the sinc in time.", "helps": true },
     { "from": "nyquist-criterion", "to": "sqrt-nyquist", "why": "The transmit and receive pulses together must meet the criterion, so each takes a square root of the spectrum." },
-    { "from": "matched-filter", "to": "sqrt-nyquist", "why": "The receiver's best filter has the shape of the pulse itself, so the spectrum gets squared on the way." },
-    { "from": "intersymbol-interference", "to": "eye-diagram", "why": "The leftovers of neighbouring symbols are what close the eye." },
-    { "from": "symbol-timing", "to": "eye-diagram", "why": "The place where the eye is most open is where the receiver should sample." },
+    { "from": "matched-filter", "to": "sqrt-nyquist", "why": "The receiver's best filter has the shape of the pulse itself, so the spectrum gets squared on the way.", "helps": true },
+    { "from": "intersymbol-interference", "to": "eye-diagram", "why": "The leftovers of neighboring symbols are what close the eye." },
+    { "from": "symbol-timing", "to": "eye-diagram", "why": "The place where the eye is most open is where the receiver should sample.", "helps": true },
     { "from": "complex-envelope", "to": "constellation", "why": "Sample the envelope once a symbol, and the points it lands on are the constellation." },
     { "from": "norm", "to": "constellation", "why": "Noise turns one symbol into another according to the distance between their points." },
-    { "from": "constellation", "to": "pam", "why": "PAM is the constellation whose points all lie on one line." },
+    { "from": "constellation", "to": "pam", "why": "PAM is the constellation whose points all lie on one line.", "helps": true },
     { "from": "pulse-shaping", "to": "pam", "why": "Each pulse is scaled by one of M heights." },
     { "from": "constellation", "to": "psk", "why": "PSK puts all the points at one distance from the origin." },
-    { "from": "phase-modulation", "to": "psk", "why": "It is phase modulation by a message that takes only M values." },
+    { "from": "phase-modulation", "to": "psk", "why": "It is phase modulation by a message that takes only M values.", "helps": true },
     { "from": "pam", "to": "qam", "why": "Each axis of a square QAM grid is a PAM constellation." },
     { "from": "quadrature-modulation", "to": "qam", "why": "The two carriers are orthogonal, so each can carry its own amplitudes." },
     { "from": "energy-and-power", "to": "symbol-energy", "why": "A symbol's energy is the energy of the pulse it sends, which goes as the squared amplitude." },
     { "from": "constellation", "to": "symbol-energy", "why": "Energy is read off the picture as squared distance from the origin." },
     { "from": "symbol-energy", "to": "power-efficiency", "why": "It is the smallest squared distance, counted in units of the energy per bit." },
-    { "from": "error-probability", "to": "power-efficiency", "why": "At high signal-to-noise ratio, the error rate depends mainly on the smallest distance." },
+    { "from": "error-probability", "to": "power-efficiency", "why": "At high signal-to-noise ratio, the error rate depends mainly on the smallest distance.", "helps": true },
     { "from": "raised-cosine", "to": "bandwidth-occupied", "why": "The roll-off β sets how far the band extends past the symbol rate." },
     { "from": "qam", "to": "bandwidth-occupied", "why": "More points carry more bits per symbol, so the same bit rate needs fewer symbols a second." },
     { "from": "correlation", "to": "matched-filter", "why": "Its output is the correlation of what arrived with the pulse, read at the instant they line up." },
-    { "from": "projection", "to": "matched-filter", "why": "The sample at the right instant is the projection of the received signal onto the pulse." },
-    { "from": "cauchy-schwarz", "to": "matched-filter", "why": "The inner product is largest when the filter is parallel to the pulse, which is why no other filter does better." },
+    { "from": "projection", "to": "matched-filter", "why": "The sample at the right instant is the projection of the received signal onto the pulse.", "helps": true },
+    { "from": "cauchy-schwarz", "to": "matched-filter", "why": "The inner product is largest when the filter is parallel to the pulse, which is why no other filter does better.", "helps": true },
     { "from": "signal-inner-product", "to": "orthogonal-signaling", "why": "Two waveforms are orthogonal when their inner product over a symbol is zero." },
     { "from": "orthogonal-expansion", "to": "orthogonal-signaling", "why": "The waveforms act as axes, and each coordinate is found by one correlation." },
     { "from": "matched-filter", "to": "correlation-receiver", "why": "It is one matched filter for each possible waveform, sampled at the end of the symbol." },

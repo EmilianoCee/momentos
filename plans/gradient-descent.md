@@ -30,7 +30,7 @@ Layout, from top to bottom inside `main`: the title, the lede, a `.pair` with fi
 controls across the full width, a `.bench` with figure 3 (`errors`) on the left and the three cards, one above the other, on the right, then the `.notes`
 section. The tool's own CSS sets `margin-top: 0` on that `.pair` and `margin-top: 28px` on that `.bench`.
 
-**Common to all figures.** A label is 16 px italic serif with a 4 px `--surface` outline behind the letters. "A label at a point" means centred on it: `text-anchor` middle,
+**Common to all figures.** A label is 16 px italic serif with a 4 px `--surface` outline behind the letters. "A label at a point" means centered on it: `text-anchor` middle,
 baseline 5 px under it. "A label from a point" starts there: `text-anchor` start, with the baseline at the Y given. Labels are drawn after everything else except the transparent
 handles. Axis numbers and axis titles are 10 px `--mono` in `--ink-3`. What falls outside a viewBox is cut off. On a screen up to 560 px wide, labels are 21 px, axis numbers and
 titles are 15 px in figures 1 and 2 and 17 px in figure 3.
@@ -38,7 +38,7 @@ titles are 15 px in figures 1 and 2 and 17 px in figure 3.
 **Figure 1, `bowl`, viewBox 520 by 360.** The bowl from above. The point (X, Y) of the plane is at (260 + 75X, 180 − 75Y), and e is at the point `toPlane(e)`, which
 tilts the flat axis 16.3° from the horizontal. In this order, the later over the earlier:
 - Contour lines at the heights 0.2k² for k = 1 to 12, in `--line`, 1 px, no fill. For each, [a, b] = `contour(l1, l2, height)`: an SVG ellipse with
-  its centre at (260, 180), rx = 75b and ry = 75a, turned by `rotate(-16.26)` about its centre. When b is `null` it is two straight lines, from [a, −6] to [a, 6] and from [−a, −6] to [−a, 6].
+  its center at (260, 180), rx = 75b and ry = 75a, turned by `rotate(-16.26)` about its center. When b is `null` it is two straight lines, from [a, −6] to [a, 6] and from [−a, −6] to [−a, 6].
 - The contour line through x₀, drawn the same way at the height `bowl(l1, l2, e)`, in `--ink-3`, 1.2 px, dashed (5 4). At height 0 it is not drawn.
 - The steep axis from [−4, 0] to [4, 0] in `--c1`, 1.4 px, and the flat axis from [0, −6] to [0, 6] in `--c2`, 1.4 px, or 3 px when λ₂ is 0. Both at opacity 0.75.
 - The path in `--c3`: a line of 1.8 px through the points of `path(l1, l2, eta, e, n)`, with a dot of radius 3 px at each point after the first. Stop after the first point whose s or t is
@@ -47,7 +47,7 @@ tilts the flat axis 16.3° from the horizontal. In this order, the later over th
   q = (−m₂, m₁): the open line x₀ + 14m, x₀ + 14(m + q), x₀ + 14q, in `--ink-2`, 1 px.
 - x*, the lowest point: a circle of radius 4.5 px filled with `--surface`, outlined in `--ink`, 1.6 px, at [0, 0]. When λ₂ is 0 it stands at [0, t of x₀], the lowest point nearest to x₀.
 - x₀: a dot of radius 7 px in `--c3`.
-- Labels: "steep axis" in `--c1` from the point 10 px right of [1.9, 0] and 5 px under it. "flat axis" in `--c2`, centred at X = 56 with its baseline at Y = 264. "x*" in `--ink`, centred 14 px right of x*, baseline 20 px
+- Labels: "steep axis" in `--c1` from the point 10 px right of [1.9, 0] and 5 px under it. "flat axis" in `--c2`, centered at X = 56 with its baseline at Y = 264. "x*" in `--ink`, centered 14 px right of x*, baseline 20 px
   under it. "x₀" in `--c3` at the point 18 px from x₀, straight opposite to the first step of the path. When n is 0 or the first step has no length, that is straight above x₀.
 - Over x₀, a transparent circle of radius 17 px: the handle.
 
@@ -61,7 +61,7 @@ x = 50 to 490, y = 14 to 326. In this order:
 - Clipped: the current step: an upright line at η in `--c4`, 1.4 px, and two bars of 5 px from r = 0 to the factors: the steep one in `--c1`, 3 px left of the line, and the flat one in `--c2`, 3 px right of it.
 - Clipped: the limit: a dot of radius 4.5 px in `--c1` at η = 2/λ₁ and r = −1.
 - The handle of η: a dot of radius 7 px in `--c4` at (50 + 200η, 326), with a transparent circle of radius 17 px over it that takes the keyboard focus.
-- Numbers for η at y = 350: "0.0", "0.5", "1.0", "1.5", centred. "step size η" ends at x = 490, y = 350. "factor per step, 1 − ηλ" starts at x = 56, y = 16.
+- Numbers for η at y = 350: "0.0", "0.5", "1.0", "1.5", centered. "step size η" ends at x = 490, y = 350. "factor per step, 1 − ηλ" starts at x = 56, y = 16.
 - Labels: "limit" in `--c1` from 10 px right of its dot and 8 px above it. "best" in `--ink-2` from 10 px right of the upper circle, 20 px under it, or 8 px above it when that circle is at r below 0.3. "flat axis" in `--c2` from
   x = 370, 8 px above the flat line there. "steep axis" in `--c1`, ending 10 px left of the point where the steep line is at r = −0.5, baseline 5 px under it. "η" in `--c4` from 12 px right of the handle, y = 331,
   or ending 12 px left of it when η is above 2.05.
@@ -70,7 +70,7 @@ x = 50 to 490, y = 14 to 326. In this order:
 - Lines across from x = 36 to 632 at the errors −2, −1, 1, 2 in `--grid` and at 0 in `--ink-3`, 1 px. The numbers "−2", "−1", "1", "2" end at x = 30, 3 px under the line.
 - For every step from 0 to n, two stems from error 0: the steep error in `--c1`, 2.5 px left of the step's x, and the flat one in `--c2`, 2.5 px right of it. Both 1.8 px, with a dot of radius 2.8 px at the end. A stem stops at y = 6 or y = 238 when the
   error goes further, and then has no dot. When λ₂ is 0 the flat stems and their dots have opacity 0.35.
-- Numbers for n at y = 254: 0, 5, 10, 15, 20, 25, 30, 35, centred. "step n" ends at x = 632, y = 254. "error along each axis" ends at x = 632, y = 16.
+- Numbers for n at y = 254: 0, 5, 10, 15, 20, 25, 30, 35, centered. "step n" ends at x = 632, y = 254. "error along each axis" ends at x = 632, y = 16.
 
 **Live lines.** Each caption starts with one line of numbers, 12.5 px `--mono`, above the caption's text. Here "after 1 step" replaces "after 1 steps", and a size of 1000 or more is written "more than 1000", or "less than −1000" below zero.
 - Figure 1, in `--c3`: "after 20 steps: 0.06 from x*". The number is `distance(l2, last point of the path)`. When it is above 0 and below 0.005 it is written "less than 0.01".
@@ -98,9 +98,9 @@ percentages have no decimals. One exception keeps a factor from being rounded on
 
   Then three lines of numbers: "best step 0.91: 23 steps", from `choices(l1, l2)` and `stepsTo(bestFactor, 0.01)`, with "1 step" for one; "limit 2/λ₁ = 1.00"; and "λ₁/λ₂ = 10.0" with one decimal, or "λ₁/λ₂: not finite" when `ratio` is `null`.
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | the steep axis: its curvature, its factor, its error, and the limit it sets | λ₁, 1 − ηλ₁, s | `--c1` |
 | the flat axis: its curvature, its factor, its error | λ₂, 1 − ηλ₂, t | `--c2` |
@@ -281,7 +281,7 @@ The same content is in `rubrics/maths/optimization.json`.
 - Seeds, to be varied and never asked word for word:
   - predict: a bowl whose contour lines are circles and one whose contour lines are long ellipses, with the same start: how do the first steps differ in direction?
   - explain: why the steps get shorter near the bottom although the step size is never changed.
-  - limit: the step size goes towards zero while the number of steps grows: what curve does the path follow, and where does it cross the contour lines?
+  - limit: the step size goes toward zero while the number of steps grows: what curve does the path follow, and where does it cross the contour lines?
   - transfer: a quantity you can only measure at the point where you stand, together with its slope: find the setting that makes it smallest, and say what could make the method stop in the wrong place.
 
 ### `gd-convergence`
@@ -329,7 +329,7 @@ The same content is in `rubrics/maths/optimization.json`.
 - Caption of `errors`: The same path, one axis at a time. A stem that changes sides is the zigzag. A stem that hardly gets shorter is the wait.
 - What should click:
   - **Two axes, two numbers.** The slope along an axis is its curvature times the error there. A step takes away η times the slope. So the error is multiplied by 1 − ηλ, the same number every time. The steep axis has 1 − ηλ₁, the flat one 1 − ηλ₂, and neither knows about the other.
-  - **Downhill is not towards the bottom.** The first step leaves the contour line at right angles. That points at x* only when the bowl is round or when x₀ is on one of the axes. In a long valley it points across the valley, because that is where the slope is.
+  - **Downhill is not toward the bottom.** The first step leaves the contour line at right angles. That points at x* only when the bowl is round or when x₀ is on one of the axes. In a long valley it points across the valley, because that is where the slope is.
   - **Where the zigzag comes from.** Drag η up from 0.1. The steep factor falls, and at 1/λ₁ it is zero: one step lands on the floor of the valley. Beyond that it is negative. Each step crosses the floor to the other side. That is no fault yet, since the error still shrinks as long as the factor is above −1.
   - **The steep axis sets the limit.** Its factor is the first to leave the shaded band, at η = 2/λ₁. Beyond it every step lands further out. The flat axis would have allowed a step of 2/λ₂, at the start ten times as long.
   - **The flat axis sets the wait.** A step that is safe for the steep axis is far too short for the flat one. The best step makes the two factors the same size, one on each side of zero, at 2/(λ₁ + λ₂). Even then, getting to 1% takes about 2.3 times λ₁/λ₂ steps when the valley is long.
@@ -344,7 +344,7 @@ The same content is in `rubrics/maths/optimization.json`.
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click" and "Where this shows up" with links to the map, and no practice questions.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

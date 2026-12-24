@@ -6,6 +6,7 @@
     {"id": "missteps", "name": "Close the file", "group": "progress", "icon": "stitch", "count": {"of": "mended"}, "goal": [1, 3], "supply": "missteps", "line": "Close {goal} open missteps"},
     {"id": "ground", "name": "Break new ground", "group": "progress", "icon": "flag", "count": {"of": "firsts"}, "goal": [3, 5], "supply": "fresh", "line": "Give a first answer on {goal} new topics"},
     {"id": "third", "name": "See the picture", "group": "progress", "icon": "peak", "count": {"of": "levels", "level": 3}, "goal": [1, 2], "supply": "near", "line": "Raise {goal} topics to L3"},
+    {"id": "footing", "name": "Firm up the base", "group": "progress", "icon": "bricks", "count": {"of": "levels", "level": 2, "keystone": true}, "goal": [2, 3], "supply": "keystones", "line": "Bring {goal} keystones to L2: topics that four or more others build on"},
     {"id": "paper", "name": "Pen on paper", "group": "craft", "icon": "paper", "count": {"of": "problems"}, "goal": [3, 5], "supply": "paper", "line": "Finish {goal} past questions on paper"},
     {"id": "terms", "name": "Three terms", "group": "craft", "icon": "calendar", "count": {"of": "terms"}, "goal": [3, 3], "supply": "terms", "line": "Finish past questions on paper from {goal} different terms"},
     {"id": "sitting", "name": "A full sitting", "group": "craft", "icon": "clock", "count": {"of": "sheets", "minutes": 50}, "goal": [1, 1], "supply": "paper", "line": "Work a sheet of 50 minutes or more, and have it graded"},

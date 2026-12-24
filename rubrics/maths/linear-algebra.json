@@ -1,6 +1,6 @@
 {
   "least-squares": {
-    "L1": "States that least squares picks the x that makes |Ax − y| smallest, and recognises AᵀAx = Aᵀy with notes open.",
+    "L1": "States that least squares picks the x that makes |Ax − y| smallest, and recognizes AᵀAx = Aᵀy with notes open.",
     "L2": "Writes A and y for a line fit, forms AᵀAx = Aᵀy and solves it correctly for x and the residual.",
     "L3": "Explains the normal equations as \"the leftover is at right angles to every column\"; sketches y above the plane of the columns; predicts what an extra column or a moved reading does to the leftover.",
     "L4": "Sets up a least-squares problem that is not presented as one; says when x is not unique and what is still unique; says when squared error is the wrong measure.",
@@ -18,7 +18,7 @@
     }
   },
   "projection": {
-    "L1": "States that the projection of b on a is the part of b along a, and recognises the formula (a·b/a·a)a.",
+    "L1": "States that the projection of b on a is the part of b along a, and recognizes the formula (a·b/a·a)a.",
     "L2": "Computes the projection of a vector on a line, and on a plane from two given columns.",
     "L3": "Explains why the closest point is the one with a perpendicular leftover, using the right triangle with any other point; says that projecting twice changes nothing.",
     "L4": "Projects on a space of signals or functions; chooses perpendicular axes to make the work easy; knows that adding the shadows on two columns fails when the columns are not perpendicular.",
@@ -52,7 +52,7 @@
     }
   },
   "svd": {
-    "L1": "States that every matrix is A = UΣVᵀ with U and V orthonormal and Σ diagonal and not negative, and recognises σᵢ² as an eigenvalue of AᵀA with notes open.",
+    "L1": "States that every matrix is A = UΣVᵀ with U and V orthonormal and Σ diagonal and not negative, and recognizes σᵢ² as an eigenvalue of AᵀA with notes open.",
     "L2": "Computes the SVD of a small matrix: the eigenvalues and eigenvectors of AᵀA, then σᵢ, vᵢ and uᵢ = Avᵢ/σᵢ, in the right order and with matching signs.",
     "L3": "Sketches the image of the unit circle with its half-axes σᵢuᵢ, and marks the vᵢ that they come from; explains why the longest and the shortest stretch are at right angles; predicts what changes when one singular value goes to zero.",
     "L4": "Uses the SVD without being told to: reads rank, range and null space from it, finds the singular values of a matrix built from blocks, or turns a problem in A into separate problems along each vᵢ; says when the vᵢ are not unique.",
@@ -102,8 +102,62 @@
     "seeds": {
       "predict": "A matrix is multiplied by 0.01: what happens to its determinant, to its condition number, and to the relative error in x?",
       "explain": "Why an error in y does most harm along the direction that the matrix stretches least.",
-      "limit": "Two columns turned towards each other until they are parallel: what happens to the condition number, and to what y can tell you about x?",
+      "limit": "Two columns turned toward each other until they are parallel: what happens to the condition number, and to what y can tell you about x?",
       "transfer": "Two sensors that measure almost the same mix of two unknowns: which mix of the unknowns is known well, and which is not?"
+    }
+  },
+  "positive-semidefinite": {
+    "L1": "States that a symmetric A is positive semidefinite when xᵀAx is never below zero for any x, and recognizes the test by the signs of the eigenvalues with notes open.",
+    "L2": "Tests a given symmetric matrix, by its eigenvalues or for a 2 × 2 by the diagonal and ac − b², and names it definite, semidefinite or indefinite.",
+    "L3": "Sketches the surface for each case and says where it is level; explains why positive entries are not enough; predicts what a growing entry off the diagonal does to the bowl.",
+    "L4": "Uses it without being told to: shows that a matrix of the form BᵀB is positive semidefinite and when it is definite, finds a direction that proves a matrix is not, and says what a computed eigenvalue near zero can and cannot tell.",
+    "missteps": [
+      "takes positive entries, or a positive diagonal, to be enough",
+      "takes a positive determinant to be enough, although two negative eigenvalues give one too",
+      "calls a matrix with a zero eigenvalue definite",
+      "tests a few directions, finds no negative height, and calls it proven"
+    ],
+    "seeds": {
+      "predict": "A symmetric 2 × 2 matrix has a fixed positive diagonal, and the entry off the diagonal is pushed from zero to a large negative number: which shapes does the surface go through?",
+      "explain": "Why a symmetric matrix can have only positive entries and still give a negative xᵀAx. Say in which kind of direction to look.",
+      "limit": "One eigenvalue of a bowl goes down to zero: what happens to its level curves and to the number of lowest points, and what one step beyond zero?",
+      "transfer": "The energy stored in two coupled coils is a quadratic form in the two currents: what does it demand of the mutual inductance, and why?"
+    }
+  },
+  "spectral-theorem": {
+    "L1": "States that a symmetric matrix has real eigenvalues and eigenvectors at right angles, and recognizes A = QΛQᵀ.",
+    "L2": "Finds the eigenvalues and unit eigenvectors of a small symmetric matrix and writes Q and Λ with the columns in matching order.",
+    "L3": "Explains A as a turn to the axes, a stretch along each and a turn back; explains with the height on the unit circle why the direction of the largest height is an eigenvector; says what is free when two eigenvalues are equal.",
+    "L4": "Uses the axes to take a problem apart into separate one-dimensional ones, such as powers of A or a coupled system; says which parts fail for a matrix that is not symmetric.",
+    "missteps": [
+      "writes QΛQ⁻¹ with eigenvectors that are not of length 1 and then replaces the inverse by the transpose",
+      "puts the eigenvalues in Λ in another order than the eigenvectors in Q",
+      "claims eigenvectors at right angles for a matrix that is not symmetric",
+      "thinks that equal eigenvalues leave too few eigenvectors for a symmetric matrix"
+    ],
+    "seeds": {
+      "predict": "The same number is added to both diagonal entries of a symmetric matrix: what happens to its eigenvalues and to its axes?",
+      "explain": "Why Ax has no sideways part at the point of the unit circle where xᵀAx is largest.",
+      "limit": "The two eigenvalues of a symmetric matrix move toward each other until they are equal: what happens to the level curves, and to the directions of the axes?",
+      "transfer": "Two equal masses joined by springs, with a symmetric stiffness matrix: find the motions that do not mix, and say why they are at right angles."
+    }
+  },
+  "rayleigh-quotient": {
+    "L1": "States that xᵀAx / xᵀx for a symmetric A lies between the smallest and the largest eigenvalue.",
+    "L2": "Computes it for a given vector, and gives its largest and smallest value and where they are reached from the eigenvalues and eigenvectors.",
+    "L3": "Sketches it against the angle of x as a cosine that goes round twice per turn; explains it as an average of the eigenvalues with weights that add up to 1; predicts how the curve moves when an entry changes.",
+    "L4": "Recognizes a largest-spread or largest-gain problem as this one and solves it without derivatives; bounds an eigenvalue from a trial vector; says why the bounds fail when A is not symmetric.",
+    "missteps": [
+      "forgets to divide by the squared length when x is not a unit vector",
+      "takes the largest diagonal entry for the largest value",
+      "gives the eigenvector when asked for the value, or the other way round",
+      "expects one top per turn, and misses that x and −x have the same value"
+    ],
+    "seeds": {
+      "predict": "x is made three times as long: what happens to xᵀAx, and what to the Rayleigh quotient?",
+      "explain": "Why no unit vector can give more than the largest eigenvalue, using the two axes and no derivatives.",
+      "limit": "A guess at the top eigenvector is off by a small angle that goes to zero: how fast does the error of the quotient vanish compared with the angle?",
+      "transfer": "Two noisy sensors with a known covariance matrix are mixed with weights of total squared length 1: which mix has the least variance, and how large is it?"
     }
   }
 }

@@ -24,7 +24,7 @@ A handle is lowercase letters, digits and hyphens. No names, no emails. Then fil
 | `ladders/` | the agent, by the `sheet` skill | the cue, hint and solution of each past question worked so far. See [sheets.md](sheets.md). |
 | `scans/` | the page | the learner's handwritten work, by sheet. This folder's own git ignores it as well. |
 | `state.json` | generated | every topic's level, next review and what is missing for the next level |
-| `levels.js` | generated | the same, for the map to colour topics by level |
+| `levels.js` | generated | the same, for the map to color topics by level |
 | `progress.md` | generated | the "where am I" report |
 | `notes/` | the learner | anything else. Nothing reads it. |
 | `workbook/` | the agent and the learner | chapters and worked past exams, with the scripts that check their numbers (below) |
@@ -64,7 +64,8 @@ something and it is recorded with `python3 scripts/learner.py add`.
 }
 ```
 
-- `courses`: ids from `curricula/courses.json`, each `now`, `done` or `next`. Reports cover these, `now` first.
+- `courses`: ids from `curricula/courses.json`, each `now`, `next` (the coming term), `later` (a term after that) or `done`. Reports cover these, `now` first.
+  The map marks the target levels of `now` and `next` alone.
 - `exams`: what is being prepared for. `name` is `FINAL`, `MT1`, `MT2` or `MT3`. `score` is optional: the result in percent, once it is known. The game
   gives badges for it. It is never evidence about a topic.
 - `reserved`: optional. Past papers that no practice sheet may take questions from, until they have been sat whole. The newest midterm and the newest final are

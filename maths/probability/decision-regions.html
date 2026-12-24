@@ -1,0 +1,789 @@
+<!doctype html>
+<!--
+  Concept:      With equal noise in every direction the best guess is the nearest point, and how often it is wrong depends only on the distances counted in σ
+  Course:       EE 121 (maximum likelihood decision, Q function, probability of error, constellations)
+  Play with:    Drag the points, send another one, change the noise, turn or shift them all
+  Should click: The noise only has to cover half the distance to the nearest neighbor. Turning and shifting change no errors, and a shift costs energy
+  Plan:         plans/decision-regions.md
+  Checked:      All 59 of the plan's check cases pass. The reference script takes the most likely point where the tool takes the nearest,
+                finds the regions from the crossings of the border lines, and integrates the true chance of an error, which lay between
+                Q(d/2σ) and the sum for 60 random sets of points. In headless Chrome: no names on top of each other or outside a figure
+                in 1,200 settings, dragging, clicking and the keys on the points, σ at both ends, points in the corners and 0.1 V
+                apart, the shift and the turn, no redraw at rest and no console errors. Looked at in light and dark at 1280 px, and in
+                light at 640 px.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>decisions in noise · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  .c1 { color: var(--c1); } .c2 { color: var(--c2); } .c3 { color: var(--c3); } .c4 { color: var(--c4); }
+  .f1 { fill: var(--c1); } .f2 { fill: var(--c2); } .f3 { fill: var(--c3); } .f4 { fill: var(--c4); }
+  .s1 { stroke: var(--c1); } .s2 { stroke: var(--c2); } .s3 { stroke: var(--c3); } .s4 { stroke: var(--c4); }
+  var { font-style: italic; font-family: var(--serif); }
+
+  .lede { max-width: 84ch; }
+  .controls { margin: 0 0 16px; }
+  .controls label { margin: 0 8px 0 0; }
+  .controls output { display: inline-block; width: 9ch; font-variant-numeric: tabular-nums; }
+  .bench { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .stack { display: grid; gap: 20px; }
+  aside { min-width: 0; }
+
+  .rule { stroke: var(--grid); stroke-width: 1; }
+  .rule.axis { stroke: var(--ink-3); }
+  #plane .rule.axis { stroke: var(--line); }                /* fainter than the borders, which often lie on an axis */
+  .tick { font: 11px var(--mono); fill: var(--ink-3); }
+  .lbl { font: italic 16px var(--serif); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  #cut .lbl { stroke-width: 2px; }        /* a wide halo would blot the filled tail */
+  .lbl.small { font: 12px var(--mono); }
+  .home { fill: var(--c1); fill-opacity: 0.09; }
+  .frame { fill: none; stroke: var(--ink-3); stroke-width: 1; }
+  .border { fill: none; stroke: var(--ink); stroke-width: 2; }
+  .dots { fill: none; stroke: var(--c2); stroke-width: 3; stroke-linecap: round; stroke-opacity: 0.55; }
+  .cross { fill: none; stroke: var(--c3); stroke-width: 1.8; }
+  .ring { fill: none; stroke-width: 1.4; }
+  .rms { fill: none; stroke-width: 1.6; stroke-dasharray: 7 4; }
+  .reach { stroke-width: 2; }
+  .arrow { fill: none; stroke-width: 1.6; }
+  .curve { fill: none; stroke-width: 2.4; stroke-linejoin: round; }
+  .tail { fill: var(--c3); fill-opacity: 0.45; stroke: var(--c3); stroke-width: 1; }
+  .drop { stroke-width: 1; stroke-dasharray: 2 4; }
+  .point { stroke: var(--c1); stroke-width: 2.4; fill: var(--surface); }
+  .point.sent { fill: var(--c1); }
+  .off { fill: var(--surface); stroke-width: 2.4; }
+
+  .stage svg { touch-action: manipulation; }               /* a finger beside the handles scrolls the page */
+  .handle { fill: transparent; stroke: transparent; stroke-width: 1.5; cursor: grab; outline: none; }
+  .handle:hover, .handle:focus-visible { stroke: var(--ink-2); stroke-dasharray: 3 3; }
+  .handle.held { cursor: grabbing; }
+
+  .live { display: block; margin-bottom: 4px; font: 12.5px/1.5 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .reads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 24px; margin-top: 24px; }
+  .reads > div { border-top: 1px solid var(--line); padding-top: 8px; min-height: 104px; font: 12px/1.45 var(--mono); color: var(--ink-2); }
+  .reads .big { display: block; font: 400 24px/1.3 var(--serif); font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 1060px) {
+    .bench { grid-template-columns: minmax(0, 1fr); }
+    .bench > * { max-width: 620px; }
+    .reads { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#ml-decision">← map</a>
+  <span>maths / probability</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>Nearest point wins: decisions in noise</h1>
+  <p class="lede">A sender picks one of a few <b class="c1">points</b>. <b class="c2">Noise</b> pushes it off its place, and the receiver has to guess
+  which <span class="c1">point</span> it was. The best guess is the nearest one, so the plane falls into regions. A guess goes
+  <b class="c3">wrong</b> when the <span class="c2">noise</span> crosses a border. Move the <span class="c1">points</span>, and watch what changes the
+  number of <span class="c3">errors</span> and what does not.</p>
+
+  <div class="controls">
+    <label for="sigma">noise σ <input type="range" id="sigma" min="0.05" max="1.5" step="0.01"> <output id="sigma-out" for="sigma"></output></label>
+    <button type="button" data-set="antipodal">±1</button>
+    <button type="button" data-set="onoff">on-off</button>
+    <button type="button" data-set="line">four on a line</button>
+    <button type="button" data-set="square">four in a square</button>
+    <button type="button" id="turn">turn by 15°</button>
+    <button type="button" id="shift">shift all</button>
+    <button type="button" id="reset">reset</button>
+  </div>
+
+  <div class="bench">
+    <figure class="stage">
+      <svg id="plane" viewBox="0 0 520 520" role="group" aria-label="The received plane: the points, the borders halfway between them, and 400 received samples around the point that is sent"></svg>
+      <figcaption>What the receiver sees when the filled <span class="c1">point</span> is sent 400 times. A <span class="c2">dot</span> is guessed right, a
+      <span class="c3">cross</span> is guessed wrong. The borders lie halfway between neighbors, and the region of the sent <span class="c1">point</span> is
+      tinted. The <span class="c2">circles</span> have the radius σ and 2σ. The dashed <span class="c4">circle</span> shows the mean energy: its radius is the
+      root of it. Samples outside the figure count too. Drag a <span class="c1">point</span>, or focus it and use the arrow keys. Click it or press Enter to
+      send it.</figcaption>
+    </figure>
+    <div class="stack">
+      <figure class="stage">
+        <svg id="cut" viewBox="0 0 420 220" role="img" aria-label="The bell curve of the noise along the line from the sent point to its nearest neighbor, with the border at half the distance and the tail beyond it filled"></svg>
+        <figcaption><span class="live" id="live-cut"></span>A cut from the sent <span class="c1">point</span> toward its nearest neighbor. The
+        <span class="c2">noise</span> along this line is a bell curve, drawn with its top always at the same height. The filled <span class="c3">tail</span>
+        beyond the border is Q(<var>d</var>/2σ) of the whole area.</figcaption>
+      </figure>
+      <figure class="stage">
+        <svg id="odds" viewBox="0 0 420 250" role="img" aria-label="The chance to cross the nearest border against half the distance counted in sigma, on a logarithmic axis"></svg>
+        <figcaption><span class="live" id="live-odds"></span>The chance to cross the nearest border. Each line down is ten times fewer
+        <span class="c3">errors</span>. Beyond 5σ the mark waits, hollow, at the edge.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="reads">
+    <div><span class="big c1" id="r-d"></span><var>d</var>, from the sent point to its nearest neighbor</div>
+    <div><span class="big c2" id="r-s"></span>σ, the size of the noise in each direction</div>
+    <div><span class="big" id="r-t"></span><var>d</var>/2σ, the way to the border counted in σ</div>
+    <div><span class="big c4" id="r-e"></span>mean energy of the points</div>
+    <div><span class="big c3" id="r-q"></span>Q(<var>d</var>/2σ), the chance to cross the nearest border. <span id="r-q-why"></span></div>
+    <div><span class="big c3" id="r-c"></span>the sum of Q over all other points. <span id="r-c-why"></span></div>
+    <div><span class="big c3" id="r-w"></span><span id="r-w-why"></span></div>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>Nearest point wins.</b> Short <span class="c2">noise</span> is more likely than long <span class="c2">noise</span>, and no direction is special. So
+      the <span class="c1">point</span> that needs the shortest push explains best what came. That is the maximum likelihood decision. Two
+      <span class="c1">points</span> are equally near on the line halfway between them, and those lines are the borders.</p>
+      <p><b>The noise has to cover only half the distance.</b> It need not land on another <span class="c1">point</span>. It only has to cross the border. Take
+      ±1&nbsp;V and σ =&nbsp;0.5&nbsp;V. The distance <var>d</var> is 2&nbsp;V, the border is 1&nbsp;V away, and that is 2σ. The chance is Q(2) =&nbsp;0.0228, about 9
+      of 400. With the whole distance you would get Q(4), one in 31,600, and the figure would show no <span class="c3">cross</span> at all.</p>
+      <p><b>Count the way in σ.</b> Q(<var>x</var>) is the part of a bell curve that lies more than <var>x</var> times σ to one side of its middle.
+      <span class="c2">Noise</span> along the border does no harm. Only the part that points at the neighbor counts, and that part is one bell curve with the
+      same σ. So for two <span class="c1">points</span> one number, <var>d</var>/2σ, says everything about the <span class="c3">errors</span>.</p>
+      <p><b>Turn them, shift them: nothing is lost.</b> Neither changes a distance, so neither changes Q or the sum. After a shift even the same samples go
+      wrong. After a turn the count can go up or down, because the 400 draws stay as they are and the borders turn. That is the luck of 400 draws. The chance
+      is the same.</p>
+      <p><b>A shift costs energy and buys nothing.</b> The mean <span class="c4">energy</span> is the mean of the squared distances from zero. It is lowest when
+      the middle of the <span class="c1">points</span> is at zero. On-off keying is ±1 with a shift. At the same 1&nbsp;V² its <span class="c1">points</span> are
+      1.41&nbsp;V apart in place of 2&nbsp;V. To get the 2&nbsp;V back it must send 0 and 2&nbsp;V, and that takes 2&nbsp;V²: twice the
+      <span class="c4">energy</span> for the same <span class="c3">errors</span>. So a strong signal is not a safe one. Two <span class="c1">points</span> close
+      together in a far corner have much <span class="c4">energy</span> and many <span class="c3">errors</span>.</p>
+      <p><b>Every step to the right buys more.</b> From 1σ to 2σ the <span class="c3">errors</span> fall by a factor of 7, from 2σ to 3σ by 17, from 3σ to 4σ by
+      43, from 4σ to 5σ by 110. That is why the curve bends down even on an axis that counts factors of ten.</p>
+      <p><b>With more than two points, trap the chance.</b> Crossing the nearest border is always an <span class="c3">error</span>, so the chance is at least
+      Q(<var>d</var>/2σ). Add one Q for each other <span class="c1">point</span> and some places are counted twice, so the chance is at most the sum. For the
+      square at σ =&nbsp;0.5&nbsp;V the two are 0.0786 and 0.18, and the true chance is 0.151. When σ is small against <var>d</var> only the nearest neighbors
+      matter in the sum. When σ is large the sum can pass 1, and then it says nothing.</p>
+      <p><b>Use the second direction.</b> Four <span class="c1">points</span> on a line with 1&nbsp;V² are 0.89&nbsp;V apart. In a square, with the same
+      <span class="c4">energy</span>, they are 1.41&nbsp;V apart. Four <span class="c1">points</span> carry two bits and two carry one, so compare them with care:
+      per bit, the square needs no more <span class="c4">energy</span> than ±1.</p>
+      <p><b>When nearest is not best.</b> The rule needs <span class="c2">noise</span> with the same σ in every direction, and <span class="c1">points</span> that are
+      sent equally often. If one is sent more often, the border moves away from it. If the <span class="c2">noise</span> is wider in one direction, distances in
+      that direction count for less.</p>
+      <p><b>In the course's letters.</b> Write <var>E</var> for the mean <span class="c4">energy</span> and σ² =&nbsp;<var>N</var>₀/2 for the
+      <span class="c2">noise</span>. For ±1 the chance is Q(√(2<var>E</var>/<var>N</var>₀)), for on-off it is Q(√(<var>E</var>/<var>N</var>₀)). The missing 2 is the
+      price of the shift.</p>
+    </div>
+    <div>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#map-decision">MAP decision</a>: when some points are sent more often, the borders move away from them.</li>
+        <li><a href="../../index.html#log-likelihood-ratio">Log-likelihood ratio</a>: how far a sample lies from the border says how sure the guess is.</li>
+        <li><a href="../../index.html#matched-filter">Matched filter</a>: it turns a noisy pulse into one point of this plane, with <var>d</var>/2σ as large as it can be.</li>
+        <li><a href="../../index.html#symbol-energy">Energy per symbol and bit</a>: the dashed circle, shared out among the bits that a point carries.</li>
+        <li><a href="../../index.html#qam">QAM</a>: a grid of points. An inner point has four nearest neighbors, so it goes wrong more often than a corner.</li>
+        <li><a href="../../index.html#psk">Phase-shift keying</a>: points on one circle. More of them on the same circle stand closer together.</li>
+        <li><a href="../../index.html#orthogonal-signaling">Orthogonal signaling</a>: two points on two axes. Their distance is that of on-off with the same mean energy.</li>
+        <li><a href="../../index.html#projection">Projection</a>: only the part of the noise along the line to the neighbor matters. That part is a projection.</li>
+        <li><a href="../../index.html#hamming-distance">Hamming distance</a>: codes use the same rule, nearest word wins, with the distance counted in bits.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on its own.
+// A point is [x, y] in volts. The noise has the standard deviation sigma, in volts, in each direction.
+var MATHS = (function () {
+  "use strict";
+  const EPS = 1e-9;                                        // distances closer than this, in volts, count as equal
+  const SEED = 81;                                         // starts the draws
+
+  // the four sets of points, each with the mean energy 1 V²
+  function set(name) {
+    const r = Math.SQRT2, a = 1 / Math.sqrt(5), h = 1 / r;
+    return { antipodal: [[-1, 0], [1, 0]], onoff: [[0, 0], [r, 0]], line: [[-3 * a, 0], [-a, 0], [a, 0], [3 * a, 0]],
+      square: [[-h, -h], [h, -h], [h, h], [-h, h]] }[name];
+  }
+
+  // the part of a bell curve more than x sigma to one side of its middle
+  function q(x) {
+    if (x < 0) return 1 - q(-x);
+    const top = Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
+    if (x < 3) {                                           // the area from 0 to x as a series, taken away from a half
+      let term = x, sum = x;
+      for (let n = 3; term > 1e-18; n += 2) { term *= x * x / n; sum += term; }
+      return 0.5 - top * sum;
+    }
+    let below = x;                                         // far out: a continued fraction, from the inside out
+    for (let n = 100; n >= 1; n--) below = x + n / below;
+    return top / below;
+  }
+
+  // half the distance d, counted in sigma
+  function steps(d, sigma) { return d / (2 * sigma); }
+  // the bell curve at x volts from its middle, as a share of its top
+  function bell(x, sigma) { return Math.exp(-x * x / (2 * sigma * sigma)); }
+
+  const away = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+  // the other point nearest to point i: its number, its distance d and half of it, in volts. Of equal ones the first
+  function nearest(points, i) {
+    let index = -1, d = Infinity;
+    points.forEach((p, k) => { if (k !== i && away(points[i], p) < d - EPS) { index = k; d = away(points[i], p); } });
+    return { index: index, d: d, half: d / 2 };
+  }
+
+  // the number of the point nearest to the received r
+  function decide(points, r) {
+    let best = 0;
+    points.forEach((p, k) => { if (away(p, r) < away(points[best], r)) best = k; });
+    return best;
+  }
+
+  // the corners of the region of point i in the square from -half to half, against the clock from the lowest, then leftmost
+  function region(points, i, half) {
+    let poly = [[-half, -half], [half, -half], [half, half], [-half, half]];
+    const p = points[i];
+    points.forEach((o, k) => {
+      if (k === i) return;
+      const mid = [(p[0] + o[0]) / 2, (p[1] + o[1]) / 2];
+      const over = (v) => (v[0] - mid[0]) * (o[0] - p[0]) + (v[1] - mid[1]) * (o[1] - p[1]);      // above 0 on the far side
+      const cut = [];
+      poly.forEach((a, n) => {
+        const b = poly[(n + 1) % poly.length], fa = over(a), fb = over(b), t = fa / (fa - fb);
+        if (fa <= 0) cut.push(a);
+        if ((fa < 0 && fb > 0) || (fa > 0 && fb < 0)) cut.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+      });
+      poly = cut;
+    });
+    poly = poly.filter((v, n) => away(v, poly[(n + 1) % poly.length]) > 1e-7);
+    let low = 0;
+    poly.forEach((v, n) => { const w = poly[low]; if (v[1] < w[1] - EPS || (Math.abs(v[1] - w[1]) <= EPS && v[0] < w[0])) low = n; });
+    return poly.slice(low).concat(poly.slice(0, low));
+  }
+
+  // n draws of a Gaussian with the standard deviation 1 in each direction. Always the same ones
+  function noise(n) {
+    let s = SEED;
+    const next = () => (s = s * 16807 % 2147483647) / 2147483647, out = [];
+    for (let k = 0; k < n; k++) {
+      const r = Math.sqrt(-2 * Math.log(next())), a = 2 * Math.PI * next();
+      out.push([r * Math.cos(a), r * Math.sin(a)]);
+    }
+    return out;
+  }
+
+  // what is received when point i is sent n times: [x, y, the point decided] for each, and how many are wrong
+  function samples(points, i, sigma, n) {
+    const list = noise(n).map((z) => {
+      const r = [points[i][0] + sigma * z[0], points[i][1] + sigma * z[1]];
+      return [r[0], r[1], decide(points, r)];
+    });
+    return { list: list, wrong: list.filter((r) => r[2] !== i).length };
+  }
+
+  // the sum of Q over all other points: the chance of an error is never more
+  function ceiling(points, i, sigma) {
+    return points.reduce((sum, p, k) => k === i ? sum : sum + q(steps(away(points[i], p), sigma)), 0);
+  }
+
+  // the mean energy of the points in V², and the root of it in V
+  function energy(points) { return points.reduce((sum, p) => sum + p[0] * p[0] + p[1] * p[1], 0) / points.length; }
+  function radius(points) { return Math.sqrt(energy(points)); }
+
+  function shifted(points, dx, dy) { return points.map((p) => [p[0] + dx, p[1] + dy]); }
+  // turned against the clock about the middle of the points
+  function turned(points, degrees) {
+    const n = points.length, a = degrees * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+    const mx = points.reduce((t, p) => t + p[0], 0) / n, my = points.reduce((t, p) => t + p[1], 0) / n;
+    return points.map((p) => [mx + c * (p[0] - mx) - s * (p[1] - my), my + s * (p[0] - mx) + c * (p[1] - my)]);
+  }
+  // true when no point is more than half volts from an axis and no two are closer than 0.1 V
+  function fits(points, half) {
+    return points.every((p, k) => Math.abs(p[0]) <= half + EPS && Math.abs(p[1]) <= half + EPS
+      && points.slice(0, k).every((o) => away(p, o) >= 0.1 - EPS));
+  }
+
+  return { set: set, q: q, steps: steps, bell: bell, nearest: nearest, decide: decide, region: region, noise: noise, samples: samples,
+    ceiling: ceiling, energy: energy, radius: radius, shifted: shifted, turned: turned, fits: fits };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  {"fn": "set", "args": ["antipodal"], "expect": [[-1, 0], [1, 0]], "tol": 1e-09, "units": "V", "tag": "typical", "note": "two points at -1 V and 1 V, mean energy 1 V²"},
+  {"fn": "energy", "args": [[[-1, 0], [1, 0]]], "expect": 1.0, "tol": 1e-09, "units": "V²", "tag": "typical", "note": "two points at -1 V and 1 V: the mean energy is 1 V²"},
+  {"fn": "set", "args": ["onoff"], "expect": [[0, 0], [1.4142135623730951, 0]], "tol": 1e-09, "units": "V", "tag": "typical", "note": "0 V and 1.414 V, mean energy 1 V²"},
+  {"fn": "energy", "args": [[[0, 0], [1.4142135623730951, 0]]], "expect": 1.0000000000000002, "tol": 1e-09, "units": "V²", "tag": "typical", "note": "0 V and 1.414 V: the mean energy is 1 V²"},
+  {"fn": "set", "args": ["line"], "expect": [[-1.3416407864998738, 0], [-0.4472135954999579, 0], [0.4472135954999579, 0], [1.3416407864998738, 0]], "tol": 1e-09, "units": "V", "tag": "typical", "note": "four on a line, equally spaced, mean energy 1 V²"},
+  {"fn": "energy", "args": [[[-1.3416407864998738, 0], [-0.4472135954999579, 0], [0.4472135954999579, 0], [1.3416407864998738, 0]]], "expect": 1.0, "tol": 1e-09, "units": "V²", "tag": "typical", "note": "four on a line, equally spaced: the mean energy is 1 V²"},
+  {"fn": "set", "args": ["square"], "expect": [[-0.7071067811865475, -0.7071067811865475], [0.7071067811865475, -0.7071067811865475], [0.7071067811865475, 0.7071067811865475], [-0.7071067811865475, 0.7071067811865475]], "tol": 1e-09, "units": "V", "tag": "typical", "note": "four corners of a square, mean energy 1 V²"},
+  {"fn": "energy", "args": [[[-0.7071067811865475, -0.7071067811865475], [0.7071067811865475, -0.7071067811865475], [0.7071067811865475, 0.7071067811865475], [-0.7071067811865475, 0.7071067811865475]]], "expect": 0.9999999999999998, "tol": 1e-09, "units": "V²", "tag": "typical", "note": "four corners of a square: the mean energy is 1 V²"},
+  {"fn": "energy", "args": [[[-0.5, 0.5], [1.5, 0.5]]], "expect": 1.5000000000000002, "tol": 1e-09, "units": "V²", "tag": "other", "note": "the two points at ±1 V, shifted by 0.5 V right and 0.5 V up: 0.5 V² more"},
+  {"fn": "energy", "args": [[[0, 0], [2, 0]]], "expect": 2, "tol": 1e-09, "units": "V²", "tag": "other", "note": "on-off with the distance 2 V of ±1 V takes 2 V², twice the energy"},
+  {"fn": "radius", "args": [[[-0.5, 0.5], [1.5, 0.5]]], "expect": 1.2247448713915892, "tol": 1e-09, "units": "V", "tag": "other", "note": "the root of the mean energy 1.5 V²"},
+  {"fn": "q", "args": [1], "expect": 0.15865525393145705, "tol": 1e-09, "units": "", "tag": "typical", "note": "the chance that Gaussian noise goes more than 1 σ one way"},
+  {"fn": "q", "args": [2], "expect": 0.022750131948179216, "tol": 1e-09, "units": "", "tag": "typical", "note": "the chance that Gaussian noise goes more than 2 σ one way"},
+  {"fn": "q", "args": [3], "expect": 0.0013498980316300957, "tol": 1e-14, "units": "", "tag": "typical", "note": "the chance that Gaussian noise goes more than 3 σ one way"},
+  {"fn": "q", "args": [4], "expect": 3.167124183311996e-05, "tol": 1e-14, "units": "", "tag": "typical", "note": "the chance that Gaussian noise goes more than 4 σ one way"},
+  {"fn": "q", "args": [5], "expect": 2.866515718791945e-07, "tol": 1e-14, "units": "", "tag": "typical", "note": "the chance that Gaussian noise goes more than 5 σ one way"},
+  {"fn": "q", "args": [2.999], "expect": 0.0013543365337271062, "tol": 1e-13, "units": "", "tag": "other", "note": "just below the place where the tool changes its method"},
+  {"fn": "q", "args": [0], "expect": 0.5, "tol": 1e-09, "units": "", "tag": "limit-zero", "note": "no distance at all: half of the noise goes the wrong way"},
+  {"fn": "q", "args": [-1], "expect": 0.8413447460685429, "tol": 1e-09, "units": "", "tag": "sign", "note": "a line 1 σ on the near side is crossed by all but Q(1)"},
+  {"fn": "q", "args": [40], "expect": 0, "tol": 1e-300, "units": "", "tag": "limit-infinity", "note": "40 σ away: no error that anyone will ever see"},
+  {"fn": "steps", "args": [2, 0.5], "expect": 2, "tol": 1e-09, "units": "", "tag": "typical", "note": "d = 2 V and σ = 0.5 V: the noise must cover 1 V, which is 2 σ"},
+  {"fn": "steps", "args": [2, 1.5], "expect": 0.6666666666666666, "tol": 1e-09, "units": "", "tag": "other", "note": "d = 2 V and σ = 1.5 V: two thirds of a σ"},
+  {"fn": "steps", "args": [2, 0.05], "expect": 20, "tol": 1e-09, "units": "", "tag": "limit-infinity", "note": "d = 2 V and σ = 0.05 V: 20 σ to the line"},
+  {"fn": "nearest", "args": [[[-1, 0], [1, 0]], 0], "expect": {"index": 1, "d": 2.0, "half": 1.0}, "tol": 1e-09, "units": "V", "tag": "typical", "note": "±1 V: the other point is 2 V away"},
+  {"fn": "nearest", "args": [[[0, 0], [1.4142135623730951, 0]], 0], "expect": {"index": 1, "d": 1.4142135623730951, "half": 0.7071067811865476}, "tol": 1e-09, "units": "V", "tag": "typical", "note": "on-off with 1 V²: only 1.414 V away"},
+  {"fn": "nearest", "args": [[[-1.3416407864998738, 0], [-0.4472135954999579, 0], [0.4472135954999579, 0], [1.3416407864998738, 0]], 1], "expect": {"index": 0, "d": 0.8944271909999159, "half": 0.4472135954999579}, "tol": 1e-09, "units": "V", "tag": "typical", "note": "second of four on a line: neighbors 0.894 V away on both sides, the first one is named"},
+  {"fn": "nearest", "args": [[[-0.7071067811865475, -0.7071067811865475], [0.7071067811865475, -0.7071067811865475], [0.7071067811865475, 0.7071067811865475], [-0.7071067811865475, 0.7071067811865475]], 0], "expect": {"index": 1, "d": 1.414213562373095, "half": 0.7071067811865475}, "tol": 1e-09, "units": "V", "tag": "typical", "note": "corner of the square: 1.414 V along each side, the first one is named"},
+  {"fn": "nearest", "args": [[[-0.5, -0.8660254037844386], [0.8660254037844386, -0.5], [0.5, 0.8660254037844386], [-0.8660254037844386, 0.5]], 0], "expect": {"index": 1, "d": 1.414213562373095, "half": 0.7071067811865475}, "tol": 1e-09, "units": "V", "tag": "other", "note": "the same square turned by 15°: the same neighbor at the same distance"},
+  {"fn": "decide", "args": [[[-1, 0], [1, 0]], [-0.1, 2]], "expect": 0, "tol": 1e-09, "units": "", "tag": "typical", "note": "received at −0.1 V, 2 V: on the left of the line, so the first point"},
+  {"fn": "decide", "args": [[[-1, 0], [1, 0]], [0.1, 2]], "expect": 1, "tol": 1e-09, "units": "", "tag": "sign", "note": "received at 0.1 V, 2 V: just across the line, so the second point, although it is far away"},
+  {"fn": "decide", "args": [[[-0.7071067811865475, -0.7071067811865475], [0.7071067811865475, -0.7071067811865475], [0.7071067811865475, 0.7071067811865475], [-0.7071067811865475, 0.7071067811865475]], [0.3, 0.2]], "expect": 2, "tol": 1e-09, "units": "", "tag": "typical", "note": "received in the upper right quarter: the third point"},
+  {"fn": "region", "args": [[[-1, 0], [1, 0]], 0, 3], "expect": [[-3.0, -3.0], [0.0, -3.0], [0.0, 3.0], [-3.0, 3.0]], "tol": 1e-09, "units": "V", "tag": "typical", "note": "±1 V: the left half of a square of 6 V"},
+  {"fn": "region", "args": [[[-0.7071067811865475, -0.7071067811865475], [0.7071067811865475, -0.7071067811865475], [0.7071067811865475, 0.7071067811865475], [-0.7071067811865475, 0.7071067811865475]], 0, 3], "expect": [[-3.0, -3.0], [0.0, -3.0], [0.0, 0.0], [-3.0, 0.0]], "tol": 1e-09, "units": "V", "tag": "typical", "note": "the square: the lower left quarter"},
+  {"fn": "region", "args": [[[-1, -0.5], [1.2, 0.1], [0.3, 1.4], [-0.6, 0.7]], 0, 3], "expect": [[-3.0, -3.0], [0.8636363636363635, -3.0], [0.09999999999999998, -0.20000000000000004], [-3.0, 0.8333333333333334]], "tol": 1e-09, "units": "V", "tag": "other", "note": "four uneven points: the corners of region 1, against the clock from the lowest"},
+  {"fn": "region", "args": [[[-1, -0.5], [1.2, 0.1], [0.3, 1.4], [-0.6, 0.7]], 1, 3], "expect": [[0.8636363636363635, -3.0], [3.0, -3.0], [3.0, 2.3076923076923075], [0.31666666666666676, 0.45000000000000007], [0.1, -0.2000000000000001]], "tol": 1e-09, "units": "V", "tag": "other", "note": "four uneven points: the corners of region 2, against the clock from the lowest"},
+  {"fn": "region", "args": [[[-1, -0.5], [1.2, 0.1], [0.3, 1.4], [-0.6, 0.7]], 2, 3], "expect": [[0.3166666666666666, 0.44999999999999996], [3.0, 2.3076923076923075], [3.0, 3.0], [-1.6666666666666665, 3.0]], "tol": 1e-09, "units": "V", "tag": "other", "note": "four uneven points: the corners of region 3, against the clock from the lowest"},
+  {"fn": "region", "args": [[[-1, -0.5], [1.2, 0.1], [0.3, 1.4], [-0.6, 0.7]], 3, 3], "expect": [[0.09999999999999998, -0.20000000000000007], [0.31666666666666665, 0.45], [-1.6666666666666663, 3.0], [-3.0, 3.0], [-3.0, 0.8333333333333336]], "tol": 1e-09, "units": "V", "tag": "other", "note": "four uneven points: the corners of region 4, against the clock from the lowest"},
+  {"fn": "shifted", "args": [[[-1, 0], [1, 0]], 0.5, 0.5], "expect": [[-0.5, 0.5], [1.5, 0.5]], "tol": 1e-09, "units": "V", "tag": "typical", "note": "both points 0.5 V right and 0.5 V up"},
+  {"fn": "turned", "args": [[[-1, 0], [1, 0]], 90], "expect": [[-6.123233995736766e-17, -1.0], [6.123233995736766e-17, 1.0]], "tol": 1e-09, "units": "V", "tag": "sign", "note": "a quarter turn against the clock: −1 V on the I axis goes to −1 V on the other axis"},
+  {"fn": "turned", "args": [[[0, 0], [1.4142135623730951, 0]], 15], "expect": [[0.024094079294328163, -0.18301270189221933], [1.390119483078767, 0.18301270189221933]], "tol": 1e-09, "units": "V", "tag": "typical", "note": "on-off turned by 15° about the middle of its points"},
+  {"fn": "energy", "args": [[[0.024094079294328163, -0.18301270189221933], [1.390119483078767, 0.18301270189221933]]], "expect": 1.0000000000000002, "tol": 1e-09, "units": "V²", "tag": "other", "note": "the turn keeps the mean energy"},
+  {"fn": "noise", "args": [3], "expect": [[-2.165797505086958, -3.168035126201473], [1.0420038585900109, 1.4467873623395715], [-0.17359175627368426, -1.9260251972504223]], "tol": 1e-09, "units": "σ", "tag": "other", "note": "the first three draws of the unit Gaussian, always the same"},
+  {"fn": "samples", "args": [[[-1, 0], [1, 0]], 0, 0.5, 2], "expect": [[-2.0828987525434792, -1.5840175631007365, 0], [-0.47899807070499456, 0.7233936811697858, 0]], "tol": 1e-09, "units": "V", "tag": "other", "note": "two received samples at σ = 0.5 V, each with the number of the point that is decided", "pick": "list"},
+  {"fn": "samples", "args": [[[-1, 0], [1, 0]], 0, 0.5, 400], "expect": 9, "tol": 1e-09, "units": "samples", "tag": "typical", "note": "±1 V at σ = 0.5 V: how many of 400 go wrong", "pick": "wrong"},
+  {"fn": "samples", "args": [[[0, 0], [1.4142135623730951, 0]], 0, 0.5, 400], "expect": 33, "tol": 1e-09, "units": "samples", "tag": "typical", "note": "on-off with 1 V² at σ = 0.5 V: how many of 400 go wrong", "pick": "wrong"},
+  {"fn": "samples", "args": [[[-0.7071067811865475, -0.7071067811865475], [0.7071067811865475, -0.7071067811865475], [0.7071067811865475, 0.7071067811865475], [-0.7071067811865475, 0.7071067811865475]], 0, 0.5, 400], "expect": 64, "tol": 1e-09, "units": "samples", "tag": "typical", "note": "the square at σ = 0.5 V: how many of 400 go wrong", "pick": "wrong"},
+  {"fn": "samples", "args": [[[-1.3416407864998738, 0], [-0.4472135954999579, 0], [0.4472135954999579, 0], [1.3416407864998738, 0]], 1, 0.5, 400], "expect": 152, "tol": 1e-09, "units": "samples", "tag": "typical", "note": "second of four on a line at σ = 0.5 V: how many of 400 go wrong", "pick": "wrong"},
+  {"fn": "samples", "args": [[[0.5, 1.5], [2.5, 1.5]], 0, 0.5, 400], "expect": 9, "tol": 1e-09, "units": "samples", "tag": "other", "note": "±1 V shifted by 1.5 V both ways: the same number", "pick": "wrong"},
+  {"fn": "samples", "args": [[[-1, 0], [1, 0]], 0, 0.05, 400], "expect": 0, "tol": 1e-09, "units": "samples", "tag": "limit-zero", "note": "±1 V at σ = 0.05 V: nothing goes wrong", "pick": "wrong"},
+  {"fn": "ceiling", "args": [[[-1, 0], [1, 0]], 0, 0.5], "expect": 0.022750131948179216, "tol": 1e-09, "units": "", "tag": "typical", "note": "with two points the sum has one term, Q(2), and is exact"},
+  {"fn": "ceiling", "args": [[[-0.7071067811865475, -0.7071067811865475], [0.7071067811865475, -0.7071067811865475], [0.7071067811865475, 0.7071067811865475], [-0.7071067811865475, 0.7071067811865475]], 0, 0.5], "expect": 0.1800493389984644, "tol": 1e-09, "units": "", "tag": "typical", "note": "the square at σ = 0.5 V: two sides and the diagonal"},
+  {"fn": "ceiling", "args": [[[-1.3416407864998738, 0], [-0.4472135954999579, 0], [0.4472135954999579, 0], [1.3416407864998738, 0]], 1, 0.5], "expect": 0.40791250458284894, "tol": 1e-09, "units": "", "tag": "typical", "note": "second of four on a line at σ = 0.5 V"},
+  {"fn": "ceiling", "args": [[[-0.7071067811865475, -0.7071067811865475], [0.7071067811865475, -0.7071067811865475], [0.7071067811865475, 0.7071067811865475], [-0.7071067811865475, 0.7071067811865475]], 0, 1.5], "expect": 0.8898444257808602, "tol": 1e-09, "units": "", "tag": "breaks", "note": "the square at σ = 1.5 V: the sum says 0.89, and the true chance is 0.54"},
+  {"fn": "ceiling", "args": [[[0, 0], [0.1, 0], [0.1, 0.1], [0, 0.1]], 0, 1.5], "expect": 1.4546094158965708, "tol": 1e-09, "units": "", "tag": "breaks", "note": "four points 0.1 V apart at σ = 1.5 V: the sum passes 1 and says nothing. The true chance is 0.74"},
+  {"fn": "bell", "args": [0, 0.5], "expect": 1, "tol": 1e-09, "units": "", "tag": "typical", "note": "the top of the bell curve, taken as 1"},
+  {"fn": "bell", "args": [0.5, 0.5], "expect": 0.6065306597126334, "tol": 1e-09, "units": "", "tag": "typical", "note": "one σ from the middle: 0.607 of the top"},
+  {"fn": "fits", "args": [[[0.5, 1.5], [2.5, 1.5]], 2.8], "expect": true, "tol": 1e-09, "units": "", "tag": "other", "note": "±1 V shifted 3 times by 0.5 V: the second point is at 2.5 V, and the edge is at 2.8 V"},
+  {"fn": "fits", "args": [[[1.0, 2.0], [3.0, 2.0]], 2.8], "expect": false, "tol": 1e-09, "units": "", "tag": "other", "note": "±1 V shifted 4 times by 0.5 V: the second point is at 3 V, and the edge is at 2.8 V"},
+  {"fn": "fits", "args": [[[0, 0], [0.05, 0]], 2.8], "expect": false, "tol": 1e-09, "units": "", "tag": "other", "note": "two points 0.05 V apart are too close"}
+]
+</script>
+<script>
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const set = (el, attrs) => { for (const k in attrs) el.setAttribute(k, attrs[k]); };
+  const show = (el, on) => { el.style.display = on ? "" : "none"; };
+  function svgPoint(svg, e) {
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return { x: 0, y: 0 };
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    return { x: p.x, y: p.y };
+  }
+
+  // ------------------------------------------------------------ state: the points in V, the number of the one that is sent, σ in V
+
+  const start = () => ({ set: "antipodal", points: MATHS.set("antipodal"), sent: 0, sigma: 0.5 });
+  const st = start();
+  const EDGE = 2.8, STEP = 0.05, COUNT = 400, SHIFT = 0.5, TURN = 15;
+
+  // ------------------------------------------------------------ how numbers are written
+
+  const NB = "\u00a0", SUB = ["₁", "₂", "₃", "₄"], name = (i) => "s" + SUB[i];
+  function fmt(v, d) {
+    let s = v.toFixed(d === undefined ? 2 : d);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    return s === "-0" ? "0" : s.replace("-", "−");
+  }
+  const volts = (v) => fmt(v) + NB + "V";
+  const power = (n) => "10" + String(n).replace("-", "⁻").replace(/\d/g, (c) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[c]);
+  // a chance, with three digits that count
+  function chance(p) {
+    if (p < 1e-12) return "below " + power(-12);
+    if (p >= 0.001) return String(Number(p.toPrecision(3)));
+    const parts = p.toExponential(2).split("e");
+    return parts[0] + NB + "×" + NB + power(Number(parts[1]));
+  }
+
+  // ------------------------------------------------------------ drawing helpers
+
+  const px = (v) => v.toFixed(2);
+  const segment = (el, a, b) => set(el, { x1: px(a[0]), y1: px(a[1]), x2: px(b[0]), y2: px(b[1]) });
+  const spot = (el, p) => set(el, { cx: px(p[0]), cy: px(p[1]) });
+  const put = (el, x, y, anchor) => set(el, { x: px(x), y: px(y), "text-anchor": anchor || "middle" });
+  const path = (parent, cls) => S("path", { class: cls }, parent);
+  const line = (parent, cls) => S("line", { class: cls }, parent);
+  function write(svg, cls, text, anchor, x, y) {
+    const el = S("text", { class: cls }, svg);
+    el.textContent = text;
+    put(el, x || 0, y || 0, anchor);
+    return el;
+  }
+  const trace = (list) => "M" + list.map((p) => px(p[0]) + " " + px(p[1])).join("L");
+  function inside(svg, x0, y0, x1, y1) {
+    S("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }, S("clipPath", { id: svg.id + "-frame" }, S("defs", {}, svg)));
+    return S("g", { "clip-path": "url(#" + svg.id + "-frame)" }, svg);
+  }
+  // an arrow from a to b along one axis. The head shrinks with a short arrow
+  function arrow(el, a, b) {
+    const h = Math.min(6, Math.abs(b[0] - a[0]) / 2) * Math.sign(b[0] - a[0]);
+    el.setAttribute("d", trace([a, b]) + trace([[b[0] - h, b[1] - Math.abs(h) * 0.7], b, [b[0] - h, b[1] + Math.abs(h) * 0.7]]));
+  }
+
+  // ------------------------------------------------------------ figure 1: the plane, 76 px for each volt
+
+  const plane = $("plane"), P = { x0: 44, y0: 18, x1: 500, y1: 474 }, X = (v) => 272 + 76 * v, Y = (v) => 246 - 76 * v;
+  const back = inside(plane, P.x0, P.y0, P.x1, P.y1), home = path(back, "home");
+  for (let v = -3; v <= 3; v++) {
+    segment(line(back, v ? "rule" : "rule axis"), [X(v), P.y0], [X(v), P.y1]);
+    segment(line(back, v ? "rule" : "rule axis"), [P.x0, Y(v)], [P.x1, Y(v)]);
+    write(plane, "tick", fmt(v), "middle", X(v), 491);
+    write(plane, "tick", fmt(v), "end", 36, Y(v) + 4);
+  }
+  write(plane, "tick", "in phase (I), V", "end", 500, 511);
+  write(plane, "tick", "quadrature, V", "start", 4, 11);
+  const borders = path(back, "border"), rms = S("circle", { class: "rms s4", cx: X(0), cy: Y(0) }, back);
+  const dots = path(back, "dots"), crosses = path(back, "cross");
+  const rings = [1, 2].map(() => S("circle", { class: "ring s2" }, back)), reach = line(back, "reach s1");
+  S("rect", { class: "frame", x: P.x0, y: P.y0, width: P.x1 - P.x0, height: P.y1 - P.y0 }, plane);
+  const marks = SUB.map(() => S("circle", { class: "point", r: 7 }, plane));
+  const rmsName = write(plane, "lbl small f4", ""), ringNames = ["σ", "2σ"].map((t) => write(plane, "lbl f2", t)), dName = write(plane, "lbl f1", "d");
+  const names = SUB.map((_, i) => write(plane, "lbl f1", name(i)));
+  const handles = SUB.map(() => S("circle", { class: "handle", r: 17, tabindex: 0, role: "button" }, plane));
+
+  // a label at (x, y) px, held inside the frame
+  const keep = (el, x, y, w) => put(el, clamp(x, P.x0 + w, P.x1 - w), clamp(y, P.y0 + 16, P.y1 - 6));
+  const within = (x, y, w) => x > P.x0 + w && x < P.x1 - w && y > P.y0 + 12 && y < P.y1 - 12;
+  // the direction from a to b in the figure's px, with the length 1. The second choice when they are one
+  function toward(a, b, other) {
+    const x = b[0] - a[0], y = b[1] - a[1], r = Math.hypot(x, y);
+    return r < 1 ? other : [x / r, y / r];
+  }
+  function drawPlane(now) {
+    const { points, sent, sigma } = st, at = points.map((p) => [X(p[0]), Y(p[1])]), me = at[sent], her = at[now.near.index];
+    const regions = points.map((_, i) => trace(MATHS.region(points, i, 4).map((v) => [X(v[0]), Y(v[1])])) + "Z");
+    home.setAttribute("d", regions[sent]);
+    borders.setAttribute("d", regions.join(""));
+    const good = [], bad = [];
+    for (const r of now.got.list) {
+      const x = px(X(r[0])), y = px(Y(r[1]));
+      if (r[2] === sent) good.push("M" + x + " " + y + "h0"); else bad.push("M" + x + " " + y + "m-3.5-3.5l7 7m0-7l-7 7");
+    }
+    dots.setAttribute("d", good.join(""));
+    crosses.setAttribute("d", bad.join(""));
+    const mean = [0, 1].map((k) => at.reduce((t, p) => t + p[k], 0) / at.length);
+    const go = toward(me, her), mid = [(me[0] + her[0]) / 2, (me[1] + her[1]) / 2];
+    let side = [-go[1], go[0]];                            // across the line to the neighbor: d stands on the side of the middle of all points
+    if (side[0] * (mean[0] - mid[0]) + side[1] * (mean[1] - mid[1]) < -1) side = [-side[0], -side[1]];
+    rings.forEach((el, k) => {
+      const r = 76 * sigma * (k + 1), x = me[0] - side[0] * r, y = me[1] - side[1] * r;
+      spot(el, me);
+      el.setAttribute("r", px(r));
+      show(ringNames[k], r > 22 * (k + 1) && x > P.x0 + 10 && x < P.x1 - 10 && y > P.y0 + 10 && y < P.y1 - 10);
+      put(ringNames[k], x, y + 5);
+    });
+    segment(reach, me, her);
+    keep(dName, mid[0] + side[0] * 16, mid[1] + side[1] * 16 + 5, 8);
+    const size = 76 * MATHS.radius(points);
+    rms.setAttribute("r", px(size));
+    rmsName.textContent = "energy " + fmt(now.energy) + NB + "V²";
+    SUB.forEach((_, i) => {
+      const on = i < points.length;
+      for (const el of [marks[i], names[i], handles[i]]) show(el, on);
+      if (!on) return;
+      let from = i === sent ? toward(her, me) : toward(mean, at[i], [1, 0]);
+      if (!within(at[i][0] + from[0] * 22, at[i][1] + from[1] * 22, 12)) from = toward(at[i], [X(0), Y(0)]);      // no room outside: inside
+      spot(marks[i], at[i]);
+      spot(handles[i], at[i]);
+      marks[i].classList.toggle("sent", i === sent);
+      keep(names[i], at[i][0] + from[0] * 22, at[i][1] + from[1] * 22 + 5, 10);
+      set(handles[i], { "aria-pressed": String(i === sent), "aria-label": `Point ${i + 1} at ${fmt(points[i][0])} and ${fmt(points[i][1])} volts`
+        + (i === sent ? ", the one that is sent. " : ". Enter sends it. ") + "The arrow keys move it" });
+    });
+    // the name of the energy circle stands beside it, at the first place where it covers no point and no other name
+    const taken = at.concat([...names.slice(0, points.length), ...ringNames.filter((el) => el.style.display !== "none"), dName]
+      .map((el) => [Number(el.getAttribute("x")), Number(el.getAttribute("y")) - 5]));
+    const spots = [[0, -1], [0, 1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7], [1, 0], [-1, 0]].flatMap((v) => [16, 40].map((gap) =>
+      [X(0) + v[0] * (size + gap) + 58 * Math.sign(v[0]), Y(0) + v[1] * (size + gap)])).concat([[380, 34], [110, 34], [380, 458], [110, 458]]);
+    const free = spots.find((v) => within(v[0], v[1], 60) && taken.every((p) => Math.abs(p[0] - v[0]) > 68 || Math.abs(p[1] - v[1]) > 19)) || spots[0];
+    keep(rmsName, free[0], free[1] + 4, 58);
+  }
+
+  // ------------------------------------------------------------ figure 2: the cut toward the nearest neighbor, 65 px for each volt
+
+  const cut = $("cut"), C = { x0: 15, x1: 405, top: 36, base: 176 }, CX = (v) => 145 + 65 * v, CY = (h) => C.base - (C.base - C.top) * h;
+  const cIn = inside(cut, C.x0, 0, C.x1, C.base + 1);
+  for (let v = -2; v <= 4; v++) {
+    segment(line(cIn, "rule"), [CX(v), C.top - 8], [CX(v), C.base]);
+    write(cut, "tick", fmt(v), "middle", CX(v), 194);
+  }
+  write(cut, "tick", "distance from the sent point, V", "end", 405, 213);
+  segment(line(cut, "rule axis"), [C.x0, C.base], [C.x1, C.base]);
+  const cTail = path(cIn, "tail"), cBell = path(cIn, "curve s2"), cBorder = line(cut, "border"), cHalf = path(cut, "arrow s1"), cSigma = path(cut, "arrow s2");
+  const cHer = S("circle", { class: "point", r: 6, cy: C.base }, cut);
+  S("circle", { class: "point sent", r: 6, cx: CX(0), cy: C.base }, cut);
+  const cHalfName = write(cut, "lbl f1", "d/2"), cSigmaName = write(cut, "lbl f2", "σ"), cMyName = write(cut, "lbl f1", ""), cHerName = write(cut, "lbl f1", "");
+  function drawCut(now) {
+    const { sigma, sent } = st, half = now.near.half, rim = CY(MATHS.bell(sigma, sigma)), curve = [], tail = [];
+    for (let v = -2; v < 4.001; v += 0.01) {
+      const p = [CX(v), CY(MATHS.bell(v, sigma))];
+      curve.push(p);
+      if (v > half) tail.push(p);
+    }
+    cBell.setAttribute("d", trace(curve));
+    cTail.setAttribute("d", trace([[CX(half), C.base], [CX(half), CY(MATHS.bell(half, sigma))]].concat(tail, [[C.x1, C.base]])) + "Z");
+    segment(cBorder, [CX(half), 8], [CX(half), C.base]);
+    arrow(cHalf, [CX(0), 16], [CX(half), 16]);
+    put(cHalfName, CX(half) + (half < 3 ? 8 : -8), half < 3 ? 21 : 34, half < 3 ? "start" : "end");
+    arrow(cSigma, [CX(0), rim], [CX(-sigma), rim]);
+    put(cSigmaName, CX(-sigma) - 6, rim + 5, "end");
+    show(cHer, now.near.d <= 4);
+    show(cHerName, now.near.d <= 3.8);
+    cHer.setAttribute("cx", px(CX(now.near.d)));
+    cMyName.textContent = name(sent);
+    cHerName.textContent = name(now.near.index);
+    put(cMyName, CX(0) - 10, C.base - 10, "end");
+    put(cHerName, CX(now.near.d) + 9, C.base - 10, "start");
+  }
+
+  // ------------------------------------------------------------ figure 3: Q against d/2σ, 28 px for each factor of ten
+
+  const odds = $("odds"), O = { x0: 52, x1: 402, y0: 14, y1: 210 }, OX = (t) => 52 + 70 * t, OY = (p) => 14 - 28 * Math.log10(p);
+  for (let t = 0; t <= 5; t++) {
+    segment(line(odds, t ? "rule" : "rule axis"), [OX(t), O.y0], [OX(t), O.y1]);
+    write(odds, "tick", String(t), "middle", OX(t), 227);
+  }
+  for (let n = 0; n <= 7; n++) {
+    segment(line(odds, n < 7 ? "rule" : "rule axis"), [O.x0, 14 + 28 * n], [O.x1, 14 + 28 * n]);
+    write(odds, "tick", n ? power(-n) : "1", "end", 45, 18 + 28 * n);
+  }
+  write(odds, "tick", "d/2σ, the way to the border counted in σ", "end", 402, 245);
+  const oDown = line(odds, "drop s3"), oLeft = line(odds, "drop s3"), all = [];
+  for (let t = 0; t < 5.001; t += 0.05) all.push([OX(t), OY(MATHS.q(t))]);
+  path(odds, "curve s3").setAttribute("d", trace(all));
+  const oDot = S("circle", { r: 6 }, odds), oName = write(odds, "lbl small f3", "");
+  function drawOdds(now) {
+    const on = now.t <= 5, t = on ? now.t : 5, at = [OX(t), OY(MATHS.q(t))], right = t < 3;
+    segment(oDown, at, [at[0], O.y1]);
+    segment(oLeft, at, [O.x0, at[1]]);
+    spot(oDot, at);
+    oDot.setAttribute("class", on ? "f3" : "off s3");
+    oName.textContent = chance(now.q);
+    put(oName, at[0] + (right ? 11 : -14), at[1] + (right ? -5 : 5), right ? "start" : "end");
+  }
+
+  // ------------------------------------------------------------ the numbers
+
+  const tint = (k, text) => `<span class="c${k}">${text}</span>`;
+  function drawNumbers(now) {
+    const { points, sent, sigma, set: shape } = st, two = points.length === 2;
+    const text = {
+      "sigma-out": "= " + sigma.toFixed(2) + NB + "V",
+      "live-cut": `${tint(1, "d/2 = " + volts(now.near.half))} is ${fmt(now.t, 3)} times ${tint(2, "σ = " + volts(sigma))}`,
+      "live-odds": `Q(${fmt(now.t, 3)}) is ${tint(3, chance(now.q))}`,
+      "r-d": volts(now.near.d), "r-s": volts(sigma), "r-t": fmt(now.t, 3), "r-e": fmt(now.energy) + NB + "V²",
+      "r-q": chance(now.q), "r-q-why": two ? "This is the chance of an error." : "The chance of an error is at least this.",
+      "r-c": chance(now.sum), "r-c-why": two ? "One other point, one term." : now.sum >= 1 ? "Over 1, it says nothing." : "The chance of an error is at most this.",
+      "r-w": now.got.wrong + " of " + COUNT, "r-w-why": `samples wrong in the figure: a share of ${chance0(now.got.wrong / COUNT)}`
+    };
+    for (const id in text) $(id).innerHTML = text[id];
+    $("sigma").value = sigma;
+    set($("sigma"), { "aria-valuetext": fmt(sigma) + " volts" });
+    for (const b of document.querySelectorAll("[data-set]")) b.setAttribute("aria-pressed", String(b.dataset.set === shape));
+    $("shift").disabled = !MATHS.fits(MATHS.shifted(points, SHIFT, SHIFT), EDGE);
+    $("turn").disabled = !MATHS.fits(MATHS.turned(points, TURN), EDGE);
+  }
+  const chance0 = (p) => p === 0 ? "0" : chance(p);
+
+  function draw() {
+    const { points, sent, sigma } = st, near = MATHS.nearest(points, sent), t = MATHS.steps(near.d, sigma);
+    const now = { near: near, t: t, q: MATHS.q(t), sum: MATHS.ceiling(points, sent, sigma), got: MATHS.samples(points, sent, sigma, COUNT), energy: MATHS.energy(points) };
+    drawPlane(now); drawCut(now); drawOdds(now); drawNumbers(now);
+  }
+
+  // ------------------------------------------------------------ changing the state
+
+  function change(o) {
+    if (Object.keys(o).every((k) => JSON.stringify(st[k]) === JSON.stringify(o[k]))) return;
+    Object.assign(st, o);
+    draw();
+  }
+  // a place outside the edge is brought back to it. A place too close to another point is refused
+  function moveTo(i, x, y) {
+    const next = st.points.map((p, k) => k === i ? [clamp(x, -EDGE, EDGE), clamp(y, -EDGE, EDGE)] : p);
+    if (MATHS.fits(next, EDGE) && JSON.stringify(next) !== JSON.stringify(st.points)) change({ points: next, set: "" });
+  }
+  const snap = (v) => Number((Math.round(v / STEP) * STEP).toFixed(2));
+
+  handles.forEach((el, i) => {
+    let id = null, from = null, off = null, moved = false, held = i;
+    const end = (e) => { if (e.pointerId === id) { id = null; el.classList.remove("held"); } };
+    el.addEventListener("pointerdown", (e) => {
+      if (id !== null || e.button !== 0) return;
+      e.preventDefault();
+      const p = svgPoint(plane, e);
+      id = e.pointerId; moved = false;
+      held = MATHS.decide(st.points, [(p.x - X(0)) / 76, (Y(0) - p.y) / 76]);      // handles overlap when points are close: the nearest one is meant
+      from = [e.clientX, e.clientY];
+      off = [X(st.points[held][0]) - p.x, Y(st.points[held][1]) - p.y];
+      el.classList.add("held");
+      try { el.setPointerCapture(id); } catch (_) { /* fine without capture */ }
+      handles[held].focus({ preventScroll: true });
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (e.pointerId !== id) return;
+      if (e.buttons === 0) { end(e); return; }             // it was let go where the page could not see it
+      if (!moved && Math.hypot(e.clientX - from[0], e.clientY - from[1]) < 3) return;      // still a click
+      moved = true;
+      const p = svgPoint(plane, e);
+      moveTo(held, snap((p.x + off[0] - X(0)) / 76), snap((Y(0) - p.y - off[1]) / 76));
+    });
+    el.addEventListener("pointerup", (e) => {
+      if (e.pointerId === id && !moved) change({ sent: held });
+      end(e);
+    });
+    for (const how of ["pointercancel", "lostpointercapture"]) el.addEventListener(how, end);
+    el.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });      // a finger on a point drags it and does not scroll
+    el.addEventListener("keydown", (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const by = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, STEP], ArrowDown: [0, -STEP] }[e.key];
+      if (by) moveTo(i, st.points[i][0] + by[0], st.points[i][1] + by[1]);
+      else if (e.key === "Enter" || e.key === " ") change({ sent: i });
+      else return;
+      e.preventDefault();
+    });
+  });
+
+  $("sigma").addEventListener("input", () => change({ sigma: Number($("sigma").value) }));
+  for (const b of document.querySelectorAll("[data-set]")) {
+    b.addEventListener("click", () => change({ set: b.dataset.set, points: MATHS.set(b.dataset.set), sent: 0 }));
+  }
+  $("turn").addEventListener("click", () => change({ points: MATHS.turned(st.points, TURN) }));
+  $("shift").addEventListener("click", () => change({ points: MATHS.shifted(st.points, SHIFT, SHIFT) }));
+  $("reset").addEventListener("click", () => change(start()));
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: st, set: (o) => { Object.assign(st, o); draw(); } };
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -26,7 +26,7 @@ KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 MAP_BLOCK = re.compile(r'(<script type="application/json" id="map-data">)(.*?)(</script>)', re.S)
 
 TOPIC_KEYS = ("id", "title", "essence", "check", "tools", "later")
-LINK_KEYS = ("from", "to", "why")
+LINK_KEYS = ("from", "to", "why", "helps")
 
 
 def read_json(path, problems):
@@ -112,6 +112,27 @@ def resolve_id(topic_id, renames):
         seen.add(topic_id)
         topic_id = renames[topic_id]
     return topic_id
+
+
+def circle_of(pairs):
+    """A circle in a list of (from, to), as the topics along it, or None."""
+    under = {}
+    for a, b in pairs:
+        under.setdefault(b, set()).add(a)
+        under.setdefault(a, set())
+    left = set(under)
+    while True:                                                          # take away whatever builds on nothing that is left
+        free = {t for t in left if not under[t] & left}
+        if not free:
+            break
+        left -= free
+    if not left:
+        return None
+    path = [min(left)]                                                   # each topic that is left builds on another one: go down until one comes back
+    while (low := min(under[path[-1]] & left)) not in path:
+        path.append(low)
+    at = path.index(low)
+    return [low, *reversed(path[at + 1:]), low]
 
 
 def dump_map_file(topics, links):
@@ -232,13 +253,18 @@ ASSESSED = re.compile(r"^(FA|SP|SU)(\d\d) (MT\d?|QUIZ\d*|FINAL|HW\d+|DIS\d+|PSET
 EXAM_KINDS = ("MT", "QUIZ", "FINAL")
 
 
+def year_of(two):
+    """'24' -> 2024, '97' -> 1997. A paper from before 1970 would need four digits, and there is none."""
+    return int(two) + (1900 if int(two) >= 70 else 2000)
+
+
 def parse_assessed(text):
     """'FA24 MT1 Q3' -> {"term": "FA24", "year": 2024, "kind": "MT1", "exam": True, "item": "Q3"} or None."""
     hit = ASSESSED.match(text.strip())
     if not hit:
         return None
     kind = hit.group(3)
-    return {"term": hit.group(1) + hit.group(2), "year": 2000 + int(hit.group(2)), "kind": kind,
+    return {"term": hit.group(1) + hit.group(2), "year": year_of(hit.group(2)), "kind": kind,
             "exam": kind.startswith(EXAM_KINDS), "item": hit.group(4) or ""}
 
 
@@ -253,7 +279,7 @@ def split_item(item):
 
 def scope_year(curriculum):
     hit = re.match(r"^(FA|SP|SU)(\d\d)$", str(curriculum.get("scope_term", "")))
-    return 2000 + int(hit.group(2)) if hit else None
+    return year_of(hit.group(2)) if hit else None
 
 
 def concept_weight(concept, curriculum, exam_kind=None):

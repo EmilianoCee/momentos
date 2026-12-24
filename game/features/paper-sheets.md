@@ -26,7 +26,7 @@ The main way to climb past L2. Real questions from past exams, homework and disc
 
 ## What the learner sees
 
-Practice asks how long, from where, and about what, and deals whole questions that fit. The desk shows one question as it was printed, with its own clock. For each part: lock the
+Practice asks how long, from where, and about what, and deals whole questions that fit. [Play](play-button.md), on Today, asks nothing. The desk shows one question as it was printed, with its own clock. For each part: lock the
 answer with a confidence, [mark it against the answer](result-at-once.md), then open the cue, the hint and the solution, one at a time. At the end: drop the scan, hand in, and read the grade under each part. "Worksheet" prints the sheet, one
 question to a page, or saves it as a PDF for a tablet.
 
@@ -38,7 +38,7 @@ These are the rules of a practice sheet. A [ranked](ranked.md) sheet picks its q
 - The newest midterm and the newest final are never dealt in pieces. They are kept for a timed run.
 - **Lock first.** A rung opened before the lock is help: the answer then pays half, or a tenth after the solution. After the lock, the ladder is free, to check yourself.
 - A question beat the learner when they earned less than 70% of it on their own. It can come back after three days. Settling it then pays 25 XP.
-- A question is not dealt twice within 30 days otherwise.
+- A question is not dealt twice within 30 days otherwise. One that was never touched is free again as soon as its sheet is put away: no rung, no lock, and less than 60 seconds on its clock.
 - **The twist.** When the ladder has one, one extra part asks what would change if a value moved, or where the idea stops working. Past exams seldom ask that, and L3 and L4 need it.
 
 ## Data
@@ -48,7 +48,7 @@ Reads the curriculum (which topic each past question tests), `course-survey/` (t
 
 ## Steps
 
-1. How questions are weighed is in `choose` and `ready` in `scripts/sheet.py`. Print a few deals before and after a change, for a new course and for one that is half climbed.
+1. How questions are weighed is in `weighed` and `ready` in `scripts/sheet.py`. Print a few deals before and after a change, for a new course and for one that is half climbed.
 2. The minutes and the kind for each task are in `TASKS`. The points and the minutes of a paper come from `course-survey/`.
 3. A new line for the log goes through `LINES` in `scripts/gamebase.py`.
 

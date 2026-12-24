@@ -20,13 +20,13 @@ Seen from outside, any amplifier is three numbers: its input resistance R_in, it
 
 ## Picture
 
-Figure 1 (640 by 260): a source v_s with its resistance R_S, the amplifier as a box with R_in, a controlled source A_v0·v_in and R_out, then a load R_L. Voltages are labelled at the input node (v_in) and the output node (v_out).
+Figure 1 (640 by 260): a source v_s with its resistance R_S, the amplifier as a box with R_in, a controlled source A_v0·v_in and R_out, then a load R_L. Voltages are labeled at the input node (v_in) and the output node (v_out).
 
 Figure 2 (640 by 200): a staircase of bars for v_s, v_in, A_v0·v_in and v_out. The drop at each divider is visible as the step down, so the reader sees where the signal is lost.
 
 Readouts: the two loss factors R_in/(R_in + R_S) and R_L/(R_L + R_out), and the net gain v_out / v_s.
 
-Colours: `--c1` voltages, `--c2` gain factors, `--c3` resistances.
+Colors: `--c1` voltages, `--c2` gain factors, `--c3` resistances.
 
 ## Interaction
 

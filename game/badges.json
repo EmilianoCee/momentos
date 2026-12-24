@@ -27,6 +27,7 @@
     {"id": "bare", "name": "Bare hands", "family": "paper", "icon": "ladder", "count": {"of": "problems", "ladder": false, "share": 1.0}, "tiers": [1, 10, 40, 120], "line": "Past questions with every point and the ladder closed"},
     {"id": "rematch", "name": "Settled", "family": "paper", "icon": "swords", "count": {"of": "problems", "better": true}, "tiers": [1, 10, 30, 80], "line": "Questions that beat you once and not twice"},
     {"id": "pace", "name": "On pace", "family": "paper", "icon": "clock", "count": {"of": "problems", "on_pace": true, "share": 0.5}, "tiers": [3, 20, 75, 200], "line": "Past questions finished inside their time"},
+    {"id": "keystones", "name": "Keystone", "family": "craft", "icon": "bricks", "count": {"of": "levels", "level": 2, "keystone": true}, "tiers": [3, 10, 20, 35], "line": "Topics at L2 that four or more others build on"},
     {"id": "mended", "name": "Mender", "family": "craft", "icon": "stitch", "count": {"of": "mended"}, "tiers": [1, 10, 30, 80], "line": "Missteps closed"},
     {"id": "regained", "name": "Second wind", "family": "craft", "icon": "loop", "count": {"of": "regained"}, "tiers": [1, 5, 20], "line": "Lost levels won back"},
     {"id": "teach", "name": "Teacher", "family": "craft", "icon": "speech", "count": {"of": "answers", "kind": "explain", "shows": 3}, "tiers": [1, 10, 30, 80], "line": "Explanations that showed L3"},

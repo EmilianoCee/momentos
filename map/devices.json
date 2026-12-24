@@ -35,11 +35,11 @@
   "links": [
     { "from": "doping", "to": "planar-process", "why": "Implanting dopants through windows in the oxide is how doped regions get their shapes." },
     { "from": "resistivity", "to": "sheet-resistance", "why": "Lump the resistivity and the fixed thickness into one number, R_□ = ρ/t." },
-    { "from": "planar-process", "to": "sheet-resistance", "why": "The process fixes the layer's thickness and doping, which is why only L/W is left to the designer." },
-    { "from": "gauss-law", "to": "ic-capacitor", "why": "The charge on one plate sets a uniform field across the oxide, and the voltage is that field times the thickness." },
-    { "from": "planar-process", "to": "ic-capacitor", "why": "Grown oxide is the dielectric, and its thickness is set by the process." },
-    { "from": "ic-capacitor", "to": "incremental-capacitance", "why": "For a plate capacitor the slope dQ/dV and the ratio Q/V agree; in a semiconductor they do not." },
+    { "from": "planar-process", "to": "sheet-resistance", "why": "The process fixes the layer's thickness and doping, which is why only L/W is left to the designer.", "helps": true },
+    { "from": "gauss-law", "to": "ic-capacitor", "why": "The charge on one plate sets a uniform field across the oxide, and the voltage is that field times the thickness.", "helps": true },
+    { "from": "planar-process", "to": "ic-capacitor", "why": "Grown oxide is the dielectric, and its thickness is set by the process.", "helps": true },
+    { "from": "ic-capacitor", "to": "incremental-capacitance", "why": "For a plate capacitor the slope dQ/dV and the ratio Q/V agree; in a semiconductor they do not.", "helps": true },
     { "from": "square-law", "to": "transconductance", "why": "Differentiate the square law: g_m = μC_ox(W/L)V_OV = 2I_D/V_OV." },
-    { "from": "bjt-operation", "to": "transconductance", "why": "Differentiate I_C = I_S·e^(qV_BE/kT): the slope is I_C/(kT/q) at any current." }
+    { "from": "bjt-operation", "to": "transconductance", "why": "Differentiate I_C = I_S·e^(qV_BE/kT): the slope is I_C/(kT/q) at any current.", "helps": true }
   ]
 }

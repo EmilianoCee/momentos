@@ -50,27 +50,27 @@ at −x_p and x_n from y = 80 to y = 500.
   `--line` border, the n side the same. The depletion region, from −x_p to x_n, is a rectangle filled `--c4` at opacity
   0.12. In it, "−" marks in `--c4` from −x_p to 0 and "+" marks in `--c4` from 0 to x_n, each in two rows at y = 38 and
   y = 52, one every 14 px starting 7 px in from the part's left edge; a part narrower than 14 px gets one mark at its
-  centre. In the neutral p side, holes as `--c2` open circles of radius 3 (1.4 px stroke) on a grid every 22 px, rows at
+  center. In the neutral p side, holes as `--c2` open circles of radius 3 (1.4 px stroke) on a grid every 22 px, rows at
   y = 36 and y = 54 with the second row offset 11 px, drawn only where x < −x_p − 4 px; in the neutral n side, electrons
   as `--c1` dots of radius 3 on the same grid, only where x > x_n + 4 px.
 - The charge panel, from y = 90 to y = 210, zero line at y = 150 (`--line`). max(N_A, N_D) maps to 50 px. The p box
   from −x_p to 0 down to −N_A, the n box from 0 to x_n up to +N_D, each filled `--c4` at opacity 0.35 with a 1.4 px
   `--c4` outline; each box is at least 2 px tall, so a light side's box still shows. "−qN_A" in `--c4` under the p box,
-  "+qN_D" in `--c4` over the n box, centred on each box (and 8 px to the outer side of a box narrower than 30 px). Panel name "ρ" at x = 62, y = 154, end-anchored.
+  "+qN_D" in `--c4` over the n box, centered on each box (and 8 px to the outer side of a box narrower than 30 px). Panel name "ρ" at x = 62, y = 154, end-anchored.
 - The field panel, from y = 230 to y = 350, zero line at y = 240. The field's scale is fixed by the dopings: |E_max| at
   V_D = −5 V maps to 100 px (to y = 340), and that value is the tick label at y = 340, x = 62, end-anchored, written
   "−4.07×10⁵". The field is drawn as the triangle from (−x_p, 0) to (0, E_max) to (x_n, 0), filled `--ink` at opacity
-  0.10 with a 2.2 px `--ink` outline. "E_max = −1.59×10⁵ V/cm" in `--ink` 14 px under the apex, centred on x = 0. In
+  0.10 with a 2.2 px `--ink` outline. "E_max = −1.59×10⁵ V/cm" in `--ink` 14 px under the apex, centered on x = 0. In
   the gap above the field panel, an `--ink-2` arrow pointing left from x = 604 to x = 566 at y = 228, with "E points
   from n to p" at x = 560, y = 232, end-anchored. Panel name "E (V/cm)" at
   x = 62, y = 244, end-anchored.
 - The potential panel, from y = 370 to y = 490. The scale is fixed by the dopings: 0 V at y = 490 and φ_bi + 5 V at
   y = 380, with those two values as tick labels at x = 62, end-anchored. φ(x) in `--c3`, 2.4 px, from 300 points across
-  the axis. When V_D ≠ 0 a dotted (2 3) `--c3` horizontal at φ_bi from x_n to the right edge, labelled "φ_bi = 0.898 V"
+  the axis. When V_D ≠ 0 a dotted (2 3) `--c3` horizontal at φ_bi from x_n to the right edge, labeled "φ_bi = 0.898 V"
   2 px above its right end, end-anchored. "φ_bi − V_D = 0.898 V" in `--c3` 6 px above the right plateau at x = 604,
   end-anchored (it replaces the φ_bi label when V_D = 0). Panel name "φ (V)" at x = 62, y = 434, end-anchored.
 - The x axis at y = 510 with the ticks and labels described above, and "x (nm), 0 at the junction" (or "x (µm), …")
-  centred at y = 540.
+  centered at y = 540.
 - The breakdown note, shown only when |E_max| > 4×10⁵ V/cm: "|E_max| > 4×10⁵ V/cm: a real", "junction breaks down here
   by" and "avalanche; the model ignores it" on three lines in `--ink`, 12 px, end-anchored 8 px inside a `--surface`
   rectangle with a `--line` border, 234 by 50 px, from y = 158: under the charge panel's zero line, where only the p box
@@ -95,7 +95,7 @@ at −x_p and x_n from y = 80 to y = 500.
 "at equilibrium, V_D = 0" at x = 60, y = 14. It uses figure 1's x axis mapped onto x = 60 to x = 460, with the
 equilibrium depletion region from −x_p to x_n shaded `--c4` at opacity 0.08 in both panels.
 - Top panel, from y = 30 to y = 190: the carrier densities on a log scale from 10⁰ to 10²⁰ cm⁻³, grid every 4 decades
-  with labels. n(x) in `--c1` and p(x) in `--c2`, 2.2 px, 300 points, labelled "n" and "p" in their colours at x = 464,
+  with labels. n(x) in `--c1` and p(x) in `--c2`, 2.2 px, 300 points, labeled "n" and "p" in their colors at x = 464,
   beside the right end of each curve (p moves 15 px under n when they are within 11 px). Panel title
   "carriers (cm⁻³)" at x = 456, y = 24, end-anchored, above the panel.
 - Bottom panel, from y = 230 to y = 390: hole current density magnitudes on a log scale from 10⁰ to 10⁹ A/cm², grid
@@ -118,9 +118,9 @@ equilibrium depletion region from −x_p to x_n shaded `--c4` at opacity 0.08 in
 - Every number has three significant figures and an SI prefix; dopings and densities are written a.bc×10^k cm⁻³;
   fields are written a.bc×10^k V/cm.
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | electrons | n | `--c1` |
 | holes, and the hole currents | p, J_p | `--c2` |
@@ -272,7 +272,7 @@ These go on the page word for word. The answer is folded away under "why".
 ## Misconceptions
 
 - "The depletion region is split evenly about the junction." What the tool shows instead: with N_A = 10 N_D, the n side
-  holds 91 % of W; at N_A = 10¹⁹ and N_D = 10¹⁵ cm⁻³ the p side holds a tenth of a nanometre.
+  holds 91 % of W; at N_A = 10¹⁹ and N_D = 10¹⁵ cm⁻³ the p side holds a tenth of a nanometer.
 - "Equilibrium means no current is flowing anywhere inside." What the tool shows instead: figure 3's diffusion and
   drift are each 5×10⁵ A/cm², and only their sum is zero.
 - "The built-in potential is a battery: connect a wire and current flows." What the tool shows instead: the balance in
@@ -286,7 +286,7 @@ These go on the page word for word. The answer is folded away under "why".
 
 - L2 looks like: computes φ_bi, x_n, x_p, W, E_max and C_j from given dopings and bias, with the units right.
 - L3 looks like: sketches ρ, E and φ across a junction for unequal dopings and explains each from the one before it;
-  says why the light side holds the width; explains equilibrium as drift cancelling diffusion for each carrier
+  says why the light side holds the width; explains equilibrium as drift canceling diffusion for each carrier
   separately; predicts the √ growth of W and the fall of C_j with reverse bias; reads φ_bi and the light side's doping
   off a 1/C_j² plot.
 - L4 looks like: knows where the depletion approximation fails (the smeared edges, forward bias near φ_bi, breakdown
@@ -297,7 +297,7 @@ These go on the page word for word. The answer is folded away under "why".
   - uses φ_bi + V_D for reverse bias with V_D written as a positive reverse voltage, or the sign the other way round
   - makes W grow in proportion to the reverse voltage instead of its square root
   - draws the field peak at a depletion edge instead of at the junction
-  - says no current flows inside a junction at equilibrium, instead of two currents cancelling
+  - says no current flows inside a junction at equilibrium, instead of two currents canceling
 - Seeds, to be varied and never asked word for word:
   - predict: a one-sided junction's light side is doped four times more heavily; what happens to W and to C_j at the
     same bias?
@@ -325,7 +325,7 @@ These go on the page word for word. The answer is folded away under "why".
   and the Einstein relation)
 - Header `Play with:` The two dopings, the bias V_D, and D_p/μ_p
 - Header `Should click:` The light side holds the width; ρ, E and φ are each the integral of the one before; reverse bias
-  widens the region as a square root and lowers C_j; and equilibrium is two large currents cancelling, which needs
+  widens the region as a square root and lowers C_j; and equilibrium is two large currents canceling, which needs
   D/μ = kT/q.
 - Title: The pn junction: charge, field and potential
 - Lede: Where p-type meets n-type silicon, carriers spread across and leave bare ions behind. Those ions make a field,
@@ -357,7 +357,7 @@ These go on the page word for word. The answer is folded away under "why".
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click", "Predict, then try" with the prompts above, and "Where this shows up" with links to the map.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

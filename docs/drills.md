@@ -49,7 +49,7 @@ def slope_from_spacing(r):                             # the form's name, unique
         root(lambda g: g * gap - step, 0, 1000),       # the same number by another route
         f"The temperature changes by {step} °C in {num(gap)} km.",
         "°C/km",
-        [(gap / step, "Turned the ratio over: that is kilometres per degree.")])
+        [(gap / step, "Turned the ratio over: that is kilometers per degree.")])
 ```
 
 1. **Two routes to every answer.** The second must not be the first one rearranged. Good second routes: search by brute
@@ -68,7 +68,7 @@ from `scripts/drill.py` to write numbers, vectors, matrices and sums.
 ## Checking
 
 `selftest` makes 150 random questions of each form. It fails when the two routes disagree, when the right answer to
-three figures is marked wrong, when a known wrong answer is not recognised, when a topic has one form or is not on the map, or when a
+three figures is marked wrong, when a known wrong answer is not recognized, when a topic has one form or is not on the map, or when a
 form repeats itself. `scripts/check.py drills` runs it.
 
 It cannot tell whether the question is clear, or whether a misstep is described correctly. Read `show` at a few seeds for that.

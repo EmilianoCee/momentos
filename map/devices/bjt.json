@@ -32,9 +32,9 @@
     { "from": "diode-iv", "to": "bjt-regions", "why": "V_BE ≈ 0.7 V and V_CE,sat ≈ 0.1 V are diode on-voltages and their difference." },
     { "from": "bjt-operation", "to": "early-effect", "why": "I_C is set by the base width, so anything that thins the base raises it." },
     { "from": "depletion-width", "to": "early-effect", "why": "The collector depletion region widens as √V and takes its width out of the base." },
-    { "from": "channel-length-modulation", "to": "early-effect", "why": "The same idea in the MOSFET: the effective length shrinks as the output voltage grows." },
+    { "from": "channel-length-modulation", "to": "early-effect", "why": "The same idea in the MOSFET: the effective length shrinks as the output voltage grows.", "helps": true },
     { "from": "transconductance", "to": "bjt-small-signal-model", "why": "g_m = I_C/(kT/q) is the slope of the exponential at the bias current." },
     { "from": "early-effect", "to": "bjt-small-signal-model", "why": "The Early voltage sets r_o = V_A/I_C." },
-    { "from": "mos-small-signal-model", "to": "bjt-small-signal-model", "why": "Same controlled source and r_o; the new part is r_π, because the base draws current." }
+    { "from": "mos-small-signal-model", "to": "bjt-small-signal-model", "why": "Same controlled source and r_o; the new part is r_π, because the base draws current.", "helps": true }
   ]
 }

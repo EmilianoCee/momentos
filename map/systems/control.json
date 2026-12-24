@@ -17,6 +17,90 @@
       "title": "phase margin",
       "essence": "Negative feedback turns positive if the loop delays the signal by 180° while |T| is still 1 or more. Phase margin is how far the loop's phase is from −180° where |T| = 1. A small margin means ringing; none means oscillation.",
       "check": "A loop gain has one pole far below crossover and a second pole exactly at the frequency where |T| = 1. What is the phase margin, and what does the closed-loop step response look like?"
+    },
+    {
+      "id": "dc-motor",
+      "title": "DC motor as a system",
+      "essence": "Current makes torque, and speed makes a voltage that works against the supply. The motor speeds up until the two voltages balance: one slow mechanical pole and one fast electrical pole.",
+      "check": "You brake a running motor with your hand. What happens to its current, and why?"
+    },
+    {
+      "id": "mechanical-analogy",
+      "title": "mechanics as a circuit",
+      "essence": "Take force as current and speed as voltage. Then a mass is a capacitor, a spring is an inductor and a damper is a resistor, and every circuit method works on machines.",
+      "check": "A mass hangs on a spring next to a damper. Which circuit is it, and what in the circuit is the mass's kinetic energy?"
+    },
+    {
+      "id": "inverted-pendulum",
+      "title": "inverted pendulum",
+      "essence": "Upright, gravity pushes the pole further the way it already leans, so its angle grows like e^(t√(g/ℓ)). The cart must move under the fall faster than the fall grows.",
+      "check": "Is a broomstick or a pencil easier to balance on a hand? Answer from the unstable pole."
+    },
+    {
+      "id": "step-response-specs",
+      "title": "step-response specifications",
+      "essence": "For a pair of poles, the angle sets the overshoot, the distance to the left sets the settling time, and the distance from the origin sets the rise time. A list of specifications is a region of the s-plane.",
+      "check": "You move a pole pair straight up, away from the real axis. Which of overshoot, settling time and rise time changes, and which way?"
+    },
+    {
+      "id": "steady-state-error",
+      "title": "steady-state error",
+      "essence": "The error that is left at the end, 1/(1 + L(0)) of a step. Each integrator in the loop removes one more kind of lasting error: first for a step, then for a ramp.",
+      "check": "A loop with one integrator follows a ramp with a constant lag. What does twice the gain do to the lag, and what would a second integrator do?"
+    },
+    {
+      "id": "integral-control",
+      "title": "integral action",
+      "essence": "An integrator keeps on pushing harder as long as any error is left. So the loop can only come to rest where the error is exactly 0.",
+      "check": "A constant push acts on the plant and the integrator has settled. What is its output, and what is its input?"
+    },
+    {
+      "id": "pid-control",
+      "title": "PID control",
+      "essence": "P pushes in proportion to the error, D brakes in proportion to how fast it closes, and I removes what is left at the end. In the s-plane: a gain, two zeros, and a pole at 0.",
+      "check": "A loop overshoots and then stops 2% short of the goal. Which of the three terms do you raise for each fault, and what does each one cost?"
+    },
+    {
+      "id": "disturbance-rejection",
+      "title": "disturbance rejection",
+      "essence": "A push that enters after the controller reaches the output divided by 1 + L. Where the loop gain is large, the push is hardly felt. Where it is small, feedback does nothing.",
+      "check": "The same loop meets a slow push and a fast shake of equal size. Which one shows at the output, and why?"
+    },
+    {
+      "id": "reference-tracking",
+      "title": "reference tracking",
+      "essence": "State feedback pulls the state to 0. To hold it at another place, add the input that keeps it at rest there, or integrate the error and let the loop find that input.",
+      "check": "You compute the holding input from a model whose mass is 10% wrong. What does the output do at the end, and what changes with an integrator?"
+    },
+    {
+      "id": "root-locus",
+      "title": "root locus",
+      "essence": "Turn one gain up from 0 and watch the closed-loop poles walk from the open-loop poles to the open-loop zeros. A point is on the path when the angles from all poles and zeros add up to 180°.",
+      "check": "A plant has two poles on the negative real axis. You add a zero to their left. What happens to the paths, and why does that help?"
+    },
+    {
+      "id": "lead-lag-compensation",
+      "title": "lead and lag compensators",
+      "essence": "A lead adds phase around the crossover, where the loop needs it, and buys damping. A lag raises the gain only at low frequencies, and buys accuracy.",
+      "check": "A loop rings, and its lasting error is fine. Which of the two do you add, where on the frequency axis do you put it, and what gets worse?"
+    },
+    {
+      "id": "routh-hurwitz",
+      "title": "Routh-Hurwitz criterion",
+      "essence": "A table made from the coefficients of a polynomial counts its roots in the right half-plane, without finding any of them. Leave a gain as a letter, and the table gives the range that keeps the loop stable.",
+      "check": "All the coefficients of a cubic are positive. Is the system stable? What else must hold?"
+    },
+    {
+      "id": "nyquist-stability",
+      "title": "Nyquist stability criterion",
+      "essence": "Draw the loop gain L(jω) as a curve for all ω. How often it goes around the point −1 says how many unstable poles the closed loop has, compared with the open loop.",
+      "check": "The plant has one unstable pole. Must the curve go around −1, or must it not, for the closed loop to be stable?"
+    },
+    {
+      "id": "actuator-saturation",
+      "title": "actuator saturation",
+      "essence": "A motor can push only so hard. While it is at its limit the loop is open, and an integrator goes on filling up as if nothing were wrong.",
+      "check": "A loop with integral action gets a step that is far too large for its motor. Why does the output overshoot by much more than the linear model says?"
     }
   ],
   "links": [
@@ -26,6 +110,40 @@
     { "from": "loop-gain", "to": "gain-bandwidth-product", "why": "The same 1 + T divides the gain and multiplies the bandwidth." },
     { "from": "bode-plot", "to": "phase-margin", "why": "Read the frequency where |T| crosses 0 dB, then read the phase there." },
     { "from": "loop-gain", "to": "phase-margin", "why": "Stability is a property of the loop gain T, not of the forward gain alone." },
-    { "from": "stability-from-poles", "to": "phase-margin", "why": "A closed-loop pole crosses into the right half-plane exactly when the margin reaches zero." }
+    { "from": "stability-from-poles", "to": "phase-margin", "why": "A closed-loop pole crosses into the right half-plane exactly when the margin reaches zero." },
+    { "from": "transfer-function", "to": "dc-motor", "why": "The two equations of the motor become one ratio from voltage to speed." },
+    { "from": "kvl", "to": "dc-motor", "why": "The supply, the drop in the winding and the voltage of the motion add up around the armature loop." },
+    { "from": "magnetic-force", "to": "dc-motor", "why": "The torque is the magnetic force on the current in the winding.", "helps": true },
+    { "from": "kcl", "to": "mechanical-analogy", "why": "Forces on a mass add up as currents do at a node.", "helps": true },
+    { "from": "differential-equations-lti", "to": "mechanical-analogy", "why": "The two systems follow the same differential equation, with other names for the letters." },
+    { "from": "system-linearization", "to": "inverted-pendulum", "why": "Near upright, sin θ is θ, and the pole's fall becomes a linear unstable mode." },
+    { "from": "stability-from-poles", "to": "inverted-pendulum", "why": "Gravity puts one pole in the right half-plane, at √(g/ℓ)." },
+    { "from": "second-order-system", "to": "step-response-specs", "why": "ω₀ and ζ of the pole pair are what the specifications fix." },
+    { "from": "pole-zero-geometry", "to": "step-response-specs", "why": "Overshoot, settling time and rise time are read off as an angle and two distances.", "helps": true },
+    { "from": "dominant-pole", "to": "step-response-specs", "why": "The rules for one pair hold when all the other poles are much farther left.", "helps": true },
+    { "from": "loop-gain", "to": "steady-state-error", "why": "What is left of a step is 1/(1 + L(0)) of it." },
+    { "from": "laplace-transform", "to": "steady-state-error", "why": "The final value theorem reads the end of the response off its transform." },
+    { "from": "steady-state-error", "to": "integral-control", "why": "The integrator makes the loop gain infinite at zero frequency, so nothing is left of a step." },
+    { "from": "feedback", "to": "integral-control", "why": "It is feedback of the error's running sum." },
+    { "from": "integral-control", "to": "pid-control", "why": "It is the I in PID." },
+    { "from": "step-response-specs", "to": "pid-control", "why": "The three gains are chosen to meet them." },
+    { "from": "loop-gain", "to": "disturbance-rejection", "why": "The push is divided by 1 + L." },
+    { "from": "block-diagrams", "to": "disturbance-rejection", "why": "Where the push enters the loop decides which blocks stand between it and the output." },
+    { "from": "state-feedback", "to": "reference-tracking", "why": "The feedback stays as it is, and what is added moves its resting point." },
+    { "from": "equilibrium-point", "to": "reference-tracking", "why": "A goal can be held only if some constant input makes it an equilibrium." },
+    { "from": "integral-control", "to": "reference-tracking", "why": "An integrator finds the holding input by itself.", "helps": true },
+    { "from": "poles-and-zeros", "to": "root-locus", "why": "The paths start at the open-loop poles and end at the zeros." },
+    { "from": "loop-gain", "to": "root-locus", "why": "The closed-loop poles are where the loop gain equals −1." },
+    { "from": "pole-zero-geometry", "to": "root-locus", "why": "The angle condition adds up the arrows from every pole and zero.", "helps": true },
+    { "from": "bode-plot", "to": "lead-lag-compensation", "why": "The compensator's curve is added to the plant's, and the sum is what gets shaped.", "helps": true },
+    { "from": "phase-margin", "to": "lead-lag-compensation", "why": "A lead is placed where the margin is measured.", "helps": true },
+    { "from": "root-locus", "to": "lead-lag-compensation", "why": "Its pole and zero bend the paths to where the specifications want the poles." },
+    { "from": "stability-from-poles", "to": "routh-hurwitz", "why": "It answers the same question without finding the poles." },
+    { "from": "loop-gain", "to": "nyquist-stability", "why": "The curve is the loop gain, and −1 is where the loop feeds itself." },
+    { "from": "frequency-response", "to": "nyquist-stability", "why": "Each point of the curve is the loop gain at one frequency." },
+    { "from": "phase-margin", "to": "nyquist-stability", "why": "The margin looks at one point of the curve. The criterion counts all of its turns around −1.", "helps": true },
+    { "from": "stability-from-poles", "to": "nyquist-stability", "why": "What it counts are the closed-loop poles in the right half-plane." },
+    { "from": "integral-control", "to": "actuator-saturation", "why": "The integrator is what fills up while the motor is at its limit.", "helps": true },
+    { "from": "feedback", "to": "actuator-saturation", "why": "At the limit the output no longer changes the push, so the loop is open." }
   ]
 }

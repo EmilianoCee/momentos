@@ -1,7 +1,7 @@
 """Reference script for plans/drift-and-mobility.md. Standard library only.
 
 Silicon at 300 K, units of the course: cm, s, V, A. n_i = 1e10 cm^-3, q = 1.602e-19 C, kT/q = 0.02585 V.
-Mobility: a Caughey-Thomas fit with Arora's 300 K parameters, in cm^2/(V s), against the total ionised doping N:
+Mobility: a Caughey-Thomas fit with Arora's 300 K parameters, in cm^2/(V s), against the total ionized doping N:
   electrons  mu_n = 88   + 1252 / (1 + (N / 1.26e17)^0.88)
   holes      mu_p = 54.3 + 407  / (1 + (N / 2.35e17)^0.88)
 Velocity saturation: v = mu E / (1 + (mu E / v_sat)^beta)^(1/beta), electrons v_sat = 1e7 cm/s, beta = 2;
@@ -27,7 +27,7 @@ def mobility(carrier, N):
 
 
 def carriers(kind, N):
-    """electron and hole densities, cm^-3, for N donors (kind "n") or acceptors (kind "p"), fully ionised"""
+    """electron and hole densities, cm^-3, for N donors (kind "n") or acceptors (kind "p"), fully ionized"""
     maj = N / 2 + math.sqrt((N / 2) ** 2 + NI * NI)
     mino = NI * NI / maj
     return {"n": maj, "p": mino} if kind == "n" else {"n": mino, "p": maj}

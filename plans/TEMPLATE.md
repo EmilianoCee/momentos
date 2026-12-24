@@ -27,9 +27,9 @@
 <Everything on the screen. For each figure: its id, its viewBox (for example 640 by 400), the axes with their
 quantities, units and ranges, and each thing drawn in it. Then the readouts beside the figure.>
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | <quantity> | <symbol> | `--c1` |
 
@@ -95,7 +95,7 @@ There is at least one case tagged `limit-zero`, one tagged `limit-infinity`, and
 - Header `Concept:` <one sentence>
 - Header `Course:` <where it shows up>
 - Header `Play with:` <what to drag or change>
-- Header `Should click:` <what the learner should be able to picture afterwards>
+- Header `Should click:` <what the learner should be able to picture afterward>
 - Title: <the page's h1>
 - Lede: <two or three plain sentences: the picture, not the formula>
 - Caption of <figure id>: <what can be dragged, and which keys do the same>
@@ -109,7 +109,7 @@ There is at least one case tagged `limit-zero`, one tagged `limit-infinity`, and
 - [ ] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [ ] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [ ] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [ ] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [ ] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [ ] Every number on the page has its unit. `j` is the imaginary unit.
 - [ ] The page has a `← map` link to its topic, a light/dark button, "What should click" and "Where this shows up" with links to the map, and no practice questions.
 - [ ] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

@@ -35,40 +35,40 @@ The device: a long-channel NMOS with μ_n = 400 cm²/(V·s) in the channel, C_ox
 0 V. x runs from 0 at the source to 1 at the drain, as a fraction of L.
 
 **Figure 1, `channel`, viewBox 640 by 300.** The cross-section. The p-type body from y = 120 to y = 290 across the whole
-width, labelled "p-type body (0 V)" at its bottom left. The source, an n+ box from x = 20 to x = 120, y = 120 to y = 190,
-labelled "source n+, 0 V"; the drain, an n+ box from x = 520 to x = 620, labelled "drain n+, V_DS = 0.20 V" (the value
-in `--c3`). The oxide from x = 110 to x = 530, y = 100 to y = 120; the gate above it from y = 70 to y = 100, labelled
+width, labeled "p-type body (0 V)" at its bottom left. The source, an n+ box from x = 20 to x = 120, y = 120 to y = 190,
+labeled "source n+, 0 V"; the drain, an n+ box from x = 520 to x = 620, labeled "drain n+, V_DS = 0.20 V" (the value
+in `--c3`). The oxide from x = 110 to x = 530, y = 100 to y = 120; the gate above it from y = 70 to y = 100, labeled
 "gate, V_GS = 1.00 V" (the value in `--c3`). Under the oxide, from x = 120 to x = 520 (400 px for 1 µm), the channel:
 a band whose top is at y = 120 and whose thickness at x is 60 px × Q(x)/(C_ox × 1.5 V), filled `--c1` at opacity 0.25
 with a `--c1` outline, and electrons as `--c1` dots of radius 2 px scattered inside it, their number per 20 px of length
 proportional to Q there (one dot per 50 nC/cm²). In saturation the band reaches zero thickness at the drain edge,
-marked with a `--c4` dot labelled "pinch-off" (the label inside the oxide, left of the dot), and a dashed `--c1` arrow
-from there into the drain, with "the gap: high field, V_DS − V_OV dropped here" under the drain at the right. A small arrow under the channel labelled "electrons drift →" in `--c1`. The probe:
+marked with a `--c4` dot labeled "pinch-off" (the label inside the oxide, left of the dot), and a dashed `--c1` arrow
+from there into the drain, with "the gap: high field, V_DS − V_OV dropped here" under the drain at the right. A small arrow under the channel labeled "electrons drift →" in `--c1`. The probe:
 a dashed `--ink-2` vertical line through the channel at the probe's x, with a 7 px focusable ring handle at the channel's
 top edge.
 
 **Figure 2, `along`, viewBox 640 by 220.** Along the channel. Plot area from x = 60 to x = 600 (x from 0 to 1 µm, grid every
-0.1 µm, labelled every 0.2 µm) and y = 20 to y = 190. Left axis: voltage from 0 to V_top, with V_top = 1.15 × the larger
+0.1 µm, labeled every 0.2 µm) and y = 20 to y = 190. Left axis: voltage from 0 to V_top, with V_top = 1.15 × the larger
 of V_DS, V_OV and 0.5 V, rounded up to a multiple of 0.25 V, four grid lines with labels, name "V(x) (V)" in `--c3`;
 right axis: charge from 0 to C_ox·V_top on the same grid lines (so the two curves share one scale, Q = C_ox(V_OV − V)),
 labels in nC/cm², name "Q(x) (nC/cm²)" in `--c1`. Drawn: V(x) from
 `channelV` in `--c3`, 2.2 px, 200 points; in saturation a dotted `--c3` vertical step at x = 1 µm from V_OV up to V_DS,
-labelled "the gap"; Q(x) from `channelCharge` in `--c1`, 2.2 px; the probe as a dashed `--ink-2` vertical line with a dot
+labeled "the gap"; Q(x) from `channelCharge` in `--c1`, 2.2 px; the probe as a dashed `--ink-2` vertical line with a dot
 on each curve, and a focusable triangle handle under the axis.
 
 **Figure 3, `output`, viewBox 480 by 320.** I_D against V_DS. Plot area from x = 60 to x = 460 (V_DS from 0 to 2 V, grid
-every 0.25 V, labelled every 0.5 V) and y = 20 to y = 270 (I_D from 0 to I_max, five grid lines labelled with SI prefixes;
+every 0.25 V, labeled every 0.5 V) and y = 20 to y = 270 (I_D from 0 to I_max, five grid lines labeled with SI prefixes;
 I_max is 1.4 × the larger of `drainCurrent` at the current V_GS and at V_GS = 1 V, both at V_DS = 2 V). Drawn: thin
 `--ink-3` curves for those of V_GS = 0.7, 0.9, 1.1, 1.3, 1.5, 1.7 and 1.9 V whose saturated current fits under I_max,
-each labelled "V_GS = 0.9" just above its right end; the current V_GS's curve in `--c2`, 2.6 px; the
-edge of saturation, I = (k/2)·V_DS², dashed (6 4) `--c4`, labelled "V_DS = V_OV" just right of where it reaches 80 % of I_max; "triode" and "saturation" in
+each labeled "V_GS = 0.9" just above its right end; the current V_GS's curve in `--c2`, 2.6 px; the
+edge of saturation, I = (k/2)·V_DS², dashed (6 4) `--c4`, labeled "V_DS = V_OV" just right of where it reaches 80 % of I_max; "triode" and "saturation" in
 `--ink-3` on either side; the deep-triode line I = k·V_OV·V_DS, dotted `--c2`, from 0 to V_DS = V_OV/2, explained by the label
 "dotted: resistor 1/(kV_OV)" at the plot's top left; the operating point, a 6 px `--c2` dot with a 16 px focusable ring handle. Axis names "V_DS (V)"
 and "I_D".
 
 **Figure 4, `transfer`, viewBox 480 by 320.** I_D against V_GS at the current V_DS. Plot area as figure 3, V_GS from 0 to
 2 V. Drawn: `drainCurrent` against V_GS at the current V_DS in `--c2`, 2.6 px; the square law (k/2)(V_GS − V_T)² dashed
-(6 4) `--c4`, labelled "saturated: (k/2)V_OV²" just left of where it reaches 80 % of I_max; a dashed `--ink-2` vertical line at V_T labelled "V_T"; the operating
+(6 4) `--c4`, labeled "saturated: (k/2)V_OV²" just left of where it reaches 80 % of I_max; a dashed `--ink-2` vertical line at V_T labeled "V_T"; the operating
 point, a 6 px `--c2` dot with a 16 px focusable ring handle. Axis names "V_GS (V)" and "I_D".
 
 **Readouts, in the aside,** in `.read`:
@@ -81,9 +81,9 @@ point, a 6 px `--c2` dot with a 16 px focusable ring handle. Axis names "V_GS (V
   saturation allows: the long-channel model fails here". At the pinch-off point, "E = ∞ in this model".
 - Every number has three significant figures and an SI prefix, except the drift speed, written a×10ⁿ cm/s.
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | channel electrons and their charge | Q(x) | `--c1` |
 | drain current | I_D | `--c2` |
@@ -287,7 +287,7 @@ These go on the page word for word. The answer is folded away under "why".
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click", "Predict, then try" with the prompts above, and "Where this shows up" with links to the map.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

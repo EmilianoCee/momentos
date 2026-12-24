@@ -33,25 +33,25 @@ a step of the input from 0 V to V_S, and "switch off" a step from V_S to 0 V, an
 **Figure 1, `circuit`, viewBox 640 by 300.** Wires and elements in `--ink`, 1.6 px. The bottom wire runs at y = 250
 from x = 60 to x = 500, the top wire at y = 70 from the switch to x = 500.
 - The source V_S: a circle of radius 18 at (60, 160) with "+" and "−", in `--c4`, wired up to (60, 70) and down to
-  the bottom wire, labelled "V_S = 5.00 V" in `--c4` to its left.
+  the bottom wire, labeled "V_S = 5.00 V" in `--c4` to its left.
 - The switch: a pivot at (160, 70) and a blade 40 px long; contact "on" at (120, 70), wired left to the source;
   contact "off" at (120, 110), wired down to the bottom wire. The blade points at the contact in use. The words
   "on" and "off" in `--ink-3` beside the contacts.
-- R₁: a zigzag from x = 190 to x = 290 at y = 70, labelled "R₁ = 1.00 kΩ" above it in `--ink-2`.
+- R₁: a zigzag from x = 190 to x = 290 at y = 70, labeled "R₁ = 1.00 kΩ" above it in `--ink-2`.
 - The store at x = 400, from y = 120 to y = 200, wired to the top and bottom wires. The capacitor: two plates 24 px
   wide; "v_C" with "+" at the top and "−" at the bottom, in `--c1`. The inductor: four bumps; an arrow "i_L" pointing
   down beside it, in `--c1`.
-- R₂, when added, at x = 500, from y = 120 to y = 200, wired to the top and bottom wires, labelled "R₂ = 1.00 kΩ".
+- R₂, when added, at x = 500, from y = 120 to y = 200, wired to the top and bottom wires, labeled "R₂ = 1.00 kΩ".
 - The quantity that jumps, in `--c2`: an arrow "i_C" pointing down beside the capacitor, or "v_L" with "+" at the
   top beside the inductor.
 
 Three view buttons under the figure change only the store's drawing:
 - "circuit": the store as above.
-- "t = 0⁺": the capacitor redrawn as a voltage source (a circle with "+" and "−") labelled
-  "v_C(0⁺) = 0 V", or the inductor as a current source (a circle with a downward arrow) labelled "i_L(0⁺) = 0 mA",
+- "t = 0⁺": the capacitor redrawn as a voltage source (a circle with "+" and "−") labeled
+  "v_C(0⁺) = 0 V", or the inductor as a current source (a circle with a downward arrow) labeled "i_L(0⁺) = 0 mA",
   in `--c1`. Beside it, in `--c2`, the jump: "i_C(0⁺) = 5.00 mA" or "v_L(0⁺) = 5.00 V".
-- "t → ∞": the capacitor redrawn as an open gap (two stubs, no plates) labelled "open: i_C = 0", or the inductor as a
-  plain wire labelled "short: v_L = 0", with the final value beside it in `--c1`: "v_C(∞) = 5.00 V" or
+- "t → ∞": the capacitor redrawn as an open gap (two stubs, no plates) labeled "open: i_C = 0", or the inductor as a
+  plain wire labeled "short: v_L = 0", with the final value beside it in `--c1`: "v_C(∞) = 5.00 V" or
   "i_L(∞) = 5.00 mA".
 
 **Figure 2, `plot`, viewBox 640 by 360.** The state x against time. Plot area from x = 64 to x = 580 and from
@@ -59,13 +59,13 @@ y = 20 to y = 320. The time axis is linear from 0 to 6τ in step mode and from 0
 with a grid line and a label in seconds (SI prefix) at each τ in step mode and each half period in square-wave mode,
 and "t" at the right end. The left axis is the state in `--c1` ("v_C (V)" or "i_L (mA)"), from
 min(0, x_start, x_final) to max(0, x_start, x_final), padded by 10% of the span on each side (span at least 1 V or
-1 mA), with five labelled grid lines. The right axis is the jumping quantity in `--c2` ("i_C (mA)" or "v_L (V)"),
+1 mA), with five labeled grid lines. The right axis is the jumping quantity in `--c2` ("i_C (mA)" or "v_L (V)"),
 scaled so that its largest magnitude over the window fills 90% of the half-height above and below its own zero.
 Drawn:
-1. Step mode only: a dashed (6 4) `--c1` line at x_final labelled "final"; the tangent at t = 0⁺ in `--c3`, dashed
+1. Step mode only: a dashed (6 4) `--c1` line at x_final labeled "final"; the tangent at t = 0⁺ in `--c3`, dashed
    (4 3), from (0, x_start) to (τ, x_final), with a `--c3` dot where it meets the final line and the label "τ";
-   vertical `--c3` dotted marks at τ, 2τ, 3τ and 5τ, labelled "63%", "86%", "95%" and "99%" at the top of the plot.
-2. Square-wave mode only: the input, 0 V or V_S, as a thin `--c4` step line along the top 24 px of the plot, labelled
+   vertical `--c3` dotted marks at τ, 2τ, 3τ and 5τ, labeled "63%", "86%", "95%" and "99%" at the top of the plot.
+2. Square-wave mode only: the input, 0 V or V_S, as a thin `--c4` step line along the top 24 px of the plot, labeled
    "V_S on" and "off".
 3. The jumping quantity, `--c2`, 1.6 px, 300 samples, with a vertical jump drawn at each switching moment.
 4. The state x, `--c1`, 2.6 px, 300 samples.
@@ -82,9 +82,9 @@ mode only), "i_C = 1.84 mA" in `--c2`. Every number has three significant figure
 before, v_C(0⁻) = v_C(0⁺)"; "final: solve the t → ∞ circuit"; "τ: the resistance the store sees, sources off"; then
 "x(t) = x_final + (x_start − x_final)·e^(−t/τ)" with the current numbers substituted.
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | the state variable | v_C, i_L | `--c1` |
 | the quantity that jumps | i_C, v_L | `--c2` |
@@ -328,7 +328,7 @@ These go on the page word for word. The answer is folded away under "why".
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click", "Predict, then try" with the prompts above, and "Where this shows up" with links to the map.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

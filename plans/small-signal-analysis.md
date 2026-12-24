@@ -35,12 +35,12 @@ subscripts are totals (v_GS = V_GS + v_gs, i_D = I_D + i_d).
 **Figure 1, `curve`, viewBox 640 by 360.** The transistor's curve and the rotated-waveform picture.
 - Main plot: v_GS from 0 V to 1.6 V across, from x = 220 to x = 620 (250 px per volt), grid line and label every
   0.2 V, "v_GS (V)" at the right end under the axis. i_D up, from 0 at y = 220 to i_max at y = 20, five grid lines,
-  labelled with SI prefixes just inside the plot's left edge, "i_D" near the top left of the plot. i_max is the
+  labeled with SI prefixes just inside the plot's left edge, "i_D" near the top left of the plot. i_max is the
   smallest value of the form s × 10ⁿ µA, with s one of 1, 1.5, 2, 3, 4, 5, 6, 8, that is at least 1.4 × `drainCurrent`
   at v_GS = V_GS + v̂, and at least 20 µA. Everything in the main plot is clipped to it.
 - The curve: `drainCurrent` against v_GS at the bias V_DS, 200 points from 0 V to 1.6 V, `--c2`, 2.2 px.
-- V_T: a tick on the v_GS axis labelled "V_T".
-- The overdrive: a `--c4` bracket just under the v_GS axis from V_T to V_GS, labelled "V_OV = 0.30 V".
+- V_T: a tick on the v_GS axis labeled "V_T".
+- The overdrive: a `--c4` bracket just under the v_GS axis from V_T to V_GS, labeled "V_OV = 0.30 V".
 - The tangent: a `--c3` line, 1.6 px, through the bias point with slope g_m, across the whole plot.
 - The bias point: a 6 px `--ink` dot on the curve at (V_GS, I_D), with a 16 px focusable ring as its handle.
 - Projection lines, dotted, `--ink-3`: from (V_GS ± v̂, 0) up to the curve, and from those points of the curve
@@ -54,18 +54,18 @@ subscripts are totals (v_GS = V_GS + v_gs, i_D = I_D + i_d).
 
 **Figure 2, `circuits`, viewBox 640 by 240.** Two circuits side by side, wires in `--ink`, 1.6 px.
 - Left, from x = 20 to x = 300, headed "the stage": the rail "V_DD = 3 V" at y = 30; R_D vertical from y = 40 to
-  y = 100 at x = 200, labelled "R_D = 10 kΩ"; the drain node at (200, 110) labelled "V_DS = 1.93 V"; the NMOS with its
+  y = 100 at x = 200, labeled "R_D = 10 kΩ"; the drain node at (200, 110) labeled "V_DS = 1.93 V"; the NMOS with its
   drain at the top, its source to ground at y = 210 and its gate on the left at x = 160; a `--c2` arrow down beside R_D
-  labelled "I_D = 107 µA". From the gate, a wire left to x = 60 and down through a DC source labelled
-  "V_GS = 0.80 V" (`--c1`), drawn as a battery with its long plate (+) on top, and a sine source labelled "v_gs"
+  labeled "I_D = 107 µA". From the gate, a wire left to x = 60 and down through a DC source labeled
+  "V_GS = 0.80 V" (`--c1`), drawn as a battery with its long plate (+) on top, and a sine source labeled "v_gs"
   (`--c1`) in series, to ground, with both labels to the right of their sources.
 - Right, from x = 300 to x = 636, headed "the small-signal circuit": the sine source "v_gs" at x = 345 from the
-  gate node (380, 110) to ground; the gate node labelled "gate" above it and "no current in" below and to its right; from the drain node to
-  ground, a current source at x = 480 (a circle with a downward arrow) labelled "g_m·v_gs" and, lower left,
+  gate node (380, 110) to ground; the gate node labeled "gate" above it and "no current in" below and to its right; from the drain node to
+  ground, a current source at x = 480 (a circle with a downward arrow) labeled "g_m·v_gs" and, lower left,
   "g_m = 716 µS" in `--c3`; r_o at x = 575 and R_D at x = 620 from the drain node (575, 50) to ground, their values
-  "r_o = 93.2 kΩ" and "R_D = 10 kΩ" at the bottom right, with "V_DD → ground" under them; the drain node labelled
+  "r_o = 93.2 kΩ" and "R_D = 10 kΩ" at the bottom right, with "V_DD → ground" under them; the drain node labeled
   "v_ds = A_v·v_gs". The gate node, the controlled source and r_o sit inside a dashed `--ink-3` box from (366, 60) to
-  (590, 176) labelled "transistor model" at its top left; the drain wire leaves through its top and the source (ground)
+  (590, 176) labeled "transistor model" at its top left; the drain wire leaves through its top and the source (ground)
   wires through its bottom, and the T-junctions on the ground rail have dots.
 - When "small-signal circuit alone" is ticked, the left circuit's DC sources (the V_DD rail and the V_GS source) are
   drawn at opacity 0.25 and the note "DC sources hold still: zero signal" appears under the left circuit.
@@ -83,9 +83,9 @@ subscripts are totals (v_GS = V_GS + v_gs, i_D = I_D + i_d).
   straight line in v_GS, so its second harmonic is zero to rounding).
 - Every number has three significant figures and an SI prefix (µ, m, k).
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | gate voltage, bias and signal | V_GS, v_gs, v̂ | `--c1` |
 | drain current, bias and signal | I_D, i_d, i_D | `--c2` |
@@ -244,7 +244,7 @@ These go on the page word for word. The answer is folded away under "why".
 - L2 looks like: computes I_D, g_m = 2I_D/V_OV and r_o = 1/(λI_D) from given values, draws the small-signal model and
   writes A_v = −g_m(r_o ∥ R_D).
 - L3 looks like: explains g_m as the slope of i_D against v_GS at the bias point; says why a DC source becomes ground;
-  checks the region before linearising; predicts how g_m and the gain move when the bias or W/L changes; says what
+  checks the region before linearizing; predicts how g_m and the gain move when the bias or W/L changes; says what
   "small" is measured against.
 - L4 looks like: chooses a bias for gain and swing together (low V_OV for gain, but enough V_DS headroom and a signal
   small next to V_OV); estimates distortion from v̂/(4V_OV); knows the square law fails at short channels and in weak
@@ -308,7 +308,7 @@ These go on the page word for word. The answer is folded away under "why".
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click", "Predict, then try" with the prompts above, and "Where this shows up" with links to the map.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

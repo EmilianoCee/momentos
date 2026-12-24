@@ -11,11 +11,12 @@ together. Read [game-framework.md](game-framework.md) first.
 | `game/page/core.js` | making elements, talking to the program, the menu, the strip of numbers, the messages |
 | `game/page/today.js` | the Play button, the range, the check-in, the day's cards, a drill, the week, the badges that are close |
 | `game/page/practice.js` | taking a sheet, normal or ranked, sitting a whole paper, old sheets |
-| `game/page/ranked.js` | the ranked number, what it is made of, its line over the season, what raises it, and the choice of a ranked sheet |
-| `game/page/desk.js` | one sheet: the question, the clock, the locks, the learner's own marks, the ladder, the scans, the grade, the worksheet to print |
+| `game/page/ranked.js` | the ranked number, what it is made of, its line over the season, what raises it, and the choice of a ranked sheet. `Game.ranked.offer` says what a sheet of some length would be, on Today too |
+| `game/page/desk.js` | one sheet: the question, the clock, the line about the first two minutes, the locks, the learner's own marks, the ladder, the scans, the grade, the worksheet to print |
 | `game/page/bosses.js` | the walls |
-| `game/page/badges.js` | the discs |
+| `game/page/badges.js` | the disks |
 | `game/page/climb.js` | the calendar, and every topic of the course |
+| `game/page/foundations.js` | the topics of the course in rows, each below what it builds on, and one topic with its links |
 | `game/page/icons.js` | the icons, one path each |
 | `game/page/maths.js` | markdown with TeX in it, turned into MathML |
 | `game/page/game.css` | the game's styles, on top of the house style |
@@ -39,7 +40,11 @@ slash in the address, as in `#climb/u3`. To add a view: make the file, add its `
 
 What `core.js` offers: `h` and `s` make HTML and SVG elements, `put` fills a box, `icon`, `button`, `bar` and `ring` draw parts, `prose` renders
 markdown with TeX, `rich` renders the plain notation of drills, `say` makes a button that copies words for Claude, `toast` shows a message, `act` posts an action,
-and `store` remembers a choice in this browser. `Game.goOn(sheet)`, in `desk.js`, turns to the question of an open sheet that is next, and starts its clock.
+and `store` remembers a choice in this browser. In `desk.js`, `Game.goOn(sheet)` turns to the question of an open sheet that is next, and starts its clock, and
+`Game.underway(sheet)` says which one that is, the time used so far, and whether the clock runs.
+
+**From the map and back.** The map's header links to `game.html`, and the page's header links back to the map. Both are plain relative links, so they also work from disk. There `game.html` cannot read a record: it says how to
+start the program, looks for it every 1.5 s at the address in `data-game`, and goes there as soon as it answers.
 
 ## The state
 
@@ -58,6 +63,7 @@ and `store` remembers a choice in this browser. `Game.goOn(sheet)`, in `desk.js`
     challenges: [{ type, name, group, icon, where, line, why, minutes, have, goal, done,
                    topic, title, kind, aim,             // null for a side quest
                    learn, picture,                      // learn: the topic is new. picture: the idea in a sentence
+                   recall: [BRIEF],                     // for a new topic: what it builds on directly
                    tools: ["signals/convolution.html"], // to open before answering
                    drill }] },                          // true: a drill settles it here
   week: { ends, days_left, xp, all_xp,
@@ -68,7 +74,16 @@ and `store` remembers a choice in this browser. `Game.goOn(sheet)`, in `desk.js`
 
   bosses: [{ id, title, sort, xp, date, health, open, concepts, at_target, beaten,
              wall: [["norm", 0.5]] }],       // each topic with the share still to climb
-  units: [{ id, title, concepts: [{ id, title, area, level, earned, target, due, mastered, next, why, misstep, needs, drill }] }],
+  units: [{ id, title, concepts: [{ id, title, area, level, earned, target, due, mastered, next, why, misstep,
+             needs,                          // titles of the foundations in the course that do not hold yet
+             builds,                         // ids of all that it builds on directly, those from other courses too
+             drill }] }],
+  foundations: { holds_at, keystone_at,      // the level at which a foundation holds, and how many topics must build on one to make it a keystone
+    held, of,                                // how many of the course's foundations hold, and how many there are
+    rows: [["norm"]],                        // ids, from the lowest row up. A topic stands above everything it builds on
+    keystones: ["norm"],                     // ids
+    ground: [{ ...BRIEF, leads, drill }],    // topics that the course takes for granted. leads: how many of its topics build on it directly
+    first: [{ ...BRIEF, leads: ["norm"], outside, drill }] },             // what to see to first. leads: titles. outside: another course teaches it
   badges: [{ id, name, family, icon, line, have, next, tiers: [{ name, need, on }] }],            // on: the day it was earned
 
   sheet: SHEET,                              // the sheet in hand: open, or waiting for a grade, or graded in the last two days
@@ -84,6 +99,23 @@ and `store` remembers a choice in this browser. `Game.goOn(sheet)`, in `desk.js`
   calendar: [{ date, xp }],                  // the last 26 weeks, only the days with XP
   recent: [{ date, topic, title, xp, what, answer }]    // answer: the line of evidence it came from
 }
+```
+
+### One topic
+
+`GET /api/topic?id=norm&course=EECS 127` gives what the topic builds on and what it leads to. The rules are in [game/features/foundations.md](../game/features/foundations.md).
+
+```js
+BRIEF = { id, title, level, due, asked }     // asked: whether it ever had a question. Without one, L0 means unknown
+
+TOPIC = { ...BRIEF, course, inside,          // course: the one it is shown in: the one asked for, or another of the learner's. null: none has it. inside: it is one of its topics
+  target, mastered, row, next, misstep, holds_at, keystone,
+  essence, tools, drill,
+  builds: [{ ...BRIEF, why, outside }],      // what it cannot do without, the ones that do not hold first. why: what carries over. outside: not a topic of the course
+  helped: [{ ...BRIEF, why, outside }],      // what only helps to picture it
+  leads: [{ ...BRIEF, why, outside }],       // the topics of the course that build on it
+  below, carries, size,                      // how many topics lie below it on the whole map, how many of the course lie above it, and how many the course has
+  elsewhere }                                // how many topics outside the course build on it directly
 ```
 
 ### Ranked
@@ -168,5 +200,5 @@ files that `file_for` in `scripts/game.py` names.
 - `python3 scripts/check.py style game` passes.
 - Every view draws with a record that has nothing in it, and with a full one, in light and in dark, at 1280 and at 640 pixels wide.
 - Everything can be done from the keyboard. The menu is on the keys 1 to 5, and on Today the Play button is on P. On a sheet, the arrows change the question and T runs the clock. After a lock or a mark the focus moves on by itself.
-- Colour only for a quantity: XP blue, a boss's health orange, a level teal, time purple. A control is ink.
+- Color only for a quantity: XP blue, a boss's health orange, a level teal, time purple. A control is ink.
 - Nothing moves when the system asks for less motion, and nothing is drawn again when nothing changed.

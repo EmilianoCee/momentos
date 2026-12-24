@@ -51,7 +51,7 @@ Reads the `lap` lines and the grades. Writes nothing. New in the state: `pace: {
 ## Checks
 
 - `python3 scripts/sheet.py selftest`: a made-up record with twelve timed questions gives the median that you work out by hand. One with nine gives `null`.
-- The figure can be read with the colours taken away.
+- The figure can be read with the colors taken away.
 
 ## Done means
 

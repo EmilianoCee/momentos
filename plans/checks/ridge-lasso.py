@@ -152,13 +152,13 @@ for xh, rho, lam in settings:
     if lam == 0:
         assert close(r, xh, 1e-8) and close(l, xh, 1e-6)
         continue
-    # a price is a budget: nothing inside the disc, or inside the diamond, has a smaller misfit
-    disc, diamond = sizes(r)[0], sizes(l)[1]
+    # a price is a budget: nothing inside the disk, or inside the diamond, has a smaller misfit
+    disk, diamond = sizes(r)[0], sizes(l)[1]
     for k in range(180):
         c, s = math.cos(k * math.pi / 90), math.sin(k * math.pi / 90)
         t = abs(c) + abs(s)
         for part in (1, 0.8, 0.4):
-            assert excess(xh, rho, [part * disc * c, part * disc * s]) >= excess(xh, rho, r) - 1e-9
+            assert excess(xh, rho, [part * disk * c, part * disk * s]) >= excess(xh, rho, r) - 1e-9
             assert excess(xh, rho, [part * diamond * c / t, part * diamond * s / t]) >= excess(xh, rho, l) - 1e-9
     # both answers lie on the two curves of figure 4, and the gap to the diagonal is the pull
     zr, zl = inputs(xh, rho, r), inputs(xh, rho, l)
@@ -210,8 +210,8 @@ def case(fn, args, value, units, tag, note, tol=1e-9):
 
 
 N, X = "no unit", [2.5, 0.8]
-case("soft", [2.5, 1], soft(2.5, 1), N, "typical", "slid towards zero by the price, 1")
-case("soft", [-3, 2], soft(-3, 2), N, "sign", "a negative number slides up, towards zero")
+case("soft", [2.5, 1], soft(2.5, 1), N, "typical", "slid toward zero by the price, 1")
+case("soft", [-3, 2], soft(-3, 2), N, "sign", "a negative number slides up, toward zero")
 case("soft", [0.8, 1], soft(.8, 1), N, "breaks", "smaller than the price: it stops at zero and does not come out as −0.2")
 case("soft", [0.8, 0], soft(.8, 0), N, "limit-zero", "no price: nothing happens")
 case("shrink", [2.5, 1], shrink(2.5, 1), N, "typical", "ridge with a price of 1 halves the number")
@@ -224,7 +224,7 @@ case("ridge", [X, 0, 1000000], ridge(X, 0, 1000000), N, "limit-infinity", "a hug
 case("lasso", [X, 0, 1], lasso(X, 0, 1), N, "typical", "the starting picture: 2.5 slides to 1.5, and 0.8 is less than the price, so it is exactly 0")
 case("lasso", [near, 0.9, 1], lasso(near, .9, 1), N, "breaks", "with overlap the answer is not x̂ slid by λ: 1.87 and 0.07, not 1.4 and 0")
 case("lasso", [near, 0.9, 1.2], lasso(near, .9, 1.2), N, "other", "a little more, and one of the near copies is dropped")
-case("lasso", [[-3, 3], 0.3, 0.4], lasso([-3, 3], .3, .4), N, "sign", "one coefficient below zero and one above: both move towards zero")
+case("lasso", [[-3, 3], 0.3, 0.4], lasso([-3, 3], .3, .4), N, "sign", "one coefficient below zero and one above: both move toward zero")
 case("lasso", [[0.4, -3], -0.9, 2], lasso([.4, -3], -.9, 2), N, "other", "here x₁ is the one at zero")
 case("lasso", [[2.7, 2], 0.6, 3.9], lasso([2.7, 2], .6, 3.9), N, "other", "exactly the price at which the last one reaches zero: both are exactly 0, with no rounding left over", 0)
 case("lasso", [X, 0.5, 0], [2.5, 0.8], N, "limit-zero", "no price: the least-squares answer")

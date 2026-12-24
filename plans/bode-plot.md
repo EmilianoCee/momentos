@@ -32,7 +32,7 @@ s = −p and a zero at s = −z, with p and z positive corner frequencies in rad
 
 **Figure 1, `mag`, viewBox 640 by 300.** Magnitude in dB against ω in rad/s. The plot area runs from x = 56 to
 x = 620 and from y = 16 to y = 262. The ω axis is logarithmic, 10⁰ to 10⁷ rad/s (seven decades, 80.57 px each), with
-a grid line at each decade labelled 10⁰ to 10⁷ under the axis and "ω (rad/s)" at the right end. The dB axis is
+a grid line at each decade labeled 10⁰ to 10⁷ under the axis and "ω (rad/s)" at the right end. The dB axis is
 linear: −80 dB to +20 dB in circuit mode and −120 dB to +40 dB in free mode, with a grid line and a label every
 20 dB, and "|H| (dB)" at the top left. Drawn in this order:
 1. A dotted vertical `--c3` line at each pole and zero corner, through both figure 1 and figure 2.
@@ -56,10 +56,10 @@ a label every 45° in circuit mode and every 90° in free mode. "∠H (°)" at t
 up, axes in `--line` with the labels "σ" at the right end and "jω" at the top. The origin sits at (300, 250). The
 scale follows the cursor: the point s = jω_cursor is always drawn at (300, 50), so 200 px stand for ω_cursor rad/s.
 A note under the axes says "scale: 200 px = ω, so the dot on the jω axis is always s = jω". Drawn:
-- the point s = jω as a 5 px `--ink` dot labelled "jω";
+- the point s = jω as a 5 px `--ink` dot labeled "jω";
 - each pole as a `--c3` cross and each zero as a `--c3` circle on the σ axis at x = 300 − 200·p/ω;
 - a thin `--ink-3` line from each pole and zero to the jω point;
-- at each pole and zero inside the plot, a `--c2` arc of radius 22 px between the σ axis and that line, labelled
+- at each pole and zero inside the plot, a `--c2` arc of radius 22 px between the σ axis and that line, labeled
   with the angle in degrees to the nearest degree (the angle is |phaseDeg| of that one factor);
 - a pole or zero further left than x = 14 is drawn as a `--c3` arrow "◂" at x = 14 on the σ axis, with no line or
   arc, and listed at the top left as "◂ pole at −10.0 krad/s", one line each;
@@ -77,19 +77,19 @@ A note under the axes says "scale: 200 px = ω, so the dot on the jω axis is al
 **Figure 4, `wave`, viewBox 640 by 240.** Left part (x from 0 to 230): in circuit mode, the circuit, drawn in
 `--ink`: a sine source on the left, the series element on the top wire, the shunt element from the output node to
 ground, and "v_out" at the output node. RC low-pass: R in series, C in shunt. RC high-pass: C in series, R in shunt.
-RL low-pass: L in series, R in shunt. RL high-pass: R in series, L in shunt. Each element is labelled with its value
+RL low-pass: L in series, R in shunt. RL high-pass: R in series, L in shunt. Each element is labeled with its value
 ("1 kΩ", "1 µF"). In free mode the left part shows H(s) written out with the current corners, in `--ink`, one factor
 per line, the zeros above a rule and the poles below it.
-Right part (x from 250 to 630, centre line y = 120): the input and the output against time, over two periods of
+Right part (x from 250 to 630, center line y = 120): the input and the output against time, over two periods of
 2π/ω_cursor. The input 1 V · sin(ωt) is drawn in `--ink-2`, 1.6 px; the output from `outputAt` in `--c1`, 2.4 px.
 The vertical scale is 80 px per max(1, |H|) volts, so the larger of the two fills ±80 px. Under the axis:
 "t (two periods of 2π/ω = 12.6 ms)". A `--c2` bracket joins the input's first peak and the output's next peak, at
-the height of the output's peak, labelled with the delay. Legend at the top right: "input 1 V" in `--ink-2`,
+the height of the output's peak, labeled with the delay. Legend at the top right: "input 1 V" in `--ink-2`,
 "output 0.707 V" in `--c1`.
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | magnitude, and the output waveform | \|H\|, v_out | `--c1` |
 | phase, delay, and the angles in the s-plane | ∠H | `--c2` |
@@ -283,7 +283,7 @@ These go on the page word for word. The answer is folded away under "why".
 - "The phase is −90° at the corner." What the tool shows instead: the dot on the phase curve at the corner sits on
   −45°, and in figure 3 the line from the pole to jω makes 45° with the σ axis.
 - "The corner is at 1/RC Hz." What the tool shows instead: the readout writes 1/(RC) in rad/s beside 1/(2πRC) in Hz,
-  and the ω axis is labelled in rad/s.
+  and the ω axis is labeled in rad/s.
 - "The straight lines are the Bode plot." What the tool shows instead: the dashed sketch and the curve part by
   3 dB at each corner, and by 6 dB where two poles share one.
 
@@ -364,7 +364,7 @@ These go on the page word for word. The answer is folded away under "why".
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click", "Predict, then try" with the prompts above, and "Where this shows up" with links to the map.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

@@ -36,7 +36,7 @@
     --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
     --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
     --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
-    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
        the same in the figure, the numbers and the prose. */
     --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
     --c2: light-dark(#c2410c, #ff9a62);          /* orange */
@@ -134,10 +134,11 @@
 </header>
 
 <main>
-  <div class="off" id="off" hidden>
+  <div class="off" id="off" data-game="http://127.0.0.1:8127/" hidden>
     <h1 id="off-title">The game is not running</h1>
-    <p id="off-why">This page needs its program, because a page opened from disk cannot read or write your record. Start it from the repo's root:</p>
+    <p id="off-why">This page needs its program, because a page opened from disk cannot read or write your record. On a Mac, double-click <code>Play.command</code> in this folder. Or start it in a terminal, from the same folder:</p>
     <p id="off-how"><code>python3 scripts/game.py play</code></p>
+    <p class="small" id="off-wait" hidden>Leave this page open: it goes to the game by itself as soon as that runs.</p>
   </div>
 
   <div id="game" hidden>
@@ -149,6 +150,7 @@
     <div id="view-bosses" tabindex="-1" hidden></div>
     <div id="view-badges" tabindex="-1" hidden></div>
     <div id="view-climb" tabindex="-1" hidden></div>
+    <div id="view-foundations" tabindex="-1" hidden></div>
   </div>
 </main>
 <div id="print" aria-hidden="true"></div>
@@ -164,6 +166,7 @@
 <script src="game/page/bosses.js"></script>
 <script src="game/page/badges.js"></script>
 <script src="game/page/climb.js"></script>
+<script src="game/page/foundations.js"></script>
 <script>
   // The page's own scripts come from the program. An older one, or a page opened alone, does not have them: say what to do.
   if (typeof Game === "undefined") {

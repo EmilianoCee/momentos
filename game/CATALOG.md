@@ -17,6 +17,7 @@ To add a row, read [docs/game-framework.md](../docs/game-framework.md).
 | `bridge` | Build a bridge | twist | What carries over from *topic* to *topic*? | `connect` at L3 |
 | `foresee` | Call it before you see it | twist | *topic*: say what will move, then open the tool and look | `predict` at L3 |
 | `mend` | Fix an old mistake | twist | *topic*: the step that went wrong last time | an answer on the topic |
+| `footing` | Test the footing | twist | *topic*: one standard problem, because other topics build on it | `compute` at L2 |
 | `problem` | One real problem | side | Work one past question on paper, start to finish | problems |
 | `bare` | Ladder closed | side | Earn at least half the points on a past question, with the ladder closed | problems (ladder false, share 0.5) |
 | `pace` | Beat the clock | side | Finish a past question inside its time, with at least half the points | problems (on_pace true, share 0.5) |
@@ -37,6 +38,7 @@ One of each group a week.
 | `missteps` | Close the file | progress | Close 1 to 3 open missteps | mended |
 | `ground` | Break new ground | progress | Give a first answer on 3 to 5 new topics | firsts |
 | `third` | See the picture | progress | Raise 1 to 2 topics to L3 | levels (level 3) |
+| `footing` | Firm up the base | progress | Bring 2 to 3 keystones to L2: topics that four or more others build on | levels (level 2, keystone true) |
 | `paper` | Pen on paper | craft | Finish 3 to 5 past questions on paper | problems |
 | `terms` | Three terms | craft | Finish past questions on paper from 3 different terms | terms |
 | `sitting` | A full sitting | craft | Work a sheet of 50 minutes or more, and have it graded | sheets (minutes 50) |
@@ -82,6 +84,7 @@ The tiers are Foothill, Ridge, High camp, Summit.
 | `bare` | Bare hands | paper | Past questions with every point and the ladder closed | 1, 10, 40, 120 |
 | `rematch` | Settled | paper | Questions that beat you once and not twice | 1, 10, 30, 80 |
 | `pace` | On pace | paper | Past questions finished inside their time | 3, 20, 75, 200 |
+| `keystones` | Keystone | craft | Topics at L2 that four or more others build on | 3, 10, 20, 35 |
 | `mended` | Mender | craft | Missteps closed | 1, 10, 30, 80 |
 | `regained` | Second wind | craft | Lost levels won back | 1, 5, 20 |
 | `teach` | Teacher | craft | Explanations that showed L3 | 1, 10, 30, 80 |
@@ -107,7 +110,7 @@ The measures in `scripts/quests.py`. A filter is a field next to `of`.
 | `answers` | Answers with no help. kind: one or several. shows: the least level shown. passed: showed what was asked. by: drill. sure: with a stated confidence. | `kind`, `shows`, `passed`, `by`, `sure`, `area` |
 | `distinct` | Different areas, kinds of question, topics or days among the answers with no help. each: area, kind, topic or day. | `each` |
 | `calls` | Answers where the stated confidence was right: sure and passed, or unsure and short. | none |
-| `levels` | Levels reached for the first time, L2 and up. level: only this one. area: only this part of the map. | `level`, `area` |
+| `levels` | Levels reached for the first time, L2 and up. level: only this one. area: only this part of the map. keystone: only topics that four or more others build on. | `level`, `area`, `keystone` |
 | `reviews` | Reviews passed on the day they were due, or later. | none |
 | `mended` | Open missteps closed by a right answer. | none |
 | `regained` | Lost levels won back. | none |
@@ -129,6 +132,7 @@ The measures in `scripts/quests.py`. A filter is a field next to `of`.
 |---|---|
 | `growable` | topics of the course that can go up |
 | `fresh` | open topics that have no answer yet |
+| `keystones` | topics below L2 that four or more others build on, among what the course builds on |
 | `near` | topics at L2 |
 | `held` | topics at L2 or higher |
 | `reviews` | reviews due by Sunday |
@@ -148,3 +152,4 @@ The measures in `scripts/quests.py`. A filter is a field next to `of`.
 | `tool` | a topic at L1 or higher that has a tool |
 | `bridge` | two linked topics that the learner knows, at least one of them at L2 |
 | `misstep` | a topic with an open misstep, the oldest first |
+| `footing` | a foundation of the course that is below L2, also one from an earlier course, the one that most waits on first |

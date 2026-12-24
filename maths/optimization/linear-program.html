@@ -37,7 +37,7 @@
     --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
     --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
     --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
-    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
        the same in the figure, the numbers and the prose. */
     --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
     --c2: light-dark(#c2410c, #ff9a62);          /* orange */
@@ -224,7 +224,7 @@
         <span><span id="live-0">amplifier: <span class="c4"></span><span></span></span><br><span id="live-1">supply: <span class="c4"></span><span></span></span></span>
       </span>The <span class="c4">profit</span> arrow again, built from prices. A price on a machine's hours adds to the worth of both products, along that
       machine's ray. Each ray is at right angles to its wall. While the arrow stays inside the shaded wedge, the best corner stays the same. Drag its tip. A
-      grey arrow goes back from what a product's hours are worth to what it earns.</figcaption>
+      gray arrow goes back from what a product's hours are worth to what it earns.</figcaption>
     </figure>
   </div>
 
@@ -296,7 +296,7 @@
         <li><a href="../../index.html#active-constraints">Active constraints</a>: the walls that meet in the best corner. The others could be taken away without any change.</li>
         <li><a href="../../index.html#lp-duality">Dual of a linear program</a>: finding the cheapest prices at which every product's hours are worth at least what it earns is a linear program too. At the start its best value is the same $220.</li>
         <li><a href="../../index.html#strong-duality">Strong duality</a>: all hours at their prices are worth exactly the best profit. There is no gap.</li>
-        <li><a href="../../index.html#kkt-conditions">KKT conditions</a>: one of them says that the profit arrow is built from the arrows of the walls that are touched, with weights that are not negative. A grey arrow, when there is one, comes from an axis, which is a wall too.</li>
+        <li><a href="../../index.html#kkt-conditions">KKT conditions</a>: one of them says that the profit arrow is built from the arrows of the walls that are touched, with weights that are not negative. A gray arrow, when there is one, comes from an axis, which is a wall too.</li>
         <li><a href="../../index.html#lagrangian">Lagrangian</a>: with the right prices you could sell hours in place of enforcing limits, and the workshop would do no better.</li>
         <li><a href="../../index.html#penalty-constraint-equivalence">A price or a budget</a>: a price in place of a budget, here with three budgets at once.</li>
         <li><a href="../../index.html#quadratic-program">Quadratic program</a>: keep the walls and let the profit curve. Then the best point can also be inside an edge, or inside the region.</li>
@@ -531,7 +531,7 @@ var MATHS = (function () {
     S("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }, S("clipPath", { id: id }, S("defs", {}, svg)));
     return S("g", { "clip-path": "url(#" + id + ")" }, svg);
   }
-  // an arrow in colour k. Called with two points it goes from the first to the second, called with none it is hidden
+  // an arrow in color k. Called with two points it goes from the first to the second, called with none it is hidden
   function arrow(parent, k, width) {
     const g = S("g", { class: "s" + k + " f" + k }, parent), shaft = S("line", { "stroke-width": width }, g), head = S("polygon", { class: "head" }, g);
     return (p, q) => {

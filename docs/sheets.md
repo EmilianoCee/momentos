@@ -8,6 +8,7 @@ python3 scripts/sheet.py deal --course "EECS 127" --minutes 50   # also --from e
 python3 scripts/sheet.py deal --exam "EECS 127 SP24 MT"          # a whole paper, against the clock
 python3 scripts/sheet.py show                                    # the sheet in hand, with all that its ladders need, as JSON
 python3 scripts/sheet.py show --waiting                          # the oldest sheet that waits for its grade, with all that a grader needs
+python3 scripts/sheet.py next --course "EECS 127" --count 6      # the ladders to write next, so that the Play button finds its questions ready
 python3 scripts/sheet.py handin                                  # also: close, to put it away without a grade
 python3 scripts/sheet.py grade --from grades.json                # every part at once
 python3 scripts/sheet.py ladders                                 # validate the ladders, run their check scripts, and name the TeX that the page cannot draw
@@ -30,7 +31,7 @@ python3 scripts/ranked.py deal --course "EECS 127" --minutes 25  # a ranked shee
 
 The agent decides only step 7. It never says how much help was used: the log does.
 
-What the learner writes after the lock goes in a colour that the page does not have yet. The grader leaves it out.
+What the learner writes after the lock goes in a color that the page does not have yet. The grader leaves it out.
 
 ## What is dealt
 
@@ -40,7 +41,10 @@ What the learner writes after the lock goes in a colour that the page does not h
   met. A part four levels above the topic counts half, and a homework from much later in the term waits. To go further, the learner names a unit.
 - **A mix.** After each pick, questions on the same topic, from the same paper and of the same sort count for less.
 - **A paper kept unseen.** The newest midterm, the newest final, and any paper named under `reserved` in the profile are never dealt in pieces until they have been sat whole.
-- **Not twice in 30 days,** except as a rematch: a question on which the learner earned less than 70% with no help can come back after three days.
+- **A practice midterm** that a course hands out (`MTP` in the survey) is dealt question by question, as exam questions are. It is never a paper to sit, and never kept unseen.
+- **Not twice in 30 days,** except as a rematch: a question on which the learner earned less than 70% with no help can come back after three days. A question that was never touched is free again as soon as its sheet is put away: no rung, no lock, and less than 60 seconds on its clock.
+- **From the shelf, for the Play button.** The shelf is every question that could be dealt today and that has an `answer` in its ladder for each part, so its result can be seen at once. Play deals by the same weights, from the shelf alone. When the shelf cannot fill half of the minutes, Play deals from everything, as
+  Practice does. "Fill the shelf for EECS 127" asks an agent for more, by the `sheet` skill.
 
 The kind of question, its level and its minutes come from the task in the survey (`TASKS` in `scripts/sheet.py`): to compute is `compute` at L2, to sketch is `sketch` at L3, to explain is
 `explain` at L3, and to derive, prove, formulate or design is `transfer` at L4. On an exam the minutes are its printed length, shared out by points. A part with no printed points is worth 4.
@@ -170,3 +174,18 @@ Follow the `load-questions` skill. `course-survey/files.json`, written by hand, 
 
 `python3 scripts/materials.py scan` then cuts the pictures and writes the index, and `check` makes sure that every file it names is there. A question is dealt when a concept in the curriculum names it, and it is shown when the
 index has its picture or its lines.
+
+**A paper that the program cannot cut by itself,** such as a scan, or a paper with answers written on it, gets `cuts`: for each question its strips, as the page, the top and the bottom, in fractions of the page's height.
+
+```json
+{"EE 128 FA04 MT": {"file": "ee_128/ee128_fa04_mt1.pdf", "solutions": null, "minutes": null, "cuts": {"Q1": [[1, 0.12, 0.41]], "Q2": [[1, 0.42, 0.63], [2, 0.05, 0.2]]}}}
+```
+
+With `cuts`, only the questions it names get a picture. Leave out a question whose answer cannot be separated from it.
+
+**A file that shows the answers** has itself as its `solutions`. A question that can be seen only there, next to its answer, is not dealt at all.
+
+**An old paper is often partly outside the present course.** Its other parts stay in the local table with a tag that starts with `outside:`, and no concept names them. They keep their share of the paper's time, so the parts
+that are dealt get no more than they had. A paper is offered whole, or kept unseen, only when at least three quarters of it can be asked.
+
+**A letter is missing from a picture,** often a Greek one, when the file does not carry its font. `FONTCONFIG_FILE=<a file that maps Symbol to another font>` in front of the scan command draws it with a font of this machine.

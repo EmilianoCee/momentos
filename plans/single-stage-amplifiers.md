@@ -47,9 +47,9 @@ totals.
 180 px per volt) and from y = 20 to y = 320 (v_OUT from 0 to 3 V, 100 px per volt). Grid lines and labels every 0.5 V
 on both axes, "v_IN (V)" at the right end under the axis and "v_OUT (V)" at the top left.
 1. Regions: each stretch of v_IN where the transistor is in cut-off or in triode is shaded full height with
-   `--grid`, and labelled "cut-off", "triode" or "saturation" at the top of its stretch in `--ink-3`.
+   `--grid`, and labeled "cut-off", "triode" or "saturation" at the top of its stretch in `--ink-3`.
 2. The swing limits: dashed (6 4) `--c4` horizontal lines at the v_OUT of each end of `satRange`'s input stretch,
-   labelled at their right ends by what ends the stretch there, with the value: "edge of cut-off, 3.00 V" or "edge of
+   labeled at their right ends by what ends the stretch there, with the value: "edge of cut-off, 3.00 V" or "edge of
    triode, 0.49 V" (the region found by `bias` 1 mV beyond that end), or "end of the v_IN axis, 2.07 V" when the end is
    at 0 V or 3 V.
 3. The curve: `solveOut` at 300 points from 0 V to 3 V, `--c2`, 2.4 px.
@@ -59,27 +59,27 @@ on both axes, "v_IN (V)" at the right end under the axis and "v_OUT (V)" at the 
 7. The bias point: a 6 px `--ink` dot on the curve at (V_IN, V_OUT), with a 16 px focusable ring as its handle.
 
 **Figure 2, `wave`, viewBox 640 by 220.** The signals, about their bias values, over two periods. Time across from
-x = 64 to x = 604; centre line at y = 122. The vertical scale makes the largest of v̂, the output's excursion each way
+x = 64 to x = 604; center line at y = 122. The vertical scale makes the largest of v̂, the output's excursion each way
 and |A_v|·v̂ fill 84 px. Drawn: v_in = v̂·sin(ωt) in `--c1`, 1.6 px; v_out = `solveOut`(V_IN + v̂·sin ωt) − V_OUT in
 `--c2`, 2.4 px, 240 points; the linear prediction A_v·v̂·sin(ωt) dashed (5 4) in `--c3`. Labels on one line at the top left, in this order: "v_in
 50.0 mV" (`--c1`), "v_out +309 mV / −345 mV" (`--c2`, the largest rise and fall), "A_v·v̂ = 328 mV" (`--c3`).
 
 **Figure 3, `smallsig`, viewBox 640 by 240.** The stage's small-signal circuit, wires in `--ink`, 1.6 px. The drain node
 D at (330, 50) and the source node S at (330, 150); the controlled source, a circle of radius 14 at (330, 100) with a
-downward arrow, labelled "g_m·v_gs" in `--c3`; r_o at x = 410 from D to S (wired across at y = 50 and y = 150),
-labelled with its value; the gate node G at (220, 100), with no wire to S, labelled "G" below and to its left. The
-gate, the controlled source and r_o sit inside a dashed `--ink-3` box from (196, 36) to (458, 160) labelled "transistor
+downward arrow, labeled "g_m·v_gs" in `--c3`; r_o at x = 410 from D to S (wired across at y = 50 and y = 150),
+labeled with its value; the gate node G at (220, 100), with no wire to S, labeled "G" below and to its left. The
+gate, the controlled source and r_o sit inside a dashed `--ink-3` box from (196, 36) to (458, 160) labeled "transistor
 model" just above its top-left corner, and the controlling voltage is marked "+" beside G, "−" beside S and "v_gs"
 between them. Every node where three wires meet has a 2.6 px dot.
 - cs: a sine source "v_in" (`--c1`) at x = 110 from G to ground; S wired down to ground at y = 210; R_D from D (wire
   right to x = 500) down to ground; the output terminal "v_out" (`--c2`) at (590, 50).
 - cg: G wired straight down to ground; the sine source "v_in" at (370, 190) driving S through a wire from S down to
-  y = 166 and right to x = 370, so no wire crosses another; R_in labelled under an arrow pointing at that wire; the sine source "v_in" at x = 110 driving S (wire from S left to x = 110); R_D from D
+  y = 166 and right to x = 370, so no wire crosses another; R_in labeled under an arrow pointing at that wire; the sine source "v_in" at x = 110 driving S (wire from S left to x = 110); R_D from D
   down to ground at x = 500; "v_out" at (590, 50).
-- cd: D wired up to a ground symbol at y = 22, labelled "V_DD → ground"; the sine source "v_in" at x = 110 from G to
+- cd: D wired up to a ground symbol at y = 22, labeled "V_DD → ground"; the sine source "v_in" at x = 110 from G to
   ground; R_S from S (wire right to x = 500) down to ground; "v_out" at (590, 150).
-- Arrows in `--ink-2` with the values: "R_in →" pointing into the input node, labelled with R_in, and "← R_out"
-  pointing into the output node, labelled with R_out.
+- Arrows in `--ink-2` with the values: "R_in →" pointing into the input node, labeled with R_in, and "← R_out"
+  pointing into the output node, labeled with R_out.
 
 **Readouts, in the aside,** in `.read`:
 - The stage's name and its role: "voltage amplifier, inverting" (cs), "current buffer: low R_in, high R_out" (cg),
@@ -101,9 +101,9 @@ between them. Every node where three wires meet has a 2.6 px dot.
 
 The current stage's row is in `--ink` and bold, the others in `--ink-2`.
 
-Colours, the same in the figure, the numbers and the prose:
+Colors, the same in the figure, the numbers and the prose:
 
-| Quantity | Symbol | Colour |
+| Quantity | Symbol | Color |
 |---|---|---|
 | input voltage, bias and signal | V_IN, v_in, v̂ | `--c1` |
 | output voltage, bias and signal | V_OUT, v_out | `--c2` |
@@ -116,7 +116,7 @@ Colours, the same in the figure, the numbers and the prose:
 |---|---|---|---|---|---|---|
 | stage | three buttons, "common source", "common gate", "common drain (follower)" | the stage | cs, cg, cd | | cs | Tab and Enter |
 | bias point | draggable handle on the curve (dragging anywhere in figure 1's plot moves it to the pointer's v_IN) | V_IN in V | 0 V to 3 V | 0.01 V | 0.80 V (cs), 0.30 V (cg), 1.50 V (cd) | ← → 0.01 V, Shift + ← → 0.1 V |
-| R | slider, log, labelled R_D (cs, cg) or R_S (cd) | R in Ω, slider value log₁₀ R | 1 kΩ to 100 kΩ (3 to 5) | 0.05 decade | 10 kΩ (4) | arrows: one step |
+| R | slider, log, labeled R_D (cs, cg) or R_S (cd) | R in Ω, slider value log₁₀ R | 1 kΩ to 100 kΩ (3 to 5) | 0.05 decade | 10 kΩ (4) | arrows: one step |
 | W/L | slider, log | W/L, slider value log₁₀(W/L) | 1 to 100 (0 to 2) | 0.05 decade | 10 (1) | arrows: one step |
 | λ | slider | λ in 1/V | 0 to 0.2 | 0.01 | 0.1 | arrows: one step |
 | amplitude | slider | v̂ in V | 0 V to 0.5 V | 0.005 V | 0.05 V | arrows: one step |
@@ -188,7 +188,7 @@ resistances in Ω; `"Infinity"` in a check case is an infinite value.
 - Returns: `{ inLo, inHi, outLo, outHi }`: the stretch of v_IN over which the transistor is saturated, and the lowest
   and highest v_OUT on that stretch. Null if it is never saturated.
 - Formula: classify `bias(…).region` at 601 evenly spaced v_IN from 0 to VDD; take the first and last saturated
-  samples; refine each end by 60 bisections between that sample and its unsaturated neighbour (an end at 0 or VDD is
+  samples; refine each end by 60 bisections between that sample and its unsaturated neighbor (an end at 0 or VDD is
   kept); outLo and outHi are the smaller and larger of `solveOut` at the two ends.
 
 ### `room(stage, p, vin)`
@@ -341,7 +341,7 @@ These go on the page word for word. The answer is folded away under "why".
 - [x] `MATHS` has every function in the Maths section, with those names and arguments, and nothing in the maths block touches the page.
 - [x] The check-cases block is the plan's, unchanged, and `node scripts/test-tools.js` passes for this tool.
 - [x] Every control in the Interaction table exists, with its range, step and start value, and works from the keyboard.
-- [x] Each quantity has its colour from the table, the same in the figure, the numbers and the prose. Controls are neutral.
+- [x] Each quantity has its color from the table, the same in the figure, the numbers and the prose. Controls are neutral.
 - [x] Every number on the page has its unit. `j` is the imaginary unit.
 - [x] The page has a `← map` link to its topic, a light/dark button, "What should click", "Predict, then try" with the prompts above, and "Where this shows up" with links to the map.
 - [x] It respects `prefers-reduced-motion` and does not redraw when nothing is moving.

@@ -8,8 +8,8 @@ against twenty-three scenarios, so the page and the code cannot drift apart unno
 
 | Level | What the learner can do |
 |---|---|
-| L0 unseen | nothing, or only recognise the name |
-| L1 recognise | state the definition or the formula with notes open |
+| L0 unseen | nothing, or only recognize the name |
+| L1 recognize | state the definition or the formula with notes open |
 | L2 compute | solve the standard problems by following the procedure |
 | L3 picture | explain why it works, sketch it, and predict what changes when a parameter moves |
 | L4 use | reach for it on an unfamiliar problem, and know where it breaks |
@@ -68,7 +68,7 @@ From L2 up, a topic has a next review date.
 | due for review | a question at the held level, alternating kinds |
 
 For a course, due reviews come first (most overdue first, relative to their interval), then the topics furthest
-below target, heaviest first by the curriculum's weights. Neighbouring questions are drawn from different folders
+below target, heaviest first by the curriculum's weights. Neighboring questions are drawn from different folders
 where possible, so practice is mixed. A topic already answered today is not asked again for growth.
 
 ## Calibration

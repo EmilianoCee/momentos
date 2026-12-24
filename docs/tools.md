@@ -11,7 +11,7 @@ the quality bar: `maths/linear-algebra/vector-products.html`, `signals/complex-p
   links cannot be followed and storage can throw, so every use of `localStorage` sits inside try/catch.
 - **Start from `templates/tool-template.html`.** Keep its house-style block, between the two marker comments,
   exactly as it is. A tool's own CSS goes after the end marker.
-- **Colour is for quantities:** `--c1` to `--c4`, one colour per quantity, the same in the figure, the numbers and
+- **Color is for quantities:** `--c1` to `--c4`, one color per quantity, the same in the figure, the numbers and
   the prose. Controls stay neutral.
 - **Every tool has:** a `← map` link to its topic (`index.html#topic-id`, with the right number of `../`), a
   light/dark button with `id="theme"`, a "What should click" section, and a "Where this shows up" section whose
@@ -40,7 +40,7 @@ Every tool starts with this comment block.
   Concept:      One sentence: the idea this tool makes visible
   Course:       Where it shows up
   Play with:    What to drag or change
-  Should click: The thing you should be able to picture afterwards
+  Should click: The thing you should be able to picture afterward
   Plan:         plans/the-plan-id.md
   Checked:      What was compared with what, with the numbers
 -->

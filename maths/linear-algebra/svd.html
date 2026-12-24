@@ -36,7 +36,7 @@
     --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
     --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
     --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
-    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
        the same in the figure, the numbers and the prose. */
     --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
     --c2: light-dark(#c2410c, #ff9a62);          /* orange */
@@ -561,7 +561,7 @@ var MATHS = (function () {
     for (let i = -4; i <= 4; i++) if (i) number(output, outAt([i, 0])[0] + 4, 222, i, "start");
     for (let i = -3; i <= 3; i++) if (i) number(output, 264, outAt([0, i])[1] - 4, i, "start");
   });
-  const disc = S("circle", { class: "off fy sy" }, output);
+  const disk = S("circle", { class: "off fy sy" }, output);
   outline(S("polygon", { class: "unit" }, output), RING.map(outAt));
   const ellipse = S("polygon", { class: "curve sy" }, output);
   const outAxis = [0, 1].map(() => S("line", { class: "main-axis ss" }, output));
@@ -573,8 +573,8 @@ var MATHS = (function () {
   const hCol = [0, 1].map((j) => S("circle", { class: "handle", r: 17, tabindex: 0, role: "slider", "aria-label": "Column " + (j + 1) + " of A" }, output));
 
   function drawOutput(s, r) {
-    show(disc, st.error);
-    if (st.error) set(disc, { cx: outAt(r.Ax)[0].toFixed(2), cy: outAt(r.Ax)[1].toFixed(2), r: (54 * MATHS.errorBack(st.A, st.deg, SHARE).radius).toFixed(2) });
+    show(disk, st.error);
+    if (st.error) set(disk, { cx: outAt(r.Ax)[0].toFixed(2), cy: outAt(r.Ax)[1].toFixed(2), r: (54 * MATHS.errorBack(st.A, st.deg, SHARE).radius).toFixed(2) });
     outline(ellipse, RING.map((q) => outAt(MATHS.apply(st.A, q))));
     const half = [times(s.u1, s.s1), times(s.u2, s.s2)], taken = [];
     half.forEach((h, i) => segment(outAxis[i], outAt(times(h, -1)), outAt(h)));

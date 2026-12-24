@@ -20,7 +20,7 @@
 
 ## Purpose
 
-Practise the exam itself: the length, the order, the clock, and deciding what to leave. It is the only place where 100% on an exam can be earned before the real one.
+Practice the exam itself: the length, the order, the clock, and deciding what to leave. It is the only place where 100% on an exam can be earned before the real one.
 
 ## What the learner sees
 

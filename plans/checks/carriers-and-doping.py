@@ -6,7 +6,7 @@ E_g = 1.12 eV. Away from 300 K:
   n_i(T) = 1e10 cm^-3 * (T/300)^1.5 * exp(E_g/(2 * 0.026 eV) - E_g/(2 kT))
 which is sqrt(N_c N_v) exp(-E_g/2kT) with N_c N_v proportional to T^3, scaled so that n_i(300 K) = 1e10 cm^-3.
 E_g is held at 1.12 eV at every temperature, and E_i is taken at mid-gap.
-Every dopant is ionised. Charge neutrality with mass action, net doping N = N_D - N_A:
+Every dopant is ionized. Charge neutrality with mass action, net doping N = N_D - N_A:
   n - p = N,  n p = n_i^2   =>   n = N/2 + sqrt((N/2)^2 + n_i^2)  (for N >= 0; the hole formula mirrors it)
 The Fermi level from intrinsic, Boltzmann statistics: E_F - E_i = kT ln(n/n_i) = -kT ln(p/n_i).
 Prints the plan's check cases as one JSON list.

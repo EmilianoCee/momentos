@@ -19,6 +19,6 @@ An answer that shows the held level before the review is due leaves the date whe
 
 ## Consequences
 
-- Practising ahead costs nothing and gains no time off. The review still comes.
+- Practicing ahead costs nothing and gains no time off. The review still comes.
 - On the first learner's record, no topic changed: 25 topics were compared before and after.
 - The two cases that show the difference are in the self-test of `scripts/learner.py`.

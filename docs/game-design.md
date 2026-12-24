@@ -12,7 +12,7 @@ A game company wants hours. A learner wants hours that teach, and the two part w
 
 | What holds a player | For example | Here |
 |---|---|---|
-| **A start with nothing to decide** | one button, and a match is found | [the Play button](../game/features/play-button.md), to build |
+| **A start with nothing to decide** | one button, and a match is found | [the Play button](../game/features/play-button.md): one press deals a sheet whose answers are written, and starts its clock |
 | **A fair opponent** | League of Legends aims to give each team [a chance of 50%, give or take 1](https://www.leagueoflegends.com/en-gb/news/dev/dev-matchmaking-real-talk/) | the deal weighs what you need and what you are ready for (`need` and `ready` in `scripts/sheet.py`) |
 | **An answer at once** | every hit, and a result screen after each match | [the result at once](../game/features/result-at-once.md): the lock shows the answer, you mark yourself, and the question is won or lost |
 | **A number with the next step in sight** | [100 points to a division](https://support.riotgames.com/en-us/league-of-legends/gameplay/placements-promotions-series-demotions-and-decay), and a soft landing after a drop | levels, XP, the health of a boss, and [Ranked](../game/features/ranked.md): the points of a past final that you would earn today. The number may drop, the best tier stays |

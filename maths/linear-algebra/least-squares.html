@@ -3,7 +3,7 @@
   Concept:      Every line you could fit is a point in a plane, and the best one is right under y, where the leftover is at right angles to the plane
   Course:       EECS 127 (least squares and projection, weeks 1 and 2)
   Play with:    Drag the three readings, set the intercept and the slope, change the times, turn the three-dimensional view
-  Should click: If the leftover leans towards a column, moving that way shortens it, so the shortest one is at right angles to every column
+  Should click: If the leftover leans toward a column, moving that way shortens it, so the shortest one is at right angles to every column
   Plan:         plans/least-squares.md
   Checked:      All 20 of the plan's check cases pass. The reference script finds the best line from the plane's normal, and
                 the normal equations and a search over other lines agree with it. In headless Chrome, with real mouse and
@@ -36,7 +36,7 @@
     --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
     --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
     --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
-    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
        the same in the figure, the numbers and the prose. */
     --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
     --c2: light-dark(#c2410c, #ff9a62);          /* orange */
@@ -203,7 +203,7 @@
     <figure class="stage">
       <svg id="space" viewBox="0 0 520 420" role="img" tabindex="0" aria-label="The readings as one arrow in three dimensions. Arrow keys turn the view."></svg>
       <figcaption>The same readings and the same line, with one axis for each reading. The <span class="ca">shaded plane</span> is every
-      line you could draw. Drag to turn it, or use the arrow keys. Lengths look shorter when they point towards you.</figcaption>
+      line you could draw. Drag to turn it, or use the arrow keys. Lengths look shorter when they point toward you.</figcaption>
     </figure>
   </div>
 
@@ -274,10 +274,10 @@
       <var class="ca">a</var><sub>1</sub> and to <var class="ca">a</var><sub>2</sub>. <var>a</var><sub>1</sub>·<var>e</var> = 0 says the misses add up to zero.
       <var>a</var><sub>2</sub>·<var>e</var> = 0 says they still do when each is weighted by its time. Written together that is
       <var>A</var><sup>T</sup>(<var>y</var> − <var>Ax</var>) = 0, or <var>A</var><sup>T</sup><var>Ax</var> = <var>A</var><sup>T</sup><var>y</var>. The two columns lean
-      towards each other, so putting one check right disturbs the other. That is why the two equations are solved together.</p>
+      toward each other, so putting one check right disturbs the other. That is why the two equations are solved together.</p>
       <p><b>What is left cannot be explained.</b> <var class="cy">y</var> splits into two parts at right angles: <var class="cx">Ax</var>, which the
       columns can make, and <var class="ce">e</var>, which none of them can help with. To do better you need a new column that leans
-      towards <var class="ce">e</var>.</p>
+      toward <var class="ce">e</var>.</p>
       <p><b>When the columns agree.</b> Put all three readings at 2 s and <var class="ca">a</var><sub>2</sub> points the same way as
       <var class="ca">a</var><sub>1</sub>. The plane shrinks to a line. There is still a closest point, but many pairs of intercept and slope
       reach it, and <var>A</var><sup>T</sup><var>A</var> cannot be inverted.</p>
@@ -343,9 +343,9 @@ var MATHS = (function () {
     return [[0, 0, 0], q, [size, size, size], q.map((v) => size - v)];
   }
 
-  // where the point p is drawn, in V to the right of and above where the centre is drawn; angles in degrees
-  function view(p, yaw, pitch, centre) {
-    const d = p.map((v, i) => v - centre[i]), a = yaw * RAD, b = pitch * RAD;
+  // where the point p is drawn, in V to the right of and above where the center is drawn; angles in degrees
+  function view(p, yaw, pitch, center) {
+    const d = p.map((v, i) => v - center[i]), a = yaw * RAD, b = pitch * RAD;
     const front = d[0] * Math.sin(a) + d[2] * Math.cos(a);
     return { right: d[0] * Math.cos(a) - d[2] * Math.sin(a), up: d[1] * Math.cos(b) - front * Math.sin(b) };
   }
@@ -373,7 +373,7 @@ var MATHS = (function () {
   {"fn": "bestFit", "args": [[1, 2, 3], [1, 2, 0], 0], "expect": {"x": [2, -0.5], "unique": true, "fit": [1.5, 1, 0.5], "leftover": [-0.5, 1, -0.5]}, "tol": 1e-09, "units": "V, V/s", "tag": "other", "note": "readings 1, 2, 3 V with the last one wrongly noted as 0 V: the slope turns from +1 to −0.5 V/s. One bad reading moves the whole line"},
   {"fn": "reach", "args": [[1, 2, 3], 4], "expect": [[0, 0, 0], [0, 2, 4], [4, 4, 4], [4, 2, 0]], "tol": 1e-09, "units": "V", "tag": "typical", "note": "where the plane for 1, 2 and 3 s cuts the box from 0 to 4 V: four corners, in order round the edge"},
   {"fn": "reach", "args": [[2, 2, 2], 4], "expect": [[0, 0, 0], [4, 4, 4]], "tol": 1e-09, "units": "V", "tag": "breaks", "note": "all times equal: the plane has shrunk to the box's diagonal, a line"},
-  {"fn": "view", "args": [[2, 4, 2], -30, 22, [2, 2, 2]], "expect": {"right": 0.0, "up": 1.8543677091335748}, "tol": 1e-09, "units": "V", "tag": "sign", "note": "2 V up the reading-2 axis from the centre is drawn straight up, foreshortened to 1.85 V"},
+  {"fn": "view", "args": [[2, 4, 2], -30, 22, [2, 2, 2]], "expect": {"right": 0.0, "up": 1.8543677091335748}, "tol": 1e-09, "units": "V", "tag": "sign", "note": "2 V up the reading-2 axis from the center is drawn straight up, foreshortened to 1.85 V"},
   {"fn": "view", "args": [[4, 2, 2], -30, 22, [2, 2, 2]], "expect": {"right": 1.7320508075688774, "up": 0.37460659341591196}, "tol": 1e-09, "units": "V", "tag": "sign", "note": "2 V along the reading-1 axis is drawn to the right and slightly up: that axis points away from the viewer"}
 ]
 </script>

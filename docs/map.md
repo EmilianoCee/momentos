@@ -42,6 +42,19 @@ MOS threshold voltage.
 A link points from a foundation to what it makes possible. It is stored in the file of the topic it leads **to**.
 Its `why` is one sentence saying what exactly carries over. Every topic needs at least one link.
 
+There are two kinds. Most links are **needed**: the foundation's formula, object or procedure is used inside the topic, so nobody solves the topic's
+standard problems without it. The others get `"helps": true`:
+
+```json
+{ "from": "kcl", "to": "mechanical-analogy", "why": "Forces on a mass add up as currents do at a node.", "helps": true }
+```
+
+A link that helps gives a picture and not a step: an analogy, the same idea in another field, a special case, another road, a deeper reason. The test is a student
+who passes the exam question on the topic. Did that student have to use the foundation? If not, it helps. The map draws it dashed. The game never holds a
+topic back for it ([decisions/0022](decisions/0022-direct-foundations-first-and-no-gate.md)).
+
+Needed links must not run in a circle, and the check looks for one. A topic with only helpful links claims that one can start there. Is that true?
+
 ## What is one topic
 
 One topic is one idea that can be pictured and tested with one question. It is not a chapter, and it is not a
@@ -60,9 +73,9 @@ File a topic under the kind of thing it is a statement about, never under the co
 | `maths` | something that needs no physical quantity to state | `linear-algebra`, `complex-numbers`, `calculus`, `multivariable`, `convexity`, `optimization`, `regression`, `discrete`, `probability` |
 | `physics` | a law of nature | `mechanics`, `thermodynamics`, `electromagnetism`, `waves-optics`, `modern` |
 | `signals` | functions of time or of an index, and ways to represent them | `fourier`, `sampling`, `modulation`, `symbols` |
-| `systems` | things that turn signals into signals | `control` |
+| `systems` | things that turn signals into signals | `control`, `state-space` |
 | `circuits` | what connected components do, given how each behaves at its terminals | `amplifiers` |
-| `devices` | what happens inside a component to give it that behaviour | `semiconductors`, `pn-junction`, `mos`, `bjt` |
+| `devices` | what happens inside a component to give it that behavior | `semiconductors`, `pn-junction`, `mos`, `bjt` |
 | `unspecified` | nothing yet: a parking lot | |
 
 When two folders fit, choose the one where the idea is first needed. A folder that passes about 45 topics is split

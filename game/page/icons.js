@@ -1,4 +1,4 @@
-// The game's icons: one path each, drawn in a 24 by 24 box with a thin line in the colour of the text around it.
+// The game's icons: one path each, drawn in a 24 by 24 box with a thin line in the color of the text around it.
 // A row in game/daily.json, weekly.json or badges.json names one. scripts/check.py makes sure that the name is here.
 const Icons = {
   loop: "M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5",
@@ -9,6 +9,7 @@ const Icons = {
   edge: "M19 3v3M19 9v3M19 15v3M19 21v0M4 20c9 0 12.5-4 12.7-16",
   bridge: "M2 18h20M6 18V7M18 18V7M2 12c2.5 0 4-5 4-5s2 7 6 7 6-7 6-7 1.5 5 4 5M10 14v4M14 14v4",
   eye: "M2 12s4-6.5 10-6.5S22 12 22 12s-4 6.5-10 6.5S2 12 2 12zM14.7 12a2.7 2.7 0 1 1-5.4 0 2.7 2.7 0 0 1 5.4 0z",
+  bricks: "M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19",
   stitch: "M4 20 20 4M6.5 12.5l5 5M10 9l5 5M13.5 5.5l5 5",
   paper: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7",
   ladder: "M8 3v18M16 3v18M8 7h8M8 12h8M8 17h8",

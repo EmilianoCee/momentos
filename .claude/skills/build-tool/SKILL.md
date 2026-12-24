@@ -15,7 +15,7 @@ The plan is the specification. Build exactly what it says: no extra controls, no
 4. **Header.** Fill `Concept`, `Course`, `Play with` and `Should click` from the plan's "Page text". Add `Plan:` with the plan's path. Do not write `Checked:` yet.
 5. **Maths first.** Write the `maths` block exactly as the plan's Maths section says: the same names, arguments, units and sign conventions. Copy the plan's check cases into the `check-cases` block unchanged.
 6. **Make the cases pass:** `node scripts/test-tools.js <tool path>`. When a case fails, the tool is wrong, not the case. Never change an expected value. If you are sure the plan is wrong, stop and report it.
-7. **Draw it.** Build the figures and controls from "Picture" and "Interaction": every control with its range, step and start value, pointer and keyboard both, each quantity in its colour, numbers with units. The main script holds no formulas: it calls `MATHS`.
+7. **Draw it.** Build the figures and controls from "Picture" and "Interaction": every control with its range, step and start value, pointer and keyboard both, each quantity in its color, numbers with units. The main script holds no formulas: it calls `MATHS`.
 8. **Words.** Add the title, the lede, the captions, "What should click" and "Where this shows up" with links to `index.html#<topic id>`, all from the plan. No practice questions on the page: they live in the rubric seeds and the chapters. If an older plan has a "Predict, then try" section, leave it off the page.
 9. **Register it.** Add the tool's path to `tools` for each of the plan's topics in `map/<folder>.json`. Set the plan's `status` to `built`.
 10. **Check:** `python3 scripts/build.py`, then `python3 scripts/check.py`.

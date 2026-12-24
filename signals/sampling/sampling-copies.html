@@ -36,7 +36,7 @@
     --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
     --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
     --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
-    /* Colour is for quantities, never for decoration. Give each quantity one of these and keep it
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
        the same in the figure, the numbers and the prose. */
     --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
     --c2: light-dark(#c2410c, #ff9a62);          /* orange */
@@ -214,7 +214,7 @@
       <p><b>Sampling throws nothing away in frequency. It makes copies.</b> Between the samples the signal is
       forgotten, and in the spectrum that turns into a copy of <var>X</var>(ω) at every multiple of ω<sub>s</sub>,
       each scaled by 1/<var>T</var>. The original is still there, in the middle.</p>
-      <p><b>Overlap is the only thing that can go wrong.</b> A copy is 2<var>W</var> wide, so neighbours a distance
+      <p><b>Overlap is the only thing that can go wrong.</b> A copy is 2<var>W</var> wide, so neighbors a distance
       ω<sub>s</sub> apart stay clear exactly when ω<sub>s</sub> &gt; 2<var>W</var>. Where they overlap they add, and
       after adding there is no way to tell which part came from which copy. That is aliasing.</p>
       <p><b>The filter has room to spare.</b> Any cutoff from <var>W</var> (the top of the original) to
@@ -226,11 +226,11 @@
       <ul>
         <li>Triangle, ω<sub>s</sub> = 1.5<var>W</var>, cutoff 0.75<var>W</var>. What height comes out at
           ω = 0.6<var>W</var>?
-          <details><summary>answer</summary><span>0.5. The original gives 1 − 0.6 = 0.4, and the copy centred
+          <details><summary>answer</summary><span>0.5. The original gives 1 − 0.6 = 0.4, and the copy centered
           at 1.5<var>W</var> reaches down and adds 0.1. Between 0.5<var>W</var> and 0.75<var>W</var> one edge
           falls as fast as the other rises, so the output is flat at 0.5.</span></details></li>
         <li>Same, with the box shape. What height comes out at 0.6<var>W</var>?
-          <details><summary>answer</summary><span>2. The box and its neighbour both have height 1 there, and
+          <details><summary>answer</summary><span>2. The box and its neighbor both have height 1 there, and
           they add. The aliased part shows up as a step at the top of the band.</span></details></li>
         <li>Set ω<sub>s</sub> = 3<var>W</var>. Which cutoffs still give the signal back? What happens to that
           range as ω<sub>s</sub> comes down to 2<var>W</var>?
@@ -297,7 +297,7 @@ var MATHS = (function () {
 [
   { "fn": "copiesSum", "args": ["tri", 0.6, 1, 1.5], "expect": 0.5, "tol": 1e-12, "units": "", "tag": "typical", "note": "triangle, ωs = 1.5W, at ω = 0.6W: 0.4 from the original plus 0.1 from the copy at 1.5W" },
   { "fn": "copiesSum", "args": ["tri", 0.3, 1, 1.5], "expect": 0.7, "tol": 1e-12, "units": "", "tag": "typical", "note": "triangle, ωs = 1.5W, at ω = 0.3W: no copy reaches below 0.5W, so the original 1 − 0.3 is untouched" },
-  { "fn": "copiesSum", "args": ["box", 0.6, 1, 1.5], "expect": 2, "tol": 1e-12, "units": "", "tag": "typical", "note": "box, ωs = 1.5W, at ω = 0.6W: the box and its neighbour both have height 1 and add" },
+  { "fn": "copiesSum", "args": ["box", 0.6, 1, 1.5], "expect": 2, "tol": 1e-12, "units": "", "tag": "typical", "note": "box, ωs = 1.5W, at ω = 0.6W: the box and its neighbor both have height 1 and add" },
   { "fn": "copiesSum", "args": ["box", 0.3, 1, 1.5], "expect": 1, "tol": 1e-12, "units": "", "tag": "typical", "note": "box, ωs = 1.5W, at ω = 0.3W: only the original" },
   { "fn": "copiesSum", "args": ["tri", 0.3, 1, 1000], "expect": 0.7, "tol": 1e-12, "units": "", "tag": "limit-infinity", "note": "ωs = 1000W: the copies are far away and the middle is just X" },
   { "fn": "copiesSum", "args": ["tri", 0.37, 1, 1], "expect": 1, "tol": 1e-12, "units": "", "tag": "breaks", "note": "triangle, ωs = W: the copies tile into a constant 1, and the shape is gone" },
@@ -355,8 +355,8 @@ var MATHS = (function () {
 
   const N = 720;
   const grid = Array.from({ length: N + 1 }, (_, i) => XL + (XR - XL) * i / N);
-  function shapePath(centre) {             // the outline of one copy, closed onto the axis
-    const pts = grid.filter((w) => Math.abs(w - centre) <= W).map((w) => [w, MATHS.spectrum(st.shape, w - centre, W)]);
+  function shapePath(center) {             // the outline of one copy, closed onto the axis
+    const pts = grid.filter((w) => Math.abs(w - center) <= W).map((w) => [w, MATHS.spectrum(st.shape, w - center, W)]);
     if (!pts.length) return "";
     const all = [[pts[0][0], 0]].concat(pts, [[pts[pts.length - 1][0], 0]]);
     return "M" + all.map(([w, y]) => X(w).toFixed(1) + "," + Y(y).toFixed(1)).join("L");

@@ -141,7 +141,7 @@ def read_number(text):
 
 def mark(q, x):
     """(level shown, the wrong step if it is a known one). A right number shows the procedure and no more: L2.
-    A known wrong step shows that the idea was recognised: L1. Any other number shows nothing usable: L0."""
+    A known wrong step shows that the idea was recognized: L1. Any other number shows nothing usable: L0."""
     if close(x, q.answer):
         return AIM, None
     for value, why in q.wrong:
@@ -251,7 +251,7 @@ def problems(seeds=SEEDS):
             if mark(q, q.answer) != (AIM, None) or mark(q, float(f"{q.answer:.3g}"))[0] != AIM and abs(q.answer) < 100:
                 bad.append("the right answer, or its first three figures, is marked wrong")
             if any(mark(q, x) != (1, why) for x, why in q.wrong):
-                bad.append("a known wrong answer is not recognised")
+                bad.append("a known wrong answer is not recognized")
             if any(len(why) > 400 for _, why in q.wrong):
                 bad.append("a wrong step is described in more than 400 characters")
             asked.add(q.ask)
@@ -263,7 +263,7 @@ def problems(seeds=SEEDS):
             if len(asked) < min(20, seeds // 3):
                 out.append(f"{form}: only {len(asked)} different questions in {seeds}")
             if named < seeds * 0.8:
-                out.append(f"{form}: has no recognisable wrong answer in {seeds - named} of {seeds} questions")
+                out.append(f"{form}: has no recognizable wrong answer in {seeds - named} of {seeds} questions")
     reads = {"3": 3, "-2.5": -2.5, "−2": -2, "3/4": 0.75, "3pi/4": 3 * math.pi / 4, "3*pi/4": 3 * math.pi / 4, "2 sqrt(5)": 2 * math.sqrt(5),
              "√2": math.sqrt(2), "-3*exp(-1)": -3 / math.e, "-3e^-1": -3 / math.e, "1e-3": 0.001, "2e3": 2000, "2^3": 8, "ln(2)": math.log(2),
              "3(2+1)": 9, "π/2": math.pi / 2, "sqrt(15)/2": math.sqrt(15) / 2, ".5": 0.5}

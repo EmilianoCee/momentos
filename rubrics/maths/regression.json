@@ -2,7 +2,7 @@
   "ridge-regression": {
     "L1": "States the problem, the squared misfit plus λ times the squared length of x, and the answer x = (AᵀA + λI)⁻¹Aᵀy, and says that λ = 0 is least squares.",
     "L2": "Gets the answer from a zero gradient, computes it for a small A, and gives the factor σ²/(σ² + λ) that each singular direction keeps of its least-squares value.",
-    "L3": "Explains which directions shrink first and why; sketches the coefficients against λ from least squares towards zero; says why the answer always exists and is unique, and why its coefficients do not settle at exactly zero.",
+    "L3": "Explains which directions shrink first and why; sketches the coefficients against λ from least squares toward zero; says why the answer always exists and is unique, and why its coefficients do not settle at exactly zero.",
     "L4": "Reaches for it when the columns are nearly dependent or there are too few equations, sets λ against the squares of the singular values, moves between the readings (a price, a budget, extra rows, a belief about x), and says what the smaller error costs.",
     "missteps": [
       "adds λ to A, or √λ to AᵀA, where λ belongs on the diagonal of AᵀA and √λ in the extra rows below A",
@@ -38,28 +38,28 @@
     }
   },
   "l1-sparsity": {
-    "L1": "Says that the ball of the 1-norm is a diamond with corners on the axes, that the ball of the 2-norm is a disc, and that corners are why the 1-norm gives zeros.",
+    "L1": "Says that the ball of the 1-norm is a diamond with corners on the axes, that the ball of the 2-norm is a disk, and that corners are why the 1-norm gives zeros.",
     "L2": "Draws both balls and the level ellipses of a given least-squares problem, finds the touching points, and reads off which coefficients are zero.",
-    "L3": "Explains why a corner is met for a whole range of ellipses while any one point of a disc is met for hardly any; predicts what tilting or stretching the ellipses does; says when the touching point lies on a flat side.",
+    "L3": "Explains why a corner is met for a whole range of ellipses while any one point of a disk is met for hardly any; predicts what tilting or stretching the ellipses does; says when the touching point lies on a flat side.",
     "L4": "Uses the picture on another norm or in more dimensions, says when a price on the 1-norm gives no zeros, and connects the corner with the range of slopes that |x| has at zero.",
     "missteps": [
       "says that the diamond always gives a zero",
       "takes the point of the region nearest to the least-squares answer, although the ellipses are not circles",
       "draws the ellipses around the origin and not around the least-squares answer",
-      "gives as the reason that the diamond is smaller than the disc, and not that it has corners"
+      "gives as the reason that the diamond is smaller than the disk, and not that it has corners"
     ],
     "seeds": {
       "predict": "The region is a square with its sides parallel to the axes, the ball of the ∞-norm: what is special about the point that is met most often?",
-      "explain": "Why turning the ellipses a little moves the touching point on a disc but often not on a diamond.",
+      "explain": "Why turning the ellipses a little moves the touching point on a disk but often not on a diamond.",
       "limit": "The budget for the 1-norm grows from zero until it no longer matters: follow the touching point, and say when each coefficient is zero.",
       "transfer": "Among all the currents that satisfy one linear equation, you want one that uses as few sources as possible: which norm would you make small, and what does the picture look like?"
     }
   },
   "soft-thresholding": {
-    "L1": "States the rule: move the number towards zero by the threshold, and give zero when it is not larger than the threshold.",
+    "L1": "States the rule: move the number toward zero by the threshold, and give zero when it is not larger than the threshold.",
     "L2": "Applies it to numbers of either sign, and derives it by cases from ½(u − z)² + λ|u|.",
     "L3": "Sketches output against input, with the flat part and the two arms of slope 1; compares it with ridge's line through zero and with cutting off the small values; says how the sketch changes with the threshold.",
-    "L4": "Recognises it inside other problems, such as one step of coordinate descent or the clean-up of a noisy transform; gives the right threshold after a change of scale or a missing ½; says what the constant shift costs the large values.",
+    "L4": "Recognizes it inside other problems, such as one step of coordinate descent or the clean-up of a noisy transform; gives the right threshold after a change of scale or a missing ½; says what the constant shift costs the large values.",
     "missteps": [
       "lets a number smaller than the threshold come out with the other sign",
       "leaves the large numbers unchanged, which is hard thresholding",

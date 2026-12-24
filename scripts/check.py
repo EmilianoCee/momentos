@@ -34,6 +34,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import momentos as m  # noqa: E402
 import build  # noqa: E402
+import spelling  # noqa: E402
 
 ROOT = m.ROOT
 TOPIC_FIELDS = {"id", "title", "essence", "check", "tools", "later", "courses", "folder", "_file"}
@@ -156,8 +157,13 @@ def check_map(r):
         linked.update((a, b))
         if not str(link.get("why", "")).strip():
             r.error(f"{label}: has no why. The sentence that says what carries over is the point of the link.")
+        if "helps" in link and link["helps"] is not True:
+            r.error(f"{label}: helps can only be true. Leave it out when the topic cannot be learned without the foundation.")
         if b in file_of and link["_file"] != file_of[b]:
             r.error(f"{label}: is stored in {link['_file']} but belongs in {file_of[b]}, the file of the topic it leads to.")
+    circle = m.circle_of([(x.get("from"), x.get("to")) for x in links if not x.get("helps")])
+    if circle:
+        r.error("the links go in a circle: " + " -> ".join(circle) + ". Each of these would have to be learned before itself. Turn one around, or say that it only helps.")
     for tid in sorted(ids - linked):
         r.error(f"{tid}: is not linked to anything. Every topic needs at least one link with a why.")
 
@@ -170,7 +176,7 @@ def check_map(r):
     for path in sorted(m.tool_files() - registered):
         r.error(f"{path}: is in the repo but no topic lists it. Add it to a topic's tools in map/.")
     built = sum(1 for t in topics if t.get("tools"))
-    r.note(f"{len(topics)} topics ({built} with a tool), {len(registered)} tools, {len(links)} links, "
+    r.note(f"{len(topics)} topics ({built} with a tool), {len(registered)} tools, {len(links)} links ({sum(bool(x.get('helps')) for x in links)} only help), "
            f"{len(m.map_files())} map files")
 
 
@@ -511,8 +517,11 @@ def check_curricula(r):
             if concept.get("target") not in (3, 4, 5):
                 r.error(f"{where}: {tid}: target must be 3, 4 or 5.")
             for text in concept.get("assessed", []):
-                if m.parse_assessed(text) is None:
+                item = m.parse_assessed(text)
+                if item is None:
                     r.error(f"{where}: {tid}: cannot read the identifier {text!r}. Write it like 'FA24 MT1 Q3'.")
+                elif m.scope_year(cur) and item["year"] > m.scope_year(cur) + 1:
+                    r.error(f"{where}: {tid}: {text!r} reads as {item['year']}, which is after the scope term. An item from the future would count in full.")
             for flag in concept.get("flags", []):
                 if flag not in FLAGS:
                     r.error(f"{where}: {tid}: unknown flag {flag}. Use one of {', '.join(sorted(FLAGS))}.")
@@ -834,7 +843,7 @@ def check_game(r):
         r.error(message)
     check_features(r)
     node = shutil.which("node")
-    jobs = [(name, [sys.executable, str(ROOT / "scripts" / name), "selftest"]) for name in ("game.py", "quests.py", "sheet.py", "ranked.py", "materials.py")]
+    jobs = [(name, [sys.executable, str(ROOT / "scripts" / name), "selftest"]) for name in ("game.py", "quests.py", "sheet.py", "ranked.py", "materials.py", "foundations.py")]
     if node:
         jobs.append(("test-page.js", [node, str(ROOT / "scripts" / "test-page.js")]))
     else:
@@ -849,12 +858,23 @@ def check_game(r):
             r.note(lines[-1].rstrip("."))
 
 
+def check_spelling(r):
+    """American spelling, with one exception: the word maths. The list of words is in scripts/spelling.py."""
+    for case, got, want in spelling.selftest():
+        if got != want:
+            r.error(f"scripts/spelling.py: {case}: got {got!r}, wanted {want!r}.")
+    for path in tracked_files() or []:
+        name, text = spelling.looked_at(path), text_of(path)
+        for line, old, new in spelling.change(text)[1] if name and text else []:
+            r.error(f"{name}:{line}: write {new}, not {old}. python3 scripts/spelling.py --fix changes them all.")
+
+
 # ------------------------------------------------------------------------------------------ run it
 
 SECTIONS = [("generated", check_generated), ("map", check_map), ("tools", check_tools), ("style", check_style),
             ("tests", check_tests), ("plans", check_plans), ("curricula", check_curricula), ("rubrics", check_rubrics),
             ("drills", check_drills),
-            ("skills", check_skills), ("docs", check_docs), ("game", check_game), ("learner", check_learner), ("personal", check_personal),
+            ("skills", check_skills), ("docs", check_docs), ("game", check_game), ("learner", check_learner), ("personal", check_personal), ("spelling", check_spelling),
             ("leaks", check_leaks)]
 
 

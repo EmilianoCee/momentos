@@ -1,0 +1,20 @@
+{
+  "constellation": {
+    "L1": "Says that each symbol is a point with an in-phase and a quadrature part, and names a few common sets of points.",
+    "L2": "Draws the points of a given modulation, and computes the least distance and the mean energy, in all and for each bit.",
+    "L3": "Sketches the noise cloud and the regions; explains why turning the points changes nothing and shifting them only costs energy; predicts which points go wrong most often.",
+    "L4": "Compares sets fairly, at the same energy per bit and with the bandwidth in mind, places points for an unusual limit such as a cap on the largest amplitude, and reads faults such as a phase offset from a measured cloud.",
+    "missteps": [
+      "compares two sets at the same least distance and forgets the energy, or the other way round",
+      "compares sets with different numbers of bits by the energy per symbol",
+      "gives every point the same number of nearest neighbors",
+      "takes the distance from the origin for the distance that matters"
+    ],
+    "seeds": {
+      "predict": "The four corner points of a square grid of sixteen are pulled halfway toward the center: what happens to the mean energy, to the largest amplitude and to the errors?",
+      "explain": "Why the middle of a good set of points lies at the origin.",
+      "limit": "More and more points are placed on one circle of fixed radius: how does the distance between neighbors shrink, and when is a second circle the better idea?",
+      "transfer": "An amplifier bends every signal above a certain amplitude: how would you place eight points for it, and what do you give up?"
+    }
+  }
+}

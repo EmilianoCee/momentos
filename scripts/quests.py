@@ -21,6 +21,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import foundations as F  # noqa: E402
 import gamebase as B  # noqa: E402
 import learner as L  # noqa: E402
 import momentos as m  # noqa: E402
@@ -80,7 +81,7 @@ class World:
 
 
 # A measure yields (date, how much, key). Things with the same key count once in a window. None means that each one counts.
-# Its filters are its arguments. The first line of its docstring goes into the generated catalogue.
+# Its filters are its arguments. The first line of its docstring goes into the generated catalog.
 
 def answers(w, kind=None, shows=1, passed=False, by=None, sure=False, area=None):
     """Answers with no help. kind: one or several. shows: the least level shown. passed: showed what was asked. by: drill. sure: with a stated confidence."""
@@ -105,11 +106,11 @@ def calls(w):
             yield f["date"], 1, None
 
 
-def levels(w, level=None, area=None):
-    """Levels reached for the first time, L2 and up. level: only this one. area: only this part of the map."""
+def levels(w, level=None, area=None, keystone=False):
+    """Levels reached for the first time, L2 and up. level: only this one. area: only this part of the map. keystone: only topics that four or more others build on."""
     for f in w.facts:
         for got in f["climbed"]:
-            if (level is None or got == level) and (not area or f["area"] == area):
+            if (level is None or got == level) and (not area or f["area"] == area) and (not keystone or f["keystone"]):
                 yield f["date"], 1, None
 
 
@@ -296,13 +297,13 @@ class Deck:
         self.climb = self._climb()
 
     def _climb(self):
-        """The next steps up in the course, best first: open concepts, those with an open misstep, then the heaviest."""
-        rows = []
+        """The next steps up in the course, best first: topics whose foundations hold, those with an open misstep, then the ones where a step is worth the most."""
+        rows, tower = [], F.tower(self.rec, self.course)
         for tid, target, w, _ in self.rec.concepts(self.course):
             st = self.rec.state(tid)
             if st["level"] < target and st["last"] != self.today and not st["due"] and not st["regain"]:
                 weak = len(B.weak_foundations(self.rec, self.base, tid))
-                rows.append(((weak, not st["misstep"], -w * (target - st["level"]), tid), self.rec.item(tid, "grow", target, w)))
+                rows.append(((weak, not st["misstep"], -tower.pull(tid), tid), self.rec.item(tid, "grow", target, w)))
         rows.sort(key=lambda x: x[0])
         return L.interleave([it for key, it in rows if key[0] == 0] or [it for _, it in rows[:5]])
 
@@ -320,6 +321,7 @@ class Deck:
 SUPPLIES = {
     "growable": (lambda d: len(d.climb), "topics of the course that can go up"),
     "fresh": (lambda d: sum(it["level"] == 0 for it in d.climb), "open topics that have no answer yet"),
+    "keystones": (lambda d: sum(d.rec.state(t)["level"] < B.READY_LEVEL for t in B.keystones(d.rec) if t in F.tower(d.rec, d.course).leads), "topics below L2 that four or more others build on, among what the course builds on"),
     "near": (lambda d: sum(st["level"] == 2 for st in d.rec.states.values()), "topics at L2"),
     "held": (lambda d: len(d.held), "topics at L2 or higher"),
     "reviews": (lambda d: sum(1 for st in d.rec.states.values() if st["level"] >= 2 and st["next_review"] and st["next_review"] <= B.week_end(d.today)), "reviews due by Sunday"),
@@ -376,7 +378,16 @@ def pick_misstep(deck):
             yield t, {"kind": kind, "aim": aim}
 
 
-PICKS = {"held": pick_held, "tool": pick_tool, "bridge": pick_bridge, "misstep": pick_misstep}
+def pick_footing(deck):
+    """a foundation of the course that is below L2, also one from an earlier course, the one that most waits on first"""
+    tower = F.tower(deck.rec, deck.course)
+    for t in tower.first(most=len(tower.leads)):
+        st = deck.rec.state(t)
+        if st["last"] != deck.today and not st["regain"]:
+            yield t, {}
+
+
+PICKS = {"held": pick_held, "tool": pick_tool, "bridge": pick_bridge, "misstep": pick_misstep, "footing": pick_footing}
 
 
 def cost(item):
@@ -560,13 +571,13 @@ def table_problems(folder=None, icons=None):
 # ------------------------------------------------------------------------------------------ the commands
 
 def counted(count):
-    """A count in words, for the catalogue."""
+    """A count in words, for the catalog."""
     more = ", ".join(f"{k} {'/'.join(map(str, v)) if isinstance(v, list) else str(v).lower()}" for k, v in count.items() if k != "of")
     return count["of"] + (f" ({more})" if more else "")
 
 
-def catalogue():
-    """game/CATALOGUE.md, as lines: every challenge and badge, and everything that can be counted."""
+def catalog():
+    """game/CATALOG.md, as lines: every challenge and badge, and everything that can be counted."""
     goal = lambda g: f"{g[0]} to {g[1]}" if isinstance(g, list) and g[0] != g[1] else str(g[0] if isinstance(g, list) else g)  # noqa: E731
     say = lambda row: row["line"].format(topic="*topic*", goal=goal(row.get("goal", "")), **{"with": "*topic*"})  # noqa: E731
     out = ["# What the game can deal", "", "<!-- Generated from game/*.json and scripts/quests.py by scripts/build.py. Do not edit. -->", "",
@@ -608,7 +619,7 @@ def cmd_check(args):
 def made_up(date, topic="t", kind="compute", aim=2, shows=2, **more):
     """A fact for a scenario."""
     return dict({"date": date, "topic": topic, "area": "maths", "kind": kind, "aim": aim, "shows": shows, "unaided": True, "by": "claude", "sure": False,
-                 "call": False, "review": False, "regained": False, "mended": False, "first": False, "climbed": []}, **more)
+                 "call": False, "review": False, "regained": False, "mended": False, "first": False, "climbed": [], "keystone": False}, **more)
 
 
 def made_up_sheet(date, share=1.0, mode="practice", minutes=60, **more):
@@ -638,6 +649,8 @@ def cmd_selftest(args):
         ("a window cuts the count", have({"of": "distinct", "each": "day"}, d[5]), 1),
         ("one answer can earn two levels", have({"of": "levels"}), 2),
         ("a level can be asked for by number", have({"of": "levels", "level": 3}), 1),
+        ("levels on a keystone are counted apart", [sum(n for _, n in ticks({"of": "levels", "keystone": k}, World([made_up(d[0], climbed=[2]), made_up(d[1], climbed=[2], keystone=True)])))
+                                                    for k in (False, True)], [2, 1]),
         ("questions on paper", have({"of": "problems"}), 4),
         ("with the ladder closed", have({"of": "problems", "ladder": False}), 3),
         ("and at least 70% of the points", have({"of": "problems", "ladder": False, "share": 0.7}), 3),
