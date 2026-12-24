@@ -22,6 +22,7 @@ sheets), drill.py (drills), and this file (XP, bosses, the state of the page, th
 
 import argparse
 import datetime
+import http.client
 import json
 import math
 import os
@@ -30,6 +31,7 @@ import re
 import sys
 import tempfile
 import threading
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -70,6 +72,7 @@ MAX_REST = 1                                      # missed days in a row that a 
 FIGHT_QUESTIONS, FIGHT_POINTS, FIGHT_PASS = 5, 4, 0.7
 UNLOCK_DAMAGE = 0.5                               # a boss can be fought once its health is down to half
 CALENDAR_DAYS = 26 * 7                            # how far back the page's calendar goes
+DAY_MINUTES = 30                                  # a check-in, when nobody says how long
 
 
 # ------------------------------------------------------------------------- the rules: what pays, and why
@@ -307,6 +310,11 @@ def bosses(rec, course):
     return out
 
 
+def fits_a_day(minutes):
+    """Whether a check-in can be made for so many minutes."""
+    return B.whole(minutes, 5) and minutes <= 240
+
+
 class Game:
     """The learner's record and the game log, read fresh, on one day."""
 
@@ -316,15 +324,15 @@ class Game:
         self.problems = []
         self.log = B.read_log(folder, set(rec.topics), rec.renames, Q.names(), self.problems)
         self.events = valid_events(rec)
-        self.play = replay(self.events, self.log, today, lambda t: B.area_of(rec, t), lambda facts: cleared_units(rec, facts), real_exams(rec))
-        self.sheets, self.stands = self.play["sheets"], {}
+        self.replayed = replay(self.events, self.log, today, lambda t: B.area_of(rec, t), lambda facts: cleared_units(rec, facts), real_exams(rec))
+        self.sheets, self.stands = self.replayed["sheets"], {}
         self.drills = D.load()
 
     def entry(self, kind):
         return next((e for e in self.log if e["type"] == kind and e["date"] == self.today), None)
 
     def this_week(self):
-        return self.play["weeks"].get(iso_week(self.today), [])
+        return self.replayed["weeks"].get(iso_week(self.today), [])
 
     def can_write(self):
         if self.problems:
@@ -336,17 +344,19 @@ class Game:
         self.can_write()
         if self.entry("checkin"):
             raise GameError("You have already checked in today. The challenges stay as dealt.")
-        if isinstance(minutes, bool) or not isinstance(minutes, int) or not 5 <= minutes <= 240:
+        if not fits_a_day(minutes):
             raise GameError("Minutes must be a whole number from 5 to 240.")
-        course = pick_course(self.rec, course)
+        B.append_log(self.folder, self.new_day(minutes, pick_course(self.rec, course)), f"game: check-in {self.today}")
+
+    def new_day(self, minutes, course):
+        """The log's lines for a check-in: the challenges of the day, and those that the week does not have yet."""
         questions = S.pool(self.rec, course)
         kept = S.reserved(self.rec, questions, self.sheets)
         free = [q for q in questions.values() if q["source"] not in kept]
         deck = Q.Deck(self.rec, course, self.log, paper=len(free), terms=len({q["term"] for q in free}),
-                      rematches=len(S.beaten_by(self.sheets, self.today)), drillable=self.drillable, world=self.play["world"])
+                      rematches=len(S.beaten_by(self.sheets, self.today)), drillable=self.drillable, world=self.replayed["world"])
         new = [{"type": "checkin", "date": self.today, "minutes": minutes, "course": course, "daily": Q.deal_day(deck, minutes)}]
-        new += Q.deal_week(deck, {w["group"] for w in self.this_week()})
-        B.append_log(self.folder, new, f"game: check-in {self.today}")
+        return new + Q.deal_week(deck, {w["group"] for w in self.this_week()})
 
     def fight(self, boss_id):
         self.can_write()
@@ -357,7 +367,7 @@ class Game:
             raise GameError(f"There is no boss called {boss_id!r}. python3 scripts/game.py status lists them.")
         if not found["open"]:
             raise GameError(f"{found['title']} is still at {found['health']:.0%} health. It can be fought from {1 - UNLOCK_DAMAGE:.0%}.")
-        last = next((f["topics"] for f in reversed(self.play["fights"]) if f["boss"] == boss_id), [])
+        last = next((f["topics"] for f in reversed(self.replayed["fights"]) if f["boss"] == boss_id), [])
         fresh = [t for t in found["topics"] if self.rec.state(t)["last"] != self.today]
         topics = sorted(fresh, key=lambda t: t in last)[:FIGHT_QUESTIONS]      # heaviest first, last time's topics at the back
         if len(topics) < min(FIGHT_QUESTIONS, found["concepts"]):
@@ -387,20 +397,35 @@ class Game:
         seen = S.view(self.rec, self.folder, s)
         return self.standing(s["course"]).dress(seen) if s["mode"] == "ranked" and s["course"] in self.rec.curricula else seen
 
-    def deal_sheet(self, course=None, minutes=50, sorts=None, unit=None, topic=None, exam=None, mode=None):
-        self.can_write()
+    def new_sheet(self, course, minutes, sorts=None, unit=None, topic=None, exam=None, mode=None, ready=False):
+        """The log's line for a new sheet. Raises GameError when there is none to be had."""
         if mode not in (None, "practice", "ranked"):
             raise GameError("A sheet is dealt for practice or ranked. A whole paper is dealt by its name.")
-        if exam and not course:
-            course = next((c for c in courses_of(self.rec) if str(exam).startswith(c + " ")), None)
-        course = pick_course(self.rec, course)
         if mode == "ranked":
             if sorts or unit or topic or exam:
                 raise GameError("A ranked sheet draws its own questions. Only its length can be chosen.")
-            entry = self.standing(course).deal(minutes)
-        else:
-            entry = S.deal(self.rec, self.sheets, self.folder, course, minutes, sorts, unit, topic, exam)
+            return self.standing(course).deal(minutes)
+        return S.deal(self.rec, self.sheets, self.folder, course, minutes, sorts, unit, topic, exam, ready)
+
+    def deal_sheet(self, course=None, minutes=50, sorts=None, unit=None, topic=None, exam=None, mode=None):
+        self.can_write()
+        if exam and not course:
+            course = next((c for c in courses_of(self.rec) if str(exam).startswith(c + " ")), None)
+        entry = self.new_sheet(pick_course(self.rec, course), minutes, sorts, unit, topic, exam, mode)
         B.append_log(self.folder, [entry], f"game: {entry['id']}")
+
+    def play(self, minutes, course=None, mode=None):
+        """The Play button: one press, one sheet, from the shelf when that holds enough. A day without a check-in gets one, as long as
+        the last. With a sheet open nothing is dealt: the page goes to that one."""
+        self.can_write()
+        if any(s["status"] == "open" for s in self.sheets):
+            return
+        course = pick_course(self.rec, course)
+        new = [self.new_sheet(course, minutes, mode=mode, ready=True)]       # first, so that nothing is written when there is nothing to deal
+        if not self.entry("checkin"):
+            last = next((e.get("minutes") for e in reversed(self.log) if e["type"] == "checkin"), None)
+            new = self.new_day(last if fits_a_day(last) else DAY_MINUTES, course) + new
+        B.append_log(self.folder, new, f"game: {new[-1]['id']}")
 
     def part_in_hand(self, sheet_id, question, part=None, status=("open",)):
         self.can_write()
@@ -559,7 +584,7 @@ class Game:
     def challenges(self):
         """Today's challenges with how far each has got, or [] before the check-in."""
         checkin = self.entry("checkin")
-        return Q.day_state(checkin, self.play["world"]) if checkin else []
+        return Q.day_state(checkin, self.replayed["world"]) if checkin else []
 
     def named(self, c):
         """A challenge with the words from its row in game/daily.json."""
@@ -572,7 +597,7 @@ class Game:
 
     def questions(self):
         """What is still open today, in the shape of `learner.py next`, so the quiz loop runs unchanged."""
-        fight = next((f for f in self.play["fights"] if f["status"] == "open"), None)
+        fight = next((f for f in self.replayed["fights"] if f["status"] == "open"), None)
         if fight:
             step = (4, "transfer", f"boss fight: {fight['title']}")
             return {"mode": "fight", "boss": fight["title"], "minutes": fight["minutes"],
@@ -597,7 +622,7 @@ class Game:
 
     def state(self, course=None):
         """The whole scoreboard, as plain data for the page. docs/game-page.md describes every field."""
-        rec, play = self.rec, self.play
+        rec, play = self.rec, self.replayed
         checkin, week = self.entry("checkin"), self.this_week()
         course = pick_course(rec, course or (checkin or {}).get("course"))
         base = foundations(rec, course)
@@ -807,11 +832,14 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(get("text"), (str, type(None))):
                     raise GameError("The answer must be text.")
                 result = game.answer(get("text"), get("confidence"))
-            elif url.path == "/api/sheet":
+            elif url.path in ("/api/play", "/api/sheet"):
                 if not isinstance(get("sorts"), (list, type(None))) or any(not isinstance(get(k), (str, type(None))) for k in ("course", "unit", "topic", "exam", "mode")) \
                         or any(not isinstance(x, str) for x in get("sorts") or []):
                     raise GameError("That is not a sheet that can be dealt.")
-                game.deal_sheet(get("course"), get("minutes", 50), get("sorts"), get("unit"), get("topic"), get("exam"), get("mode"))
+                if url.path == "/api/play":
+                    game.play(get("minutes"), get("course"), get("mode"))
+                else:
+                    game.deal_sheet(get("course"), get("minutes", 50), get("sorts"), get("unit"), get("topic"), get("exam"), get("mode"))
             elif url.path == "/api/rung":
                 game.open_rung(get("sheet"), get("question"), get("part"), get("rung"))
             elif url.path == "/api/lock":
@@ -834,6 +862,17 @@ class Handler(BaseHTTPRequestHandler):
 class Server(ThreadingHTTPServer):
     request_queue_size = 64               # a page asks for its scripts and pictures all at once, and five places were too few
     daemon_threads = True
+    allow_reuse_port = False              # a second start must find the port taken, so that it opens the page of the first
+
+
+def a_game_answers(url):
+    """Whether the program at this address is a game: its state is JSON with a stamp. It has a second to say so."""
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url + "api/state", timeout=1) as said:
+            state = json.loads(said.read())
+    except (OSError, ValueError, http.client.HTTPException):
+        return False
+    return isinstance(state, dict) and "stamp" in state
 
 
 def cmd_play(args, folder):
@@ -841,8 +880,13 @@ def cmd_play(args, folder):
     try:
         server = Server(("127.0.0.1", args.port), Handler)
     except OSError:
-        sys.exit(f"Port {args.port} is in use, perhaps by a game that is already open: http://127.0.0.1:{args.port}/ "
-                 f"To start another, add --port {args.port + 1}.")
+        url = f"http://127.0.0.1:{args.port}/"
+        if not a_game_answers(url):
+            sys.exit(f"Port {args.port} is in use, perhaps by a game that is already open: {url} To start another, add --port {args.port + 1}.")
+        print(f"The game is open already, at {url} This window can be closed. To start another game, add --port {args.port + 1}.")
+        if not args.no_open:
+            webbrowser.open(url)
+        return
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     print(f"The game is at {url} (this machine only). Stop it with Ctrl-C.", flush=True)
     if not args.no_open:
@@ -1155,6 +1199,84 @@ def cmd_selftest(args, folder):
                 "game/page/../../AGENTS.md", "game/page/x.json", "scan/sheet-1/../../evidence.jsonl", "scan/../evidence.jsonl", "scripts/game.py", "AGENTS.md", ".git/config",
                 "maths/../learner/profile.md") if serve(path)], []))
 
+    # the Play button, on a record of its own
+    if course:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "profile.md").write_text("```json\n" + json.dumps({"schema": 1, "handle": "test", "started": d1, "courses": {course: "now"}}) + "\n```\n", encoding="utf-8")
+            (tmp / "evidence.jsonl").write_text("", encoding="utf-8")
+            lines = lambda: (tmp / B.LOG).read_text(encoding="utf-8").splitlines() if (tmp / B.LOG).is_file() else []  # noqa: E731
+            pay = lambda day: {k: v for k, v in Game(tmp, day).state().items() if k in ("rank", "xp_today", "xp_week", "streak", "badges")}  # noqa: E731
+
+            def press(day, minutes=25, mode=None):
+                """What becomes of a press, and the types of the lines that it writes."""
+                before = len(lines())
+                return refused(lambda: Game(tmp, day).play(minutes, course, mode)), [json.loads(x)["type"] for x in lines()[before:]]
+
+            def day_of(day):
+                return Game(tmp, day).entry("checkin")["minutes"]
+
+            poor, nothing, first_day = pay(d1), ("refused", []), ["checkin", "weekly", "weekly", "weekly", "sheet"]
+            cases += [("a press that is refused writes nothing, not even the check-in: Ranked is not open here, and a sheet needs its minutes", (press(d1, mode="ranked"), press(d1, 0)), (nothing, nothing)),
+                      ("a first press makes the check-in, of 30 minutes, and deals a sheet that fits", (press(d1), day_of(d1), Game(tmp, d1).sheets[0]["minutes"] <= 27.5), (("allowed", first_day), 30, True)),
+                      ("a press with a sheet open writes nothing, on the next day as well", (press(d1), press(d2), press(d1, mode="ranked")), (("allowed", []),) * 3)]
+            Game(tmp, d1).hand_in(Game(tmp, d1).sheets[0]["id"])
+            cases.append(("a sheet that waits for its grade does not stand in the way, and the day has its check-in already", press(d1), ("allowed", ["sheet"])))
+            Game(tmp, d1).close_sheet(Game(tmp, d1).sheets[1]["id"])
+            cases.append(("pressing Play pays nothing", pay(d1), poor))
+            Game(tmp, d2).checkin(45)
+
+            # what practice would never pick for this time is alone on the shelf. The press takes it
+            g = Game(tmp, d2)
+            questions = S.pool(g.rec, course)
+            least = min((name for _, name in S.weighed(g.rec, course, g.sheets, tmp)), key=lambda name: (questions[name]["minutes"], name))
+            made_up(least, [p["part"] for p in questions[least]["parts"]])
+            minutes = max(10, 2 * questions[least]["minutes"])
+            cases.append(("a press deals from the shelf", ([q["question"] for q in S.deal(g.rec, g.sheets, tmp, course, minutes)["questions"]] == [least], press(d2, minutes),
+                                                          [q["question"] for q in Game(tmp, d2).sheets[-1]["questions"]]), (False, ("allowed", ["sheet"]), [least])))
+            Game(tmp, d2).close_sheet(Game(tmp, d2).sheets[-1]["id"])
+            cases.append(("the check-in that a press makes is as long as the last one", (press("2026-01-07"), day_of("2026-01-07")), (("allowed", ["checkin", "sheet"]), 45)))
+            Game(tmp, "2026-01-07").hand_in(Game(tmp, "2026-01-07").sheets[-1]["id"])
+
+            # every question of the course was on a sheet: there is nothing left to deal
+            all_ = S.lines_for(g.rec, tmp, course, "2026-01-07", list(questions.values()), "practice", 9)
+            B.append_log(tmp, [all_, {"type": "handin", "date": "2026-01-07", "sheet": all_["id"]}])
+            cases.append(("with nothing to deal nothing is written, and the day has no check-in", (press("2026-01-08"), Game(tmp, "2026-01-08").entry("checkin")), (nothing, None)))
+
+            # Ranked opens once every topic was met
+            (tmp / B.LOG).unlink()
+            met = sorted({t for t, _, _, _ in g.rec.concepts(course)})
+            (tmp / "evidence.jsonl").write_text("".join(json.dumps(dict(ev(d1, "compute", 2, 1, topic=t), asked="q", note="n")) + "\n" for t in met), encoding="utf-8")
+            cases.append(("with Ranked chosen a press deals a ranked sheet", (press(d2, 25, "ranked"), Game(tmp, d2).sheets[0]["mode"], Game(tmp, d2).problems), (("allowed", first_day), "ranked", [])))
+
+            # a second start asks the program on the port whether it is a game
+            class Other(BaseHTTPRequestHandler):
+                def do_GET(self):
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(b'["stamp"]')
+
+                def log_message(self, *args):
+                    pass
+
+            def asked(handler):
+                server = Server(("127.0.0.1", 0), handler)
+                threading.Thread(target=server.serve_forever, daemon=True).start()
+                url = f"http://127.0.0.1:{server.server_address[1]}/"
+                try:
+                    Server(server.server_address, handler).server_close()
+                    twice = "allowed"
+                except OSError:
+                    twice = "refused"
+                try:
+                    return twice, a_game_answers(url)
+                finally:
+                    server.shutdown()
+                    server.server_close()
+
+            Handler.folder, Handler.fixed_today = tmp, d2
+            cases.append(("a port holds one game, and a second start knows a game from another program", (asked(Handler), asked(Other)), (("refused", True), ("refused", False))))
+
     # drills, on another empty record
     topic = next(iter(D.load()), None)
     if topic:
@@ -1207,7 +1329,7 @@ def main():
     sub = p.add_subparsers(dest="command", required=True)
     s = sub.add_parser("play"); s.add_argument("--port", type=int, default=PORT); s.add_argument("--no-open", action="store_true")
     s = sub.add_parser("status"); s.add_argument("--course")
-    s = sub.add_parser("checkin"); s.add_argument("--minutes", type=int, default=30); s.add_argument("--course")
+    s = sub.add_parser("checkin"); s.add_argument("--minutes", type=int, default=DAY_MINUTES); s.add_argument("--course")
     s = sub.add_parser("fight"); s.add_argument("boss")
     s = sub.add_parser("drill"); s.add_argument("topic")
     s = sub.add_parser("answer"); s.add_argument("text", help='the answer, or "?" for "I do not know"'); s.add_argument("--confidence", type=float)

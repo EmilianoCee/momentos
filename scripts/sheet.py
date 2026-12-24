@@ -5,6 +5,7 @@
     python3 scripts/sheet.py deal --course "EECS 127" --minutes 50   deal a sheet (also --from exam,homework --unit u3 --topic svd)
     python3 scripts/sheet.py deal --exam "EECS 127 SP24 MT"       a whole past exam, against the clock, with the ladder closed
     python3 scripts/sheet.py show                                 the sheet in hand, as JSON: what a grader or a ladder writer needs
+    python3 scripts/sheet.py next --course "EECS 127" --count 6   the questions that practice wants most and that have no answers yet, as JSON
     python3 scripts/sheet.py handin                               the work is done: open it for grading
     python3 scripts/sheet.py grade 2a --points 4 --shows 3 --note "..." --misstep "..."     grade one part
     python3 scripts/sheet.py grade --from grades.json             grade many parts at once, or none if one of them is wrong
@@ -250,6 +251,12 @@ def ladder(folder, course, question):
     return data if isinstance(data, dict) and isinstance(data.get("parts"), dict) else None
 
 
+def answers_ready(folder, course, q):
+    """Whether every part of a question has its answer written, so that the learner can mark it at once."""
+    steps = (ladder(folder, course, q["question"]) or {}).get("parts") or {}
+    return all((steps.get(p["part"]) or {}).get("answer") for p in q["parts"])
+
+
 def run_check(script):
     """What went wrong when the check script of a ladder ran, or None when it passed."""
     try:
@@ -412,6 +419,11 @@ def started(s, q):
     return bool(s["handed"]) or q["seconds"] >= TOUCHED or any(p["locked"] or p["rungs"] or p["looked"] for p in q["parts"])
 
 
+def last_seen(sheets):
+    """{question: the day it was last on a sheet}. One that was never started, on a sheet that was put away, was not seen."""
+    return {q["question"]: s["date"] for s in sheets for q in s["questions"] if s["status"] != "closed" or started(s, q)}
+
+
 def call(q):
     """The result of a question by the learner's own marks, or None until every printed part has one. A claim, not a grade.
     A part that has its grade already counts with the grade."""
@@ -504,11 +516,10 @@ def ready(rec, base, p):
     return max(0.4, 1 - 0.2 * weak) * (1.0 if step <= 2 else 0.7 if step == 3 else 0.5)
 
 
-def choose(rec, course, sheets, folder, minutes, sorts=None, focus=None, spin=0):
-    """Whole questions for a practice sheet: what the learner needs, mixed, and inside the time."""
+def weighed(rec, course, sheets, folder, sorts=None, focus=None, spin=0):
+    """Every question that practice could deal today, as [score, name]. What the learner needs most scores highest."""
     questions, today = pool(rec, course), rec.today
-    kept, back = reserved(rec, questions, sheets), beaten_by(sheets, today)
-    seen = {q["question"]: s["date"] for s in sheets for q in s["questions"]}
+    kept, back, seen = reserved(rec, questions, sheets), beaten_by(sheets, today), last_seen(sheets)
     reach, base = in_reach(rec, course), B.foundations(rec, course)
     targets = {tid: (target, w) for tid, target, w, _ in rec.concepts(course)}
     heaviest = max((w for _, w in targets.values()), default=1) or 1
@@ -516,7 +527,7 @@ def choose(rec, course, sheets, folder, minutes, sorts=None, focus=None, spin=0)
     share, last = len(units_open(rec, course)) / max(1, len(rec.curricula[course].get("units", []))), {}
     for q in questions.values():
         last[q["term"], q["sort"]] = max(last.get((q["term"], q["sort"]), 0), int((re.findall(r"\d+$", q["kind"]) or [0])[0]))
-    ranked = []
+    out = []
     for name, q in questions.items():
         if q["source"] in kept or (sorts and q["sort"] not in sorts):
             continue
@@ -535,33 +546,62 @@ def choose(rec, course, sheets, folder, minutes, sorts=None, focus=None, spin=0)
                 continue
             score = sum(fit[p["part"]] * need(rec, reach, p["topic"], targets[p["topic"]][0]) * (0.3 + targets[p["topic"]][1] / heaviest) for p in q["parts"])
         score *= 0.5 ** ((newest - q["year"]) / 8)
-        score *= 1.6 if ladder(folder, course, name) else 1.0             # a question with its ladder written is ready now
+        score *= 1.6 if ladder(folder, course, name) else 1.0             # a question with its ladder written comes sooner
         score *= 1.3 if q["pictures"] or q["lines"] else 1.0
         score *= min(1.0, (time / WHOLE_MINUTES) ** 0.5)                    # a sheet is for whole problems, not for one-liners
         score *= 1 + 0.3 * random.Random(f"{name} {today} {spin}").random()
-        ranked.append([score * (1.5 if name in back else 1.0), name])
-    picked, used, rematches = [], 0, 0
-    while ranked and len(picked) < MAX_QUESTIONS:
-        ranked.sort(key=lambda x: (-x[0], x[1]))
-        hit = next((r for r in ranked if used + questions[r[1]]["minutes"] <= minutes * 1.1 and not (r[1] in back and rematches >= 1 + minutes // 60)), None)
-        if not hit:
-            break
-        q = questions[hit[1]]
-        ranked.remove(hit)
-        picked.append(q)
-        used += q["minutes"]
-        rematches += hit[1] in back
-        mains = {p["topic"] for p in q["parts"]}
-        for r in ranked:                                                  # the next one should be about something else, and from somewhere else
-            other = questions[r[1]]
-            if mains & {p["topic"] for p in other["parts"]}:
-                r[0] *= 0.35
-            if other["source"] == q["source"]:
-                r[0] *= 0.6
-            if other["sort"] == q["sort"] and not (sorts and len(sorts) == 1):
-                r[0] *= 0.7
-    if not picked and ranked:                                             # nothing fits the time: the shortest one, whole
-        picked = [questions[min(ranked, key=lambda r: (questions[r[1]]["minutes"], r[1]))[1]]]
+        out.append([score * (1.5 if name in back else 1.0), name])
+    return out
+
+
+def best_first(row):
+    """The order of the rows of weighed: the highest score, then the name."""
+    return -row[0], row[1]
+
+
+def shelf(rec, course, sheets, folder):
+    """The questions that are ready, best first: practice could deal them today, and every part has its answer written."""
+    questions = pool(rec, course)
+    return [name for _, name in sorted(weighed(rec, course, sheets, folder), key=best_first) if answers_ready(folder, course, questions[name])]
+
+
+def choose(rec, course, sheets, folder, minutes, sorts=None, focus=None, spin=0, ready=False):
+    """Whole questions for a practice sheet: what the learner needs, mixed, and inside the time.
+    ready: from the shelf alone, unless what it gives takes less than half of the time."""
+    questions, back = pool(rec, course), beaten_by(sheets, rec.today)
+    rows = weighed(rec, course, sheets, folder, sorts, focus, spin)
+
+    def pick(names):
+        left, picked, used, rematches = [list(r) for r in rows if r[1] in names], [], 0, 0
+        while left and len(picked) < MAX_QUESTIONS:
+            left.sort(key=best_first)
+            hit = next((r for r in left if used + questions[r[1]]["minutes"] <= minutes * 1.1 and not (r[1] in back and rematches >= 1 + minutes // 60)), None)
+            if not hit:
+                break
+            q = questions[hit[1]]
+            left.remove(hit)
+            picked.append(q)
+            used += q["minutes"]
+            rematches += hit[1] in back
+            mains = {p["topic"] for p in q["parts"]}
+            for r in left:                                                # the next one should be about something else, and from somewhere else
+                other = questions[r[1]]
+                if mains & {p["topic"] for p in other["parts"]}:
+                    r[0] *= 0.35
+                if other["source"] == q["source"]:
+                    r[0] *= 0.6
+                if other["sort"] == q["sort"] and not (sorts and len(sorts) == 1):
+                    r[0] *= 0.7
+        return picked
+
+    if ready:
+        picked = pick(shelf(rec, course, sheets, folder))
+        if sum(q["minutes"] for q in picked) >= minutes / 2:
+            return picked
+    names = [name for _, name in rows]
+    picked = pick(names)
+    if not picked and names:                                              # nothing fits the time: the shortest one, whole
+        picked = [questions[min(names, key=lambda name: (questions[name]["minutes"], name))]]
     return picked
 
 
@@ -587,8 +627,8 @@ def lines_for(rec, folder, course, today, picked, mode, count):
             "minutes": picked[0]["length"] if mode == "exam" else sum(r["minutes"] for r in rows), "questions": rows}
 
 
-def deal(rec, sheets, folder, course, minutes=50, sorts=None, unit=None, topic=None, exam=None):
-    """A new sheet, as a line for the log. Raises GameError when there is nothing to deal."""
+def deal(rec, sheets, folder, course, minutes=50, sorts=None, unit=None, topic=None, exam=None, ready=False):
+    """A new sheet, as a line for the log. Raises GameError when there is nothing to deal. ready: from the shelf, if it holds enough."""
     questions = pool(rec, course)
     if not questions:
         raise B.GameError(f"There are no past questions for {course} yet. docs/sheets.md says how to load some.")
@@ -614,15 +654,15 @@ def deal(rec, sheets, folder, course, minutes=50, sorts=None, unit=None, topic=N
         focus = {m.resolve_id(c["topic"], rec.renames) for c in rec.curricula[course]["concepts"] if c.get("unit") == unit}
         if not focus:
             raise B.GameError(f"{course} has no unit {unit!r}.")
-    picked = choose(rec, course, sheets, folder, minutes, sorts, focus, spin=count)
+    picked = choose(rec, course, sheets, folder, minutes, sorts, focus, spin=count, ready=ready)
     if not picked:
         raise B.GameError("No past question fits that choice yet. Allow more kinds of paper, or name a unit to go past the ones you have started.")
     return lines_for(rec, folder, course, rec.today, picked, "practice", count)
 
 
 def stock(rec, sheets, folder, course):
-    """What there is to practise with, for the page: how many of each sort, how many ready, and the exams."""
-    questions = pool(rec, course)
+    """What there is to practise with, for the page: how many of each sort, how many can be dealt, the exams, and the shelf."""
+    questions, on = pool(rec, course), shelf(rec, course, sheets, folder)
     kept, back, now = reserved(rec, questions, sheets), beaten_by(sheets, rec.today), {}
     for s in sheets:
         for q in s["questions"]:
@@ -646,7 +686,7 @@ def stock(rec, sheets, folder, course):
                "shown": all(q["pictures"] or q["lines"] for q in qs)} for source, qs in whole_exams(questions).items()]
     papers.sort(key=lambda p: (p["when"], p["exam"]), reverse=True)
     return {"sorts": [counts[s] for s in ("exam", "quiz", "homework", "discussion") if s in counts], "exams": papers, "rematches": len(back),
-            "ready": sum(q["source"] not in kept for q in questions.values())}
+            "ready": sum(q["source"] not in kept for q in questions.values()), "shelf": {"questions": len(on), "minutes": sum(questions[name]["minutes"] for name in on)}}
 
 
 # ---------------------------------------------------------------------------------- showing a sheet
@@ -728,6 +768,20 @@ def briefing(rec, folder, s):
                                  "answer": steps.get("answer"), "solution": steps.get("solution"), "graded": p["result"], "blank": p["blank"]})
         out["questions"].append(row)
     return out
+
+
+def brief(rec, folder, course, picked, mode):
+    """Questions that are on no sheet, each one described for an agent as briefing does."""
+    return briefing(rec, folder, sheets_of([lines_for(rec, folder, course, rec.today, picked, mode, 0)], [])[0])["questions"] if picked else []
+
+
+def to_write(rec, course, sheets, folder, count):
+    """The questions that practice wants most and that are not on the shelf yet: what to write next, so that Play finds them ready.
+    Homework that is still open for credit is left out: its answers may not be written before the day has passed."""
+    questions, on = pool(rec, course), shelf(rec, course, sheets, folder)
+    due = lambda name: (ladder(folder, course, name) or {}).get("credit_until") or ""  # noqa: E731
+    left = [name for _, name in sorted(weighed(rec, course, sheets, folder), key=best_first) if name not in on and due(name) < rec.today][:count]
+    return {"course": course, "on_the_shelf": len(on), "ladders_to_write": left, "questions": brief(rec, folder, course, [questions[name] for name in left], "practice")}
 
 
 # ------------------------------------------------------------------------------------ the learner's scans
@@ -920,6 +974,14 @@ def cmd_show(args, folder):
     print(json.dumps(dict(briefing(game.rec, folder, s), also_waiting=others), indent=1, ensure_ascii=False))
 
 
+def cmd_next(args, folder):
+    game = the_game(args, folder)
+    course = B.pick_course(game.rec, args.course)
+    if not 1 <= args.count <= MAX_QUESTIONS:
+        raise B.GameError(f"The count must be from 1 to {MAX_QUESTIONS}.")
+    print(json.dumps(to_write(game.rec, course, game.sheets, folder, args.count), indent=1, ensure_ascii=False))
+
+
 def cmd_handin(args, folder):
     game = the_game(args, folder)
     s = the_sheet(game, args.sheet)
@@ -1070,6 +1132,54 @@ def cmd_selftest(args, folder):
                       ("it holds nothing from an exam kept for a timed run", [q["question"] for q in new["questions"] if q["question"].rsplit(" ", 1)[0] in kept], []),
                       ("the same day and the same record deal the same sheet", deal(rec, [], tmp, course, 50), new),
                       ("an exam is dealt whole", len(sat["questions"]), len(next(iter(exams.values()))))]
+
+            one = new["questions"][0]
+
+            def waits(*more):
+                """The questions of the sheet that wait 30 days, when this had happened to its first question before it was put away."""
+                log = [new] + [dict(e, date=d[4], sheet=new["id"], question=one["question"]) for e in more] + [{"type": "close", "date": d[4], "sheet": new["id"]}]
+                free = {name for _, name in weighed(rec, course, sheets_of(log, []), tmp)}
+                return [q["question"] for q in new["questions"] if q["question"] not in free]
+
+            at = {"part": one["parts"][0]["part"]}
+            cases += [("a question that was never touched is free again when its sheet is put away", (waits(), waits({"type": "lap", "seconds": TOUCHED - 1})), ([], [])),
+                      ("a minute on its clock, a lock or a rung makes it wait, and only it",
+                       [waits(e) for e in ({"type": "lap", "seconds": TOUCHED}, dict(at, type="lock"), dict(at, type="rung", rung="cue"))], [[one["question"]]] * 3)]
+
+            questions = pool(rec, course)
+            order = lambda: [name for _, name in sorted(weighed(rec, course, [], tmp), key=best_first)]  # noqa: E731
+            took = lambda minutes, **how: [q["question"] for q in deal(rec, [], tmp, course, minutes, **how)["questions"]]  # noqa: E731
+
+            def write(name, parts, **more):
+                path = ladder_file(tmp, course, name)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(dict({"schema": 1, "question": name, "parts": {p: {"cue": "c", "answer": "4"} for p in parts}}, **more)), encoding="utf-8")
+
+            cases.append(("with nothing on the shelf, Play deals what practice deals", (shelf(rec, course, [], tmp), deal(rec, [], tmp, course, 50, ready=True)), ([], new)))
+            # two short ones that practice would not pick, one with an answer missing, and one that is open for credit
+            two = sorted(reversed(order()), key=lambda name: questions[name]["minutes"])[:2]
+            half = next(name for name in order() if name not in two and len(questions[name]["parts"]) > 1)
+            due = next(name for name in order() if name not in two + [half])
+            for name in two:
+                write(name, [p["part"] for p in questions[name]["parts"]])
+            write(half, [p["part"] for p in questions[half]["parts"]][:-1])
+            write(due, [], credit_until=d[5])
+            time, want = sum(questions[name]["minutes"] for name in two), [name for name in order() if name not in two + [due]][:4]
+            after = [to_write(L.Record(tmp, day), course, [], tmp, len(questions))["ladders_to_write"] for day in d[4:7]]
+            cases += [("a question is on the shelf when each of its parts has an answer", (sorted(shelf(rec, course, [], tmp)), stock(rec, [], tmp, course)["shelf"]),
+                       (sorted(two), {"questions": 2, "minutes": time})),
+                      ("Play deals from the shelf alone while that fills half of the time", (sorted(took(2 * time, ready=True)), sorted(took(2 * time)) == sorted(two)), (sorted(two), False)),
+                      ("and from everything when it does not", (took(2 * time + 2, ready=True), sorted(took(2 * time + 2)) == sorted(two)), (took(2 * time + 2), False)),
+                      ("what to write next is what practice wants most, less the shelf and the homework that is open for credit", to_write(rec, course, [], tmp, 4)["ladders_to_write"], want),
+                      ("each one described as on a sheet", [q["question"] for q in to_write(rec, course, [], tmp, 4)["questions"]], want),
+                      ("after the day of the homework its answers can be written", [due in names for names in after], [False, False, True])]
+            for name in two:
+                ladder_file(tmp, course, name).unlink()
+            longest = max(order(), key=lambda name: (questions[name]["minutes"], name))
+            write(longest, [p["part"] for p in questions[longest]["parts"]])
+            short = max(10, questions[longest]["minutes"] * 4 // 5)
+            cases.append(("a question on the shelf that is longer than the time does not come before those that fit",
+                          (shelf(rec, course, [], tmp), took(short, ready=True), longest in took(short)), ([longest], took(short), False)))
     failed = [f"{name}: got {got!r}, expected {want!r}" for name, got, want in cases if got != want]
     for text in failed:
         print("  FAIL  " + text)
@@ -1090,6 +1200,7 @@ def main():
         s = sub.add_parser(name); s.add_argument("--sheet")
         if name == "show":
             s.add_argument("--waiting", action="store_true", help="the oldest sheet that waits for its grade, also when another one is open")
+    s = sub.add_parser("next"); s.add_argument("--course"); s.add_argument("--count", type=int, default=6)
     s = sub.add_parser("grade"); s.add_argument("part", nargs="?"); s.add_argument("--points", type=float); s.add_argument("--shows", type=int)
     s.add_argument("--note"); s.add_argument("--misstep"); s.add_argument("--blank", action="store_true", help="the learner wrote nothing")
     s.add_argument("--from", dest="source", help="a JSON file with a list of grades, or - for standard input")
@@ -1102,7 +1213,7 @@ def main():
     folder = Path(args.dir or os.environ.get("MOMENTOS_LEARNER") or m.ROOT / "learner")
     if args.command != "selftest":
         L.need_record(folder)
-    commands = {"pool": cmd_pool, "deal": cmd_deal, "show": cmd_show, "handin": cmd_handin, "close": cmd_close, "grade": cmd_grade,
+    commands = {"pool": cmd_pool, "deal": cmd_deal, "show": cmd_show, "next": cmd_next, "handin": cmd_handin, "close": cmd_close, "grade": cmd_grade,
                 "ladders": cmd_ladders, "selftest": cmd_selftest}
     try:
         return commands[args.command](args, folder) or 0

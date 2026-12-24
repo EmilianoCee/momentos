@@ -1,8 +1,56 @@
-// Today: the range, the check-in, the day's challenges, the week, the badges that are close.
+// Today: the Play button, the range, the check-in, the day's challenges, the week, the badges that are close.
 (function () {
   "use strict";
-  const { h, s, icon, button, cap, count, day, ring, rich, say, act, store } = Game;
+  const { h, s, icon, button, cap, count, clock, day, ring, rich, say, act, store } = Game;
   let minutes = +store.get("minutes") || 30, result = null, draft = { id: null, text: "", sure: null };
+
+  // ---- the Play button: one press, and a question is on the desk with its clock running. With a sheet open, the press goes to that one
+  const LENGTHS = [15, 25, 50], FEW = 3;                        // with fewer than this many questions ready, the page says how to get more
+  const want = Object.assign({ minutes: 25, ranked: false }, store.get("play"));
+  const keep = (k, v) => { want[k] = v; store.set("play", want); Game.draw(); };
+  const open = (state) => (state.sheet && state.sheet.status === "open" ? state.sheet : null);
+  const ranks = (state) => !!state.ranked && state.ranked.status === "open";
+  let pressed = false, beat = null;
+  async function press() {
+    if (pressed) return;                                        // one press, one sheet
+    pressed = true;
+    let now = Game.state;
+    try {
+      if (!open(now)) {
+        Object.assign(want, { ranked: want.ranked && ranks(now) });
+        store.set("play", want);
+        now = await act("/api/play", { minutes: want.minutes, mode: want.ranked ? "ranked" : "practice", course: now.course });
+      }
+      if (now && open(now)) await Game.goOn(open(now));
+    } finally { pressed = false; }
+  }
+  function going(s) {
+    const { next, used } = Game.underway(s);
+    return next ? "question " + next.n + " of " + s.questions.length + (used ? ", " + clock(used) + " used" : "") : "every answer is locked: hand it in";
+  }
+  function play(state) {
+    if (!state.stock.shelf) return h("p", { class: "small" }, "The program in the terminal is older than this page, so the Play button is not here yet. Stop it there with Ctrl-C and start it again.");
+    const s = open(state), none = !s && !state.stock.sorts.length, ranked = want.ranked && ranks(state), ready = state.stock.shelf.questions;
+    clearInterval(beat);
+    if (s && Game.underway(s).runs) beat = setInterval(() => { const el = Game.$("play-under"); if (!el || !el.offsetParent) return clearInterval(beat); el.textContent = going(s); }, 1000);
+    const big = h("button", { type: "button", class: "go", id: "play", onclick: press, disabled: none, title: "key P", "aria-keyshortcuts": "P" }, h("b", {}, s ? "Go on" : "Play"), " ",
+      h("span", { class: "num", id: "play-under" }, s ? going(s) : none ? "nothing to deal yet" : want.minutes + " minutes of " + state.course), !none && h("kbd", { "aria-hidden": "true" }, "P"));
+    const pick = (label, spot, rows) => h("div", { class: "pick " + spot, role: "group", "aria-label": label }, rows.map(([id, text, on, click, off]) => button(text, click, { "aria-pressed": String(on), disabled: !!off, id: "play-" + spot + "-" + id })));
+    const shelf = [(ready ? count(ready, "question") : "No question") + (ready > 1 ? " are" : " is") + " ready" + (s ? " for the next sheet." : ready ? "." : " yet."), ready < FEW && say("fill the shelf for " + state.course)];
+    const offer = !s && ranked && Game.ranked.offer(state, want.minutes);
+    return h("section", { class: "panel play", "aria-label": "Play" }, big,
+      s && h("p", { class: "beside" }, Game.sheetTitle(s), h("span", { class: "small" }, s.course + " · " + count(s.questions.length, "question") + " · " + s.minutes + " min")),
+      !s && !none && [pick("How long", "long", LENGTHS.map((n) => [n, n + " min", n === want.minutes, () => keep("minutes", n)])),
+        state.ranked && pick("Kind of sheet", "kind", [["normal", "Normal", !ranked, () => keep("ranked", false)], ["ranked", "Ranked", ranked, () => keep("ranked", true), !ranks(state)]]),
+        state.ranked && !ranks(state) && h("div", { class: "why" }, Game.ranked.why(state))],
+      h("div", { class: "row under small" }, none ? ["No past questions for " + state.course + " yet.", say("load the questions of " + state.course)] : offer ? [offer.size + ". " + offer.next, offer.ask] : shelf));
+  }
+
+  addEventListener("keydown", (e) => {
+    const el = Game.$("play");
+    if (!/^p$/i.test(e.key) || e.repeat || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (el && el.offsetParent) el.click();                      // only while Today is in front
+  });
 
   // ---- the range: one peak for each unit, as high as its mean target, filled as high as the mean level held
   const W = 1130, H = 212, BASE = 182, STEP = 38, LEFT = 46;
@@ -116,7 +164,7 @@
 
   Game.view("today", "Today", "calendar", (box, state) => {
     const units = state.units.filter((u) => u.concepts.length), at = units.flatMap((u) => u.concepts).filter((c) => c.level >= c.target).length, all = units.flatMap((u) => u.concepts).length;
-    Game.put(box, h("div", { class: "head" }, h("h2", {}, state.course + ": the range"), h("p", { class: "small num" }, at + " of " + all + " topics at target. A peak is a unit, and its green is the mean level you hold.")), range(state),
+    Game.put(box, play(state), h("div", { class: "head" }, h("h2", {}, state.course + ": the range"), h("p", { class: "small num" }, at + " of " + all + " topics at target. A peak is a unit, and its green is the mean level you hold.")), range(state),
       h("div", { class: "columns" }, h("div", {}, fight(state), drill(state), state.day.checked_in ? challenges(state) : checkin(state)), h("aside", {}, Game.ranked.small(state), week(state), near(state), recent(state))));
   });
 })();

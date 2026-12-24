@@ -9,7 +9,7 @@ together. Read [game-framework.md](game-framework.md) first.
 |---|---|
 | `game.html` | the frame: the menu, the places where views go, and the house-style block, which is the template's |
 | `game/page/core.js` | making elements, talking to the program, the menu, the strip of numbers, the messages |
-| `game/page/today.js` | the range, the check-in, the day's cards, a drill, the week, the badges that are close |
+| `game/page/today.js` | the Play button, the range, the check-in, the day's cards, a drill, the week, the badges that are close |
 | `game/page/practice.js` | taking a sheet, normal or ranked, sitting a whole paper, old sheets |
 | `game/page/ranked.js` | the ranked number, what it is made of, its line over the season, what raises it, and the choice of a ranked sheet |
 | `game/page/desk.js` | one sheet: the question, the clock, the locks, the learner's own marks, the ladder, the scans, the grade, the worksheet to print |
@@ -39,7 +39,7 @@ slash in the address, as in `#climb/u3`. To add a view: make the file, add its `
 
 What `core.js` offers: `h` and `s` make HTML and SVG elements, `put` fills a box, `icon`, `button`, `bar` and `ring` draw parts, `prose` renders
 markdown with TeX, `rich` renders the plain notation of drills, `say` makes a button that copies words for Claude, `toast` shows a message, `act` posts an action,
-and `store` remembers a choice in this browser.
+and `store` remembers a choice in this browser. `Game.goOn(sheet)`, in `desk.js`, turns to the question of an open sheet that is next, and starts its clock.
 
 ## The state
 
@@ -77,6 +77,7 @@ and `store` remembers a choice in this browser.
   ranked: RANKED,                            // where the learner stands in the course shown, or null when it has no past exams
   sheets: [{ id, date, course, mode, status, minutes, seconds, points, of, share, questions: ["EECS 127 SP24 MT Q1"] }],
   stock: { ready, rematches,                 // questions that can be dealt, and those that beat the learner and can come back
+    shelf: { questions, minutes },           // what practice could deal today with every answer written. Play deals from these
     sorts: [{ sort, questions, parts, minutes, shown, ladders, done }],
     exams: [{ exam, questions, points, minutes, reserved, shown, when, sat: [{ date, share }] }] },
 
@@ -148,6 +149,7 @@ Each is a `POST` with a JSON body, and returns the new state. The body may name 
 | `/api/drill` | `topic` | deals a drill |
 | `/api/answer` | `text` (or `null` for "I do not know"), `confidence` | marks it. The answer has a `result` |
 | `/api/fight` | `boss` | starts a boss fight |
+| `/api/play` | `minutes`, and `mode`: `practice` or `ranked` | deals a sheet, from the shelf when that holds enough, and makes the day's check-in when there is none. With a sheet open it does nothing |
 | `/api/sheet` | `minutes`, and `sorts`, `unit` or `topic`; or only `exam`; or `mode: "ranked"` with `minutes` | deals a sheet |
 | `/api/rung` | `sheet`, `question`, `part`, `rung` | opens the next rung |
 | `/api/lock` | `sheet`, `question`, `part`, `confidence` | locks an answer |
@@ -165,6 +167,6 @@ files that `file_for` in `scripts/game.py` names.
 
 - `python3 scripts/check.py style game` passes.
 - Every view draws with a record that has nothing in it, and with a full one, in light and in dark, at 1280 and at 640 pixels wide.
-- Everything can be done from the keyboard. The menu is on the keys 1 to 5. On a sheet, the arrows change the question and T runs the clock. After a lock or a mark the focus moves on by itself.
+- Everything can be done from the keyboard. The menu is on the keys 1 to 5, and on Today the Play button is on P. On a sheet, the arrows change the question and T runs the clock. After a lock or a mark the focus moves on by itself.
 - Colour only for a quantity: XP blue, a boss's health orange, a level teal, time purple. A control is ink.
 - Nothing moves when the system asks for less motion, and nothing is drawn again when nothing changed.

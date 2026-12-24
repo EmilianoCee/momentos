@@ -150,17 +150,6 @@ def stakes(rows, met, of):
 
 # ------------------------------------------------------------------------------------------- the questions
 
-def answers_ready(folder, course, q):
-    """Whether every part of a question has its answer written, so that the learner can mark it at once."""
-    steps = (S.ladder(folder, course, q["question"]) or {}).get("parts") or {}
-    return all((steps.get(p["part"]) or {}).get("answer") for p in q["parts"])
-
-
-def last_seen(sheets):
-    """{question: the day it was last on a sheet}. One that was never started, on a sheet that was put away, was not seen."""
-    return {q["question"]: s["date"] for s in sheets for q in s["questions"] if s["status"] != "closed" or S.started(s, q)}
-
-
 def askable(rec, course, sheets):
     """The past exam questions that Ranked may draw once their topics are met: whole ones, from papers that are not kept unseen."""
     questions = S.pool(rec, course)
@@ -239,9 +228,9 @@ class Standing:
         self.units = {}
         for c in rec.curricula[course].get("concepts", []):
             self.units.setdefault(m.resolve_id(c.get("topic", ""), rec.renames), c.get("unit") or "")
-        self.pool, self.seen = askable(rec, course, sheets), last_seen(sheets)
+        self.pool, self.seen = askable(rec, course, sheets), S.last_seen(sheets)
         self.come = [dict(q, unit=unit_of(self.units, q["parts"])) for q in self.pool if can_come(q, self.days, self.seen, self.today)]
-        self.ready = {q["question"] for q in self.come if answers_ready(folder, course, q)}
+        self.ready = {q["question"] for q in self.come if S.answers_ready(folder, course, q)}
 
     def met(self, day):
         """The share of the past exams on topics met by a day. After the learner's own final it stays what it was."""
@@ -276,7 +265,7 @@ class Standing:
 
     def markable(self):
         """Whether the learner's marks alone would let the next one come: every answer that they need is written."""
-        return all(answers_ready(self.folder, self.course, dict(q, parts=[p for p in q["parts"] if not (p["mark"] or p["result"] or p["blank"])])) for q in self.bare()[1])
+        return all(S.answers_ready(self.folder, self.course, dict(q, parts=[p for p in q["parts"] if not (p["mark"] or p["result"] or p["blank"])])) for q in self.bare()[1])
 
     def status(self):
         if self.until and self.until < self.today:
@@ -411,11 +400,8 @@ class Standing:
     def to_write(self, count, minutes):
         """The next questions that have no answers yet, for sheets of this length, described for an agent as a sheet is."""
         bare = [q for sheet in self.upcoming(minutes, 4 * count) for q in sheet if q["question"] not in self.ready][:count]
-        questions = []
-        if bare:
-            sheet = S.sheets_of([S.lines_for(self.rec, self.folder, self.course, self.today, bare, "ranked", 0)], [])[0]
-            questions = S.briefing(self.rec, self.folder, sheet)["questions"]
-        return {"course": self.course, "minutes": minutes, "can_come": len(self.come), "have_answers": len(self.ready), "ladders_to_write": [q["question"] for q in bare], "questions": questions}
+        return {"course": self.course, "minutes": minutes, "can_come": len(self.come), "have_answers": len(self.ready), "ladders_to_write": [q["question"] for q in bare],
+                "questions": S.brief(self.rec, self.folder, self.course, bare, "ranked")}
 
 
 # ------------------------------------------------------------------------------------------ the commands
@@ -562,8 +548,8 @@ def cmd_selftest(args, folder):
         ("a question that was started and put away earned nothing, whatever its mark", rows([sheet, lock[0], marks[0]] + away), [("away", 0.0)]),
         ("a minute on the clock is a start, and 59 seconds are not",
          (rows([sheet, on("lap", day(0), "s1", 1, seconds=59)] + away), rows([sheet, on("lap", day(0), "s1", 1, seconds=60)] + away)), ([], [("away", 0.0)])),
-        ("handing in opens every answer, so a sheet that is put away after it counts whole", (rows([sheet] + handed + away), len(last_seen(S.sheets_of([sheet] + handed + away, [])))), ([("away", 0.0)] * 3, 3)),
-        ("one that was put away with nothing started was not seen", (rows([sheet] + away), last_seen(S.sheets_of([sheet] + away, []))), ([], {})),
+        ("handing in opens every answer, so a sheet that is put away after it counts whole", (rows([sheet] + handed + away), len(S.last_seen(S.sheets_of([sheet] + handed + away, [])))), ([("away", 0.0)] * 3, 3)),
+        ("one that was put away with nothing started was not seen", (rows([sheet] + away), S.last_seen(S.sheets_of([sheet] + away, []))), ([], {})),
         ("what is put away belongs to the day of its work", [(r["day"], r["date"]) for r in rated(S.sheets_of([sheet, on("lap", day(0), "s1", 1, seconds=70), on("close", day(3), "s1")], []), "X")], [(day(0), day(3))]),
         ("to look at a finished question again is not work: not by a rung, and not by the clock",
          [r["day"] for r in rated(S.sheets_of([sheet, lock[0], marks[0], on("rung", day(1), "s1", 1, rung="cue"), on("lap", day(2), "s1", 1, seconds=90)], []), "X")], [day(0)]),

@@ -19,7 +19,8 @@
     if (seconds > LONGEST) return toast("The clock had run for more than four hours, so that lap is not counted.");
     if (seconds) await act("/api/lap", { sheet: c.sheet, question: c.question, seconds });
   }
-  function run(s, q) { store.set("clock", { sheet: s.id, question: q.question, from: Date.now() }); Game.draw(); }
+  const start = (s, q) => store.set("clock", { sheet: s.id, question: q.question, from: Date.now() });
+  function run(s, q) { start(s, q); Game.draw(); }
   async function turn(s, n) {
     const c = running(), q = s.questions[n - 1], inside = document.activeElement.closest("#desk");
     if (!q) return;
@@ -34,6 +35,21 @@
     return h("div", { class: "timer" + (over ? " over" : ""), id: "timer" }, h("span", { class: "big num", id: "clock-now" }, clock(now)), bar(now / (60 * q.minutes), "time", "time used of " + q.minutes + " minutes"),
       h("span", { class: "small num" }, "of " + q.minutes + ":00"), (here || !finished(q)) && button(here ? "Pause" : now ? "Go on" : "Start the clock", () => { waits = false; return here ? stop() : stop().then(() => run(s, q)); }, { class: here ? "" : "go", id: "clock-button", title: "key T" }));
   }
+  const used = (s) => s.questions.reduce((sum, q) => sum + spent(s, q), 0);
+  // the question to go on with: the one whose clock runs, or else the first with a printed part to lock, or else the first with a twist left.
+  // A twist may be skipped, so it does not call the learner back. None when every answer is locked
+  const goingOn = (s) => { const c = running(); return (c && c.sheet === s.id && s.questions.find((q) => q.question === c.question)) || s.questions.find((q) => !finished(q)) || s.questions.find((q) => q.parts.some((p) => !p.locked)); };
+  Game.underway = (s) => { const c = running(); return { next: goingOn(s), used: used(s), runs: !!c && c.sheet === s.id }; };
+  // sit down at an open sheet: at that question, with its clock running. With nothing left to lock: at the end, where the work is handed in
+  Game.goOn = async function (s) {
+    const c = running(), q = goingOn(s);
+    if (c && c.sheet !== s.id) store.set("clock", null);                   // left over from a sheet that is closed: its time cannot be counted any more
+    else if (c && since(c) > LONGEST) await stop();                        // left running since yesterday: stop() says that this lap is not counted
+    at = { sheet: s.id, n: q ? q.n : s.questions.length };
+    waits = false;
+    if (q && !finished(q) && !running()) start(s, q);
+    Game.arrive("tab-" + at.n, "practice");
+  };
   function ticking(s, q) {
     clearInterval(tick);
     const c = running();
@@ -185,9 +201,9 @@
   // ---- the whole sheet
   const title = (s) => (s.mode === "exam" ? s.questions[0].source : (s.mode === "ranked" ? "Ranked, " : "Practice sheet, ") + day(s.date));
   function top(s) {
-    const used = s.questions.reduce((sum, q) => sum + spent(s, q), 0), called = s.questions.filter((q) => q.call), won = called.filter((q) => q.call.won).length;
+    const time = used(s), called = s.questions.filter((q) => q.call), won = called.filter((q) => q.call.won).length;
     const says = { open: s.mode === "exam" ? "The ladders open when you hand it in." : s.mode === "ranked" ? "Work as in the exam. Each lock shows the answer: mark yourself" + (s.ranked.over ? ". The season is over, so your number stays." : ", and your number moves.") : "Work on paper. Lock an answer, mark it, then look at its ladder.", handed: "Handed in " + day(s.handed) + ". Every ladder is open: check yourself while you wait.", graded: "Graded." };
-    return h("div", { class: "sheet-top" }, h("div", {}, h("p", { class: "small", style: "margin:0" }, s.course + " · " + count(s.questions.length, "question") + " · " + s.minutes + " min" + (used ? " · " + clock(used) + " used" : "")), h("h3", {}, title(s)), h("p", { style: "margin:4px 0 0;color:var(--ink-2)" }, says[s.status]),
+    return h("div", { class: "sheet-top" }, h("div", {}, h("p", { class: "small", style: "margin:0" }, s.course + " · " + count(s.questions.length, "question") + " · " + s.minutes + " min" + (time ? " · " + clock(time) + " used" : "")), h("h3", {}, title(s)), h("p", { style: "margin:4px 0 0;color:var(--ink-2)" }, says[s.status]),
       s.status !== "graded" && called.length > 0 && h("p", { class: "num small", style: "margin:4px 0 0" }, won + " of " + count(s.questions.length, "question") + " won, by your count" + (s.ranked && s.ranked.number != null ? ". Your number: " + num(s.ranked.number) + " of 100, " + Game.ranked.words(s.ranked.tier) : "") + ".")),
       h("div", { class: "row" }, button([icon("paper", 15), "Worksheet"], () => print(s), { title: "print it, or save it as a PDF for a tablet", id: "print-sheet" }), s.status !== "graded" && button("Put it away", () => putAway(s), { class: "quiet" }), s.status === "open" && button("Hand it in", () => handIn(s), { class: "go", id: "hand-in" })));
   }
@@ -214,6 +230,7 @@
       s.status === "open" && timer(s, q), stake(s, q), h("p", { class: "small row", style: "margin:0 0 8px" }, h("span", {}, q.question + " · " + q.sort + (q.rematch ? " · a rematch" : "")), paper(q)),
       h("div", { class: "question" }, printed(q)),
       !q.ladder && s.status !== "graded" && s.mode !== "ranked" && !(s.mode === "exam" && s.status === "open") && h("p", { class: "row", style: "margin:14px 0 0" }, h("span", { class: "small" }, "No cues or hints are written for this one yet."), say("write the ladders for my sheet")),
+      s.status === "open" && q.parts.every((p) => !p.locked && p.help === "none") && h("p", { class: "first" }, "First two minutes: write what is given, what is asked, and the name of the method."),
       h("ul", { class: "parts" }, q.parts.map((p) => part(s, q, p))), verdict(s, q), s.status === "open" && q.n === s.questions.length && h("div", { style: "margin-top:18px" }, h("h2", {}, "Your work"), work(s)))));
   };
   Game.sheetTitle = title;

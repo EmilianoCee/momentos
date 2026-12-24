@@ -41,16 +41,21 @@
     if (r.status === "dry") return h("p", {}, "Every question on the topics you have met was asked in the last month. Meet another topic" + (r.back ? ", or come back on " + day(r.back) : "") + ".");
     return h("div", {}, h("p", {}, "Ranked opens with " + r.opens + " past exam questions whose topics you have all met. ", pips(Math.min(r.come, r.opens), r.opens, "questions"), h("span", { class: "small num" }, "  " + r.come + " of " + r.opens)));
   }
+  // what a sheet of some length would be: its size, how many results can be seen at once, and the words for Claude when that is not all of them
+  function offer(state, length) {
+    const r = state.ranked, deal = r.deals.find((d) => d.minutes === length) || r.deals[1], one = deal.questions === 1, bare = deal.questions - deal.ready;
+    const next = !bare ? "You see " + (one ? "the result" : "each result") + " at once: " + (one ? "its answer is" : "the answers are") + " written." : !deal.ready ? (one ? "Its answer is" : "The answers are") + " not written yet, so the " + (one ? "result waits" : "results wait") + " for the grade."
+      : "You see " + count(deal.ready, "result") + " at once. The answers to the other " + (bare === 1 ? "one" : bare) + " are not written yet, so " + (bare === 1 ? "it waits" : "they wait") + " for the grade.";
+    return { deal, size: count(deal.questions, "question") + ", " + deal.takes + " min", next, ask: bare > 0 && say("write the ladders for my next ranked questions, " + deal.minutes + " minutes") };
+  }
   function way(state) {
     const r = state.ranked, open = state.sheet && state.sheet.status === "open";
     if (r.status !== "open") return shut(state);
-    const deal = r.deals.find((d) => d.minutes === minutes) || r.deals[1], one = deal.questions === 1, bare = deal.questions - deal.ready;
-    const next = !bare ? "You see " + (one ? "the result" : "each result") + " at once: " + (one ? "its answer is" : "the answers are") + " written." : !deal.ready ? (one ? "Its answer is" : "The answers are") + " not written yet, so the " + (one ? "result waits" : "results wait") + " for the grade."
-      : "You see " + count(deal.ready, "result") + " at once. The answers to the other " + (bare === 1 ? "one" : bare) + " are not written yet, so " + (bare === 1 ? "it waits" : "they wait") + " for the grade.";
+    const { deal, size, next, ask } = offer(state, minutes);
     return h("div", {}, h("div", { class: "row" }, h("div", { class: "pick", role: "group", "aria-label": "Minutes" }, r.deals.map((d) => button(d.minutes + " min", () => { minutes = d.minutes; store.set("ranked-minutes", minutes); Game.draw(); }, { "aria-pressed": String(d === deal), id: "ranked-" + d.minutes }))),
-      button("Play ranked", () => Game.deal({ mode: "ranked", minutes: deal.minutes }), { class: "go", id: "play-ranked", disabled: !!open }), h("span", { class: "small num" }, open ? "There is a sheet open already." : count(deal.questions, "question") + ", " + deal.takes + " min")),
+      button("Play ranked", () => Game.deal({ mode: "ranked", minutes: deal.minutes }), { class: "go", id: "play-ranked", disabled: !!open }), h("span", { class: "small num" }, open ? "There is a sheet open already." : size)),
       h("p", { class: "small", style: "margin:12px 0 0" }, "Past exam questions, in the order they come. No cue, hint or solution before you lock. A question that you start and put away counts as 0 points."),
-      h("div", { class: "row", style: "margin-top:10px" }, h("span", { class: "small" }, next), bare > 0 && say("write the ladders for my next ranked questions, " + deal.minutes + " minutes")));
+      h("div", { class: "row", style: "margin-top:10px" }, h("span", { class: "small" }, next), ask));
   }
 
   // ---- the parts of the panel
@@ -75,7 +80,7 @@
     h("ul", { class: "lifts" }, r.papers.map((p) => h("li", {}, h("span", {}, paperName(p.exam, state.course), h("span", { class: "small" }, day(p.date))), h("span", { class: "num" }, pct(p.share) + (p.number == null ? ", no number yet" : ", your number was " + num(p.number))))))); };
 
   Game.ranked = {
-    words, moved, did, why: shut,
+    words, moved, did, offer, why: shut,
     panel: (state) => { const r = state.ranked; return [h("section", { class: "panel standing", "aria-label": "Ranked, " + state.course }, h("div", {}, head(r)), h("div", {}, r.number != null && trail(r), made(r)), h("div", { class: "wide" }, way(state))),
       h("div", { class: "columns even" }, [lifts(r), last(state)].filter(Boolean).map((x) => h("div", {}, x))), papers(state)]; },
     // for the side of Today
