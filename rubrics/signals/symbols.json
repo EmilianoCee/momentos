@@ -16,5 +16,74 @@
       "limit": "More and more points are placed on one circle of fixed radius: how does the distance between neighbors shrink, and when is a second circle the better idea?",
       "transfer": "An amplifier bends every signal above a certain amplitude: how would you place eight points for it, and what do you give up?"
     }
+  },
+  "nyquist-criterion": {
+    "L1": "States that a pulse leaves no interference when it is zero at the reading instants of all other symbols, with notes open.",
+    "L2": "Checks a given pulse or a given spectrum against the rule at a given symbol rate, and finds the highest rate that a given band allows.",
+    "L3": "Sketches the shifted copies of a spectrum and their sum, and explains why a flat sum means clean readings; predicts what happens to both when the symbol rate goes up by a tenth.",
+    "L4": "Applies the rule to the pulse that arrives, after the channel and the receiver's filter; finds every rate at which one pulse works; says what the rule leaves out, such as noise and an error in timing.",
+    "missteps": [
+      "asks for pulses that do not overlap at all",
+      "shifts the copies by the bandwidth, and not by the symbol rate",
+      "adds up the sizes of the copies when the spectrum has a phase",
+      "mixes up the symbol rate with the least one-sided band, which is half of it"
+    ],
+    "seeds": {
+      "predict": "A pulse that leaves its neighbors alone at one symbol rate is used at half that rate, and then at a rate that is a tenth higher: does it still, in each case?",
+      "explain": "Why the copies of the spectrum have to add up to a constant, starting from the list of readings of a single pulse.",
+      "limit": "The symbol rate climbs toward twice the band, and past it: how many shapes of the spectrum are left that fit?",
+      "transfer": "A filter has a spectrum in the shape of a triangle: at which symbol rates can it serve as a pulse without interference?"
+    }
+  },
+  "raised-cosine": {
+    "L1": "Names the roll-off β, and recognizes the band (1 + β)/2T with notes open.",
+    "L2": "Finds the band from the roll-off and the symbol rate, or the symbol rate from the band, at baseband and around a carrier.",
+    "L3": "Sketches the spectrum and the pulse for a small and a large β; explains why the soft edge has to be odd about half the symbol rate, so that what one copy lacks there the next one has.",
+    "L4": "Chooses β for a link by weighing the band against the error of the clock and the peak of the wave; says when another shape with the same symmetry would serve as well.",
+    "missteps": [
+      "expects β to change the readings at the right instants",
+      "counts the band around a carrier as one-sided, or the other way round",
+      "takes the smallest β to be the best one, whatever the clock does"
+    ],
+    "seeds": {
+      "predict": "The roll-off is raised at a fixed symbol rate: what happens to the band, to the tails and to the peaks between the readings?",
+      "explain": "Why a softer edge in frequency makes the tails die sooner in time.",
+      "limit": "β goes to zero while the receiver reads a little late: what happens to the worst reading as the message gets longer and longer?",
+      "transfer": "A channel around a carrier is given with its width: how many symbols fit through it each second for two values of β, and what does the larger one buy?"
+    }
+  },
+  "intersymbol-interference": {
+    "L1": "Says that a reading can hold parts of the neighboring symbols besides its own.",
+    "L2": "Takes the values of a pulse at the reading instants and lists what a reading can be, the worst one first.",
+    "L3": "Explains the leftover as the symbols convolved with the sampled pulse; predicts what an echo, a wrong rate or a late clock does to it.",
+    "L4": "Tells interference from noise in measured readings; chooses between a lower rate, another pulse and an equalizer, and says what each costs.",
+    "missteps": [
+      "wants to cure it with more power, which scales the leftovers just as much",
+      "counts only the symbol before, and forgets the one after",
+      "takes the typical leftover for the worst one"
+    ],
+    "seeds": {
+      "predict": "The transmitter doubles its voltage on a line with an echo: what happens to the errors that come from the echo, and to those that come from noise?",
+      "explain": "Why a reading can be wrong although there is no noise at all.",
+      "limit": "The channel adds an echo of every pulse, exactly one symbol late, and the echo gets stronger and stronger: at which strength does the first pattern of symbols fail, without noise?",
+      "transfer": "A camera moves while the shutter is open: how is the blur of one row of pixels the same thing, and what plays the part of the reading instant?"
+    }
+  },
+  "eye-diagram": {
+    "L1": "Says that an eye is the received wave cut into pieces and laid on top of each other, and points at its opening.",
+    "L2": "Reads the height, the width and the best instant from an eye, and finds the height from the values of the pulse.",
+    "L3": "Explains that each line of the eye belongs to one pattern of neighbors; predicts how the eye changes with the roll-off, with noise and with a clock that shakes.",
+    "L4": "Names the fault of a link from its eye, such as noise, an echo, a limited band or a shaking clock, and says which setting to change.",
+    "missteps": [
+      "reads the noise margin off the outer edge of the lines, and not off the opening",
+      "reads where the lines cross, and not where they are farthest apart",
+      "thinks that an eye shows one symbol, and not all patterns at once"
+    ],
+    "seeds": {
+      "predict": "The symbols take four levels where there were two, with the same peak voltage: how many eyes are there, and how high is each?",
+      "explain": "Why the lines of an eye come together at the reading instant and spread between two of them.",
+      "limit": "The roll-off goes to zero: what happens to the width of the eye, and what to its height at the right instant?",
+      "transfer": "The same signal is shown on an oscilloscope that is triggered by the data and not by the clock: what does its eye hide?"
+    }
   }
 }

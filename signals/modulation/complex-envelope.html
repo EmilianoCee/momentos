@@ -1,0 +1,648 @@
+<!doctype html>
+<!--
+  Concept:      Apart from its carrier, a passband signal is a slow arrow I + jQ: its length is the envelope and its angle is the phase
+  Course:       EE 121 (complex envelope, quadrature modulation, phase modulation, carrier offset)
+  Play with:    Choose what is sent and how deep, move through the time, put the receiver off by a few hertz, and step off the turntable
+  Should click: AM moves the arrow along a line and phase modulation along a circle, and a receiver that is off sees the whole picture turn
+  Plan:         plans/complex-envelope.md
+  Checked:      All 61 of the plan's check cases pass. The reference script starts from the real signal alone and gets I and Q as a
+                receiver does, by mixing and filtering, where the tool writes them down and builds the signal from them, and the maths
+                block agrees with it on 3,773 random calls. 3,763 numbers on the page agree with numbers from that script, in 240
+                settings. In headless Chrome, with real mouse and key events: every control to both ends, the line in the time figure by
+                key and by drag, play and its speed, no play button under reduced motion, no redraw at rest, no console errors. The
+                arrow, its shadow and the dots stand where the numbers say. No number leaves its figure or covers another in 910
+                settings at 1280, 900 and 640 px. Looked at in light and dark at 1280 px and in light at 640 px, with every control at
+                both of its ends.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complex envelope · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  var { font-style: italic; font-family: var(--serif); }
+  .c1 { color: var(--c1); } .c2 { color: var(--c2); } .c3 { color: var(--c3); } .c4 { color: var(--c4); }
+  .lede { max-width: 76ch; }
+  .kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+  .what { margin: 11px 0 0; min-height: 1.5em; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+  .side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr); gap: 28px; margin-top: 18px; align-items: start; }
+
+  .keys { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 10px 12px 8px; border-bottom: 1px solid var(--line); font: 11.5px/1.4 var(--mono); }
+  .keys span { display: inline-flex; align-items: center; gap: 7px; }
+  .keys span::before { content: ""; width: 20px; border-top: 3px solid currentColor; }
+  .keys .wide::before { border-top-width: 8px; opacity: 0.35; }
+  .keys .fine::before { border-top-width: 2px; }
+
+  .rule { stroke: var(--grid); stroke-width: 1; fill: none; }
+  .rule.axis { stroke: var(--ink-3); }
+  .rim { stroke: var(--line); stroke-width: 1; fill: none; }
+  .tick, .name { font: 12px var(--mono); fill: var(--ink-3); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+  .name .n0 { fill: var(--ink); } .name .n1, .name.n1 { fill: var(--c1); } .name .n2, .name.n2 { fill: var(--c2); } .name .n3 { fill: var(--c3); } .name .n4 { fill: var(--c4); }
+  .name.big { font: italic 17px var(--serif); text-anchor: middle; }
+  .s0 { stroke: var(--ink); } .s1 { stroke: var(--c1); } .s2 { stroke: var(--c2); } .s3 { stroke: var(--c3); } .s4 { stroke: var(--c4); }
+  .s0, .s1, .s2, .s3, .s4 { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .half { stroke-width: 1.4; }
+  .path { stroke-width: 4; stroke-opacity: 0.25; } .path.places { stroke-width: 12; stroke-opacity: 0.4; } .trail { stroke-width: 1.8; }
+  .part { stroke-width: 9; stroke-opacity: 0.35; stroke-linecap: butt; }
+  .drop { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 2 4; fill: none; }
+  .shaft { stroke-width: 3; stroke-linecap: butt; } .head { fill: var(--c3); }
+  .arc { stroke-width: 2.4; }
+  .wave { stroke-width: 1.3; } .edge { stroke-width: 2; } .read { stroke-width: 2.4; } .sent { stroke-width: 1.4; stroke-dasharray: 1 5; }
+  .dot { stroke: var(--surface); stroke-width: 1.5; }
+  .d0 { fill: var(--ink); } .d1 { fill: var(--c1); } .d2 { fill: var(--c2); } .d4 { fill: var(--c4); }
+
+  #time { cursor: ew-resize; }
+  .grip { outline: none; }
+  .grip .line { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+  .grip .ring { fill: var(--surface); stroke: var(--ink); stroke-width: 2.2; }
+  .grip .halo { fill: none; stroke: transparent; stroke-width: 1.5; stroke-dasharray: 3 3; }
+  #time:hover .halo, .grip:focus-visible .halo { stroke: var(--ink-2); }
+
+  .live { display: block; margin-bottom: 3px; color: var(--ink); }
+  .knobs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 12px; }
+  .knob { display: inline-flex; align-items: center; gap: 9px; font: 12px/1 var(--mono); color: var(--ink-2); }
+  .knob input[type="range"] { width: 150px; }
+  .knob output { min-width: 8ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .knob input:disabled { opacity: 0.4; }
+  .knobs .last { display: inline-flex; gap: 6px; } #play { min-width: 58px; }
+
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 26px; }
+  .card { border-top: 1px solid var(--line); padding-top: 12px; font: 12px/1.6 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .card .big { display: flex; gap: 18px; font: 400 26px/1.3 var(--serif); }
+  .card p { margin: 4px 0 0; min-height: 63px; font: 15px/1.4 var(--serif); }
+
+  /* the letters in a figure grow as the figure shrinks, so that they stay 11 px or more on the screen */
+  @media (max-width: 1000px) {
+    .side { gap: 18px; } .tick, .name { font-size: 16.5px; } .name.big { font-size: 21px; }
+    .knobs { gap: 12px 18px; } .knob input[type="range"] { width: 120px; }
+    .cards { grid-template-columns: 1fr 1fr; gap: 18px 28px; } .card p { min-height: 0; }
+  }
+  @media (min-width: 781px) and (max-width: 940px) { .keys { min-height: 56px; align-content: center; } }   /* two rows, whatever the names */
+  @media (max-width: 780px) {
+    .side { grid-template-columns: 1fr; } .tick, .name { font-size: 12.5px; } .name.big { font-size: 17px; }
+    #plane { max-width: 400px; margin: 0 auto; } .what { min-height: 3em; }
+  }
+  @media (max-width: 560px) { .tick, .name { font-size: 17px; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#complex-envelope">← map</a>
+  <span>signals / modulation</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>Riding along with the carrier</h1>
+  <p class="lede">A radio wave swings fast and says little. Here it makes 10 swings in each ms, while the message takes 1&nbsp;ms for one. Ride along with the carrier, and its swinging
+  is gone. What is left is a slow arrow, and it holds everything that was sent.</p>
+
+  <div class="kinds" role="group" aria-label="What is sent">
+    <button type="button" data-kind="am">AM with a carrier</button>
+    <button type="button" data-kind="dsb">AM without one</button>
+    <button type="button" data-kind="pm">phase modulation</button>
+    <button type="button" data-kind="iq">two messages</button>
+    <button type="button" data-kind="four">four phases</button>
+  </div>
+  <p class="what" id="what"></p>
+  <div class="knobs">
+    <label class="knob">depth<input type="range" id="depth" min="0" max="1.5" step="0.05"><output id="out-depth" for="depth"></output></label>
+    <label class="knob">receiver off by<input type="range" id="offset" min="-500" max="500" step="10"><output id="out-offset" for="offset"></output></label>
+    <label class="knob"><input type="checkbox" id="ride">ride along</label>
+    <span class="last"><button type="button" id="play">play</button><button type="button" id="reset">reset</button></span>
+  </div>
+
+  <div class="side">
+    <figure class="stage">
+      <div class="keys"><span class="c3">the arrow</span><span class="c4 fine">the angle</span><span class="c1 wide" id="key-i">I</span><span class="c2 wide" id="key-q">Q</span><span class="wide" id="key-shadow">the signal</span></div>
+      <svg id="plane" viewBox="0 0 440 432" role="img" aria-label="The plane of I and Q in volts, with the arrow at the chosen time and the path of its tip"></svg>
+      <figcaption><span class="live" id="live-plane"></span>The arrow at the chosen time. Pale: the way of its tip in the 2&nbsp;ms, for someone who rides along. With “ride along” you turn with the receiver's own carrier and see what it sees. Without it you
+      stand outside, and the shadow of the arrow on the flat axis is the signal.</figcaption>
+    </figure>
+    <figure class="stage">
+      <svg id="time" viewBox="0 0 640 519" role="group" aria-label="Against time in ms: the signal with its envelope, I and Q at the receiver, and the angle at the receiver"></svg>
+      <figcaption><span class="live" id="live-time"></span>The upright lines in the top panel are 0.1&nbsp;ms apart, at the tops of the bare carrier. While the receiver runs too fast or too slow, dotted lines show what was
+      sent. Drag the line through the time, or focus it and use the arrow keys.</figcaption>
+    </figure>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h2>two numbers</h2>
+      <div class="big"><span class="c1" id="n-i"></span><span class="c2" id="n-q"></span></div>
+      <div>I and Q at the receiver</div>
+      <p id="pair-say"></p>
+    </div>
+    <div class="card">
+      <h2>one arrow</h2>
+      <div class="big"><span class="c3" id="n-length"></span><span class="c4" id="n-angle"></span></div>
+      <div>its length and its angle</div>
+      <p id="arrow-say"></p>
+    </div>
+    <div class="card">
+      <h2>frequency now</h2>
+      <div class="big c4" id="n-freq"></div>
+      <div id="n-turning"></div>
+      <p id="freq-say"></p>
+    </div>
+    <div class="card">
+      <h2>turned by the receiver</h2>
+      <div class="big" id="n-turned"></div>
+      <div id="n-runs"></div>
+      <p id="turned-say"></p>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>The arrow is the slow part.</b> Untick “ride along” and move the time in small steps. The whole picture turns with the carrier, and the shadow of the arrow is the
+      signal. Tick it again: you turn along, and only the slow part still moves.</p>
+      <p><b>AM runs along a line.</b> At the depth 0.7 the arrow slides between 0.3&nbsp;V and 1.7&nbsp;V, and its <span class="c4">angle</span> stays 0°. Now set the depth to
+      1.5. At 0.5&nbsp;ms the arrow has gone through the center to −0.5&nbsp;V. Who reads only the <span class="c3">length</span> takes that for +0.5&nbsp;V.</p>
+      <p><b>Phase modulation runs along a circle.</b> The <span class="c3">length</span> stays 1&nbsp;V, so the <span class="c3">envelope</span> is a flat line. The message is
+      in the <span class="c4">angle</span>, which swings by 57° to each side at the depth 1. Where it turns fastest, the wave is squeezed or stretched: it runs at 9&nbsp;kHz
+      at 0.25&nbsp;ms, and at 11&nbsp;kHz at 0.75&nbsp;ms.</p>
+      <p><b>Two messages, one frequency.</b> <var class="c2">Q</var> rides on a carrier that is a quarter turn ahead of that of <var class="c1">I</var>, and neither disturbs the
+      other. The arrow is bound to no line and to no circle now, and each axis reads its own message.</p>
+      <p><b>A receiver that runs too fast.</b> Send AM without a carrier, and set the receiver off by 500&nbsp;Hz. The picture turns once in 2&nbsp;ms. After 0.5&nbsp;ms all of
+      the message has gone from <var class="c1">I</var> to <var class="c2">Q</var>, and after 1&nbsp;ms it is back on <var class="c1">I</var>, upside down. Who reads only
+      <var class="c1">I</var> hears it fade in and out. Who reads the <span class="c3">length</span> notices nothing.</p>
+      <p><b>The signal is real.</b> At the antenna there is one voltage. An amplitude and a phase describe it, and the complex number only keeps those two together.</p>
+      <p><b>What the page leaves out.</b> Here the carrier is only 10 times as fast as the message, so that you can see its swings. On the air it is often a thousand times as
+      fast. And a real sender cannot jump from one phase to the next. It rounds the corners.</p>
+    </div>
+    <div>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#complex-envelope">Complex envelope</a>: the arrow of this page.</li>
+        <li><a href="../../index.html#quadrature-modulation">Quadrature modulation</a>: two messages at once, one on each axis.</li>
+        <li><a href="../../index.html#phase-modulation">Phase modulation</a>: the message is in the <span class="c4">angle</span>, and the <span class="c3">length</span> stays the same.</li>
+        <li><a href="../../index.html#carrier-offset">Carrier offset</a>: the picture turns at a steady rate. A receiver stops it by turning its readings back at the same rate.</li>
+        <li><a href="../../index.html#envelope-detection">Envelope detection</a>: reads only the <span class="c3">length</span>. It needs no carrier of its own, and it fails when the arrow passes the center.</li>
+        <li><a href="../../index.html#synchronous-demodulation">Synchronous demodulation</a>: reads only <var class="c1">I</var>, so it needs the exact phase of the carrier.</li>
+        <li><a href="../../index.html#frequency-modulation">Frequency modulation</a>: the message says how fast the <span class="c4">angle</span> turns.</li>
+        <li><a href="../../index.html#constellation">Constellation</a>: the four places at which the arrow stops. More places carry more bits at a time.</li>
+        <li><a href="../../index.html#ft-frequency-shift">Frequency shift</a>: riding along moves the part of the spectrum around 10&nbsp;kHz down to zero. Its mirror image goes from −10&nbsp;kHz to −20&nbsp;kHz, and a filter takes it away.</li>
+        <li><a href="../../index.html#phasors-impedance">Phasors & impedance</a>: a phasor is an arrow that stands still, because its wave never changes.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on its own and compares it
+// with the check cases below, so nothing in here may touch the DOM.
+// Times in ms, frequencies in kHz, voltages in V, the offset of the receiver in Hz. An arrow is a list of its two parts, [I, Q].
+var MATHS = (function () {
+  "use strict";
+  var PI = Math.PI, CARRIER = 10, DEG = PI / 180, PHASES = [45, 135, -45, -135];
+
+  function unit(degrees) { return [Math.cos(degrees * DEG), Math.sin(degrees * DEG)]; }
+  function turn(z, degrees) { var u = unit(degrees); return [z[0] * u[0] - z[1] * u[1], z[0] * u[1] + z[1] * u[0]]; }
+
+  // the slow arrow, as it is sent
+  function sent(kind, t, depth) {
+    var m = depth * Math.cos(2 * PI * t);
+    if (kind === "am") return [1 + m, 0];
+    if (kind === "dsb") return [m, 0];
+    if (kind === "pm") return [Math.cos(m), Math.sin(m)];
+    if (kind === "iq") return [m, depth * Math.sin(3 * PI * t)];
+    return unit(PHASES[Math.min(3, Math.max(0, Math.floor(t / 0.5 + 1e-9)))]);
+  }
+
+  // from outside it also turns with the carrier, and its shadow on the flat axis is the signal: I cos − Q sin
+  function spinning(kind, t, depth) { return turn(sent(kind, t, depth), 360 * CARRIER * t); }
+  function passband(kind, t, depth) { return spinning(kind, t, depth)[0]; }
+
+  // a receiver that runs too fast sees the picture fall behind
+  function turned(offset, t) { return -0.36 * offset * t; }
+  function left(offset, t) { return Math.cos(turned(offset, t) * DEG); }
+  function leak(offset, t) { return -Math.sin(turned(offset, t) * DEG); }                 // what comes over from Q to I
+  function received(kind, t, depth, offset) { return turn(sent(kind, t, depth), turned(offset, t)); }
+
+  function length(z) { return Math.sqrt(z[0] * z[0] + z[1] * z[1]); }
+  function angle(z) {
+    if (length(z) < 1e-9) return null;
+    var a = Math.atan2(z[1], z[0]) / DEG;
+    return a < -180 + 1e-9 ? a + 360 : a;
+  }
+
+  // the carrier plus the speed at which the arrow turns, in turns for each ms: (I Q' − Q I') / 2π(I² + Q²)
+  function frequency(kind, t, depth) {
+    var z = sent(kind, t, depth), n = length(z);
+    if (n < 1e-9) return null;
+    if (kind === "pm") return CARRIER - depth * Math.sin(2 * PI * t);
+    if (kind !== "iq") return CARRIER;
+    var di = -2 * PI * depth * Math.sin(2 * PI * t), dq = 3 * PI * depth * Math.cos(3 * PI * t);
+    return CARRIER + (z[0] * dq - z[1] * di) / (2 * PI * n * n);
+  }
+
+  return { sent: sent, spinning: spinning, passband: passband, turned: turned, left: left, leak: leak, received: received, length: length, angle: angle, frequency: frequency };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  {"fn": "sent", "args": ["am", 0, 0.7], "expect": [1.7, 0.0], "tol": 1e-07, "units": "V", "tag": "typical", "note": "AM with a carrier at a peak of the message: 1.7 V, all of it on I"},
+  {"fn": "sent", "args": ["am", 0.5, 0.7], "expect": [0.3, 0.0], "tol": 1e-07, "units": "V", "tag": "typical", "note": "at a dip of the message: 0.3 V"},
+  {"fn": "sent", "args": ["am", 0.5, 1.5], "expect": [-0.5, 0.0], "tol": 1e-07, "units": "V", "tag": "sign", "note": "too deep: the arrow has gone through the center to the other side"},
+  {"fn": "sent", "args": ["am", 0.3, 0], "expect": [1.0, 0.0], "tol": 1e-07, "units": "V", "tag": "limit-zero", "note": "depth 0: only the carrier, an arrow that stands still"},
+  {"fn": "sent", "args": ["dsb", 0.5, 1], "expect": [-1.0, 0.0], "tol": 1e-07, "units": "V", "tag": "sign", "note": "AM without a carrier points the other way at a dip"},
+  {"fn": "sent", "args": ["dsb", 0.4, 0], "expect": [0.0, 0.0], "tol": 1e-07, "units": "V", "tag": "limit-zero", "note": "depth 0 without a carrier: nothing is sent"},
+  {"fn": "sent", "args": ["pm", 0, 1], "expect": [0.54030230639, 0.84147098484], "tol": 1e-07, "units": "V", "tag": "typical", "note": "phase modulation at a peak: turned by 1 rad, the length still 1 V"},
+  {"fn": "sent", "args": ["pm", 0.5, 1.5], "expect": [0.07073723109, -0.99749498962], "tol": 1e-06, "units": "V", "tag": "sign", "note": "at a dip it is turned the other way"},
+  {"fn": "sent", "args": ["pm", 0.25, 1], "expect": [0.99999999949, 0.0], "tol": 1e-07, "units": "V", "tag": "typical", "note": "at a zero of the message it lies on the I axis"},
+  {"fn": "sent", "args": ["iq", 0.1, 1], "expect": [0.80901699437, 0.80901699437], "tol": 1e-07, "units": "V", "tag": "typical", "note": "two messages at once, one on each axis"},
+  {"fn": "sent", "args": ["iq", 1.5, 1], "expect": [-1.0, 1.0], "tol": 1e-07, "units": "V", "tag": "typical", "note": "at 1.5 ms both are at -1 V and at 1 V"},
+  {"fn": "sent", "args": ["four", 0.2, 1], "expect": [0.70710678119, 0.70710678119], "tol": 1e-07, "units": "V", "tag": "typical", "note": "the first of the four phases: 45 degrees"},
+  {"fn": "sent", "args": ["four", 0.5, 1], "expect": [-0.70710678119, 0.70710678119], "tol": 1e-07, "units": "V", "tag": "typical", "note": "exactly at 0.5 ms the second phase begins"},
+  {"fn": "sent", "args": ["four", 2, 1], "expect": [-0.70710678119, -0.70710678119], "tol": 1e-07, "units": "V", "tag": "typical", "note": "the last instant still belongs to the last phase"},
+  {"fn": "passband", "args": ["am", 0.05, 0.7], "expect": -1.66573956141, "tol": 1e-07, "units": "V", "tag": "typical", "note": "half a period of the carrier after a top: the lower edge of the envelope"},
+  {"fn": "passband", "args": ["am", 0.025, 0.7], "expect": 0.0, "tol": 1e-07, "units": "V", "tag": "typical", "note": "a quarter of a period after a top the signal is zero, whatever the message"},
+  {"fn": "passband", "args": ["am", 0.5, 1.5], "expect": -0.5, "tol": 1e-07, "units": "V", "tag": "sign", "note": "too deep: at a top of the bare carrier the signal is at a bottom"},
+  {"fn": "passband", "args": ["dsb", 0.3, 1], "expect": -0.30901699437, "tol": 1e-07, "units": "V", "tag": "typical", "note": "at a top of the carrier it is the message itself"},
+  {"fn": "passband", "args": ["pm", 0.1, 1], "expect": 0.69021007807, "tol": 1e-07, "units": "V", "tag": "typical", "note": "phase modulation: the top of the wave has moved away from the top of the carrier"},
+  {"fn": "passband", "args": ["iq", 0.325, 1], "expect": -0.07845909573, "tol": 1e-07, "units": "V", "tag": "typical", "note": "a quarter of a period after a top only Q is left, with its sign turned"},
+  {"fn": "passband", "args": ["four", 0.7, 1], "expect": -0.70710678119, "tol": 1e-07, "units": "V", "tag": "typical", "note": "the second phase at a top of the bare carrier"},
+  {"fn": "spinning", "args": ["am", 0.1, 0.7], "expect": [1.56631189606, 0.0], "tol": 1e-07, "units": "V", "tag": "typical", "note": "after one whole turn of the carrier the spinning arrow is back on the I axis"},
+  {"fn": "spinning", "args": ["am", 0.025, 0.7], "expect": [0.0, 1.69138183842], "tol": 1e-07, "units": "V", "tag": "typical", "note": "after a quarter turn it points straight up, and its shadow is zero"},
+  {"fn": "spinning", "args": ["pm", 0.13, 1], "expect": [-0.84077133027, 0.54139040436], "tol": 1e-07, "units": "V", "tag": "typical", "note": "its shadow on the flat axis is the signal"},
+  {"fn": "spinning", "args": ["iq", 0.4625, 0.8], "expect": [0.01933432708, 1.08077665617], "tol": 1e-07, "units": "V", "tag": "typical", "note": "the same for two messages"},
+  {"fn": "received", "args": ["am", 0.7, 0.7, 0], "expect": [0.78368810394, 0.0], "tol": 1e-07, "units": "V", "tag": "limit-zero", "note": "no offset: what was sent"},
+  {"fn": "received", "args": ["dsb", 0.5, 1, 500], "expect": [0.0, 1.0], "tol": 1e-07, "units": "V", "tag": "typical", "note": "500 Hz too fast: after 0.5 ms the picture has made a quarter turn, and nothing is left on I"},
+  {"fn": "received", "args": ["dsb", 1, 1, 500], "expect": [-1.0, 0.0], "tol": 1e-07, "units": "V", "tag": "sign", "note": "after 1 ms it has made half a turn: the message is back upside down"},
+  {"fn": "received", "args": ["dsb", 1, 1, -500], "expect": [-1.0, 0.0], "tol": 1e-07, "units": "V", "tag": "typical", "note": "too slow by as much: after half a turn the other way it is the same"},
+  {"fn": "received", "args": ["dsb", 0.4, 1, -200], "expect": [-0.70894699644, -0.38974690945], "tol": 1e-07, "units": "V", "tag": "sign", "note": "too slow: the picture turns to the left"},
+  {"fn": "received", "args": ["iq", 0.3, 1, 200], "expect": [-0.17355999228, 0.40107347794], "tol": 1e-07, "units": "V", "tag": "typical", "note": "the two messages leak into each other"},
+  {"fn": "received", "args": ["four", 1.2, 1, 100], "expect": [0.03141075908, -0.99950656037], "tol": 1e-07, "units": "V", "tag": "typical", "note": "the third phase, turned by 43 degrees"},
+  {"fn": "received", "args": ["pm", 1.3, 0.6, -500], "expect": [-0.72685308505, -0.68679297664], "tol": 1e-07, "units": "V", "tag": "typical", "note": "phase modulation with the largest offset"},
+  {"fn": "length", "args": [[0.3, -0.4]], "expect": 0.5, "tol": 1e-07, "units": "V", "tag": "typical", "note": "the length of an arrow"},
+  {"fn": "length", "args": [[0, 0]], "expect": 0.0, "tol": 1e-07, "units": "V", "tag": "limit-zero", "note": "no arrow"},
+  {"fn": "angle", "args": [[1, 1]], "expect": 45.0, "tol": 1e-07, "units": "degrees", "tag": "typical", "note": "halfway between the axes"},
+  {"fn": "angle", "args": [[0, -0.5]], "expect": -90.0, "tol": 1e-07, "units": "degrees", "tag": "sign", "note": "straight down"},
+  {"fn": "angle", "args": [[-0.5, 0]], "expect": 180.0, "tol": 1e-07, "units": "degrees", "tag": "sign", "note": "to the left: 180 degrees and not -180"},
+  {"fn": "angle", "args": [[0, 0]], "expect": null, "tol": 1e-07, "units": "degrees", "tag": "breaks", "note": "at the center the arrow has no direction"},
+  {"fn": "frequency", "args": ["am", 0.3, 0.7], "expect": 10.0, "tol": 1e-07, "units": "kHz", "tag": "typical", "note": "AM never changes the frequency"},
+  {"fn": "frequency", "args": ["am", 0.4, 1.5], "expect": 10.0, "tol": 1e-07, "units": "kHz", "tag": "typical", "note": "also not when the arrow points the other way"},
+  {"fn": "frequency", "args": ["pm", 0.75, 1], "expect": 11.00000000038, "tol": 1e-07, "units": "kHz", "tag": "typical", "note": "the message rises fastest here: 1 kHz above the carrier"},
+  {"fn": "frequency", "args": ["pm", 0.25, 1], "expect": 8.99999999964, "tol": 1e-07, "units": "kHz", "tag": "sign", "note": "it falls fastest here: 1 kHz below"},
+  {"fn": "frequency", "args": ["pm", 0.25, 1.5], "expect": 8.49999996988, "tol": 1e-06, "units": "kHz", "tag": "sign", "note": "with a larger swing: 1.5 kHz below"},
+  {"fn": "frequency", "args": ["pm", 0, 1], "expect": 9.99999999991, "tol": 1e-07, "units": "kHz", "tag": "typical", "note": "at a peak of the message the angle stands still for a moment"},
+  {"fn": "frequency", "args": ["pm", 0.6, 0], "expect": 10.0, "tol": 1e-07, "units": "kHz", "tag": "limit-zero", "note": "depth 0: the bare carrier"},
+  {"fn": "frequency", "args": ["iq", 0.25, 1], "expect": 11.41421356237, "tol": 1e-07, "units": "kHz", "tag": "typical", "note": "two messages turn the arrow as well: 1.41 kHz above the carrier"},
+  {"fn": "frequency", "args": ["iq", 0.9, 0.4], "expect": 9.09182183999, "tol": 1e-07, "units": "kHz", "tag": "typical", "note": "smaller messages turn it just as fast"},
+  {"fn": "frequency", "args": ["four", 0.8, 1], "expect": 10.0, "tol": 1e-07, "units": "kHz", "tag": "typical", "note": "between two jumps the four phases run at the frequency of the carrier"},
+  {"fn": "frequency", "args": ["dsb", 0.25, 1], "expect": null, "tol": 1e-07, "units": "kHz", "tag": "breaks", "note": "the arrow is at the center, so there is nothing to turn"},
+  {"fn": "turned", "args": [50, 1], "expect": -18.0, "tol": 1e-07, "units": "degrees", "tag": "typical", "note": "50 Hz too fast: 18 degrees behind after 1 ms"},
+  {"fn": "turned", "args": [-500, 2], "expect": 360.0, "tol": 1e-07, "units": "degrees", "tag": "typical", "note": "500 Hz too slow: a full turn ahead after 2 ms"},
+  {"fn": "turned", "args": [0, 1.3], "expect": 0.0, "tol": 1e-07, "units": "degrees", "tag": "limit-zero", "note": "tuned right: the picture stands still"},
+  {"fn": "turned", "args": [50, 1000000.0], "expect": -18000000.0, "tol": 0.001, "units": "degrees", "tag": "limit-infinity", "note": "however small the offset, it goes on turning: 50,000 turns after 1000 s"},
+  {"fn": "left", "args": [0, 1.7], "expect": 1.0, "tol": 1e-07, "units": "", "tag": "limit-zero", "note": "tuned right: all of the message stays on I"},
+  {"fn": "left", "args": [500, 0.25], "expect": 0.70710678119, "tol": 1e-07, "units": "", "tag": "typical", "note": "an eighth of a turn: 0.71 of it is left"},
+  {"fn": "left", "args": [500, 0.5], "expect": 0.0, "tol": 1e-07, "units": "", "tag": "typical", "note": "a quarter turn: nothing"},
+  {"fn": "left", "args": [-500, 1], "expect": -1.0, "tol": 1e-07, "units": "", "tag": "sign", "note": "half a turn: all of it, upside down"},
+  {"fn": "leak", "args": [0, 1.7], "expect": 0.0, "tol": 1e-07, "units": "", "tag": "limit-zero", "note": "tuned right: nothing comes over from Q"},
+  {"fn": "leak", "args": [500, 0.5], "expect": 1.0, "tol": 1e-07, "units": "", "tag": "typical", "note": "a quarter turn: I reads what was sent on Q"},
+  {"fn": "leak", "args": [-200, 0.3], "expect": -0.36812455268, "tol": 1e-07, "units": "", "tag": "sign", "note": "too slow: it comes over upside down"}
+]
+</script>
+<script>
+(function () {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent, text) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (text !== undefined) el.textContent = text;
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function put(el, attrs) { for (const k in attrs) el.setAttribute(k, attrs[k]); }
+  const show = (el, on) => { el.style.display = on ? "" : "none"; };
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function fmt(v, d) {
+    let s = v.toFixed(d === undefined ? 2 : d);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (s === "-0") s = "0";
+    return s.replace("-", "−");
+  }
+  // two decimals, and more for a small number that is not zero, so that it does not read as zero
+  const num = (v) => fmt(v, Math.abs(v) < 0.05 && Math.abs(v) > 5e-5 ? 4 : 2);
+  const volts = (v) => num(v) + " V";
+  const NIL = 1e-9, END = 2, M = MATHS;
+  const line = (pts) => "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
+  // a number and its unit stay on one line
+  const say = (id, text) => { const s = text.replace(/(\d) (?=V|k?Hz|ms)/g, "$1\u00a0"); if ($(id).textContent !== s) $(id).textContent = s; };
+  const calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- state
+  const start = () => ({ kind: "am", depth: 0.7, offset: 0, t: 0.86, ride: true, playing: false });
+  const state = start();
+
+  // the times at which a curve is drawn. The four phases jump, so each of them is a piece of its own
+  const FINE = 400, pieces = (kind) => (kind === "four" ? [0, 1, 2, 3].map((k) => [k / 2, k / 2 + 0.5 - (k < 3 ? 1e-6 : 0)]) : [[0, END]]);
+  const steps = (from, to) => { const n = Math.max(1, Math.round((to - from) * FINE / END)); return Array.from({ length: n + 1 }, (_, i) => from + (to - from) * i / n); };
+
+  // ---- figure 1: the plane. Everything in the group "table" stands on the turntable
+  const plane = $("plane"), CX = 238, CY = 206, U = 70, RIM = 2.6 * U;
+  for (let v = -2; v <= 2; v++) {
+    S("line", { class: "rule" + (v ? "" : " axis"), x1: CX + v * U, x2: CX + v * U, y1: CY - RIM, y2: CY + RIM }, plane);
+    S("line", { class: "rule" + (v ? "" : " axis"), x1: CX - RIM, x2: CX + RIM, y1: CY + v * U, y2: CY + v * U }, plane);
+    S("text", { class: "tick", x: CX + v * U, y: 424, "text-anchor": "middle" }, plane, fmt(v) + (v === 2 ? " V" : ""));
+    S("text", { class: "tick", x: 31, y: CY - v * U + 4, "text-anchor": "end" }, plane, fmt(v) + (v === 2 ? " V" : ""));
+  }
+  S("circle", { class: "rim", cx: CX, cy: CY, r: U }, plane); S("circle", { class: "rim", cx: CX, cy: CY, r: RIM }, plane);
+  const shadow = S("g", {}, plane), shade = S("path", { class: "s0 part" }, shadow), fall = S("path", { class: "drop" }, shadow);
+  const table = S("g", {}, plane), at = (z) => [CX + U * z[0], CY - U * z[1]];
+  S("path", { class: "s1 half", d: line([[CX, CY], [CX + RIM, CY]]) }, table); S("path", { class: "s2 half", d: line([[CX, CY], [CX, CY - RIM]]) }, table);
+  const path = S("path", { class: "s3 path" }, table), trail = S("path", { class: "s3 trail" }, table);
+  const partI = S("path", { class: "s1 part" }, table), partQ = S("path", { class: "s2 part" }, table), drops = S("path", { class: "drop" }, table);
+  const arc = S("path", { class: "s4 arc" }, table), shaft = S("path", { class: "s3 shaft" }, table), head = S("path", { class: "head" }, table);
+  const nameI = S("text", { class: "name big n1" }, plane, "I"), nameQ = S("text", { class: "name big n2" }, plane, "Q");
+  const spot = S("circle", { class: "dot d0", r: 5 }, shadow);
+  plane.appendChild(shadow);
+
+  function drawPlane() {
+    const s = state, z = M.received(s.kind, s.t, s.depth, s.offset), n = M.length(z), a = M.angle(z), tip = at(z), some = a !== null;
+    // riding along, the table stands still. From outside it turns with the receiver's own carrier
+    const spin = s.ride ? 0 : 360 * (10 + s.offset / 1000) * s.t, c = Math.cos(spin * Math.PI / 180), d = Math.sin(spin * Math.PI / 180);
+    put(table, { transform: "rotate(" + (-spin % 360).toFixed(3) + " " + CX + " " + CY + ")" });
+    put(nameI, { x: (CX + 194 * c).toFixed(1), y: (CY - 194 * d + 5).toFixed(1) }); put(nameQ, { x: (CX - 194 * d).toFixed(1), y: (CY - 194 * c + 5).toFixed(1) });
+
+    put(trail, { d: pieces(s.kind).filter((p) => p[0] <= s.t).map((p) => line(steps(p[0], Math.max(p[0], Math.min(p[1], s.t))).map((t) => at(M.received(s.kind, t, s.depth, s.offset))))).join("") });
+    [shaft, head].forEach((el) => show(el, some)); [path, trail].forEach((el) => show(el, sends(s)));
+    if (some) {
+      const L = n * U, h = Math.min(13, 0.6 * L), ux = z[0] / n, uy = -z[1] / n, bx = tip[0] - h * ux, by = tip[1] - h * uy, w = 0.42 * h;
+      put(shaft, { d: line([[CX, CY], [bx, by]]) });
+      put(head, { d: line([tip, [bx - w * uy, by + w * ux], [bx + w * uy, by - w * ux]]) + "Z" });
+    }
+    const bent = some && Math.abs(a) > 0.5, r = 24, e = at([r / U * Math.cos((a || 0) * Math.PI / 180), r / U * Math.sin((a || 0) * Math.PI / 180)]);
+    show(arc, bent); if (bent) put(arc, { d: "M" + (CX + r) + " " + CY + "A" + r + " " + r + " 0 0 " + (a > 0 ? 0 : 1) + " " + e[0].toFixed(1) + " " + e[1].toFixed(1) });
+    const onI = at([z[0], 0]), onQ = at([0, z[1]]);
+    [partI, partQ, drops].forEach((el) => show(el, s.ride));
+    put(partI, { d: line([[CX, CY], onI]) }); put(partQ, { d: line([[CX, CY], onQ]) });
+    put(drops, { d: line([tip, onI]) + line([tip, onQ]) });
+    show(shadow, !s.ride); show($("key-shadow"), !s.ride); show($("key-i"), s.ride); show($("key-q"), s.ride);
+    const out = at(M.spinning(s.kind, s.t, s.depth));
+    put(shade, { d: line([[CX, CY], [out[0], CY]]) }); put(fall, { d: line([out, [out[0], CY]]) }); put(spot, { cx: out[0].toFixed(1), cy: CY });
+  }
+  const sends = (s) => s.depth > NIL || (s.kind !== "dsb" && s.kind !== "iq");      // with no carrier and no depth nothing goes out
+
+  // ---- figure 2: the signal, and what the receiver reads, over one time axis
+  const time = $("time"), X = (t) => 48 + 288 * t, A = (v) => 111 - 32 * v, B = (v) => 283 - 22 * v, C = (a) => 424 - a / 3.6;
+  const name = (x, y, words, more) => { const el = S("text", Object.assign({ class: "name", x: x, y: y }, more), time); words.forEach((w) => S("tspan", w[1] ? { class: w[1] } : {}, el, w[0])); return el; };
+  for (let i = 0; i <= 20; i++) S("line", { class: "rule", x1: X(i / 10), x2: X(i / 10), y1: A(2.6), y2: A(-2.6) }, time);
+  for (let i = 0; i <= 4; i++) {
+    S("line", { class: "rule", x1: X(i / 2), x2: X(i / 2), y1: B(2.6), y2: B(-2.6) }, time); S("line", { class: "rule", x1: X(i / 2), x2: X(i / 2), y1: C(180), y2: C(-180) }, time);
+    S("text", { class: "tick", x: i < 4 ? X(i / 2) : 636, y: 511, "text-anchor": i < 4 ? "middle" : "end" }, time, fmt(i / 2) + (i < 4 ? "" : " ms"));
+  }
+  const level = (y, zero, text) => { S("line", { class: "rule" + (zero ? " axis" : ""), x1: X(0), x2: X(END), y1: y, y2: y }, time); if (text) S("text", { class: "tick", x: 42, y: y + 4, "text-anchor": "end" }, time, text); };
+  for (let v = -2; v <= 2; v++) { level(A(v), !v, fmt(v) + (v === 2 ? " V" : "")); level(B(v), !v, v % 2 ? "" : fmt(v) + (v === 2 ? " V" : "")); level(C(90 * v), !v, v % 2 ? "" : fmt(90 * v) + (v === 2 ? "°" : "")); }
+  name(48, 18, [["the signal", "n0"], [" and "], ["its envelope", "n3"]]);
+  name(48, 217, [["at the receiver: "], ["I", "n1"], [" and "], ["Q", "n2"]]);
+  name(48, 361, [["at the receiver: "], ["the angle", "n4"]]);
+  const dotted = name(624, 217, [["dotted: as it was sent"]], { "text-anchor": "end" });
+  const curve = (cls) => S("path", { class: cls }, time);
+  const wave = curve("s0 wave"), edge = curve("s3 edge"), sentI = curve("s1 sent"), sentQ = curve("s2 sent"), sentA = curve("s4 sent"), readI = curve("s1 read"), readQ = curve("s2 read"), readA = curve("s4 read");
+  const grip = S("g", { class: "grip", tabindex: 0, role: "slider", "aria-label": "Time", "aria-valuemin": 0, "aria-valuemax": END }, time);
+  S("path", { class: "line", d: line([[0, A(2.6)], [0, A(-2.6)]]) + line([[0, B(2.6)], [0, B(-2.6)]]) + line([[0, C(180)], [0, 485]]) }, grip);      // it leaves the names of the panels free
+  S("circle", { class: "ring", cx: 0, cy: 485, r: 7 }, grip); S("circle", { class: "halo", cx: 0, cy: 485, r: 11 }, grip);
+  const dots = ["d2", "d1", "d4", "d0"].map((c) => S("circle", { class: "dot " + c, r: 5 }, time));
+
+  function drawTime() {
+    const s = state, all = [].concat(...pieces(s.kind).map((p) => steps(p[0], p[1]))), of = (f, y) => line(all.map((t) => [X(t), y(f(t))]));
+    const fast = [].concat(...pieces(s.kind).map((p) => { const n = 480 * (p[1] - p[0]); return Array.from({ length: Math.round(n) + 1 }, (_, i) => p[0] + (p[1] - p[0]) * i / Math.round(n)); }));
+    const far = (t) => M.received(s.kind, t, s.depth, s.offset), near = (t) => M.sent(s.kind, t, s.depth);
+    // the angle has no line across a jump, and none where there is no arrow
+    const angles = (f) => { let d = "", last = null; all.forEach((t) => { const a = M.angle(f(t)); if (a !== null) d += (last === null || Math.abs(a - last) > 60 ? "M" : "L") + X(t).toFixed(1) + " " + C(a).toFixed(1); last = a; }); return d; };
+    put(wave, { d: line(fast.map((t) => [X(t), A(M.passband(s.kind, t, s.depth))])) });
+    put(edge, { d: of((t) => M.length(near(t)), A) + of((t) => -M.length(near(t)), A) });
+    put(readI, { d: of((t) => far(t)[0], B) }); put(readQ, { d: of((t) => far(t)[1], B) }); put(readA, { d: angles(far) });
+    put(sentI, { d: of((t) => near(t)[0], B) }); put(sentQ, { d: of((t) => near(t)[1], B) }); put(sentA, { d: angles(near) });
+    [sentI, sentQ, sentA, dotted].forEach((el) => show(el, s.offset !== 0));
+    path.classList.toggle("places", s.kind === "four" && !s.offset);      // four dots, and arcs once they turn
+    put(path, { d: pieces(s.kind).map((p) => line(steps(p[0], p[1]).map((t) => at(far(t))))).join("") });
+  }
+
+  // ---- the words
+  const WHAT = {
+    am: "The message, a cosine of 1 kHz, changes the height of the wave. The bare carrier is sent along with it.",
+    dsb: "The message, a cosine of 1 kHz, multiplies the carrier. The bare carrier is not sent.",
+    pm: "The message, a cosine of 1 kHz, pushes the wave ahead and back, and leaves its height alone.",
+    iq: "A cosine of 1 kHz on the carrier, and a sine of 1.5 kHz on a carrier a quarter turn ahead, both at once.",
+    four: "Every 0.5 ms the carrier jumps to another phase: 45°, 135°, −45°, −135°."
+  };
+  const TIP = { am: "The tip moves to and fro on a line.", dsb: "The tip moves to and fro on a line through the center.", pm: "The tip moves to and fro on an arc of a circle.",
+    iq: "The tip draws a curve in the plane.", four: "The tip jumps between four places on a circle." };
+  const ARROW = { am: "Only the length carries the message.", dsb: "The arrow passes the center, so the length alone loses the sign of the message.", pm: "Only the angle carries the message. The length stays 1 V.",
+    iq: "Neither of them is one of the two messages. Those were sent as I and Q.", four: "The length stays 1 V. The angle carries the message." };
+
+  function drawWords() {
+    const s = state, z = M.received(s.kind, s.t, s.depth, s.offset), x = M.passband(s.kind, s.t, s.depth), a = M.angle(z), f = M.frequency(s.kind, s.t, s.depth);
+    const off = s.offset !== 0, bare = s.depth <= NIL && s.kind !== "four", runs = fmt(10 + s.offset / 1000), more = f === null ? 0 : f - 10;
+    say("live-plane", !s.ride ? "From outside: I and Q turn " + runs + " times in each ms." : !sends(s) ? "Nothing is sent, so there is no arrow."
+      : off ? Math.abs(s.offset) + " Hz too " + (s.offset > 0 ? "fast: the picture turns clockwise." : "slow: the picture turns counterclockwise.") : bare ? "The bare carrier: the arrow stands still." : TIP[s.kind]);
+    say("live-time", "At " + fmt(s.t, 3) + " ms the signal is " + volts(x) + " and its envelope " + volts(M.length(z)) + ".");
+    say("n-i", volts(z[0])); say("n-q", volts(z[1]));
+    say("pair-say", "With the receiver's own carrier they give the signal back: " + volts(x) + ".");
+    say("n-length", volts(M.length(z))); say("n-angle", a === null ? "no angle" : fmt(a, Math.abs(a) < 10 ? 1 : 0).replace(/^.180$/, "180") + "°");
+    say("arrow-say", !sends(s) ? "Nothing is sent." : bare ? "This is the bare carrier. It carries no message." : s.kind === "am" && s.depth > 1 + NIL ? "Too deep. Past the center the length grows again, while the message goes on down." : ARROW[s.kind]);
+    say("n-freq", f === null ? "none" : fmt(f) + " kHz");
+    say("n-turning", f === null ? "no arrow, no angle" : "10 kHz " + (more < -0.005 ? "− " : "+ ") + fmt(Math.abs(more)) + " kHz");
+    say("freq-say", !sends(s) ? "There is no wave." : f === null ? "At this moment there is no arrow that could turn." : Math.abs(more) < 0.005 ? "As sent, the arrow keeps its angle, so the wave keeps the pace of the carrier."
+      : more > 0 ? "As sent, the arrow turns counterclockwise, so the wave is faster than the carrier." : "As sent, the arrow turns clockwise, so the wave is slower than the carrier.");
+    say("n-turned", fmt(M.turned(s.offset, s.t), 1) + "°");
+    say("n-runs", "the receiver runs at " + runs + " kHz");
+    const over = M.leak(s.offset, s.t);
+    say("turned-say", off ? "The receiver's I is " + fmt(M.left(s.offset, s.t), 3) + " of the I that was sent, " + (over < 0 ? "minus " : "plus ") + fmt(Math.abs(over), 3) + " of the Q." : "It runs with the carrier, so nothing turns.");
+  }
+
+  // ---- drawing
+  let drawn = "";
+  function render() {
+    const s = state, z = M.received(s.kind, s.t, s.depth, s.offset), a = M.angle(z), shape = [s.kind, s.depth, s.offset].join(" ");
+    if (shape !== drawn) {
+      drawTime(); drawn = shape;
+      document.querySelectorAll("[data-kind]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.kind === s.kind));
+      $("depth").value = s.depth; $("depth").disabled = s.kind === "four"; $("offset").value = s.offset;
+      say("out-depth", s.kind === "four" ? "fixed" : fmt(s.depth) + { am: "", dsb: " V", pm: " rad", iq: " V" }[s.kind]);
+      say("out-offset", (s.offset > 0 ? "+" : "") + fmt(s.offset, 0) + " Hz");
+      say("what", WHAT[s.kind]);
+    }
+    drawPlane(); drawWords();
+    const x = X(s.t).toFixed(1);
+    put(grip, { transform: "translate(" + x + " 0)", "aria-valuenow": Number(s.t.toFixed(3)), "aria-valuetext": fmt(s.t, 3) + " ms" });
+    [B(z[1]), B(z[0]), C(a || 0), A(M.passband(s.kind, s.t, s.depth))].forEach((y, k) => put(dots[k], { cx: x, cy: y.toFixed(1) }));
+    show(dots[2], a !== null);
+    $("ride").checked = s.ride;
+    $("play").textContent = s.playing ? "pause" : "play";
+  }
+  function set(change) { Object.assign(state, change); render(); }
+
+  // ---- controls
+  document.querySelectorAll("[data-kind]").forEach((b) => b.addEventListener("click", () => set({ kind: b.dataset.kind })));
+  ["depth", "offset"].forEach((id) => $(id).addEventListener("input", (e) => set({ [id]: Number(e.target.value) })));
+  $("ride").addEventListener("change", (e) => set({ ride: e.target.checked }));
+  $("reset").addEventListener("click", () => { stop(); set(start()); });
+
+  // play: 2 ms in 12 s. Nothing runs while it is off, and there is no button when motion is not wanted
+  let frame = 0, last = 0;
+  function tick(now) {
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+    last = now;
+    set({ t: (state.t + dt * END / 12) % END });
+    frame = requestAnimationFrame(tick);
+  }
+  function stop() { cancelAnimationFrame(frame); state.playing = false; state.t = near(state.t); }
+  const near = (t) => clamp(Math.round(t * 200) / 200, 0, END);
+  $("play").hidden = !!calm;
+  $("play").addEventListener("click", () => {
+    if (state.playing) { stop(); render(); return; }
+    last = 0; set({ playing: true }); frame = requestAnimationFrame(tick);
+  });
+
+  // the time: a press anywhere brings the line there, a press on the line leaves it, and both go on as a drag
+  function go(t) { const moving = state.playing; if (moving) stop(); if (moving || Math.abs(t - state.t) > NIL) set({ t: t }); }
+  let held = null;                                                  // how far the pointer is from the line while it is dragged, in ms
+  const timeAt = (e) => (new DOMPoint(e.clientX, e.clientY).matrixTransform(time.getScreenCTM().inverse()).x - 48) / 288;
+  time.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    e.preventDefault();
+    if (state.playing) { stop(); render(); }
+    const t = timeAt(e);
+    held = Math.abs(t - state.t) * 288 < 12 ? state.t - t : 0;
+    try { time.setPointerCapture(e.pointerId); } catch (_) { /* fine without capture */ }
+    grip.focus({ preventScroll: true });
+    if (!held) go(near(t));
+  });
+  time.addEventListener("pointermove", (e) => { if (held === null) return; if (!e.buttons) { held = null; return; } go(near(timeAt(e) + held)); });
+  time.addEventListener("pointerup", () => { held = null; });
+  time.addEventListener("pointercancel", () => { held = null; });
+  grip.addEventListener("keydown", (e) => {
+    const by = { ArrowRight: 0.01, ArrowUp: 0.01, ArrowLeft: -0.01, ArrowDown: -0.01, Home: -END, End: END }[e.key];
+    if (by === undefined || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    go(near(state.t + by));
+  });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: state, set: set };
+  render();
+})();
+</script>
+</body>
+</html>

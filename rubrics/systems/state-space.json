@@ -1,0 +1,70 @@
+{
+  "state-modes": {
+    "L1": "Says with notes open that an eigenvalue and its eigenvector give one mode, which grows or dies out as an exponential.",
+    "L2": "Finds the eigenvalues and eigenvectors of a given matrix, and writes the free response from a given start as a sum of modes.",
+    "L3": "Sketches the paths in the plane from the eigenvalues and the lines of the eigenvectors; predicts which mode is left after a while, and along which line a path comes in.",
+    "L4": "Chooses a start that excites only one mode; reads the eigenvalues off a measured response; says what a double eigenvalue does to the response.",
+    "missteps": [
+      "takes the line of an eigenvector for the path of every start, and not only of those on it",
+      "reads the imaginary part as a rate of decay",
+      "expects the fast mode to be the one that is left at the end"
+    ],
+    "seeds": {
+      "predict": "The eigenvalues are −1 and −8 per second, and the start is on neither line: along which line does the path come into the origin?",
+      "sketch": "Draw the lines of the eigenvectors and four paths for a system with one eigenvalue at −2 and one at 1 per second.",
+      "explain": "A system has the eigenvalues −1 and −4 per second. Why does a start on the line of an eigenvector never leave it, while a start between the two lines bends?",
+      "limit": "A mass hangs on a spring with friction, and its two real eigenvalues move closer together until they are the same: what happens to the two lines in the plane of position and velocity, and to the response?"
+    }
+  },
+  "internal-stability": {
+    "L1": "Says that a system is stable inside when every eigenvalue of A has a negative real part.",
+    "L2": "Decides from the eigenvalues, or from the two coefficients of a second-order polynomial, whether every free response dies out.",
+    "L3": "Explains why one growing mode spoils almost every start; describes a case in which the output looks fine and the state does not.",
+    "L4": "Finds the hidden mode of a connected system from a cancellation, says which start or disturbance brings it out, and what has to be changed.",
+    "missteps": [
+      "calls a system stable because one response died out",
+      "trusts the transfer function after a pole was canceled",
+      "takes stable to mean that the state shrinks from the first moment on"
+    ],
+    "seeds": {
+      "predict": "A stable system starts at position 0 with a large velocity: what does the position do first, and what in the end?",
+      "explain": "Why is a growing mode dangerous even when the start has no part of it?",
+      "limit": "One eigenvalue moves from −1 toward 0 and reaches it: when does the answer to “does every state die out?” change?",
+      "transfer": "A controller cancels a slowly growing mode of an oven out of the measured temperature: what does the display show, and what happens inside?"
+    }
+  },
+  "state-feedback": {
+    "L1": "Names u = −Kx, and says that it turns the matrix A into A − BK.",
+    "L2": "Writes the matrix A − BK for given gains, and finds its eigenvalues.",
+    "L3": "Explains each gain as a spring or a friction that is added to the plant; predicts how the flow changes when one gain goes up.",
+    "L4": "Chooses gains for a plant with a limited input and a noisy measurement, and says what is given up; says what feedback cannot change, such as a mode that the input does not reach.",
+    "missteps": [
+      "loses the minus sign in u = −Kx, and so adds what should be taken away",
+      "expects a gain on the position alone to calm an oscillation",
+      "expects u = −Kx to bring the state to another target than the origin"
+    ],
+    "seeds": {
+      "predict": "On a level track without friction, only the gain on the position is raised: what do the eigenvalues do, and does the motion ever stop?",
+      "explain": "Which gain acts like a spring and which like friction, and where do you see that in the matrix?",
+      "limit": "The plant's spring and the gain on the position together pull toward 0 and stay as they are, and the gain on the velocity is made larger and larger: what happens to the two eigenvalues, and why does the position then come home slowly?",
+      "transfer": "You balance a broom on your hand: what are the states, what is the input, and what goes wrong when you watch only the angle?"
+    }
+  },
+  "pole-placement": {
+    "L1": "Says that the gains K are chosen so that A − BK gets the eigenvalues that are wanted.",
+    "L2": "Finds the gains for two wanted eigenvalues of a second-order plant by comparing coefficients.",
+    "L3": "Explains why the gains are the wanted coefficients minus the plant's own; predicts how the first push grows when the poles are moved out.",
+    "L4": "Chooses the poles from a settling time, an overshoot that is still allowed and a limit on the input; says when no choice of gains can do it.",
+    "missteps": [
+      "compares the gains with the eigenvalues, and not with the coefficients of their polynomial",
+      "asks for poles far to the left as if they cost nothing",
+      "asks for one complex eigenvalue without its mirror image"
+    ],
+    "seeds": {
+      "predict": "A mass with no spring and no friction starts at rest, away from the origin. The wanted eigenvalues move out to twice their distance from the origin, in the same direction: by how much do the two wanted coefficients grow, and by how much the first push?",
+      "explain": "Why do the gains change with the plant when the closed loop stays the same?",
+      "limit": "The input gets a weaker and weaker grip on the plant: what happens to the gains that keep the poles in place, and when does the method stop working?",
+      "connect": "How is the choice of two eigenvalues the same as the choice of a natural frequency and a damping ratio?"
+    }
+  }
+}

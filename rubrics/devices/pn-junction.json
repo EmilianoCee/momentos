@@ -2,41 +2,41 @@
   "depletion-region": {
     "L1": "States that near a junction the free carriers are swept out, leaving bare ions: negative on the p side, positive on the n side.",
     "L2": "Draws the boxes of charge for given dopings and computes the charge per area on each side.",
-    "L3": "Sketches ρ, E and φ across a junction and explains each from the one before; says the field peaks at the junction; explains the depletion approximation and why it is good to many decades.",
-    "L4": "Knows where the approximation fails: the smeared edges over a few nanometers, and forward bias near φ_bi; uses the same picture for a MOS body and a MOSFET's source and drain.",
+    "L3": "Sketches ρ, E and φ across a junction and explains each from the one before; says the field peaks at the junction; explains the depletion approximation and why it works: a few Debye lengths inside each edge the carriers are down by decades.",
+    "L4": "Knows where the approximation fails: the edges, smeared over a few Debye lengths (one is about 40 nm at 10¹⁶ cm⁻³), and forward bias near φ_bi; uses the same picture for a MOS body and a MOSFET's source and drain.",
     "missteps": [
       "puts positive ions on the p side",
       "draws the field peak at a depletion edge",
       "draws the depletion region symmetric for unequal doping"
     ],
     "seeds": {
-      "predict": "The p side's doping is raised tenfold: what happens to the p box's height and depth?",
+      "predict": "In an n+p junction the p side is doped ten times as heavily, and is still the lighter side: what happens to the charge density in its part of the depletion region, and to the depth of that part?",
       "explain": "Why the depletion region is nearly empty of carriers.",
-      "limit": "One side doped very heavily: what does the junction look like?",
-      "transfer": "The depletion under a MOS gate, compared with a one-sided junction."
+      "limit": "One side of a junction is doped more and more heavily: on which side does the depletion region end up, and what happens to the peak of the field?",
+      "transfer": "The surface of a p-type body under a MOS gate stands 0.5 V above the bulk: which pn junction has a depletion region just as deep, and where is the positive charge that its n side would hold?"
     }
   },
   "pn-equilibrium": {
     "L1": "States that at equilibrium no net current flows across a junction.",
     "L2": "Writes the drift and diffusion currents for holes and for electrons and sets each sum to zero.",
     "L3": "Explains equilibrium as diffusion and drift canceling for each carrier separately, each current huge; explains why the junction is not a battery.",
-    "L4": "Derives the Einstein relation and φ_bi from the balance; explains forward and reverse bias as tipping it.",
+    "L4": "Derives the Einstein relation and φ_bi from the balance and the Boltzmann factor; explains forward and reverse bias as tipping it.",
     "missteps": [
       "says no current flows anywhere inside at equilibrium",
       "cancels the hole current with the electron current instead of each with itself"
     ],
     "seeds": {
-      "predict": "The barrier is lowered a little: which of the two currents changes, and which stays the same?",
+      "predict": "A forward bias lowers a junction's barrier a little: of the carriers that climb over the barrier and the minority carriers that slide down it, which flow changes, and why?",
       "explain": "Why the built-in potential cannot drive a current through a wire connecting the two ends.",
-      "limit": "The doping on one side raised without bound: what happens to the balance?",
-      "transfer": "Why a MOSFET's source junction stays in equilibrium while no current flows in the channel."
+      "limit": "The doping on one side of a junction is raised by a factor of ten, again and again: how does the barrier answer, and do drift and diffusion still cancel?",
+      "transfer": "A pn junction with open ends is lit, and the light makes electron-hole pairs near the junction: which end becomes positive, and what stops the voltage from growing?"
     }
   },
   "built-in-potential": {
     "L1": "States φ_bi = (kT/q)·ln(N_A N_D/n_i²), about 0.6 V to 1 V.",
     "L2": "Computes φ_bi from the two dopings.",
     "L3": "Explains φ_bi as the n side's potential from intrinsic minus the p side's; predicts 60 mV per decade of either doping; says why a voltmeter cannot read it.",
-    "L4": "Reads φ_bi off a 1/C_j² plot; uses it in V_FB and in a diode's forward voltage.",
+    "L4": "Reads φ_bi off a 1/C_j² plot; uses the same potentials in V_FB, and knows that a diode's forward voltage is set by its current and stays below φ_bi.",
     "missteps": [
       "uses ln(N_A N_D/n_i) without the square",
       "expects a voltmeter to read φ_bi"
@@ -45,7 +45,7 @@
       "predict": "The n side's doping is raised a hundredfold: by how much does φ_bi rise?",
       "explain": "Why the contacts cancel the built-in potential around a closed loop.",
       "limit": "Doping toward degenerate on both sides: what does φ_bi approach?",
-      "transfer": "The potential step between a MOSFET's n+ source and its p-type body."
+      "transfer": "A MOSFET has its n+ source and its p-type body, with 10¹⁷ acceptors per cm³, both at 0 V: how high is the step that keeps the source's electrons out of the body, and what does the gate do to it when a channel forms?"
     }
   },
   "depletion-width": {
@@ -61,7 +61,7 @@
       "predict": "The total potential across the depletion region quadruples: what happens to W?",
       "explain": "Why the lightly doped side holds most of the width.",
       "limit": "N_A ≫ N_D: what does W depend on?",
-      "transfer": "How far a MOSFET's drain depletion reaches toward its source at a given V_DS."
+      "transfer": "A MOSFET has its source and body at 0 V and its drain at 3 V, and the body holds 10¹⁶ acceptors per cm³: how far does the drain's depletion region reach into the body, and what does that say about how short the channel can be?"
     }
   },
   "pn-reverse-bias": {
@@ -77,7 +77,7 @@
       "predict": "The reverse voltage doubles: what happens to the current and to W?",
       "explain": "Why the reverse current is set by minority carriers.",
       "limit": "The reverse voltage raised without bound: what physical limit comes first?",
-      "transfer": "Why a MOSFET's body and drain junctions are always kept reverse-biased."
+      "transfer": "The p-type body of every NMOS transistor on a chip is tied to the lowest voltage there is: what does that do for its source and drain, and what would happen with the body 1 V above the source?"
     }
   },
   "depletion-capacitance": {
@@ -109,7 +109,7 @@
       "predict": "V_D rises by 120 mV: by what factor does the edge minority density rise?",
       "explain": "Why a lower barrier gives an exponential rise, not a linear one.",
       "limit": "V_D raised until the injected carriers rival the doping: what fails?",
-      "transfer": "Why a BJT's collector current is exponential in V_BE."
+      "transfer": "A BJT's collector current grows tenfold with every 60 mV of V_BE: why?"
     }
   },
   "minority-carrier-diffusion": {
@@ -122,10 +122,10 @@
       "draws the profile rising toward the contact"
     ],
     "seeds": {
-      "predict": "A short diode's neutral region is halved: what happens to the current at the same V_D?",
+      "predict": "Both neutral regions of a short diode are made half as long: what happens to the current at the same V_D?",
       "explain": "Why the current is the slope of the profile, not its height.",
-      "limit": "W made much longer than L: what stops mattering?",
-      "transfer": "The minority profile in a BJT's base, from emitter to collector."
+      "limit": "The neutral region is made much longer than the diffusion length: what stops mattering for the current, and what takes its place?",
+      "transfer": "An npn transistor has its emitter junction forward-biased and its collector junction reverse-biased: how does the density of electrons run through the thin base, and what does that say about the current?"
     }
   },
   "diode-iv": {
@@ -140,7 +140,7 @@
     ],
     "seeds": {
       "predict": "A diode carries 1 mA at 0.65 V: what voltage gives 100 µA?",
-      "explain": "Why the reverse current does not depend on the reverse voltage.",
+      "explain": "Why an ideal diode's reverse current is the same at −0.5 V and at −5 V.",
       "limit": "Forward current raised to many milliamps: what bends the log plot away from a straight line?",
       "transfer": "Two diodes in series carry 1 mA: what is the total voltage, and how does it change with temperature?"
     }
@@ -157,14 +157,14 @@
     "seeds": {
       "predict": "The bias current is quadrupled: what happens to r_d?",
       "explain": "Why the small-signal resistance depends on the current and not on I_S.",
-      "limit": "A signal of 50 mV: what goes wrong with the tangent?",
-      "transfer": "A diode biased by a current source used as a voltage-controlled attenuator."
+      "limit": "The voltage across a forward-biased diode swings by 50 mV to each side of its bias: what goes wrong with the tangent?",
+      "transfer": "A signal of a few millivolts comes through 1 kΩ to a diode whose DC current you can set: how much of it is left across the diode at 0.1 mA and at 1 mA, and what is such a circuit good for?"
     }
   },
   "diffusion-capacitance": {
     "L1": "States that a forward-biased diode stores minority charge and has a capacitance that grows with its current.",
     "L2": "Computes C_d = τ_T·I_D/(kT/q) from a transit time.",
-    "L3": "Explains the stored charge as the area under the minority profiles and C_d as its slope dQ/dV; says why forward C_d dwarfs reverse C_j.",
+    "L3": "Explains the stored charge as the area under the minority profiles and C_d as its slope dQ/dV; says why C_d at ordinary forward currents dwarfs the C_j of reverse bias.",
     "L4": "Uses the transit time W²/(2D) or τ for short and long diodes, and links it to a diode's switching speed and a BJT's C_π.",
     "missteps": [
       "uses Q/V instead of dQ/dV",
@@ -172,9 +172,9 @@
     ],
     "seeds": {
       "predict": "The forward current doubles: what happens to C_d?",
-      "explain": "Why a forward-biased diode's capacitance is much larger than when it is reverse-biased.",
-      "limit": "The neutral region made very short: what does the transit time approach?",
-      "transfer": "Why a diode takes time to turn off after carrying a large forward current."
+      "explain": "Why a diode's capacitance at a forward current of 10 mA is so much larger than in reverse bias.",
+      "limit": "The neutral region is made much shorter than the diffusion length: what sets the transit time then, and what happens to it when the region is halved?",
+      "transfer": "A diode carries a large forward current, and its voltage is suddenly reversed: why does it take time to turn off?"
     }
   }
 }

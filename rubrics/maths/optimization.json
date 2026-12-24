@@ -12,14 +12,14 @@
       "expects each step to be at right angles to the one before, which holds only when every step goes to the lowest point on its line"
     ],
     "seeds": {
-      "predict": "A bowl whose contour lines are circles and one whose contour lines are long ellipses, with the same start: how do the first steps differ in direction?",
+      "predict": "Two bowls share a bottom, one with circles and one with long ellipses as contour lines, and you start at the same point, off the axes of the ellipses: how do the first steps differ in direction?",
       "explain": "Why the steps get shorter near the bottom although the step size is never changed.",
-      "limit": "The step size goes toward zero while the number of steps grows: what curve does the path follow, and where does it cross the contour lines?",
+      "limit": "The step size goes toward zero while the number of steps grows: what curve does the path follow, and at what angle does it cross the contour lines?",
       "transfer": "A quantity you can only measure at the point where you stand, together with its slope: find the setting that makes it smallest, and say what could make the method stop in the wrong place."
     }
   },
   "gd-convergence": {
-    "L1": "States that on a quadratic the method converges when the step size is below 2 over the largest curvature, and that a large condition number makes it slow.",
+    "L1": "States that on a quadratic bowl the method converges when the step size is below 2 over the largest curvature, and that a large condition number makes it slow.",
     "L2": "Writes the error after a step as (I − ηQ) times the error before, finds the factor 1 − ηλ for each eigenvalue, and gives the range of η that converges from every start.",
     "L3": "Explains the path from the factors: which axis zigzags and why, which one is slow; sketches the factors against η with the limit and the best step; predicts the effect of making one curvature larger.",
     "L4": "Uses the factors without being told to: chooses η and estimates the number of steps, handles zero curvature and special starts, moves the result to least squares or ridge regression with the right factor of 2, and says what changes when the function is not a quadratic.",
@@ -31,9 +31,9 @@
       "concludes from one start that converges that every start does"
     ],
     "seeds": {
-      "predict": "The function is multiplied by 10 and the step size is left as it was: what happens to the factors, to the limit and to the path?",
+      "predict": "The function is multiplied by 10 and the step size is left as it was: what happens to the factor that multiplies each error at every step, to the largest step size that still works, and to the path?",
       "explain": "Why one step size cannot be good for a steep and a flat direction at the same time.",
-      "limit": "The smallest curvature shrinks to exactly zero: what happens to the number of steps on the way there, and what happens at zero?",
+      "limit": "The bowl is x² + c·y², you start off both axes, and you use one fixed step size that works: what happens to the number of steps that bring you within a small distance of the bottom as c shrinks to zero, and where does the method end at c = 0?",
       "transfer": "A discrete-time controller corrects a fixed share of the remaining error at every sample: find the shares for which it settles, overshoots and settles, or runs away."
     }
   },
@@ -50,14 +50,14 @@
       "says that there is always exactly one best point"
     ],
     "seeds": {
-      "predict": "One of the limits is copied and written down a second time: what happens to the region, to the best point and to the best value?",
+      "predict": "A limit that the best point does not touch is taken away altogether: can the best value of the linear program get better, and why?",
       "explain": "Why the best point can stay exactly where it is while the objective changes a little.",
       "limit": "One wall of a bounded region is taken away altogether: when does the best value stay finite?",
-      "transfer": "You buy energy at a price that differs from hour to hour, and a battery has a largest charge and a largest power: write down what you choose, what you want, and the limits."
+      "transfer": "A house needs a known amount of energy in each hour, the price changes from hour to hour, and a battery has a largest charge in kWh and a largest power in kW: write down what you choose, what you want, and the limits."
     }
   },
   "polyhedron-vertex": {
-    "L1": "Says that a corner is a point of the region where enough walls meet to fix it, and that for a bounded region a best corner exists.",
+    "L1": "Says that a corner is a point of the region where enough walls meet to fix it, and that a linear objective on a bounded region has a best corner.",
     "L2": "Finds the corners of a region in the plane by crossing pairs of walls and throwing away the crossings that break another limit, and compares the objective on them.",
     "L3": "Explains why some corner is among the best points, both by sliding along an edge and by averages of corners; says what a tie looks like, and what it means when more walls than needed pass through one corner.",
     "L4": "Uses corners in more dimensions and in other settings, such as the best reply in a game or the largest value over a hull; says why listing them all is hopeless for a large problem, and what walking from corner to corner does about it.",
@@ -68,16 +68,16 @@
       "carries the rule over to a curved objective, whose best point may lie inside the region or in the middle of an edge"
     ],
     "seeds": {
-      "predict": "A region in the plane is cut by one more wall that slices off a corner: how does the number of corners change, and what if the wall passes exactly through the corner?",
-      "explain": "Why a point inside an edge can never be better than both ends of that edge.",
-      "limit": "A region has 20 variables, each between 0 and 1: how many corners has it, and what does that say about trying them all?",
-      "transfer": "You mix three paints of given colors in any proportions: which mix has the most red, and which part of the argument did you use?"
+      "predict": "A new wall cuts one corner off a region in the plane and crosses both of its edges partway: how does the number of corners change, and what if the wall only touches that corner?",
+      "explain": "Why, for a linear objective, a point inside an edge can never be better than both ends of that edge.",
+      "limit": "A region has 100 variables, each between 0 and 1: how many corners has it, and what does that say about trying them all?",
+      "transfer": "You blend juices with 40, 80 and 120 g of sugar per liter, at 1, 2 and 4 dollars per liter: which blend that costs at most 2.50 dollars per liter has the most sugar, and how can you be sure that no other blend beats it?"
     }
   },
   "shadow-price": {
     "L1": "Says that a shadow price is what one more unit of a limited thing is worth, and gives its unit.",
     "L2": "Computes it in a small problem, by solving again with a slightly larger limit or from the multipliers, with the right sign and unit.",
-    "L3": "Reads it as the slope of the best value against the limit; sketches that curve with its bends; says up to where a price holds, and why the curve never rises above the straight line drawn with the price.",
+    "L3": "Reads it as the slope of the best value against the limit; sketches that curve with its bends; says up to where a price holds, and why, for a largest profit, the curve never rises above the straight line drawn with the price.",
     "L4": "Uses prices to decide: what to buy, up to how much and at what cost, and whether a new product pays for what it uses; says what a price means at a bend, where it differs between more and less.",
     "missteps": [
       "uses the price for any amount, past the point where another limit takes over",
@@ -88,9 +88,9 @@
     ],
     "seeds": {
       "predict": "All profits are doubled, for instance by counting in another currency: what happens to the best plan and to every shadow price?",
-      "explain": "Why the best value as a function of one limit bends downwards and never upwards.",
-      "limit": "One limit goes from zero to very large: describe its price all the way.",
-      "transfer": "The dose for a patient is planned so that a tumor gets the most while two organs stay below their limits: what does the price of each organ's limit tell the doctor?"
+      "explain": "Why the largest profit of a linear program, as a function of one limit, bends downward and never upward.",
+      "limit": "A factory makes the most profit that its resources allow, and every product needs some of each resource. The supply of one resource goes from zero to very large: describe its price all the way.",
+      "transfer": "A plan gives a tumor the largest dose while two organs stay below their limits in Gy, and the doctor may loosen one of the two limits by 1 Gy: which one, and how do you decide without planning again?"
     }
   },
   "complementary-slackness": {
@@ -105,14 +105,14 @@
       "forgets the limits that keep the variables from being negative, which have prices too"
     ],
     "seeds": {
-      "predict": "You are told that two of five limits have a price above zero in a problem with two variables: how do you find the best point without drawing anything?",
+      "predict": "In a linear program with two variables only two limits touch the best point, and both have a price above zero. One of them is moved a little outward: what happens to its room, to its price, and to the best point?",
       "explain": "Why nobody would pay for more of something that is left over at the end of the day.",
       "limit": "A limit is loosened until it is just barely touched, and then a little more: follow its room and its price.",
-      "transfer": "In a circuit an ideal diode either carries current with no voltage across it, or blocks a voltage with no current: compare that with a limit and its price."
+      "transfer": "A circuit holds three ideal diodes. You guess which of them conduct, and solve the linear circuit that is left: which checks tell you that the guess was right, and where do the same checks turn up in an optimization problem?"
     }
   },
   "lagrangian": {
-    "L1": "Says that the Lagrangian is the cost plus a price times how far each limit is broken, and that the price of an inequality is never negative.",
+    "L1": "Says that the Lagrangian is the cost plus, for each limit, a price times the amount by which it is exceeded, which is negative when there is room, and that the price of an inequality is never negative.",
     "L2": "Writes the Lagrangian of a small problem with the right signs and one price for each limit, and minimizes it over x at given prices.",
     "L3": "Explains with a sketch how the price tilts the cost about the points where the limit just holds; predicts which way the lowest point moves when the price rises; says why the price must not be negative.",
     "L4": "Decides for a problem in words which limits to price and which to keep; gives each price its unit and its meaning; says when no price makes the wanted point the lowest one.",
@@ -145,7 +145,7 @@
       "predict": "At the present price, which is above zero, every point that the priced problem can pick has room to spare: is the best price higher or lower, and how do you know without computing another floor?",
       "explain": "Why the floor as a function of the price has no false tops, even when the cost has several dips.",
       "limit": "The cost and the one limit are straight lines in x, and x may be any number: for which prices is the floor finite, and what becomes of the other prices in the dual problem?",
-      "transfer": "A hundred machines share one supply of cooling water, and nobody knows all the machines: how can one number, sent to every operator, steer them to the best total?"
+      "transfer": "A hundred machines share one supply of cooling water, each gains less from every further liter, and nobody knows all the machines: how can one number, sent to every operator, steer them to the best total?"
     }
   },
   "weak-duality": {
@@ -169,7 +169,7 @@
   "strong-duality": {
     "L1": "Says that strong duality means that the highest floor equals the answer: there is no gap.",
     "L2": "Computes the answer and the highest floor of a small problem and compares them; or shows that the problem is convex and finds a point with room to spare inside its curved limits.",
-    "L3": "Shows with a sketch why a bowl has a straight line that touches it at the wall and stays below it, and why a bulge need not; measures the gap from the line that touches twice.",
+    "L3": "Shows with a sketch why a bowl whose bottom is cut off by the wall has a straight line that touches it at the wall and stays below it, and why a bulge need not; measures the gap from the line that touches twice.",
     "L4": "Says what a zero gap buys: a check for a guessed point, the price as the slope of the answer, a second problem to solve instead. Knows the exceptions: a convex problem with a gap because there is no room to spare, and a problem that is not convex and has none.",
     "missteps": [
       "says that every convex problem has no gap",
@@ -179,10 +179,10 @@
       "compares the answer with the floor at some price instead of the highest floor"
     ],
     "seeds": {
-      "predict": "The wall stands on the rising side of a bowl, and there is no gap. Far behind the wall, among the forbidden points, the cost is now pressed down into a deeper and deeper dip: what happens to the answer, and when does a gap open?",
-      "explain": "Why a straight line that touches the cost at the wall and stays below it everywhere proves that there is no gap.",
-      "limit": "The wall moves slowly from the first to the second point where one straight line touches the cost from below: how does the gap begin, grow and end?",
-      "transfer": "A colleague sends a plan and calls it the cheapest there is, with one number for each limit and nothing else: how do you check the claim without solving the problem again, and how can the check fail although the claim is right?"
+      "predict": "A wall keeps you away from the bottom of a bowl, so the best point stands at the wall, and there is no gap. Far behind the wall, among the forbidden points, the cost is now pressed down into a deeper and deeper dip: what happens to the answer, and when does a gap open?",
+      "explain": "Why a straight line that touches the cost at the wall, stays below it everywhere, and does not rise toward the forbidden side proves that there is no gap.",
+      "limit": "Only the points left of a wall are allowed, and one straight line that falls to the right touches the cost from below at two points. The wall moves from the first to the second: how does the gap begin, grow and end?",
+      "transfer": "A colleague sends a plan and calls it the cheapest there is, and says for each limit what one more unit of it would save: how do you check the claim without solving the problem again, and how can the check fail although the claim is right?"
     }
   },
   "unconstrained-quadratic": {
@@ -200,7 +200,7 @@
       "predict": "A bowl gets a straight slope added: what happens to its lowest point, to its lowest value, and to its axes?",
       "explain": "Why a trough with a slope across it still has lowest points, and a trough with a slope along it has none.",
       "limit": "The smaller eigenvalue of a bowl goes to zero while b stays the same, with a part along that axis: where does the lowest point go, and how low does it get?",
-      "transfer": "The power lost in a circuit is a quadratic in two currents, and only their sum is ever dissipated: which settings give the least loss when a cost for each current is added?"
+      "transfer": "The power lost in a circuit is R(i₁ + i₂)², and each ampere of i₁ and of i₂ has a fixed price of its own: for which prices is there a setting with the least total, and how many such settings are there?"
     }
   }
 }

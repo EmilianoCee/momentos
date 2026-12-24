@@ -69,7 +69,8 @@ The owner's record exists and EE 120 is fully mapped. The user can run `onboard 
   subagents write the rest from them. Skill: none (format in `docs/quiz-protocol.md`, "The topic's rubric").
   - One entry per topic in `rubrics/<folder>.json`: `L1` to `L4` (what an answer at that level says, on this
     topic, concretely), `missteps` (the usual first wrong steps), `seeds` (one per kind: `predict`, `explain`,
-    `limit`, `transfer`; set-ups to vary, never exam text).
+    `limit`, `transfer`; set-ups to vary, never exam text). A second reader answers the seeds before they are
+    saved: `docs/quiz-protocol.md`, "The topic's rubric", lists what goes wrong.
   - Take the order from `plans/BACKLOG.md`, "Concepts with no plan yet".
   - Done: `python3 scripts/check.py rubrics` names fewer than 150 tier 1 topics without descriptors (179 before).
 
@@ -214,9 +215,9 @@ what done means. **What is left to build is in `game/BACKLOG.md`,** in order. "B
 
 ## Tools next
 
-- [ ] **23. Six tools for the topics that carry the most and have none.** Model: Opus for the plan, Sonnet or Opus to build. Skills: `write-plan`, `build-tool`. Chosen on 2026-12-23 from the
+- [x] **23. Six tools for the topics that carry the most and have none.** Done 2026-12-24. Chosen on 2026-12-23 from the
   topics with no tool, across all courses, by three questions: how much weight does the topic carry in the courses that come next, how many topics build on it, and is there something to see that a formula hides?
-  The six stubs fix the design: `plans/quadratic-form.md`, `plans/range-nullspace.md`, `plans/decision-regions.md`, `plans/nyquist-pulses.md`, `plans/complex-envelope.md` and `plans/state-flow.md`. Built on 2026-12-23: `maths/linear-algebra/quadratic-form.html` and `maths/probability/decision-regions.html`. The other four are stubs.
+  The six plans: `plans/quadratic-form.md`, `plans/range-nullspace.md`, `plans/decision-regions.md`, `plans/nyquist-pulses.md`, `plans/complex-envelope.md` and `plans/state-flow.md`. Built on 2026-12-23: `maths/linear-algebra/quadratic-form.html` and `maths/probability/decision-regions.html`. Built on 2026-12-24: `maths/linear-algebra/range-and-null-space.html`, `signals/symbols/nyquist-pulses.html`, `signals/modulation/complex-envelope.html` and `systems/state-space/state-flow.html`.
   - Heavy topics that were passed over, because a picture adds little: `norm`, `linear-systems` by itself, `optimization-problem`, `parity-check`, `convolutional-code`.
   - Next in line: the KKT conditions as balanced pushes, linearization at an equilibrium, and the frequency response in discrete time.
 

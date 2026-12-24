@@ -302,7 +302,7 @@ The same content is in `rubrics/maths/linear-algebra.json`.
   - predict: a matrix is multiplied on the left by a turn: which of U, Σ and V change, and what happens to the ellipse?
   - explain: why the directions of the longest and the shortest stretch are at right angles, before and after the matrix acts.
   - limit: the smaller singular value of a 2 × 2 matrix goes to zero: what happens to the ellipse, to the rank and to the null space?
-  - transfer: a matrix that should be a pure turn has picked up small errors in its entries: find a pure turn close to it, and say how far off the matrix was.
+  - transfer: a matrix that should be a pure turn has small errors in its entries: find the turn for which the squared differences of the entries add up to the least, and say how far off the matrix was.
 
 ### `matrix-norm`
 
@@ -315,10 +315,10 @@ The same content is in `rubrics/maths/linear-algebra.json`.
   - takes the spectral norm to be the largest eigenvalue for a matrix that is not symmetric
   - adds the singular values instead of their squares for the Frobenius norm
 - Seeds, to be varied and never asked word for word:
-  - predict: every entry of a matrix is doubled, and then the output is turned by 30°: what happens to each norm?
+  - predict: every entry of a matrix is doubled, and then the output is turned by 30°: what happens to its spectral norm and to its Frobenius norm?
   - explain: why the Frobenius norm, defined from the entries, depends only on the singular values.
-  - limit: a matrix with one singular value much larger than all the others: how far apart are the two norms, and what when all are equal?
-  - transfer: a bound on the length of the output of two systems in a row, from the largest stretch of each, and when it is reached.
+  - limit: a 3 × 3 matrix has one singular value that is 100 times as large as each of the other two: how far apart are its spectral and its Frobenius norm, and how far when all three are equal?
+  - transfer: a vector of length 2 goes through two matrices, one after the other, known only to stretch a vector at most 3 and 5 times: what can you promise about the length of the output, and when is that limit reached?
 
 ### `condition-number`
 
@@ -331,8 +331,8 @@ The same content is in `rubrics/maths/linear-algebra.json`.
   - puts the large error along v₁, where the stretch is largest
   - uses the ratio of the eigenvalues for a matrix that is not symmetric
 - Seeds, to be varied and never asked word for word:
-  - predict: a matrix is multiplied by 0.01: what happens to its determinant, to its condition number, and to the relative error in x?
-  - explain: why an error in y does most harm along the direction that the matrix stretches least.
+  - predict: a 2 × 2 matrix in Ax = y is multiplied by 0.01, while the relative error in y stays the same: what happens to its determinant, to its condition number, and to the worst relative error in x?
+  - explain: why an error in y does most harm to x when it points along the short axis of the ellipse of outputs.
   - limit: two columns turned toward each other until they are parallel: what happens to the condition number, and to what y can tell you about x?
   - transfer: two sensors that measure almost the same mix of two unknowns: which mix of the unknowns is known well, and which is not?
 

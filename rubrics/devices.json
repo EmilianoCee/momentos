@@ -11,9 +11,9 @@
     ],
     "seeds": {
       "predict": "A MOSFET at fixed I_D has its W/L quadrupled. What happens to V_OV and to g_m?",
-      "explain": "Why g_m is a property of the bias point and not of the transistor.",
+      "explain": "Why g_m belongs to the bias point and not to the transistor alone.",
       "limit": "V_OV made smaller and smaller at fixed current: where does 2I_D/V_OV stop being believable?",
-      "transfer": "A BJT and a MOSFET both at 1 mA: which gives more g_m, by how much, and what does each pay for it?"
+      "transfer": "A BJT and a MOSFET with V_OV = 0.2 V both carry 1 mA: which gives more g_m, by how much, and what does the winner draw from the signal source?"
     }
   }
 }

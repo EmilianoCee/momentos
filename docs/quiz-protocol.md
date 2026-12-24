@@ -44,6 +44,8 @@ If the learner wants to stop, stop. What is recorded so far stands.
 - **Fresh every time.** New numbers, a new arrangement, new wording. Never a question from course materials, and
   never the topic's `check` question word for word (the learner has seen it on the map).
 - **One question.** No parts (a), (b), (c), except in a `transfer` problem, which is one problem with several steps.
+- **Answer it yourself before you ask it, from its own words alone.** What you had to assume belongs in the question.
+  If a case fits the words and has another answer, the question is not finished.
 - **Real values with units**, in the ranges the course uses. `j` for the imaginary unit.
 - **Pitched at `aim`.** Do not make it easier because the learner seems tired, or harder because they are doing well.
 - **An open misstep comes first.** If the item has `open_misstep`, write the question so that the same wrong step
@@ -125,6 +127,17 @@ A sheet of past questions ([sheets.md](sheets.md)) is graded by the same anchors
 `rubrics/<folder>.json` may hold, for a topic, what L1 to L4 look like on that topic, its known missteps, and
 seeds for questions. When it exists, it refines the anchors above for that topic. When it does not, the anchors
 above and the topic's `essence` are enough.
+
+A seed is one full question, and its own words are enough to answer it. Write the answer down before you save the
+seed. When you write many, let a second reader answer them without seeing your answers: in the first 292 seeds one
+reader found 61 faults, and a second one found 60 more. Read the repairs again as well: 18 of the 121 were not right
+the first time. What to look for, the most frequent first:
+
+- Something that decides the answer is left open: which stage, which load, which side, compared with what, what is held.
+- A `transfer` seed names the method, or takes only one step.
+- A premise that is false in some case, such as "a sketch is good to 1 dB until two poles meet".
+- A name that only the tool or the chapter explains: "the recipe", "M2", "the two norms".
+- A heading instead of a question. This is the only one that `python3 scripts/check.py rubrics` can find.
 
 ## Without the repo
 

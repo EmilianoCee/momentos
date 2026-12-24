@@ -13,8 +13,8 @@
     "seeds": {
       "predict": "A fit gets one more column, which happens to be a mix of the columns it has: what happens to the residual, and to x?",
       "explain": "Why solving AᵀAx = Aᵀy gives the smallest residual, using a picture and no derivatives.",
-      "limit": "Two columns made more and more alike: what happens to the best Ax, and what happens to x?",
-      "transfer": "A curved law that becomes a line after a change of variables: write A, x and y, and say what is no longer being minimized."
+      "limit": "Two columns turn toward each other in the plane that they span, and y carries a little noise: what happens to the best Ax, and what happens to x?",
+      "transfer": "A decay v = V₀·e^(−t/τ) is measured, with v in volts and t in seconds: how do you find V₀ and τ by linear least squares (give A, x and y), and what does the fit no longer minimize?"
     }
   },
   "projection": {
@@ -28,10 +28,10 @@
       "gives the leftover when asked for the projection"
     ],
     "seeds": {
-      "predict": "A vector is projected on a plane, and the result is projected on the same plane again: what changes?",
+      "predict": "A vector is projected on a plane, and the result on a second plane that stands at right angles to the first: where does it end up, and what changes when the two planes are not at right angles?",
       "explain": "Why no other point of the plane can be closer than the foot of the perpendicular.",
       "limit": "A vector slowly turned until it is at right angles to the plane: what happens to its projection and to its leftover?",
-      "transfer": "The constant that is closest to a list of numbers, seen as a projection on the vector of ones."
+      "transfer": "One number has to stand for a list of readings in volts, with the smallest sum of squared errors: which one is it, and how would you show that with a picture of vectors?"
     }
   },
   "orthogonal-complement": {
@@ -48,7 +48,7 @@
       "predict": "A plane in three dimensions gets a third independent column: what is left of its complement?",
       "explain": "Why a vector that is at right angles to each column is at right angles to everything the columns can reach.",
       "limit": "A subspace that grows one dimension at a time until it is the whole space: what happens to its complement?",
-      "transfer": "Show that a residual carries no information that the columns could still use."
+      "transfer": "You fit y by least squares, and then fit what is left over with the same columns: what comes out, and why?"
     }
   },
   "svd": {
@@ -67,7 +67,7 @@
       "predict": "A matrix is multiplied on the left by a turn: which of U, Σ and V change, and what happens to the ellipse?",
       "explain": "Why the directions of the longest and the shortest stretch are at right angles, before and after the matrix acts.",
       "limit": "The smaller singular value of a 2 × 2 matrix goes to zero: what happens to the ellipse, to the rank and to the null space?",
-      "transfer": "A matrix that should be a pure turn has picked up small errors in its entries: find a pure turn close to it, and say how far off the matrix was."
+      "transfer": "A matrix that should be a pure turn has small errors in its entries: find the turn for which the squared differences of the entries add up to the least, and say how far off the matrix was."
     }
   },
   "matrix-norm": {
@@ -82,10 +82,10 @@
       "adds the singular values instead of their squares for the Frobenius norm"
     ],
     "seeds": {
-      "predict": "Every entry of a matrix is doubled, and then the output is turned by 30°: what happens to each norm?",
+      "predict": "Every entry of a matrix is doubled, and then the output is turned by 30°: what happens to its spectral norm and to its Frobenius norm?",
       "explain": "Why the Frobenius norm, defined from the entries, depends only on the singular values.",
-      "limit": "A matrix with one singular value much larger than all the others: how far apart are the two norms, and what when all are equal?",
-      "transfer": "A bound on the length of the output of two systems in a row, from the largest stretch of each, and when it is reached."
+      "limit": "A 3 × 3 matrix has one singular value that is 100 times as large as each of the other two: how far apart are its spectral and its Frobenius norm, and how far when all three are equal?",
+      "transfer": "A vector of length 2 goes through two matrices, one after the other, known only to stretch a vector at most 3 and 5 times: what can you promise about the length of the output, and when is that limit reached?"
     }
   },
   "condition-number": {
@@ -100,8 +100,8 @@
       "uses the ratio of the eigenvalues for a matrix that is not symmetric"
     ],
     "seeds": {
-      "predict": "A matrix is multiplied by 0.01: what happens to its determinant, to its condition number, and to the relative error in x?",
-      "explain": "Why an error in y does most harm along the direction that the matrix stretches least.",
+      "predict": "A 2 × 2 matrix in Ax = y is multiplied by 0.01, while the relative error in y stays the same: what happens to its determinant, to its condition number, and to the worst relative error in x?",
+      "explain": "Why an error in y does most harm to x when it points along the short axis of the ellipse of outputs.",
       "limit": "Two columns turned toward each other until they are parallel: what happens to the condition number, and to what y can tell you about x?",
       "transfer": "Two sensors that measure almost the same mix of two unknowns: which mix of the unknowns is known well, and which is not?"
     }
@@ -158,6 +158,59 @@
       "explain": "Why no unit vector can give more than the largest eigenvalue, using the two axes and no derivatives.",
       "limit": "A guess at the top eigenvector is off by a small angle that goes to zero: how fast does the error of the quotient vanish compared with the angle?",
       "transfer": "Two noisy sensors with a known covariance matrix are mixed with weights of total squared length 1: which mix has the least variance, and how large is it?"
+    }
+  },
+  "range-nullspace": {
+    "L1": "States that the range is every output Ax and the null space is every x with Ax = 0, with notes open.",
+    "L2": "Finds a basis of the range and one of the null space of a given matrix by elimination, and gives their dimensions.",
+    "L3": "Sketches the inputs and the outputs of a 2 × 2 matrix of rank 1 side by side; explains why any two solutions of Ax = b differ by a step in the null space; predicts for which b there is none.",
+    "L4": "Uses the two spaces in a problem that does not name them, such as the states that an input can reach or a circuit with no ground; says why noise hides the rank of a measured matrix, and what to look at instead.",
+    "missteps": [
+      "puts the null space among the outputs, as the place where zero lands",
+      "reads a basis of the range from the reduced matrix, and not from the columns of A",
+      "finds one solution of Ax = b and forgets to add the null space",
+      "calls the null space empty when it holds only the zero vector"
+    ],
+    "seeds": {
+      "predict": "The second column of a 2 × 2 matrix is turned slowly until it lies on the line of the first: what happens to the set of outputs, and what to the set of inputs that go to zero?",
+      "explain": "Why two different solutions of Ax = b are enough to know that there are infinitely many.",
+      "limit": "Two columns come closer and closer to one line without reaching it: does Ax = b keep its solution, and what happens to it?",
+      "transfer": "Four sensors read i₁ + i₂, i₂ + i₃, i₁ + i₃ and once more i₁ + i₂. Can two different sets of currents give the same readings, can every set of four readings occur, and which space answers which question?"
+    }
+  },
+  "rank-nullity": {
+    "L1": "States that the rank plus the dimension of the null space is the number of columns.",
+    "L2": "Counts the pivots and the free unknowns of a given matrix, and gets one number from the other.",
+    "L3": "Explains the sum as each dimension of the input being kept or lost; predicts from the shape alone what a wide matrix has to lose and what a tall one cannot reach.",
+    "L4": "Settles a question by the count, without elimination, such as whether one more measurement can help; says why a product of two matrices never has a larger rank than either of them.",
+    "missteps": [
+      "adds the two numbers up to the number of rows",
+      "takes a full set of independent columns to mean that every b is reached, also for a tall matrix",
+      "counts the zero vector as one dimension"
+    ],
+    "seeds": {
+      "predict": "A wide matrix gets one more column: which of the two numbers can change, and by how much?",
+      "explain": "Why a matrix with more columns than rows sends some input other than zero to zero.",
+      "limit": "All columns of a matrix shrink to multiples of one vector: what are the rank and the size of the null space then?",
+      "transfer": "A robot arm has more motors than directions to move in: what does the null space of its matrix mean for the arm, and how large is it at least?"
+    }
+  },
+  "linear-systems": {
+    "L1": "Reads Ax = b as asking which mix of the columns of A gives b.",
+    "L2": "Solves a system of two or three equations by elimination, and says whether it has one solution, none or infinitely many.",
+    "L3": "Tells the case from a sketch of the columns and b; explains why there are never exactly two solutions; predicts how the solution moves as the columns turn toward each other.",
+    "L4": "Writes the system for a circuit or a fit, checks that it has one answer before solving it, and says what a nearly singular system does to noise.",
+    "missteps": [
+      "expects one solution whenever there are as many equations as unknowns",
+      "takes a determinant of zero to mean no solution, without looking at b",
+      "takes a small determinant to mean almost no solution",
+      "divides by a pivot that can be zero"
+    ],
+    "seeds": {
+      "predict": "b is moved a little off the only line that a matrix can reach: how does the number of solutions change?",
+      "explain": "Why Ax = b cannot have exactly two solutions, using the point halfway between them.",
+      "limit": "Two columns of length 1 point almost the same way, and b lies off their line. The angle between them is halved: what happens to the two unknowns, and what signs do they have?",
+      "transfer": "The node voltages of a circuit with no ground are asked for: how many answers are there, and what fixes one?"
     }
   }
 }

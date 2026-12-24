@@ -40,7 +40,7 @@ Weight is how much a concept is assessed: an exam item counts 1, halved for ever
 | [norm](../index.html#norm) | L4 | 14.052 | 11.052 | SP26 HW1 Q3a, SP26 HW13 Q3b, SP26 HW3 Q1a, SP26 HW3 Q1b, SP26 HW5 Q5b, SP26 HW5 Q5c, SP24 FINAL Q14a, SP24 FINAL Q14c, and 20 more |  |  |
 | [dual norm](../index.html#dual-norm) | L4 | 3.111 | 2.611 | SP26 HW12 Q3b, SP23 MT Q13a, SP23 MT Q13b, SP23 MT Q13c, SP20 FINAL Q9d, SP19 FINAL Q10b, SP16 MT1 Q4 |  |  |
 | [projection](../index.html#projection) | L4 | 5.569 | 3.069 | SP26 HW3 Q3g, SP26 HW4 Q3e, SP26 HW5 Q4a, SP26 HW5 Q4b, SP26 HW6 Q4c, SP24 FINAL Q5b, SP24 MT Q11c, SP20 MT Q4c, and 5 more |  | [built](../plans/least-squares.md) |
-| [linear systems](../index.html#linear-systems) | L4 | 3.961 | 2.461 | SP26 HW1 Q5a, SP26 HW2 Q4b, SP26 HW2 Q4c, FA23 MT Q6a, FA23 MT Q6b, SP23 FINAL Q13d, FA22 MT Q9a, SP16 FINAL Q1 |  | [stub](../plans/range-nullspace.md) |
+| [linear systems](../index.html#linear-systems) | L4 | 3.961 | 2.461 | SP26 HW1 Q5a, SP26 HW2 Q4b, SP26 HW2 Q4c, FA23 MT Q6a, FA23 MT Q6b, SP23 FINAL Q13d, FA22 MT Q9a, SP16 FINAL Q1 |  | [built](../plans/range-nullspace.md) |
 | [least squares](../index.html#least-squares) | L4 | 10.038 | 5.538 | SP26 HW1 Q4a, SP26 HW1 Q4b, SP26 HW1 Q4c, SP26 HW12 Q4b, SP26 HW5 Q2c, SP26 HW5 Q2d, SP26 HW7 Q4d, SP26 HW7 Q4e, and 16 more |  | [built](../plans/least-squares.md) |
 | [choosing the error measure](../index.html#error-norms) | L4 | 3.5 | 0 | SP26 HW12 Q4a, SP26 HW12 Q4c, SP26 HW13 Q3b, SP26 HW13 Q3d, SP26 HW13 Q3e, SP26 HW14 Q1a, SP26 HW14 Q1b |  |  |
 
@@ -50,8 +50,8 @@ Weight is how much a concept is assessed: an exam item counts 1, halved for ever
 |---|---|---|---|---|---|---|
 | [Gram-Schmidt and QR](../index.html#gram-schmidt-qr) | L4 | 7.319 | 4.319 | SP26 HW1 Q3b, SP26 HW2 Q1c, SP26 HW2 Q4a, SP26 HW2 Q4b, SP26 HW2 Q4c, SP26 HW6 Q1d, FA23 MT Q9c, FA23 MT Q9d, and 9 more |  |  |
 | [orthonormal matrix](../index.html#orthonormal-matrix) | L4 | 6.288 | 4.288 | SP26 HW1 Q3b, SP26 HW2 Q4b, SP26 HW4 Q4a, SP26 HW6 Q1a, FA23 MT Q9a, FA23 MT Q9d, SP23 MT Q9a, FA22 MT Q3a, and 5 more |  |  |
-| [range and null space](../index.html#range-nullspace) | L4 | 18.822 | 9.822 | SP26 QUIZ2 Q1b, SP26 QUIZ2 Q1c, SP26 HW1 Q5a, SP26 HW1 Q5b, SP26 HW1 Q6a, SP26 HW1 Q6b, SP26 HW1 Q6c, SP26 HW2 Q1a, and 30 more |  | [stub](../plans/range-nullspace.md) |
-| [rank and nullity](../index.html#rank-nullity) | L4 | 7.831 | 5.831 | SP26 QUIZ2 Q1c, SP26 HW1 Q5b, SP26 HW11 Q2b, SP26 HW2 Q1d, SP26 HW3 Q5c, SP24 MT Q9b, FA23 MT Q4b, FA23 MT Q4c, and 7 more |  | [stub](../plans/range-nullspace.md) |
+| [range and null space](../index.html#range-nullspace) | L4 | 18.822 | 9.822 | SP26 QUIZ2 Q1b, SP26 QUIZ2 Q1c, SP26 HW1 Q5a, SP26 HW1 Q5b, SP26 HW1 Q6a, SP26 HW1 Q6b, SP26 HW1 Q6c, SP26 HW2 Q1a, and 30 more |  | [built](../plans/range-nullspace.md) |
+| [rank and nullity](../index.html#rank-nullity) | L4 | 7.831 | 5.831 | SP26 QUIZ2 Q1c, SP26 HW1 Q5b, SP26 HW11 Q2b, SP26 HW2 Q1d, SP26 HW3 Q5c, SP24 MT Q9b, FA23 MT Q4b, FA23 MT Q4c, and 7 more |  | [built](../plans/range-nullspace.md) |
 | [orthogonal complement](../index.html#orthogonal-complement) | L4 | 4.245 | 1.745 | SP26 HW2 Q1a, SP26 HW2 Q1b, SP26 HW2 Q1c, SP26 HW2 Q1d, SP26 HW5 Q2b, FA23 MT Q6c, FA22 MT Q7e, SP20 FINAL Q6b, and 1 more |  | [built](../plans/least-squares.md) |
 | [minimum-norm solution](../index.html#minimum-norm-solution) | L4 | 2.095 | 1.595 | SP26 HW5 Q2e, FA23 MT Q6c, FA22 MT Q9b, FA22 MT Q9e |  |  |
 

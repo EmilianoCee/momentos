@@ -29,6 +29,7 @@ import re
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -530,6 +531,10 @@ def check_curricula(r):
 
 # ----------------------------------------------------------------------------------------- rubrics
 
+# A seed that is a question or a task. The explain seeds are "Why ..." without a question mark
+ASKS = re.compile(r"\?|\b(compare|write|draw|sketch|describe|show|find|say|estimate|build|design|follow)\b", re.I)
+
+
 def check_rubrics(r):
     data = m.load_map([])
     folder_of = {t.get("id"): t["folder"] for t in data["topics"]}
@@ -558,9 +563,11 @@ def check_rubrics(r):
                     continue
                 if not isinstance(entry.get("missteps", []), list):
                     r.error(f"{where}: missteps must be a list.")
-                for kind in entry.get("seeds", {}) or {}:
+                for kind, seed in (entry.get("seeds", {}) or {}).items():
                     if kind not in QUESTION_KINDS:
                         r.error(f"{where}: seeds has the kind {kind}. Use one of {', '.join(QUESTION_KINDS)}.")
+                    elif kind != "explain" and not ASKS.search(str(seed)):
+                        r.error(f"{where}: the {kind} seed asks nothing. Write it as a full question.")
     need = set()
     for cur in m.load_curricula([]):
         if cur.get("tier") == 1:
@@ -697,8 +704,9 @@ def check_learner(r):
 # ---------------------------------------------------------------------------- personal and leaks
 
 def tracked_files():
+    """Every file that git tracks, and every new one that a commit could take: a new file is checked before it is committed."""
     try:
-        done = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True)
+        done = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True)
     except OSError:
         return None
     if done.returncode != 0:
@@ -745,6 +753,15 @@ def words_of(text):
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
+def pdf_text(path):
+    """The text of a PDF, by pdftotext. A scan holds none."""
+    try:
+        done = subprocess.run(["pdftotext", "-q", str(path), "-"], capture_output=True, text=True, errors="ignore", timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return done.stdout
+
+
 def check_leaks(r, run=12):
     materials = ROOT / "course-materials"
     if not materials.is_dir():
@@ -754,12 +771,24 @@ def check_leaks(r, run=12):
     if files is None:
         r.warn("git is not available here, so tracked files were not compared with course-materials/.")
         return
-    seen = set()
+    sources = []
     for path in materials.rglob("*.md"):
         try:
-            words = words_of(path.read_text(encoding="utf-8", errors="ignore"))
+            sources.append(path.read_text(encoding="utf-8", errors="ignore"))
         except OSError:
             continue
+    pdfs = sorted(materials.rglob("*.pdf"))
+    if pdfs and not shutil.which("pdftotext"):
+        r.warn(f"pdftotext is not installed, so the {len(pdfs)} PDFs in course-materials/ were not compared.")
+    elif pdfs:
+        with ThreadPoolExecutor(4) as pool:
+            texts = list(pool.map(pdf_text, pdfs))
+        sources += texts
+        blank = sum(1 for text in texts if len(text.split()) < 40)
+        r.note(f"{len(pdfs)} PDFs read, {blank} of them scans with no text to compare")
+    seen = set()
+    for text in sources:
+        words = words_of(text)
         for i in range(len(words) - run + 1):
             seen.add(hash(tuple(words[i:i + run])))
     hits = 0
@@ -774,7 +803,7 @@ def check_leaks(r, run=12):
                         f"\"{' '.join(words[i:i + run])}\". Nothing is copied from the course materials.")
                 hits += 1
                 break
-    r.note(f"compared {len(files)} tracked files with course-materials/ ({hits} overlaps)")
+    r.note(f"compared {len(files)} files, new ones included, with course-materials/ ({hits} overlaps)")
 
 
 # ------------------------------------------------------------------------------------------ drills

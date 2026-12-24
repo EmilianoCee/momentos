@@ -291,7 +291,7 @@ The same content is in `rubrics/maths/linear-algebra.json`, and for `unconstrain
   - predict: A bowl gets a straight slope added: what happens to its lowest point, to its lowest value, and to its axes?
   - explain: Why a trough with a slope across it still has lowest points, and a trough with a slope along it has none.
   - limit: The smaller eigenvalue of a bowl goes to zero while b stays the same, with a part along that axis: where does the lowest point go, and how low does it get?
-  - transfer: The power lost in a circuit is a quadratic in two currents, and only their sum is ever dissipated: which settings give the least loss when a cost for each current is added?
+  - transfer: The power lost in a circuit is R(i₁ + i₂)², and each ampere of i₁ and of i₂ has a fixed price of its own: for which prices is there a setting with the least total, and how many such settings are there?
 
 ## Where this shows up
 

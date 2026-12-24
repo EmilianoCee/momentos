@@ -3,7 +3,7 @@
     {
       "id": "energy-bands",
       "title": "energy bands",
-      "essence": "In a crystal an electron's energy can only lie in allowed bands. In a semiconductor the valence band is full and the conduction band empty, with a gap E_g between (1.12 eV in silicon). Only electrons lifted across the gap, and their holes, carry current.",
+      "essence": "In a crystal an electron's energy can only lie in allowed bands. In a semiconductor the valence band is full and the conduction band empty, with a gap E_g between (1.12 eV in silicon). Only electrons in the upper band and holes in the lower one carry current.",
       "check": "Why does a perfectly pure silicon crystal at 0 K carry no current at all, even with a field across it?",
       "tools": ["devices/semiconductors/carriers-and-doping.html"]
     },

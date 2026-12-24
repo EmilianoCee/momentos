@@ -35,7 +35,7 @@
     {
       "id": "intrinsic-gain",
       "title": "intrinsic gain",
-      "essence": "A transistor driving only its own r_o gives a gain g_m·r_o, the most one stage can deliver. For a MOSFET it is 2/(λV_OV), often 10 to 100. For a BJT it is V_A/(kT/q), often over 1000.",
+      "essence": "A transistor driving only its own r_o gives a gain g_m·r_o, the most one transistor can deliver. For a MOSFET it is 2/(λV_OV), often 10 to 100. For a BJT it is V_A/(kT/q), often over 1000.",
       "check": "You lower a MOSFET's overdrive while keeping its current fixed. What happens to its intrinsic gain, and what does that cost you?",
       "tools": ["circuits/amplifiers/single-stage-amplifiers.html"]
     },

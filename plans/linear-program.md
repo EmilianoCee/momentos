@@ -295,10 +295,10 @@ The same content is in `rubrics/maths/optimization.json`.
   - slides the level line the wrong way after turning a maximum into a minimum
   - says that there is always exactly one best point
 - Seeds, to be varied and never asked word for word:
-  - predict: one of the limits is copied and written down a second time: what happens to the region, to the best point and to the best value?
+  - predict: a limit that the best point does not touch is taken away altogether: can the best value of the linear program get better, and why?
   - explain: why the best point can stay exactly where it is while the objective changes a little.
   - limit: one wall of a bounded region is taken away altogether: when does the best value stay finite?
-  - transfer: you buy energy at a price that differs from hour to hour, and a battery has a largest charge and a largest power: write down what you choose, what you want, and the limits.
+  - transfer: a house needs a known amount of energy in each hour, the price changes from hour to hour, and a battery has a largest charge in kWh and a largest power in kW: write down what you choose, what you want, and the limits.
 
 ### `polyhedron-vertex`
 
@@ -311,15 +311,15 @@ The same content is in `rubrics/maths/optimization.json`.
   - expects a corner to be best on a region that never ends, where there may be no best point
   - carries the rule over to a curved objective, whose best point may lie inside the region or in the middle of an edge
 - Seeds, to be varied and never asked word for word:
-  - predict: a region in the plane is cut by one more wall that slices off a corner: how does the number of corners change, and what if the wall passes exactly through the corner?
-  - explain: why a point inside an edge can never be better than both ends of that edge.
-  - limit: a region has 20 variables, each between 0 and 1: how many corners has it, and what does that say about trying them all?
-  - transfer: you mix three paints of given colors in any proportions: which mix has the most red, and which part of the argument did you use?
+  - predict: a new wall cuts one corner off a region in the plane and crosses both of its edges partway: how does the number of corners change, and what if the wall only touches that corner?
+  - explain: why, for a linear objective, a point inside an edge can never be better than both ends of that edge.
+  - limit: a region has 100 variables, each between 0 and 1: how many corners has it, and what does that say about trying them all?
+  - transfer: you blend juices with 40, 80 and 120 g of sugar per liter, at 1, 2 and 4 dollars per liter: which blend that costs at most 2.50 dollars per liter has the most sugar, and how can you be sure that no other blend beats it?
 
 ### `shadow-price`
 
 - L2 looks like: computes it in a small problem, by solving again with a slightly larger limit or from the multipliers, with the right sign and unit.
-- L3 looks like: reads it as the slope of the best value against the limit; sketches that curve with its bends; says up to where a price holds, and why the curve never rises above the straight line drawn with the price.
+- L3 looks like: reads it as the slope of the best value against the limit; sketches that curve with its bends; says up to where a price holds, and why, for a largest profit, the curve never rises above the straight line drawn with the price.
 - L4 looks like: uses prices to decide: what to buy, up to how much and at what cost, and whether a new product pays for what it uses; says what a price means at a bend, where it differs between more and less.
 - Missteps:
   - uses the price for any amount, past the point where another limit takes over
@@ -329,9 +329,9 @@ The same content is in `rubrics/maths/optimization.json`.
   - expects a limit that is used up always to have a price above zero
 - Seeds, to be varied and never asked word for word:
   - predict: all profits are doubled, for instance by counting in another currency: what happens to the best plan and to every shadow price?
-  - explain: why the best value as a function of one limit bends downwards and never upwards.
-  - limit: one limit goes from zero to very large: describe its price all the way.
-  - transfer: the dose for a patient is planned so that a tumor gets the most while two organs stay below their limits: what does the price of each organ's limit tell the doctor?
+  - explain: why the largest profit of a linear program, as a function of one limit, bends downward and never upward.
+  - limit: a factory makes the most profit that its resources allow, and every product needs some of each resource. The supply of one resource goes from zero to very large: describe its price all the way.
+  - transfer: a plan gives a tumor the largest dose while two organs stay below their limits in Gy, and the doctor may loosen one of the two limits by 1 Gy: which one, and how do you decide without planning again?
 
 ### `complementary-slackness`
 
@@ -344,10 +344,10 @@ The same content is in `rubrics/maths/optimization.json`.
   - applies it to any allowed point, although it holds between a best point and the best prices
   - forgets the limits that keep the variables from being negative, which have prices too
 - Seeds, to be varied and never asked word for word:
-  - predict: you are told that two of five limits have a price above zero in a problem with two variables: how do you find the best point without drawing anything?
+  - predict: in a linear program with two variables only two limits touch the best point, and both have a price above zero. One of them is moved a little outward: what happens to its room, to its price, and to the best point?
   - explain: why nobody would pay for more of something that is left over at the end of the day.
   - limit: a limit is loosened until it is just barely touched, and then a little more: follow its room and its price.
-  - transfer: in a circuit an ideal diode either carries current with no voltage across it, or blocks a voltage with no current: compare that with a limit and its price.
+  - transfer: a circuit holds three ideal diodes. You guess which of them conduct, and solve the linear circuit that is left: which checks tell you that the guess was right, and where do the same checks turn up in an optimization problem?
 
 ## Where this shows up
 

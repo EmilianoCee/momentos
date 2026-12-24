@@ -14,8 +14,8 @@
     "seeds": {
       "predict": "An inverting amplifier with a given R₁ and R₂ whose op-amp's A falls by a factor of ten: by how much does the gain change?",
       "explain": "Why the − input of an inverting amplifier sits at ground although nothing connects it to ground.",
-      "limit": "Raise v_in until the output reaches a rail: what happens to v₋, and why does the recipe stop working?",
-      "transfer": "A summing amplifier with two inputs through two resistors into one node: find v_out with the recipe."
+      "limit": "The input of an inverting amplifier is raised until the output reaches a rail, and then further: what happens to v₋, and which of the two rules of the ideal op-amp no longer holds?",
+      "transfer": "With one op-amp and some resistors, build a circuit whose output is −(2·v₁ + 5·v₂), for two voltages v₁ and v₂: why does neither input disturb the other?"
     }
   },
   "operating-point": {
@@ -32,13 +32,13 @@
       "predict": "A common-source stage biased in saturation; V_GS is raised by 0.2 V. What happens to I_D, V_DS and the region?",
       "explain": "Why the bias point has to be found before any small-signal number can be written down.",
       "limit": "Raise V_GS until the stage leaves saturation: at which V_GS, and what happens to the gain?",
-      "transfer": "A sensor that drifts the DC level on the gate by 50 mV: what does that do to g_m and to the gain, and how would you bias to make it matter less?"
+      "transfer": "A sensor lets the DC level on the gate of a common-source stage drift by 50 mV, with the source at ground: what does that do to g_m and to the gain, and how would you bias the stage to make it matter less?"
     }
   },
   "small-signal-analysis": {
     "L1": "Lists the steps: find the bias, replace each device by its model, turn DC sources off, solve the linear circuit.",
     "L2": "Carries out the steps on a common-source stage: draws the small-signal circuit and writes A_v = −g_m(r_o ∥ R_D).",
-    "L3": "Explains the model as the tangent to the device curve at the bias point; says why a DC voltage source becomes a short and a DC current source an open; says what \"small\" is measured against and estimates the error from v̂/(4V_OV).",
+    "L3": "Explains the model as the tangent to the device curve at the bias point; says why a DC voltage source becomes a short and a DC current source an open; says what \"small\" is measured against and estimates the error at the peak as v̂/(2V_OV), or the second harmonic as v̂/(4V_OV).",
     "L4": "Knows when the method fails (large signals, a bias near a region edge, a signal that crosses into cut-off) and switches to large-signal analysis there; uses superposition of bias and signal knowing it holds only for the linearized circuit.",
     "missteps": [
       "uses the small-signal model without checking that the transistor is in saturation",
@@ -47,10 +47,10 @@
       "measures \"small\" against V_DD instead of V_OV"
     ],
     "seeds": {
-      "predict": "A stage with A_v = −6; the input amplitude goes from 10 mV to 200 mV with V_OV = 0.3 V. Is the output still 6 times the input, and which half of the wave suffers?",
+      "predict": "A common-source stage with A_v = −6 and V_OV = 0.3 V stays in saturation while the input amplitude goes from 10 mV to 200 mV: how does each half of the output wave compare with 6 times the input amplitude, and why?",
       "explain": "Why a DC supply is a ground in the small-signal circuit.",
-      "limit": "The signal amplitude raised toward V_OV: which way does the output wave distort, and why?",
-      "transfer": "A circuit with a DC current source as the load: draw its small-signal circuit and say what the source becomes."
+      "limit": "In an NMOS common-source stage that stays in saturation, the signal amplitude is raised toward V_OV: which way does the output wave distort, and why?",
+      "transfer": "A student replaces R_D in a common-source stage with an ideal DC current source, and says that the gain is now zero because no signal current can flow in it: what really happens?"
     }
   },
   "common-source": {
@@ -72,7 +72,7 @@
   },
   "common-gate": {
     "L1": "States that the common-gate stage takes its input at the source with the gate held still, and that its input resistance is about 1/g_m.",
-    "L2": "Computes A_v ≈ g_m R_D, R_in ≈ 1/g_m and R_out = r_o ∥ R_D from given values.",
+    "L2": "Computes A_v ≈ g_m R_D, R_in ≈ 1/g_m and, with an ideal voltage source at the input, R_out = r_o ∥ R_D from given values.",
     "L3": "Explains why the input looks like 1/g_m (the source moves all of v_GS) and why the gain is positive; uses the exact R_in = (r_o + R_D)/(1 + g_m r_o) and says when the approximation fails; says why the stage is a current buffer.",
     "L4": "Picks a common-gate stage to take in a current from a high-impedance or capacitive source; knows how a source resistance cuts its gain and how it becomes the top of a cascode.",
     "missteps": [
@@ -81,10 +81,10 @@
       "ignores the source resistance driving the input"
     ],
     "seeds": {
-      "predict": "A common-gate stage's bias current is doubled at fixed V_OV: what happens to R_in and to the gain?",
+      "predict": "A common-gate stage with a fixed load resistor has its bias current doubled at the same V_OV: what happens to R_in and to the gain?",
       "explain": "Why the resistance looking into a source is about 1/g_m.",
-      "limit": "R_D made large compared with r_o: what does R_in become, and why is that surprising?",
-      "transfer": "A photodiode with a large capacitance must feed an amplifier with a wide bandwidth: why does a common-gate input help?"
+      "limit": "R_D of a common-gate stage is made large compared with r_o: what does R_in become, and why is it no longer 1/g_m?",
+      "transfer": "A photodiode with a capacitance of 10 pF must feed a single transistor without feedback, with a bandwidth of 100 MHz: what input resistance does that need, and which stage gives it?"
     }
   },
   "source-follower": {
@@ -101,7 +101,7 @@
       "predict": "A follower with g_m = 2 mS drives first 10 kΩ, then 500 Ω: compare the two gains.",
       "explain": "Why the source follower's gain is less than 1, and what would have to be true for it to reach 1.",
       "limit": "A large negative input swing with a resistor R_S to ground: where does the follower stop following, and why?",
-      "transfer": "A sensor with a 1 MΩ output resistance must drive a 1 kΩ input: what goes between them, and roughly what gain survives?"
+      "transfer": "A sensor with a 1 MΩ output resistance must drive a 1 kΩ input, and you have one MOSFET to put between them: how do you connect it, and what does it need so that 80% of the signal survives?"
     }
   },
   "output-swing": {
@@ -115,16 +115,16 @@
       "thinks a bigger R_D always means a bigger swing"
     ],
     "seeds": {
-      "predict": "A common-source stage biased with its drain 0.4 V above the edge of triode receives a 0.6 V output swing: which half of the wave is damaged?",
+      "predict": "A common-source stage is biased with its drain 0.4 V above the edge of triode and 1 V below the supply, and its output should swing 0.6 V up and 0.6 V down: which half of the wave is damaged?",
       "explain": "Why the lower limit of a common-source output depends on the input voltage at that moment.",
-      "limit": "Stack transistors between the rails for more gain: how many fit on 1.8 V with V_OV = 0.2 V each, and what is left for the signal?",
+      "limit": "Transistors are stacked between the rails for more gain, and each needs V_OV = 0.2 V across it: how many fit on 1.8 V with 1 V left for the signal, and what does one more cost?",
       "transfer": "A stage must deliver ±1 V on a 3 V supply: where must its DC output sit, and what does that demand of R_D and I_D?"
     }
   },
   "intrinsic-gain": {
     "L1": "States that the intrinsic gain is g_m·r_o, the gain of a transistor driving only its own r_o.",
     "L2": "Computes g_m·r_o from a bias point, and as 2/(λ V_OV) for a MOSFET.",
-    "L3": "Explains it as the ceiling on a single stage's gain, reached as R_D → ∞; predicts what lowering V_OV or lengthening the channel does to it.",
+    "L3": "Explains it as the ceiling on the gain of a single transistor, reached as R_D → ∞; predicts what lowering V_OV or lengthening the channel does to it.",
     "L4": "Knows the cost of each way to raise it (lower V_OV means bigger devices or less speed; longer L means more capacitance) and that a cascode multiplies it.",
     "missteps": [
       "thinks a larger R_D can raise the gain without limit",
@@ -134,7 +134,7 @@
       "predict": "A MOSFET's V_OV is halved at fixed current: what happens to its intrinsic gain?",
       "explain": "Why no resistor load can push a single common-source stage past g_m·r_o.",
       "limit": "λ made smaller and smaller: what happens to the intrinsic gain, and what else limits the stage?",
-      "transfer": "An amplifier needs a gain of 1000 from transistors with g_m r_o = 40: how many stages, or what structure?"
+      "transfer": "An amplifier needs a gain of 1000 from transistors with g_m·r_o = 40 and ideal current sources as loads: how many stages, or what structure?"
     }
   },
   "current-mirror": {
@@ -149,9 +149,9 @@
     ],
     "seeds": {
       "predict": "A 1:2 mirror with λ = 0.05 /V has its output drain 1 V above its input drain: what does it deliver?",
-      "explain": "Why two transistors with the same V_GS carry currents in the ratio of their W/L.",
-      "limit": "The output voltage lowered toward zero: where does the mirror stop working, and what does M2 become?",
-      "transfer": "One 20 µA reference must bias three stages at 20 µA, 40 µA and 100 µA: draw the mirror and give the device ratios."
+      "explain": "Why two matched transistors in saturation with the same V_GS carry currents in the ratio of their W/L.",
+      "limit": "The output voltage of a current mirror is lowered toward zero: where does the mirror stop working, and what does its output transistor become?",
+      "transfer": "One 20 µA reference must bias three stages at 20 µA, 40 µA and 100 µA: draw the circuit, and say how large its transistors are compared with each other."
     }
   },
   "diode-connected-transistor": {
@@ -168,13 +168,13 @@
       "predict": "The current through a diode-connected transistor is quadrupled: what happens to V_OV and to its small-signal resistance?",
       "explain": "Why a transistor with its gate tied to its drain can never be in triode.",
       "limit": "The current made very small: what happens to V_GS and to 1/g_m?",
-      "transfer": "A stage needs a load of about 2 kΩ to a signal at 100 µA: would a diode-connected transistor do, and what V_OV would it need?"
+      "transfer": "A node needs about 2 kΩ to a signal while it carries 100 µA of bias, and you may use only transistors in saturation: what would you connect there, and what V_OV does it need?"
     }
   },
   "current-source-load": {
     "L1": "States that a transistor current source can replace R_D as a common-source load.",
     "L2": "Computes the gain −g_m(r_o ∥ r_o,load) of a stage with a current-source load.",
-    "L3": "Explains why a current-source load gives far more gain than a resistor on the same supply: it shows a large r_o to the signal while dropping only a little DC voltage; shows the gain is about 1/(λV_OV), independent of current.",
+    "L3": "Explains why a current-source load gives far more gain than a resistor on the same supply: it shows a large r_o to the signal while dropping only a little DC voltage; shows that with equal λ the gain is about 1/(λV_OV), independent of current.",
     "L4": "Knows the output's DC level is then set by a balance of two currents and needs feedback to hold it; knows the swing limits of the two stacked transistors.",
     "missteps": [
       "forgets the load's r_o in parallel",
@@ -184,8 +184,8 @@
     "seeds": {
       "predict": "A common-source stage with a mirror load has its bias current doubled at the same V_OV: what happens to its gain?",
       "explain": "Why a resistor big enough to match a current source's r_o is impractical on a low supply.",
-      "limit": "λ made smaller and smaller: what does the gain approach, and what sets it in practice?",
-      "transfer": "An op-amp's first stage uses a mirror load: estimate its gain from λ and V_OV."
+      "limit": "In a common-source stage with a current-source load, λ of both transistors is made smaller and smaller: what does the gain approach, and what sets it in practice?",
+      "transfer": "An op-amp's first stage needs a gain of 100 on a 1.8 V supply: what load would you give it, and what λ and V_OV would that take?"
     }
   }
 }

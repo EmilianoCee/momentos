@@ -259,7 +259,8 @@ These go on the page word for word. The answer is folded away under "why".
   - predict: a stage biased at some V_OV and I_D; W/L is doubled with V_GS held. What happens to I_D, g_m and the
     gain, and is the transistor still saturated?
   - explain: why the DC supply is a ground in the small-signal circuit.
-  - limit: the signal amplitude raised toward V_OV: which way does the output wave distort, and why?
+  - limit: in an NMOS common-source stage that stays in saturation, the signal amplitude is raised toward V_OV: which
+    way does the output wave distort, and why?
   - transfer: a BJT stage at a given I_C: write its g_m, and say what plays the role of V_OV in deciding what "small"
     means.
 

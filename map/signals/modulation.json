@@ -32,7 +32,8 @@
           "course": "EE 142",
           "how": "The I and Q mixers of a radio front end are this multiplication, built from transistors."
         }
-      ]
+      ],
+      "tools": ["signals/modulation/complex-envelope.html"]
     },
     {
       "id": "frequency-division-multiplexing",
@@ -59,13 +60,15 @@
       "check": "A carrier's amplitude halves and its phase jumps ahead by 90°. Where does its point in the I-Q plane go?",
       "later": [
         { "course": "EE 142", "how": "A radio chip works on I and Q at low frequency, and only its mixers ever see the carrier." }
-      ]
+      ],
+      "tools": ["signals/modulation/complex-envelope.html"]
     },
     {
       "id": "carrier-offset",
       "title": "carrier offset",
       "essence": "If the receiver's carrier is off by Δf, the complex envelope spins Δf times a second. A receiver that reads only one axis hears the message fade in and out, and sees its spectrum split into two copies, Δf to either side.",
-      "check": "The receiver is tuned 50 Hz too low. What does one steady symbol do in the I-Q plane, and what would you multiply by to stop it?"
+      "check": "The receiver is tuned 50 Hz too low. What does one steady symbol do in the I-Q plane, and what would you multiply by to stop it?",
+      "tools": ["signals/modulation/complex-envelope.html"]
     },
     {
       "id": "instantaneous-frequency",
@@ -77,7 +80,8 @@
       "id": "phase-modulation",
       "title": "phase modulation",
       "essence": "The message swings the carrier's angle and leaves its length alone. In the I-Q plane the point slides to and fro along an arc of a circle.",
-      "check": "The message settles at a constant value. What does the PM signal look like from then on, and could you tell it from the bare carrier?"
+      "check": "The message settles at a constant value. What does the PM signal look like from then on, and could you tell it from the bare carrier?",
+      "tools": ["signals/modulation/complex-envelope.html"]
     },
     {
       "id": "frequency-modulation",

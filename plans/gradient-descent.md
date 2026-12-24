@@ -279,9 +279,9 @@ The same content is in `rubrics/maths/optimization.json`.
   - evaluates the gradient at the old start in every step instead of at the current point
   - expects each step to be at right angles to the one before, which holds only when every step goes to the lowest point on its line
 - Seeds, to be varied and never asked word for word:
-  - predict: a bowl whose contour lines are circles and one whose contour lines are long ellipses, with the same start: how do the first steps differ in direction?
+  - predict: two bowls share a bottom, one with circles and one with long ellipses as contour lines, and you start at the same point, off the axes of the ellipses: how do the first steps differ in direction?
   - explain: why the steps get shorter near the bottom although the step size is never changed.
-  - limit: the step size goes toward zero while the number of steps grows: what curve does the path follow, and where does it cross the contour lines?
+  - limit: the step size goes toward zero while the number of steps grows: what curve does the path follow, and at what angle does it cross the contour lines?
   - transfer: a quantity you can only measure at the point where you stand, together with its slope: find the setting that makes it smallest, and say what could make the method stop in the wrong place.
 
 ### `gd-convergence`
@@ -296,9 +296,9 @@ The same content is in `rubrics/maths/optimization.json`.
   - takes a zigzag as a sign that the step is past the limit
   - concludes from one start that converges that every start does
 - Seeds, to be varied and never asked word for word:
-  - predict: the function is multiplied by 10 and the step size is left as it was: what happens to the factors, to the limit and to the path?
+  - predict: the function is multiplied by 10 and the step size is left as it was: what happens to the factor that multiplies each error at every step, to the largest step size that still works, and to the path?
   - explain: why one step size cannot be good for a steep and a flat direction at the same time.
-  - limit: the smallest curvature shrinks to exactly zero: what happens to the number of steps on the way there, and what happens at zero?
+  - limit: the bowl is x² + c·y², you start off both axes, and you use one fixed step size that works: what happens to the number of steps that bring you within a small distance of the bottom as c shrinks to zero, and where does the method end at c = 0?
   - transfer: a discrete-time controller corrects a fixed share of the remaining error at every sample: find the shares for which it settles, overshoots and settles, or runs away.
 
 ## Where this shows up

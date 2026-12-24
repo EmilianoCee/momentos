@@ -1,0 +1,749 @@
+<!doctype html>
+<!--
+  Concept:      The eigenvalues of A say where the flow of x' = Ax goes, and feedback u = -Kx moves them
+  Course:       EE 128 (modes, internal stability, state feedback, pole placement), EE 120
+  Play with:    Drag the start of the path, drag the eigenvalues with feedback, change the plant, and turn the feedback off
+  Should click: Eigenvalues on the left bring every path home, off the real axis they make it turn, and the farther left they are the harder the input has to push
+  Plan:         plans/state-flow.md
+  Checked:      All 72 of the plan's check cases pass. The reference script follows the state in small steps and gets the gains from
+                Ackermann's formula, where the tool has closed forms, and the maths block agrees with it on 3,600 random calls. 9,165
+                numbers and words on the page agree with that script, in 300 settings. In headless Chrome, with real mouse and key
+                events: the start and both marks dragged and moved by key to their ends, both sliders at both ends, the feedback off and
+                on, reset, the nearest of two marks that overlap, no redraw at rest, no console errors. The dots, the dotted line and
+                the largest push stand where the numbers say. No number leaves its figure or covers another in 1,452 settings at 1280,
+                900 and 640 px, and no figure, control or card moves while the settings change. Looked at in light and dark at 1280 px
+                and in light at 640 px, with every control at both of its ends.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State flow · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  var { font-style: italic; font-family: var(--serif); }
+  .c1 { color: var(--c1); } .c2 { color: var(--c2); } .c3 { color: var(--c3); } .c4 { color: var(--c4); }
+  .lede { max-width: 76ch; margin-bottom: 18px; }
+
+  .knobs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+  .knob { display: inline-flex; align-items: center; gap: 9px; font: 12px/1 var(--mono); color: var(--ink-2); }
+  .knob var { font-size: 16px; }
+  .knob input[type="range"] { width: 170px; }
+  .knob output { min-width: 9ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .what { margin: 11px 0 0; min-height: 1.5em; color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+
+  /* three figures and, under them, the cards. In a narrower window the cards stand beside the third figure */
+  .side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 16px; align-items: start; }
+  .cards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 6px; }
+  .card { border-top: 1px solid var(--line); padding-top: 12px; font: 12px/1.6 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .card .big { display: flex; gap: 16px; font: 400 26px/1.3 var(--serif); white-space: nowrap; }
+  .card p { margin: 4px 0 0; min-height: 63px; font: 15px/1.4 var(--serif); }
+
+  .keys { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 10px 12px 8px; border-bottom: 1px solid var(--line); font: 11.5px/1.4 var(--mono); }
+  .keys span { display: inline-flex; align-items: center; gap: 7px; }
+  .keys span::before { content: ""; width: 18px; border-top: 3px solid currentColor; }
+  .keys .fine { color: var(--ink-3); } .keys .fine::before { border-top-width: 1px; }
+  .keys .line::before { border-top-width: 2px; }
+  .keys .dots::before { border-top: 2px dotted currentColor; }
+  .keys .mark::before { width: 11px; height: 11px; border: 0; border-radius: 50%; background: currentColor; }
+  .keys .open::before { width: 13px; height: 13px; border: 2.4px solid currentColor; border-radius: 50%; }
+
+  .rule { stroke: var(--grid); stroke-width: 1; fill: none; }
+  .rule.axis { stroke: var(--ink-3); }
+  .tint { fill: var(--ink); fill-opacity: 0.055; }
+  .tick, .name { font: 14.5px var(--mono); fill: var(--ink-3); }
+  .name.var { font: italic 17px var(--serif); }
+  .flow { stroke: var(--ink-3); stroke-width: 1.1; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .s1 { stroke: var(--c1); } .s2 { stroke: var(--c2); } .s3 { stroke: var(--c3); } .s4 { stroke: var(--c4); }
+  .s1, .s2, .s3, .s4 { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .own { stroke-width: 2; }
+  .path { stroke-width: 2.8; }
+  .late { stroke-width: 2.2; stroke-dasharray: 0.1 6; }
+  .open { stroke-width: 2.6; }
+  .dot { stroke: var(--surface); stroke-width: 1.5; }
+  .d1 { fill: var(--c1); } .d2 { fill: var(--c2); } .d3 { fill: var(--c3); }
+  .ring { fill: var(--surface); stroke-width: 2.6; }
+
+  .handle { fill: transparent; stroke: transparent; stroke-width: 1.5; cursor: grab; outline: none; }
+  .handle:hover, .handle:focus-visible { stroke: var(--ink-2); stroke-dasharray: 3 3; }
+  .handle.held { cursor: grabbing; }
+  .live { display: block; margin-bottom: 3px; color: var(--ink); }
+  #live-roots { min-height: 3em; }
+
+  /* the letters in a figure grow as the figure shrinks, so that they stay 11 px or more on the screen */
+  @media (max-width: 1100px) {
+    .side { grid-template-columns: 1fr 1fr; }
+    .cards { grid-column: auto; grid-template-columns: 1fr; gap: 14px; margin-top: 0; }
+    .card { padding-top: 9px; } .card p { min-height: 42px; }
+    .tick, .name { font-size: 13px; } .name.var { font-size: 16px; }
+  }
+  @media (max-width: 980px) { .what { min-height: 3em; } }
+  @media (max-width: 860px) { .tick, .name { font-size: 15px; } .name.var { font-size: 17px; } .knobs { gap: 12px 18px; } .knob input[type="range"] { width: 120px; } }
+  @media (max-width: 760px) { .tick, .name { font-size: 17.5px; } .name.var { font-size: 18px; } .side .handle { r: 22px; } .side .live { min-height: 3em; } .card p { min-height: 63px; }
+    .keys { gap: 4px 10px; font-size: 11px; } .keys span { gap: 6px; } .keys span::before { width: 12px; } }
+  @media (max-width: 600px) { .side { grid-template-columns: 1fr; } .side .live { min-height: 0; } .tick, .name { font-size: 14px; } .name.var { font-size: 17px; } .card p { min-height: 42px; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#state-modes">← map</a>
+  <span>systems / state space</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>The flow of a state-space system</h1>
+  <p class="lede">The state of this plant is a point in a plane: a position and a velocity. Every point has a direction in which it moves on, and together these directions are a flow.
+  Two numbers say where it all goes, and feedback lets you choose them.</p>
+
+  <div class="knobs">
+    <label class="knob"><span>spring <var>a</var>₀</span><input type="range" id="a0" min="-4" max="9" step="0.1"><output id="out-a0" for="a0"></output></label>
+    <label class="knob"><span>friction <var>a</var>₁</span><input type="range" id="a1" min="-2" max="6" step="0.1"><output id="out-a1" for="a1"></output></label>
+    <label class="knob"><input type="checkbox" id="feedback">feedback</label>
+    <button type="button" id="reset">reset</button>
+  </div>
+  <p class="what" id="what"></p>
+
+  <div class="side">
+    <figure class="stage">
+      <div class="keys"><span class="c1">path</span><span class="fine">flow</span><span class="line" id="key-lines">eigenvector lines</span></div>
+      <svg id="plane" viewBox="0 0 440 436" role="group" aria-label="The state plane, position to the right and velocity up: the flow, the lines of the eigenvectors, and the path from the start"></svg>
+      <figcaption><span class="live" id="live-plane"></span>Position to the right, velocity up. The path runs for 6&nbsp;s, with a dot at each second. Drag the ring to start elsewhere, or focus it and use the arrow keys. It
+      catches on the lines.</figcaption>
+    </figure>
+    <figure class="stage">
+      <div class="keys"><span class="c3 mark" id="key-marks">with feedback</span><span class="c4 open">without</span></div>
+      <svg id="roots" viewBox="0 0 440 436" role="group" aria-label="The complex plane of the eigenvalues, with the stable half on the left tinted"></svg>
+      <figcaption><span class="live" id="live-roots"></span>Real part to the right, imaginary part up. While the feedback is on, drag a <span class="c3">filled mark</span> to choose the eigenvalues, or focus it and use the arrow
+      keys.</figcaption>
+    </figure>
+    <figure class="stage">
+      <div class="keys"><span class="c1">position x₁</span><span class="c2">input u</span><span class="c1 dots" id="key-late">settled</span></div>
+      <svg id="time" viewBox="0 0 440 436" role="img" aria-label="Position and input against time, from 0 to 6 seconds"></svg>
+      <figcaption><span class="live" id="live-time"></span>The same 6&nbsp;s against time. A dotted line, while there is one, is the time from which <var class="c1">x₁</var> stays under 2% of its start. The scale of
+      <var class="c2">u</var> follows the push.</figcaption>
+    </figure>
+
+    <div class="cards">
+      <div class="card">
+        <h2>the flow</h2>
+        <div class="big" id="n-name"></div>
+        <div id="n-eig"></div>
+        <p id="flow-say"></p>
+      </div>
+      <div class="card">
+        <h2>the gains</h2>
+        <div class="big c2"><span id="n-k0"></span><span id="n-k1"></span></div>
+        <div id="n-gains"></div>
+        <p id="gains-say"></p>
+      </div>
+      <div class="card">
+        <h2>the hardest push</h2>
+        <div class="big c2" id="n-push"></div>
+        <div id="n-when"></div>
+        <p id="push-say"></p>
+      </div>
+      <div class="card">
+        <h2>settled after</h2>
+        <div class="big c1" id="n-late"></div>
+        <div id="n-stays"></div>
+        <p id="late-say"></p>
+      </div>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>Left means home.</b> The real part of an eigenvalue is a rate. While both <span class="c3">filled marks</span> lie in the tinted half, every path ends at the origin,
+      whatever its start. Drag them across the axis, and every path runs away.</p>
+      <p><b>Up means turning.</b> The imaginary part says how fast the state turns: with ±2j, one turn takes 3.14&nbsp;s. Drag the marks down to the real axis: the turning
+      stops, and a line appears on which the flow points straight in. Drag one of them along the axis, and there are two such lines.</p>
+      <p><b>A line keeps its paths.</b> Put the <span class="c3">filled marks</span> at −1 and −4&nbsp;1/s, and the start on one of the two lines. The path never leaves it. On
+      the steep line, that of −4&nbsp;1/s, it has settled after 0.98&nbsp;s, on the flat one only after 3.91&nbsp;s.</p>
+      <p><b>Faster costs more.</b> Press reset, and drag the marks from −1&nbsp;±&nbsp;2j to −4&nbsp;±&nbsp;2j. The state settles after 1.04&nbsp;s and not after 3.74&nbsp;s.
+      But the first push grows from 10.5&nbsp;m/s² to 33&nbsp;m/s², because <var class="c2">k₀</var> grows with the square of the distance of the marks from the origin.</p>
+      <p><b>The plant disappears.</b> Leave the feedback on and move <var>a₀</var> and <var>a₁</var>. The flow does not change at all. Only the gains do, and with them the push.</p>
+      <p><b>Stable is not straight home.</b> Press reset, and start at 0&nbsp;m with 4&nbsp;m/s. The position first runs out to 1.03&nbsp;m, and only then does it come back.</p>
+      <p><b>One good path proves nothing.</b> Press reset, turn the feedback off, and start at 1&nbsp;m and −2&nbsp;m/s, on the line that points in. The position settles after
+      1.96&nbsp;s, and all looks well. Every start beside that line runs away. So ask the eigenvalues, and not one path.</p>
+      <p><b>What the page leaves out.</b> A real motor has a hardest push, and beyond it none of this holds. And here both states are known at every moment. On a real plant they
+      have to be measured or guessed.</p>
+    </div>
+    <div>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#state-modes">Modes of a state-space system</a>: the lines of the eigenvectors, and one exponential on each.</li>
+        <li><a href="../../index.html#internal-stability">Internal stability</a>: both eigenvalues in the tinted half, so that every start comes home.</li>
+        <li><a href="../../index.html#state-feedback">State feedback</a>: <var class="c2">k₀</var> adds a spring to the plant and <var class="c2">k₁</var> adds friction.</li>
+        <li><a href="../../index.html#pole-placement">Pole placement</a>: the drag of the <span class="c3">filled marks</span>, read backward into gains.</li>
+        <li><a href="../../index.html#eigenvectors">Eigenvectors</a>: the directions in which the matrix only stretches, here seen as paths that do not bend.</li>
+        <li><a href="../../index.html#second-order-system">Second-order systems</a>: the same plane. The distance of a pair from the origin is the natural frequency.</li>
+        <li><a href="../../index.html#matrix-exponential">Matrix exponential</a>: it carries the start along its path.</li>
+        <li><a href="../../index.html#inverted-pendulum">Inverted pendulum</a>: the plant with a negative spring.</li>
+        <li><a href="../../index.html#lqr">Linear quadratic regulator</a>: chooses the marks by weighing the push against the error.</li>
+        <li><a href="../../index.html#actuator-saturation">Actuator saturation</a>: what happens when the hardest push is more than the motor has.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on its own and compares it
+// with the check cases below, so nothing in here may touch the DOM.
+// Position x1 in m, velocity x2 in m/s, input u in m/s^2, times in s. c0 and c1 stand for the matrix [[0, 1], [-c0, -c1]] of the
+// motion: the plant's own a0 and a1, or with the gains added. An eigenvalue is a list of its real and its imaginary part, in 1/s.
+var MATHS = (function () {
+  "use strict";
+  var NIL = 1e-9;
+
+  // the roots of s^2 + c1 s + c0. Of two real ones the farther comes first out of the formula, and the other from their product
+  function eig(c0, c1) {
+    var m = -c1 / 2, d = m * m - c0;
+    if (Math.abs(d) < NIL) return [[m + 0, 0], [m + 0, 0]];
+    if (d < 0) return [[m + 0, Math.sqrt(-d)], [m + 0, -Math.sqrt(-d)]];
+    var far = m + (m < 0 ? -1 : 1) * Math.sqrt(d), other = c0 / far;
+    return [[Math.max(far, other) + 0, 0], [Math.min(far, other) + 0, 0]];
+  }
+
+  // the eigenvector of L is (1, L): on that line the velocity points along the line. The slope is the eigenvalue
+  function lines(c0, c1) {
+    var e = eig(c0, c1);
+    return e[0][1] ? [] : e[0][0] === e[1][0] ? [e[0][0]] : [e[0][0], e[1][0]];
+  }
+
+  function name(c0, c1) {
+    var e = eig(c0, c1), side = function (v) { return Math.abs(v) < NIL ? 0 : v > 0 ? 1 : -1; }, p = side(e[0][0]), q = side(e[1][0]);
+    if (e[0][1]) return ["stable focus", "center", "unstable focus"][p + 1];
+    if (p && q) return p !== q ? "saddle" : p < 0 ? "stable node" : "unstable node";
+    return p ? "unstable line" : q ? "rest line" : "drift";
+  }
+
+  // the wanted coefficients are the product of the eigenvalues and minus their sum. The gains are what the plant lacks
+  function gains(a0, a1, p, q) { return [p[0] * q[0] - p[1] * q[1] - a0, -(p[0] + q[0]) - a1]; }
+  function push(k, x) { return -k[0] * x[0] - k[1] * x[1]; }
+
+  // two real eigenvalues: the start is a sum of two parts, one on each line, and each keeps its line
+  function parts(e, x0) {
+    var p = e[0][0], q = e[1][0], a = (x0[1] - q * x0[0]) / (p - q), b = x0[0] - a;
+    return [[a, p * a], [b, q * b]];
+  }
+  function state(c0, c1, x0, t) {
+    var e = eig(c0, c1), m = -c1 / 2, w = e[0][1];
+    if (!w && e[0][0] !== e[1][0]) {
+      var v = parts(e, x0), f = Math.exp(e[0][0] * t), g = Math.exp(e[1][0] * t);
+      return [f * v[0][0] + g * v[1][0], f * v[0][1] + g * v[1][1]];
+    }
+    // what the matrix does to the start beyond stretching it by m, then a turn, or for a double eigenvalue a slide
+    var y = [x0[1] - m * x0[0], -c0 * x0[0] - (c1 + m) * x0[1]], grow = Math.exp(m * t), C = w ? Math.cos(w * t) : 1, D = w ? Math.sin(w * t) / w : t;
+    return [grow * (C * x0[0] + D * y[0]), grow * (C * x0[1] + D * y[1])];
+  }
+
+  // the place between a and b where a condition that holds at a stops to hold
+  function edge(holds, a, b) {
+    for (var i = 0; i < 60; i++) { var h = (a + b) / 2; if (holds(h)) a = h; else b = h; }
+    return (a + b) / 2;
+  }
+
+  // the largest |u| from 0 to the end, and when it comes first. Between the ends it can only be where u stands still
+  function peak(c0, c1, k, x0, end) {
+    var u = function (t) { return Math.abs(push(k, state(c0, c1, x0, t))); };
+    var rate = function (t) { var x = state(c0, c1, x0, t); return push(k, [x[1], -c0 * x[0] - c1 * x[1]]); };
+    var n = 600, best = [u(0), 0], take = function (t) { var v = u(t); if (v > best[0] * (1 + NIL)) best = [v, t]; };
+    for (var i = 0, old = rate(0); i < n; i++) {
+      var a = i * end / n, b = (i + 1) * end / n, now = rate(b);
+      if (old * now < 0) { var up = old > 0; take(edge(function (t) { return rate(t) > 0 === up; }, a, b)); }
+      old = now;
+    }
+    take(end);
+    return best;
+  }
+
+  // the time from which |x1| stays below 2% of its start. x1 turns back only where x2 is 0. Between two such times it goes one way,
+  // so the last stretch that begins outside the 2% has the answer in it
+  function settle(c0, c1, x0) {
+    var band = 0.02 * Math.abs(x0[0]), e = eig(c0, c1), m = e[0][0], w = e[0][1], turns = [0], stay = 0, size = 0, slow = m, where, end, t;
+    if (Math.abs(x0[0]) < NIL) return null;
+    if (w || m === e[1][0]) {
+      if (m > -NIL) return null;
+      var y = [x0[1] - m * x0[0], -c0 * x0[0] - (c1 + m) * x0[1]];
+      where = function (s) { return state(c0, c1, x0, s)[0]; };
+      if (w) {
+        size = Math.sqrt(x0[0] * x0[0] + y[0] * y[0] / (w * w)); end = Math.log(size / band) / -m;
+        for (t = Math.atan2(-x0[1] * w, y[1]) / w; t < end; t += Math.PI / w) if (t > 0) turns.push(t);
+      } else {
+        for (end = 1; (Math.abs(x0[0]) + Math.abs(y[0]) * end) * Math.exp(m * end) > band || end < -2 / m; end *= 2);
+        t = -x0[1] / y[1]; if (t > 0 && t < end) turns.push(t);
+      }
+    } else {
+      var v = parts(e, x0), whole = Math.abs(x0[0]) + Math.abs(x0[1]), there = [0, 1].map(function (i) { return Math.abs(v[i][0]) + Math.abs(v[i][1]) > NIL * whole; });
+      if (there[0] && m > NIL || there[1] && e[1][0] > NIL) return null;
+      slow = null;
+      [0, 1].forEach(function (i) {                       // a part on an eigenvalue of 0 stays, the others die out
+        if (!there[i]) return;
+        if (Math.abs(e[i][0]) <= NIL) stay += v[i][0]; else { size += Math.abs(v[i][0]); if (slow === null) slow = e[i][0]; }
+      });
+      if (Math.abs(stay) >= band) return null;
+      where = function (s) { return [0, 1].reduce(function (sum, i) { return sum + (there[i] ? v[i][0] * Math.exp(e[i][0] * s) : 0); }, 0); };
+      end = Math.log(size / (band - Math.abs(stay))) / -slow;
+      t = there[0] && there[1] ? Math.log(-v[1][1] / v[0][1]) / (m - e[1][0]) : 0;
+      if (t > 0 && t < end) turns.push(t);
+    }
+    for (var i = turns.length - 1; i >= 0; i--)
+      if (Math.abs(where(turns[i])) > band) return edge(function (s) { return Math.abs(where(s)) > band; }, turns[i], i + 1 < turns.length ? turns[i + 1] : end);
+    return null;
+  }
+
+  // ---- what the handles are allowed to be
+  function near(v, step, lo, hi) { var n = Math.round(1 / step); return Math.max(lo, Math.min(hi, Math.round(v * n) / n)) + 0; }
+
+  // mark i goes to z. Off the axis the other one is its mirror image, and a pair meets where it reaches the axis
+  function place(poles, i, z) {
+    var re = near(z[0], 0.1, -6, 3), im = near(z[1], 0.1, -5, 5), other = im ? [re, -im + 0] : poles[1 - i][1] ? [re, 0] : poles[1 - i];
+    return i ? [other, [re, im]] : [[re, im], other];
+  }
+  // the start for a pointer at p. In figure 1, 1 m is 95 px and 1 m/s is 47.5 px, and a line catches it from 7 px away
+  function land(slopes, p) {
+    var best = null, far = 7;
+    slopes.forEach(function (s) { var d = 95 * Math.abs(p[1] - s * p[0]) / Math.sqrt(4 + s * s); if (d < far) { far = d; best = s; } });
+    if (best === null) return [near(p[0], 0.05, -2, 2), near(p[1], 0.1, -4, 4)];
+    var x = (4 * p[0] + best * p[1]) / (4 + best * best), y;
+    if (Math.abs(best) <= 2) { x = near(x, 0.05, -2, 2); return [x, best * x + 0]; }
+    y = near(best * x, 0.1, -4, 4);
+    return [y / best + 0, y];
+  }
+  // the start after an arrow key d: the next tenth that way, or a line that comes before it
+  function press(slopes, p, d) {
+    var k = d[0] ? 0 : 1, way = d[k], hi = k ? 4 : 2, to = way > 0 ? Math.floor(p[k] * 10 + 1 + 1e-6) / 10 : Math.ceil(p[k] * 10 - 1 - 1e-6) / 10, out = p.slice();
+    slopes.forEach(function (s) { var v = k ? s * p[0] : s ? p[1] / s : to; if ((v - p[k]) * way > NIL && (to - v) * way > 0) to = v; });
+    out[k] = Math.max(-hi, Math.min(hi, to)) + 0;
+    return out;
+  }
+
+  return { eig: eig, lines: lines, name: name, gains: gains, push: push, state: state, peak: peak, settle: settle, place: place, land: land, press: press };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  {"fn": "eig", "args": [-2, 1], "expect": [[1.0, 0.0], [-2.0, 0.0]], "tol": 1e-07, "units": "1/s", "tag": "typical", "note": "the plant at the start: one eigenvalue on each side"},
+  {"fn": "eig", "args": [5, 2], "expect": [[-1.0, 2.0], [-1.0, -2.0]], "tol": 1e-07, "units": "1/s", "tag": "typical", "note": "with the feedback of the start: a pair"},
+  {"fn": "eig", "args": [9, 0], "expect": [[0.0, 3.0], [0.0, -3.0]], "tol": 1e-07, "units": "1/s", "tag": "typical", "note": "a spring without friction: on the imaginary axis"},
+  {"fn": "eig", "args": [0, 3], "expect": [[0.0, 0.0], [-3.0, 0.0]], "tol": 1e-07, "units": "1/s", "tag": "limit-zero", "note": "no spring: one eigenvalue at 0"},
+  {"fn": "eig", "args": [0, 0], "expect": [[0.0, 0.0], [0.0, 0.0]], "tol": 1e-07, "units": "1/s", "tag": "limit-zero", "note": "neither spring nor friction: both at 0"},
+  {"fn": "eig", "args": [4, 4], "expect": [[-2.0, 0.0], [-2.0, 0.0]], "tol": 1e-06, "units": "1/s", "tag": "breaks", "note": "a double eigenvalue"},
+  {"fn": "eig", "args": [-4, -2], "expect": [[3.2360679775, 0.0], [-1.2360679775, 0.0]], "tol": 1e-07, "units": "1/s", "tag": "sign", "note": "the largest one that the sliders reach"},
+  {"fn": "eig", "args": [0.1, 6], "expect": [[-0.016713222, 0.0], [-5.983286778, 0.0]], "tol": 1e-07, "units": "1/s", "tag": "limit-infinity", "note": "much friction: one eigenvalue goes far out, the other comes close to 0"},
+  {"fn": "lines", "args": [-2, 1], "expect": [1.0, -2.0], "tol": 1e-07, "units": "1/s", "tag": "typical", "note": "the slope of an eigenvector's line is its eigenvalue, in m/s for each m"},
+  {"fn": "lines", "args": [4, 5], "expect": [-1.0, -4.0], "tol": 1e-07, "units": "1/s", "tag": "typical", "note": "two lines on the stable side"},
+  {"fn": "lines", "args": [4, 4], "expect": [-2.0000000211], "tol": 0.0001, "units": "1/s", "tag": "breaks", "note": "a double eigenvalue has only one line"},
+  {"fn": "lines", "args": [5, 2], "expect": [], "tol": 1e-07, "units": "1/s", "tag": "limit-zero", "note": "a pair has no line at all"},
+  {"fn": "name", "args": [5, 2], "expect": "stable focus", "tol": 1e-07, "units": "", "tag": "typical", "note": "a pair on the left"},
+  {"fn": "name", "args": [5, -2], "expect": "unstable focus", "tol": 1e-07, "units": "", "tag": "sign", "note": "a pair on the right"},
+  {"fn": "name", "args": [9, 0], "expect": "center", "tol": 1e-07, "units": "", "tag": "breaks", "note": "a pair on the axis itself"},
+  {"fn": "name", "args": [4, 5], "expect": "stable node", "tol": 1e-07, "units": "", "tag": "typical", "note": "two real ones on the left"},
+  {"fn": "name", "args": [4, 4], "expect": "stable node", "tol": 1e-07, "units": "", "tag": "breaks", "note": "two equal ones on the left"},
+  {"fn": "name", "args": [2, -3], "expect": "unstable node", "tol": 1e-07, "units": "", "tag": "sign", "note": "two real ones on the right"},
+  {"fn": "name", "args": [-2, 1], "expect": "saddle", "tol": 1e-07, "units": "", "tag": "typical", "note": "one on each side"},
+  {"fn": "name", "args": [0, 3], "expect": "rest line", "tol": 1e-07, "units": "", "tag": "breaks", "note": "one at 0, the other on the left"},
+  {"fn": "name", "args": [0, -1], "expect": "unstable line", "tol": 1e-07, "units": "", "tag": "breaks", "note": "one at 0, the other on the right"},
+  {"fn": "name", "args": [0, 0], "expect": "drift", "tol": 1e-07, "units": "", "tag": "limit-zero", "note": "both at 0"},
+  {"fn": "gains", "args": [-2, 1, [-1, 2], [-1, -2]], "expect": [7.0, 1.0], "tol": 1e-07, "units": "1/s^2, 1/s", "tag": "typical", "note": "the gains of the start"},
+  {"fn": "gains", "args": [-2, 1, [-4, 2], [-4, -2]], "expect": [22.0, 7.0], "tol": 1e-07, "units": "1/s^2, 1/s", "tag": "typical", "note": "the same pair three steps farther left"},
+  {"fn": "gains", "args": [-2, 1, [-1, 0], [-4, 0]], "expect": [6.0, 4.0], "tol": 1e-07, "units": "1/s^2, 1/s", "tag": "typical", "note": "two real ones"},
+  {"fn": "gains", "args": [-2, 1, [1, 0], [-2, 0]], "expect": [0.0, 0.0], "tol": 1e-07, "units": "1/s^2, 1/s", "tag": "limit-zero", "note": "asking for the eigenvalues that are there already takes no feedback"},
+  {"fn": "gains", "args": [9, 6, [-1, 2], [-1, -2]], "expect": [-4.0, -4.0], "tol": 1e-07, "units": "1/s^2, 1/s", "tag": "sign", "note": "a stiff plant that is asked to be softer: negative gains"},
+  {"fn": "gains", "args": [-4, -2, [-6, 5], [-6, -5]], "expect": [65.0, 14.0], "tol": 1e-07, "units": "1/s^2, 1/s", "tag": "limit-infinity", "note": "the farthest that can be asked for"},
+  {"fn": "push", "args": [[7, 1], [1.5, 0]], "expect": -10.5, "tol": 1e-07, "units": "m/s^2", "tag": "typical", "note": "the first moment at the start"},
+  {"fn": "push", "args": [[7, 1], [0, 0]], "expect": 0, "tol": 1e-07, "units": "m/s^2", "tag": "limit-zero", "note": "at the origin there is nothing to correct"},
+  {"fn": "state", "args": [5, 2, [1.5, 0], 0], "expect": [1.5, 0.0], "tol": 1e-07, "units": "m, m/s", "tag": "limit-zero", "note": "at 0 s: the start"},
+  {"fn": "state", "args": [5, 2, [1.5, 0], 1], "expect": [0.0212460734, -1.2544193596], "tol": 1e-07, "units": "m, m/s", "tag": "typical", "note": "after 1 s with the feedback of the start"},
+  {"fn": "state", "args": [5, 2, [0, 4], 0.5535743589], "expect": [1.0283967601, 0.0], "tol": 1e-07, "units": "m, m/s", "tag": "typical", "note": "from x1 = 0 with 4 m/s: the farthest point out, where it turns back"},
+  {"fn": "state", "args": [-2, 1, [1.5, 0], 2], "expect": [7.3982139184, 7.37074046], "tol": 1e-06, "units": "m, m/s", "tag": "typical", "note": "without feedback it runs away"},
+  {"fn": "state", "args": [-2, 1, [1, -2], 1.5], "expect": [0.0497870684, -0.0995741367], "tol": 1e-07, "units": "m, m/s", "tag": "breaks", "note": "a start on the line of -2 comes in, although the plant is unstable"},
+  {"fn": "state", "args": [4, 5, [1, -4], 1], "expect": [0.0183156389, -0.0732625556], "tol": 1e-07, "units": "m, m/s", "tag": "typical", "note": "a start on the line of -4: nearly over after 1 s"},
+  {"fn": "state", "args": [4, 5, [1, -1], 1], "expect": [0.3678794412, -0.3678794412], "tol": 1e-07, "units": "m, m/s", "tag": "typical", "note": "a start on the line of -1"},
+  {"fn": "state", "args": [4, 4, [1, 0], 1], "expect": [0.4060058497, -0.5413411329], "tol": 1e-07, "units": "m, m/s", "tag": "breaks", "note": "a double eigenvalue: (1 + 2t) e^(-2t)"},
+  {"fn": "state", "args": [9, 0, [1, 0], 2.0943951024], "expect": [1.0, -1e-10], "tol": 1e-06, "units": "m, m/s", "tag": "typical", "note": "a spring without friction is back after one turn"},
+  {"fn": "state", "args": [0, 0, [1, 0.5], 6], "expect": [4.0, 0.5], "tol": 1e-07, "units": "m, m/s", "tag": "breaks", "note": "neither spring nor friction: it drifts"},
+  {"fn": "state", "args": [0, 2, [1, 1], 30], "expect": [1.5, 0.0], "tol": 1e-07, "units": "m, m/s", "tag": "limit-infinity", "note": "friction alone: it stops, but not at the origin"},
+  {"fn": "peak", "args": [5, 2, [7, 1], [1.5, 0], 6], "expect": [10.5, 0.0], "tol": 1e-07, "units": "m/s^2, s", "tag": "typical", "note": "at the start the hardest push is the first one"},
+  {"fn": "peak", "args": [20, 8, [22, 7], [1.5, 0], 6], "expect": [33.0, 0.0], "tol": 1e-07, "units": "m/s^2, s", "tag": "typical", "note": "with the pair at -4 +- 2j it is three times as hard"},
+  {"fn": "peak", "args": [5, 2, [7, 1], [0, 4], 6], "expect": [7.6393769611, 0.3926990765], "tol": 1e-06, "units": "m/s^2, s", "tag": "typical", "note": "from x1 = 0 it comes later"},
+  {"fn": "peak", "args": [-2, 1, [0, 0], [1.5, 0], 6], "expect": [0.0, 0.0], "tol": 1e-07, "units": "m/s^2, s", "tag": "limit-zero", "note": "no feedback, no push"},
+  {"fn": "settle", "args": [5, 2, [1.5, 0]], "expect": 3.7351919037, "tol": 1e-06, "units": "s", "tag": "typical", "note": "the start"},
+  {"fn": "settle", "args": [20, 8, [1.5, 0]], "expect": 1.0374233284, "tol": 1e-06, "units": "s", "tag": "typical", "note": "the pair at -4 +- 2j"},
+  {"fn": "settle", "args": [4, 5, [1, -1]], "expect": 3.9120230054, "tol": 1e-06, "units": "s", "tag": "typical", "note": "on the line of -1"},
+  {"fn": "settle", "args": [4, 5, [1, -4]], "expect": 0.9780057514, "tol": 1e-06, "units": "s", "tag": "typical", "note": "on the line of -4"},
+  {"fn": "settle", "args": [4, 4, [1, 0]], "expect": 2.916960851, "tol": 1e-06, "units": "s", "tag": "breaks", "note": "a double eigenvalue at -2"},
+  {"fn": "settle", "args": [-2, 1, [1.5, 0]], "expect": null, "tol": 1e-07, "units": "s", "tag": "breaks", "note": "an unstable plant never settles"},
+  {"fn": "settle", "args": [-2, 1, [1, -2]], "expect": 1.9560115027, "tol": 1e-06, "units": "s", "tag": "breaks", "note": "from this one line it does"},
+  {"fn": "settle", "args": [9, 0, [1, 0]], "expect": null, "tol": 1e-07, "units": "s", "tag": "breaks", "note": "a center goes around for ever"},
+  {"fn": "settle", "args": [5, 2, [0, 4]], "expect": null, "tol": 1e-07, "units": "s", "tag": "limit-zero", "note": "x1 starts at 0, so 2% of it says nothing"},
+  {"fn": "settle", "args": [0.1, 6, [1, 0]], "expect": 234.2349213196, "tol": 1e-05, "units": "s", "tag": "limit-infinity", "note": "an eigenvalue close to 0 takes minutes"},
+  {"fn": "settle", "args": [0, 2, [1, 0.5]], "expect": null, "tol": 1e-07, "units": "s", "tag": "breaks", "note": "with an eigenvalue at 0 it stops, but not near 0"},
+  {"fn": "settle", "args": [0, 2, [1, -2]], "expect": 1.9560115027, "tol": 1e-06, "units": "s", "tag": "breaks", "note": "on the line of -2 it stops at 0"},
+  {"fn": "settle", "args": [0, 1.9, [1.7, -3.2]], "expect": 2.3826591614, "tol": 1e-06, "units": "s", "tag": "breaks", "note": "close to that line it stops within 2%, 0.016 m from 0"},
+  {"fn": "place", "args": [[[-1, 2], [-1, -2]], 0, [-3.98, 2.04]], "expect": [[-4.0, 2.0], [-4.0, -2.0]], "tol": 1e-07, "units": "1/s", "tag": "typical", "note": "one mark is dragged, the other one is its mirror image"},
+  {"fn": "place", "args": [[[-1, 2], [-1, -2]], 1, [-3, 0]], "expect": [[-3.0, 0], [-3.0, 0.0]], "tol": 1e-07, "units": "1/s", "tag": "typical", "note": "a pair meets where it reaches the axis"},
+  {"fn": "place", "args": [[[-3, 0], [-3, 0]], 0, [-1, 0]], "expect": [[-1.0, 0.0], [-3, 0]], "tol": 1e-07, "units": "1/s", "tag": "typical", "note": "on the axis each mark moves alone"},
+  {"fn": "place", "args": [[[-1, 0], [-4, 0]], 1, [-4, 0.5]], "expect": [[-4.0, -0.5], [-4.0, 0.5]], "tol": 1e-07, "units": "1/s", "tag": "breaks", "note": "off the axis the other one jumps to the mirror image"},
+  {"fn": "place", "args": [[[-1, 2], [-1, -2]], 0, [-9, 7]], "expect": [[-6.0, 5.0], [-6.0, -5.0]], "tol": 1e-07, "units": "1/s", "tag": "limit-infinity", "note": "the marks stop at the edge of their range"},
+  {"fn": "land", "args": [[], [1.52, -0.04]], "expect": [1.5, 0.0], "tol": 1e-07, "units": "m, m/s", "tag": "limit-zero", "note": "without lines: the nearest place on the grid"},
+  {"fn": "land", "args": [[1, -2], [1.02, -1.97]], "expect": [1.0, -2.0], "tol": 1e-07, "units": "m, m/s", "tag": "typical", "note": "close to the line of -2"},
+  {"fn": "land", "args": [[-1.5], [1.03, -1.6]], "expect": [1.05, -1.575], "tol": 1e-07, "units": "m, m/s", "tag": "typical", "note": "close to the line of -1.5"},
+  {"fn": "land", "args": [[1, -2], [1, -1.6]], "expect": [1.0, -1.6], "tol": 1e-07, "units": "m, m/s", "tag": "typical", "note": "too far from a line"},
+  {"fn": "land", "args": [[-6], [2.4, -9]], "expect": [2.0, -4.0], "tol": 1e-07, "units": "m, m/s", "tag": "limit-infinity", "note": "far outside, near no line"},
+  {"fn": "press", "args": [[], [1.5, 0], [0, -1]], "expect": [1.5, -0.1], "tol": 1e-07, "units": "m, m/s", "tag": "typical", "note": "one key press is one tenth"},
+  {"fn": "press", "args": [[-1.25], [1.5, -1.8], [0, -1]], "expect": [1.5, -1.875], "tol": 1e-07, "units": "m, m/s", "tag": "breaks", "note": "a line comes before the next tenth"},
+  {"fn": "press", "args": [[-1.25], [1.5, -1.875], [0, -1]], "expect": [1.5, -1.9], "tol": 1e-07, "units": "m, m/s", "tag": "typical", "note": "from the line on to the next tenth"},
+  {"fn": "press", "args": [[-1.25], [2, 4], [1, 0]], "expect": [2, 4], "tol": 1e-07, "units": "m, m/s", "tag": "limit-infinity", "note": "the edge"}
+]
+</script>
+<script>
+(function () {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent, text) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (text !== undefined) el.textContent = text;
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function put(el, attrs) { for (const k in attrs) el.setAttribute(k, attrs[k]); }
+  const show = (el, on) => { el.style.display = on ? "" : "none"; };
+  const $ = (id) => document.getElementById(id);
+  function fmt(v, d) {
+    let s = v.toFixed(d === undefined ? 2 : d);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (s === "-0") s = "0";
+    return s.replace("-", "−");
+  }
+  // two decimals, and more for a small number that is not zero, so that it does not read as zero
+  const num = (v) => fmt(v, Math.abs(v) < 0.05 && Math.abs(v) > 5e-5 ? 4 : 2);
+  const NIL = 1e-9, END = 6, M = MATHS;
+  const line = (pts) => "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
+  // a number and its unit stay on one line
+  const say = (id, text) => { const s = text.replace(/(\d|j) (?=m\b|m\/s|1\/s|s\b)/g, "$1\u00a0"); if ($(id).textContent !== s) $(id).textContent = s; };
+
+  // ---- state
+  const start = () => ({ a0: -2, a1: 1, feedback: true, poles: [[-1, 2], [-1, -2]], x0: [1.5, 0] });
+  const state = start();
+  // the plant with the gains added, or alone
+  function motion(s) {
+    const k = s.feedback ? M.gains(s.a0, s.a1, s.poles[0], s.poles[1]) : [0, 0];
+    return { k: k, c0: s.a0 + k[0], c1: s.a1 + k[1] };
+  }
+
+  // ---- the frames: a grid with its numbers, and a group that cuts off whatever leaves it
+  let clips = 0;
+  function frame(svg, x0, x1, y0, y1) {
+    const id = "clip" + clips++;
+    S("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }, S("clipPath", { id: id }, svg));
+    const below = S("g", {}, svg), g = S("g", { "clip-path": "url(#" + id + ")" }, svg);
+    return { g: g, up: (x, axis) => S("line", { class: "rule" + (axis ? " axis" : ""), x1: x, x2: x, y1: y0, y2: y1 }, below), across: (y, axis, into) => S("line", { class: "rule" + (axis ? " axis" : ""), x1: x0, x2: x1, y1: y, y2: y }, into || below) };
+  }
+  const tick = (svg, x, y, text, anchor) => S("text", { class: "tick", x: x, y: y, "text-anchor": anchor || "middle" }, svg, text);
+
+  // ---- figure 1: the state plane
+  const plane = $("plane"), OX = 223, OY = 214, at = (x) => [OX + 95 * x[0], OY - 47.5 * x[1]];
+  const F1 = frame(plane, 33, 413, 24, 404);
+  for (let v = -2; v <= 2; v++) {
+    F1.up(OX + 95 * v, !v); F1.across(OY - 95 * v, !v);
+    tick(plane, OX + 95 * v, 426, fmt(v) + (v === 2 ? " m" : "")); tick(plane, 23, OY - 95 * v + 5, fmt(2 * v), "end");
+  }
+  tick(plane, 35, 16, "m/s", "start");
+  S("text", { class: "name var", x: 424, y: OY + 5 }, plane, "x₁"); S("text", { class: "name var", x: OX, y: 12, "text-anchor": "middle" }, plane, "x₂");
+  const flow = S("path", { class: "flow" }, F1.g), own = S("path", {}, F1.g), path = S("path", { class: "s1 path" }, F1.g);
+  const beats = [1, 2, 3, 4, 5, 6].map(() => S("circle", { class: "dot d1", r: 4.5 }, plane));
+  const ring = S("circle", { class: "ring s1", r: 6.5 }, plane);
+
+  // ---- figure 2: the eigenvalues
+  const roots = $("roots"), RX = 295.5, RY = 214, U = 36.5, spot = (z) => [RX + U * z[0], RY - U * z[1]];
+  S("rect", { class: "tint", x: 40, y: 24, width: RX - 40, height: 380 }, roots);
+  const F2 = frame(roots, 40, 423, 24, 404);
+  for (let v = -6; v <= 3; v++) { F2.up(RX + U * v, !v); if (v % 2 === 0) tick(roots, RX + U * v, 426, fmt(v) + (v === 2 ? " 1/s" : "")); }
+  for (let v = -5; v <= 5; v++) { F2.across(RY - U * v, !v); if (v % 2 === 0) tick(roots, 35, RY - U * v + 5, v ? fmt(v) + "j" : "0", "end"); }
+  tick(roots, 42, 16, "1/s", "start");
+  tick(roots, 168, 16, "stable"); tick(roots, 360, 16, "unstable");
+  const open = [0, 1].map(() => S("circle", { class: "open s4", r: 10 }, roots)), marks = [0, 1].map(() => S("circle", { class: "dot d3", r: 7 }, roots));
+
+  // ---- figure 3: position and input against time
+  const time = $("time"), X = (t) => 52 + 61 * t, A = (v) => 109 - 40 * v;
+  const F3 = frame(time, 52, 418, 25, 193), F4 = frame(time, 52, 418, 230, 400);
+  for (let t = 0; t <= END; t++) { F3.up(X(t), false); F4.up(X(t), false); tick(time, X(t), 426, fmt(t) + (t === END ? " s" : "")); }
+  for (let v = -2; v <= 2; v++) { F3.across(A(v), !v); tick(time, 45, A(v) + 5, fmt(v), "end"); }
+  tick(time, 54, 17, "m", "start"); tick(time, 54, 222, "m/s²", "start");
+  const late = S("path", { class: "s1 late" }, F3.g), wave = S("path", { class: "s1 path" }, F3.g), drive = S("path", { class: "s2 path" }, F4.g);
+  const times = [1, 2, 3, 4, 5, 6].map(() => S("circle", { class: "dot d1", r: 4.5 }, time)), top = S("circle", { class: "dot d2", r: 5 }, time);
+  // the scale of u: the smallest of three that holds the largest |u|
+  const SCALES = [{ top: 15, grid: 10, mark: 10 }, { top: 60, grid: 10, mark: 20 }, { top: 250, grid: 50, mark: 100 }].map((s) => {
+    const g = S("g", {}); time.insertBefore(g, F4.g);
+    for (let v = -s.grid * Math.floor(s.top / s.grid); v <= s.top; v += s.grid) { const y = 315 - 85 * v / s.top; F4.across(y, !v, g); if (v % s.mark === 0 && Math.abs(v) < s.top) tick(g, 45, y + 5, fmt(v), "end"); }
+    return Object.assign({ g: g }, s);
+  });
+
+  // ---- the handles
+  const handle = (svg, what, lo, hi) => S("circle", { class: "handle", r: 16, tabindex: 0, role: "slider", "aria-label": what, "aria-valuemin": lo, "aria-valuemax": hi }, svg);
+  const grab = { x0: handle(plane, "The start", -2, 2), p0: handle(roots, "First eigenvalue with feedback", -6, 3), p1: handle(roots, "Second eigenvalue with feedback", -6, 3) };
+
+  // ---- the words
+  const FLOW = {
+    "stable node": ["stable node", "Every path ends at the origin."], "unstable node": ["unstable node", "Every path runs away from the origin."],
+    "saddle": ["saddle, unstable", "Paths come in along one line and run away along the other."],
+    "stable focus": ["stable focus", "Every path turns around the origin and ends there."], "unstable focus": ["unstable focus", "Every path turns around the origin and runs away."],
+    "center": ["center", "Every path goes around for ever, on the same closed loop."],
+    "rest line": ["line of rest", "Every path stops somewhere on the flat axis, but not always at the origin."],
+    "unstable line": ["unstable", "A state without speed stays where it is. Every other one runs away."],
+    "drift": ["drift", "Nothing changes the speed. With one the state drifts away, without one it stays."]
+  };
+  const same = (a, b) => Math.abs(a - b) < NIL;
+  // both eigenvalues in words: a pair, two real ones, or one twice
+  function both(e) {
+    if (e[0][1]) return (Math.abs(e[0][0]) < NIL ? "±" : num(e[0][0]) + " ± ") + num(e[0][1]) + "j 1/s";
+    return same(e[0][0], e[1][0]) ? num(e[0][0]) + " 1/s twice" : num(e[0][0]) + " and " + num(e[1][0]) + " 1/s";
+  }
+  const minus = (a, b) => num(a) + "\u00a0−\u00a0" + (b < 0 ? "(" + num(b) + ")" : num(b));
+
+  function words(m, best, after) {
+    const s = state, x = s.x0, e = M.eig(m.c0, m.c1), own = M.eig(s.a0, s.a1), kind = M.name(m.c0, m.c1), rest = same(x[0], 0) && same(x[1], 0), still = best[0] < NIL;
+    const on = M.lines(m.c0, m.c1).filter((l) => same(x[1], l * x[0]));
+    say("what", (s.a0 < 0 ? "The plant is pushed away from 0, like a pendulum that stands upright, " : s.a0 ? "The plant is pulled back to 0 as by a spring, " : "Nothing pulls the plant back to 0, as with a cart on a level track, ")
+      + (s.a1 > 0 ? "and friction slows it down." : s.a1 ? "and it is driven on, the harder the faster it moves." : "and there is no friction."));
+    say("live-plane", rest ? "The start is the origin, and nothing moves." : "Start: " + num(x[0]) + " m, " + num(x[1]) + " m/s" + (on.length ? ", on the line of " + num(on[0]) + " 1/s." : "."));
+    say("live-roots", s.feedback ? "With feedback " + both(e) + ", without " + both(own) + "." : "Without feedback " + both(own) + ".");
+    say("live-time", "At 0 s: x₁ = " + num(x[0]) + " m and u = " + num(M.push(m.k, x)) + " m/s².");
+
+    $("n-name").className = "big " + (s.feedback ? "c3" : "c4");
+    say("n-name", FLOW[kind][0]); say("n-eig", both(e)); say("flow-say", FLOW[kind][1]);
+    say("n-k0", num(m.k[0]) + " 1/s²"); say("n-k1", num(m.k[1]) + " 1/s"); say("n-gains", s.feedback ? "k₀ and k₁" : "there is no feedback");
+    say("gains-say", s.feedback ? "The product of the eigenvalues minus a₀: " + minus(m.c0, s.a0) + ". Minus their sum, less a₁: " + minus(m.c1, s.a1) + "." : "The plant is left to itself.");
+    say("n-push", still ? "0 m/s²" : best[0] > 1000 ? "over 1000 m/s²" : num(best[0]) + " m/s²");
+    say("n-when", !still ? "largest |u| in 6 s, at " + num(best[1]) + " s" : !s.feedback ? "there is no feedback" : rest ? "the state is at the origin" : same(m.k[0], 0) && same(m.k[1], 0) ? "both gains are 0" : "on this path u stays 0");
+    say("push-say", still ? "Nothing pushes." : best[0] > 1000 ? "The state runs away, and the input with it." : "That is " + num(best[0] / 9.81) + " times the pull of gravity.");
+    const high = e[0][0], calm = high < -NIL;
+    say("n-late", same(x[0], 0) ? "no answer" : after === null ? "never" : num(after) + " s");
+    say("n-stays", same(x[0], 0) ? "x₁ starts at 0 m" : after === null ? "x₁ does not stay under 2%" : "x₁ stays under 2% of its start");
+    say("late-say", same(x[0], 0) ? "2% of that is nothing to compare with."
+      : after === null ? (same(m.c0, 0) && same(x[1], 0) ? "Without speed the state stays where it is." : high > NIL ? "An eigenvalue on the right makes the state grow." : "An eigenvalue on the axis itself does not die out.")
+      : calm ? "Rule of thumb: ln 50 over the distance of the nearest eigenvalue from the axis, here " + num(Math.log(50) / -high) + " s."
+      : high > NIL ? "Only a start on this line settles. The least push off it, and the state runs away." : "Only a start on the sloping line or close to it settles. The others stop too far out.");
+  }
+
+  // ---- drawing
+  const far = (q) => q.map((v) => Math.max(-3000, Math.min(3000, v)));      // a path that runs away stays far outside, and its numbers short
+  function arrows(m) {
+    let d = "";
+    for (let i = -9; i <= 9; i += 2) for (let k = -9; k <= 9; k += 2) {
+      const x = [i / 5, k * 0.4], c = at(x), v = [95 * x[1], 47.5 * (m.c0 * x[0] + m.c1 * x[1])], n = Math.hypot(v[0], v[1]);
+      if (n < 1e-6) continue;
+      const h = 13 * n / (n + 300), u = [v[0] / n, v[1] / n], w = Math.min(4, 0.6 * h), tip = [c[0] + h * u[0], c[1] + h * u[1]];
+      d += line([[c[0] - h * u[0], c[1] - h * u[1]], tip]) + line([[tip[0] - w * (u[0] - 0.7 * u[1]), tip[1] - w * (u[1] + 0.7 * u[0])], tip, [tip[0] - w * (u[0] + 0.7 * u[1]), tip[1] - w * (u[1] - 0.7 * u[0])]]);
+    }
+    return d;
+  }
+  function render() {
+    const s = state, m = motion(s), x = (t) => M.state(m.c0, m.c1, s.x0, t), slopes = M.lines(m.c0, m.c1), best = M.peak(m.c0, m.c1, m.k, s.x0, END), after = M.settle(m.c0, m.c1, s.x0);
+    const list = Array.from({ length: 601 }, (_, i) => x(i / 100)), beat = [1, 2, 3, 4, 5, 6].map((t) => x(t));
+
+    put(flow, { d: arrows(m) });
+    show(own, slopes.length); put(own, { class: "own " + (s.feedback ? "s3" : "s4"), d: slopes.map((l) => { const e = Math.min(2, 4 / Math.max(NIL, Math.abs(l))); return line([at([-e, -l * e]), at([e, l * e])]); }).join("") || "M0 0" });
+    put(path, { d: line(list.map((v) => far(at(v)))) });
+    beat.forEach((v, i) => { const q = far(at(v)), r = far([X(i + 1), A(v[0])]); put(beats[i], { cx: q[0].toFixed(1), cy: q[1].toFixed(1) }); put(times[i], { cx: r[0].toFixed(1), cy: r[1].toFixed(1) });
+      show(beats[i], Math.abs(v[0]) <= 2 && Math.abs(v[1]) <= 4); show(times[i], Math.abs(v[0]) <= 2.1); });
+
+    M.eig(s.a0, s.a1).forEach((z, i) => { const q = spot(z); put(open[i], { cx: q[0].toFixed(1), cy: q[1].toFixed(1) }); });
+    [0, 1].forEach((i) => {
+      const q = spot(s.poles[i]), g = grab["p" + i], z = s.poles[i];
+      put(marks[i], { cx: q[0].toFixed(1), cy: q[1].toFixed(1) }); show(marks[i], s.feedback); show(g, s.feedback);
+      put(g, { cx: q[0].toFixed(1), cy: q[1].toFixed(1), "aria-valuenow": z[0], "aria-valuetext": num(z[0]) + (z[1] ? (z[1] < 0 ? " − " : " + ") + num(Math.abs(z[1])) + "j" : "") + " 1/s" });
+    });
+    const p = at(s.x0);
+    put(ring, { cx: p[0].toFixed(1), cy: p[1].toFixed(1) }); put(grab.x0, { cx: p[0].toFixed(1), cy: p[1].toFixed(1), "aria-valuenow": Number(s.x0[0].toFixed(2)), "aria-valuetext": num(s.x0[0]) + " m, " + num(s.x0[1]) + " m/s" });
+
+    const scale = SCALES.find((c) => best[0] <= c.top) || SCALES[2], B = (u) => 315 - 85 * u / scale.top, u = (v) => M.push(m.k, v), in6 = after !== null && after <= END;
+    SCALES.forEach((c) => show(c.g, c === scale));
+    put(wave, { d: line(list.map((v, i) => far([X(i / 100), A(v[0])]))) }); put(drive, { d: line(list.map((v, i) => far([X(i / 100), B(u(v))]))) });
+    show(top, best[0] > NIL && best[0] <= scale.top); put(top, { cx: X(best[1]).toFixed(1), cy: far([0, B(u(x(best[1])))])[1].toFixed(1) });
+    show(late, in6); if (in6) put(late, { d: line([[X(after), 25], [X(after), 193]]) });
+
+    show($("key-lines"), slopes.length); $("key-lines").className = "line " + (s.feedback ? "c3" : "c4");
+    show($("key-marks"), s.feedback); show($("key-late"), in6);
+    $("a0").value = s.a0; $("a1").value = s.a1; $("feedback").checked = s.feedback;
+    say("out-a0", num(s.a0) + " 1/s²"); say("out-a1", num(s.a1) + " 1/s");
+    words(m, best, after);
+  }
+  // nothing is drawn when nothing changed
+  function set(change) {
+    const was = JSON.stringify(state);
+    Object.assign(state, change);
+    if (JSON.stringify(state) !== was) render();
+  }
+
+  // ---- controls
+  ["a0", "a1"].forEach((id) => $(id).addEventListener("input", (e) => set({ [id]: Number(e.target.value) })));
+  $("feedback").addEventListener("change", (e) => set({ feedback: e.target.checked }));
+  $("reset").addEventListener("click", () => set(start()));
+
+  const slopes = () => { const m = motion(state); return M.lines(m.c0, m.c1); };
+  const mark = (i, z) => set({ poles: M.place(state.poles, i, z) });
+  const where = { x0: () => state.x0, p0: () => state.poles[0], p1: () => state.poles[1] };
+  const onAxis = (z) => [z[0], Math.abs(z[1]) < 0.25 ? 0 : z[1]];           // the pointer finds the real axis, a key counts every tenth
+  const drop = { x0: (p) => set({ x0: M.land(slopes(), p) }), p0: (z) => mark(0, onAxis(z)), p1: (z) => mark(1, onAxis(z)) };
+  const nudge = { x0: (d) => set({ x0: M.press(slopes(), state.x0, d) }) };
+  [0, 1].forEach((i) => { nudge["p" + i] = (d) => { const z = state.poles[i]; mark(i, [z[0] + d[0] / 10, z[1] + d[1] / 10]); }; });
+
+  // two marks may overlap, so a press takes the nearest one, whichever circle caught it
+  [[plane, ["x0"], (q) => [(q.x - OX) / 95, (OY - q.y) / 47.5]], [roots, ["p0", "p1"], (q) => [(q.x - RX) / U, (RY - q.y) / U]]].forEach(([svg, keys, back]) => {
+    let held = null;                                                // { key, off: from the pointer to the point, from: where the press was }
+    const place = (e) => back(new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()));
+    const away = (key, p) => Math.hypot(where[key]()[0] - p[0], where[key]()[1] - p[1]) - (document.activeElement === grab[key] ? 1e-6 : 0);
+    keys.forEach((key) => {
+      const el = grab[key], release = () => { held = null; el.classList.remove("held"); };
+      el.addEventListener("pointerdown", (e) => {
+        if (e.button) return;
+        e.preventDefault();
+        const p = place(e), pick = keys.reduce((a, k) => away(k, p) <= away(a, p) ? k : a), v = where[pick]();
+        held = { key: pick, off: [v[0] - p[0], v[1] - p[1]], from: [e.clientX, e.clientY], moved: false };
+        try { el.setPointerCapture(e.pointerId); } catch (_) { /* fine without capture */ }
+        el.classList.add("held");
+        grab[pick].focus({ preventScroll: true });
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (!held) return;
+        if (!e.buttons) return release();
+        if (!held.moved && e.clientX === held.from[0] && e.clientY === held.from[1]) return;
+        held.moved = true;
+        const p = place(e);
+        drop[held.key]([p[0] + held.off[0], p[1] + held.off[1]]);
+      });
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointercancel", release);
+      el.addEventListener("keydown", (e) => {
+        const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+        if (!d || e.metaKey || e.ctrlKey || e.altKey) return;
+        e.preventDefault();
+        nudge[key](d);
+      });
+    });
+  });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: state, set: set };
+  render();
+})();
+</script>
+</body>
+</html>

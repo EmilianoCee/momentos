@@ -126,7 +126,7 @@
     {
       "id": "first-order-system",
       "title": "first-order systems",
-      "essence": "One energy store gives one pole and one time constant τ. The step response covers 63% of what is left every τ seconds, and the gain starts to fall near ω = 1/τ.",
+      "essence": "One energy store gives one pole and one time constant τ. The step response covers 63% of what is left every τ seconds, and the frequency response has its corner at ω = 1/τ.",
       "check": "A first-order system's time constant is halved. What happens to how fast its step response settles, and to where its gain begins to fall?",
       "tools": ["systems/rc-rl-step-response.html"]
     },

@@ -305,11 +305,11 @@ These go on the page word for word. The answer is folded away under "why".
 - Seeds, to be varied and never asked word for word:
   - predict: a low-pass RC with its corner at some ω_c; the capacitor is doubled. Where does the corner go, and what
     is |H| in dB at the old corner?
-  - explain: why the phase of one pole is −45° at its corner and needs two decades to turn by 90°.
-  - limit: two poles brought closer together until they coincide; when does the straight-line sketch stop being
-    good to 1 dB?
-  - transfer: an amplifier gain with a low-frequency zero at the origin from a coupling capacitor and a high pole
-    from a load capacitor; sketch its midband, and say where its bandwidth ends.
+  - explain: why the phase of one pole is −45° at its corner, and turns by almost 80° in the two decades around it.
+  - limit: two real poles start far apart and are brought together until they coincide: how far is the true magnitude
+    below the straight-line sketch at the first corner, at the start and at the end?
+  - transfer: an amplifier has a capacitor in series with its input and another one across its load: sketch its
+    magnitude, and say where its midband begins and where it ends.
 
 ## Where this shows up
 

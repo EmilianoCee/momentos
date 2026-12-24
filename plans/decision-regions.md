@@ -271,7 +271,7 @@ The same content is in `rubrics/maths/probability.json` and `rubrics/signals/sym
 - Seeds, to be varied and never asked word for word:
   - predict: Two levels share the same noise, and the noise grows by half: does the threshold move, and what does change?
   - explain: Why the border between two points is a straight line at a right angle to the line that joins them.
-  - limit: In one direction the noise gets much weaker than in the other: which way do the borders between points turn, and what do they look like in the end?
+  - limit: Two points differ in both directions, and in one direction the noise gets much weaker than in the other: which way does the border between them turn, and what does it look like in the end?
   - transfer: A light sensor counts photons, and the spread of the count grows with its mean: is the best threshold between a dim and a bright lamp still halfway, and if not, which way does it move?
 
 ### `error-probability`
@@ -286,7 +286,7 @@ The same content is in `rubrics/maths/probability.json` and `rubrics/signals/sym
   - counts only one neighbor when several are equally near
   - expects ten times fewer errors from a fixed step in signal power anywhere on the curve
 - Seeds, to be varied and never asked word for word:
-  - predict: All levels of a transmitter get the same extra offset, and the receiver knows it: what happens to the error rate and to the power?
+  - predict: The levels of a transmitter are balanced about zero. All of them get the same extra offset, and the receiver knows it: what happens to the error rate and to the power?
   - explain: Why a point between two neighbors goes wrong about twice as often as a point at the end of the row.
   - limit: Many points and very large noise: where does the true chance of an error go, and where does the sum of the Q go?
   - transfer: A memory cell stores one of four charge levels, and leakage brings the top two closer together: which errors grow first, and would you move the levels or the thresholds?

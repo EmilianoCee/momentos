@@ -237,8 +237,8 @@ These go on the page word for word. The answer is folded away under "why".
   - uses the drift velocity as the carriers' speed
   - keeps v = μE at fields above 10⁴ V/cm
 - Seeds, to be varied and never asked word for word:
-  - predict: a bar's doping is raised a hundredfold; by roughly how much does its resistance fall, and why less than a
-    hundred?
+  - predict: the doping of an n-type bar goes up from 10¹⁶ to 10¹⁸ cm⁻³: by roughly how much does its resistance fall,
+    and why by less than a hundred?
   - explain: why a heavier carrier, or a crystal with more ions in it, has a lower mobility.
   - limit: the field across a short bar raised by decades: where does Ohm's law for the bar stop holding?
   - transfer: an IC resistor of a given sheet resistance must be 10 kΩ: how many squares, and what happens to it if the

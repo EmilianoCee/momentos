@@ -34,19 +34,22 @@
       "id": "intersymbol-interference",
       "title": "intersymbol interference",
       "essence": "The tails of neighboring pulses add to the one being sampled. What you read is the symbol you want plus leftovers of the symbols around it.",
-      "check": "A channel adds an echo half as strong and one symbol late. The symbols are ±1. Which values can a sample take?"
+      "check": "A channel adds an echo half as strong and one symbol late. The symbols are ±1. Which values can a sample take?",
+      "tools": ["signals/symbols/nyquist-pulses.html"]
     },
     {
       "id": "nyquist-criterion",
       "title": "Nyquist criterion for pulses",
       "essence": "Pulses may overlap as long as each one is zero at every other symbol's sampling instant. In frequency: copies of the pulse's spectrum, one symbol rate apart, add up to a constant.",
-      "check": "Symbols go out at the rate 1/T. Can a pulse with less than 1/(2T) of one-sided bandwidth avoid interference? Answer from the shifted copies."
+      "check": "Symbols go out at the rate 1/T. Can a pulse with less than 1/(2T) of one-sided bandwidth avoid interference? Answer from the shifted copies.",
+      "tools": ["signals/symbols/nyquist-pulses.html"]
     },
     {
       "id": "raised-cosine",
       "title": "raised-cosine pulse",
       "essence": "A brick-wall spectrum with softened edges. The softer the edge, the wider the band, by the factor 1 + β, and the faster the pulse's tails die away.",
-      "check": "The roll-off β goes from 0.2 to 1 at the same symbol rate. What happens to the bandwidth, and to a receiver that samples a little early?"
+      "check": "The roll-off β goes from 0.2 to 1 at the same symbol rate. What happens to the bandwidth, and to a receiver that samples a little early?",
+      "tools": ["signals/symbols/nyquist-pulses.html"]
     },
     {
       "id": "sqrt-nyquist",
@@ -58,7 +61,8 @@
       "id": "eye-diagram",
       "title": "eye diagram",
       "essence": "Cut the received wave into pieces a symbol or two long and lay them on top of each other. The height of the opening is the noise the decision can stand. Its width is how wrong the timing may be.",
-      "check": "The interference between symbols gets worse. What happens to the eye's height and to its width?"
+      "check": "The interference between symbols gets worse. What happens to the eye's height and to its width?",
+      "tools": ["signals/symbols/nyquist-pulses.html"]
     },
     {
       "id": "constellation",

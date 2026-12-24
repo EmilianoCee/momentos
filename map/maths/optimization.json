@@ -97,7 +97,7 @@
     {
       "id": "dual-problem",
       "title": "dual problem",
-      "essence": "For any set of prices, the lowest priced cost is a floor under the true answer. The dual problem looks for the prices that give the highest floor.",
+      "essence": "For any set of prices, none of them negative, the lowest priced cost is a floor under the true answer. The dual problem looks for the prices that give the highest floor.",
       "check": "For some prices the lowest priced cost is minus infinity. What is that floor worth, and what does it turn into in the dual problem?",
       "tools": ["maths/optimization/lagrangian-duality.html"]
     },
@@ -163,7 +163,7 @@
     {
       "id": "polyhedron-vertex",
       "title": "corners of a polyhedron",
-      "essence": "A corner is where enough flat walls cross to pin you to one point. Every point of a bounded polyhedron is an average of its corners, and an average never beats the best of them.",
+      "essence": "A corner is where enough flat walls cross to pin you to one point. Every point of a bounded polyhedron is an average of its corners, and under a linear objective an average never beats the best of them.",
       "check": "In three dimensions, how many walls does it take to pin a corner? What does it mean if four pass through it?",
       "tools": ["maths/optimization/linear-program.html"]
     },

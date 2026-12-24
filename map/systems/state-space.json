@@ -20,13 +20,15 @@
       "id": "state-modes",
       "title": "modes of a state-space system",
       "essence": "Start the state along an eigenvector of A and it stays on that line, scaling by e^(λt). Every free response is a sum of such modes, one per eigenvector.",
-      "check": "A has eigenvalues −1 and −10 per second. The state starts on the eigenvector of −10. What does the trajectory look like, and how long does it last?"
+      "check": "A has eigenvalues −1 and −10 per second. The state starts on the eigenvector of −10. What does the trajectory look like, and how long does it last?",
+      "tools": ["systems/state-space/state-flow.html"]
     },
     {
       "id": "internal-stability",
       "title": "internal stability",
       "essence": "Every eigenvalue of A has a negative real part (or lies inside the unit circle), so every state decays from any start. This is stricter than BIBO stability: an unstable mode can hide by canceling out of the transfer function.",
-      "check": "A system's transfer function is 1/(s + 1), but its A matrix also has an eigenvalue at +2. Is it BIBO stable? Is it internally stable? What could go wrong?"
+      "check": "A system's transfer function is 1/(s + 1), but its A matrix also has an eigenvalue at +2. Is it BIBO stable? Is it internally stable? What could go wrong?",
+      "tools": ["systems/state-space/state-flow.html"]
     },
     {
       "id": "state-space-to-transfer-function",
@@ -104,13 +106,15 @@
       "id": "state-feedback",
       "title": "state feedback",
       "essence": "u = −Kx: every component of the state pushes back with its own weight. The closed loop follows A − BK, so the feedback rewrites the dynamics.",
-      "check": "A ball hangs under a magnet, held by feedback of its position and speed. What do you see if the gain on the speed is set to 0?"
+      "check": "A ball hangs under a magnet, held by feedback of its position and speed. What do you see if the gain on the speed is set to 0?",
+      "tools": ["systems/state-space/state-flow.html"]
     },
     {
       "id": "pole-placement",
       "title": "pole placement",
       "essence": "When the pair (A, B) is controllable, a K exists that puts the eigenvalues of A − BK anywhere. Moving them far to the left costs large inputs.",
-      "check": "You ask for closed-loop poles ten times as fast. What happens to the gains, and what goes wrong on a real motor?"
+      "check": "You ask for closed-loop poles ten times as fast. What happens to the gains, and what goes wrong on a real motor?",
+      "tools": ["systems/state-space/state-flow.html"]
     },
     {
       "id": "stabilizability",

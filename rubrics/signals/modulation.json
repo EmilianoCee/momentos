@@ -1,0 +1,70 @@
+{
+  "complex-envelope": {
+    "L1": "Names I and Q, and says with notes open that the length of the arrow is the envelope and its angle the phase.",
+    "L2": "Writes a given signal around a carrier as I and Q, goes from an amplitude and a phase to I and Q and back, and builds the signal from a given envelope.",
+    "L3": "Sketches the path of the arrow for a given modulation; explains why the signal is the shadow of the arrow once that turns with the carrier; predicts how the arrow moves when the amplitude or the phase changes.",
+    "L4": "Works out a filter, a delay or a mixer directly on the envelope, without going back to the carrier; says when a slow arrow is a good description, which takes a band that is narrow against the carrier.",
+    "missteps": [
+      "takes the signal itself to be complex",
+      "loses the minus sign of the sine part, and so reads every angle backward",
+      "forgets the factor of two after mixing down and filtering"
+    ],
+    "seeds": {
+      "predict": "The same signal is described with a carrier that is 1 kHz higher: what does its arrow do now, and what about it stays the same?",
+      "explain": "Why two real numbers for each moment are enough to describe a wave around a carrier, and why one is not.",
+      "limit": "The band around the carrier gets wider and wider, until it is as wide as the carrier frequency itself: what becomes of the picture of a slow arrow?",
+      "transfer": "A pendulum whose swing slowly changes is seen only in the light of a lamp that flashes once in each period: what does one see, and which of the two numbers is missing?"
+    }
+  },
+  "quadrature-modulation": {
+    "L1": "Says that two messages can share one carrier frequency, one on a cosine and one on a sine.",
+    "L2": "Builds the signal from two messages, and finds what comes out of each branch of the receiver, with the factor that the mixing leaves.",
+    "L3": "Explains with an average over one period why the cosine branch does not hear the message on the sine; predicts what a phase error in the receiver does to both.",
+    "L4": "Compares the band and the power with other ways to send two messages; names what spoils the separation, such as a phase error, two unequal branches or a channel that is not symmetric about the carrier.",
+    "missteps": [
+      "thinks that messages in the same band can never be separated",
+      "expects a phase error only to weaken the messages, and forgets that each leaks into the other",
+      "adds the two amplitudes as they are, although they stand at a right angle"
+    ],
+    "seeds": {
+      "predict": "The receiver's carrier is 30° behind: what is heard in the branch that should hold only the first message?",
+      "explain": "Why the product of a cosine and a sine of one frequency leaves nothing after the filter, although neither of them is zero.",
+      "limit": "The phase error grows from 0° to 90°: what does each branch deliver at the two ends?",
+      "connect": "How is sending two messages on one frequency like giving a vector by its two coordinates, and what does a turned pair of axes do to them?"
+    }
+  },
+  "phase-modulation": {
+    "L1": "Says that the message changes the phase of the carrier and leaves its amplitude alone.",
+    "L2": "Writes the signal for a given message, and finds its instantaneous frequency and the largest deviation from the carrier.",
+    "L3": "Sketches the path of the arrow for a small and for a large swing; explains why the envelope stays flat; predicts where the wave is squeezed and where it is stretched.",
+    "L4": "Chooses between modulating the phase and modulating the amplitude for a given amplifier and channel; shows with the arrow why a small swing looks like AM with its carrier turned by a quarter turn, and when that stops being true.",
+    "missteps": [
+      "expects the frequency to be highest where the message is highest, which is true of FM",
+      "thinks that a constant message can be read without a reference for the phase",
+      "takes a flat envelope for a signal without sidebands"
+    ],
+    "seeds": {
+      "predict": "The message is a triangle wave: what do the frequency and the envelope of the signal do?",
+      "explain": "Why an amplifier that clips the tops of the wave does little harm to phase modulation, and ruins AM.",
+      "limit": "The swing grows until the arrow reaches half a turn to each side: what goes wrong at the receiver?",
+      "transfer": "The ticks of a clock come a little early and a little late, in step with a slow vibration: how is that phase modulation, and what is the message?"
+    }
+  },
+  "carrier-offset": {
+    "L1": "Says that a receiver can run at a slightly wrong frequency, and that the picture in the I-Q plane then turns.",
+    "L2": "Finds the angle by which the picture has turned after a given time, and what a receiver that reads one axis gets then.",
+    "L3": "Explains the fading on one axis as the projection of a turning arrow; predicts which way the picture turns when the receiver runs too fast or too slow, and what the spectrum of the received envelope does.",
+    "L4": "Finds the offset from what is received, by the turning of known symbols or by the place of a line in the spectrum, and undoes it; says which ways of sending are not hurt, and how large an offset can be before it can no longer be told.",
+    "missteps": [
+      "treats an offset like a fixed phase error, and expects a constant loss",
+      "turns the picture back with the wrong sign, and doubles the offset",
+      "expects an envelope detector to suffer as well"
+    ],
+    "seeds": {
+      "predict": "A steady arrow is received with an offset of 200 Hz and looked at once in each ms: where are the points, and after how many looks do they repeat?",
+      "explain": "Why the spectrum of a real message splits into two copies when only one axis is read, and only moves when both are.",
+      "limit": "The offset gets smaller and smaller without ever being zero: is a short message hurt, and is an endless one?",
+      "transfer": "A wheel with one painted spoke seems to turn slowly backward on film: what plays the part of the carrier, of the receiver and of the offset?"
+    }
+  }
+}

@@ -210,8 +210,8 @@ These go on the page word for word. The answer is folded away under "why".
   - predict: a 1:2 mirror with λ = 0.05 /V has its output drain 1 V above its input drain: what does it deliver?
   - explain: why the diode-connected transistor always stays in saturation.
   - limit: λ made very small: what does the mirror become, and what limits the gain of a stage it loads?
-  - transfer: a bias network must deliver 20 µA, 40 µA and 100 µA from one 20 µA reference: draw the mirror and give the
-    device ratios.
+  - transfer: one 20 µA reference must bias three stages at 20 µA, 40 µA and 100 µA: draw the circuit, and say how
+    large its transistors are compared with each other.
 
 ## Where this shows up
 

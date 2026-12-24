@@ -3,7 +3,7 @@
     "L1": "States that a pole bends the magnitude down by 20 dB per decade and that the corner of an RC circuit is at 1/(RC), with notes open.",
     "L2": "Writes H(jω) for an RC or RL filter, computes the corner, and draws the straight-line magnitude and the three-segment phase of a function with real poles and zeros by following the rules.",
     "L3": "Explains −3 dB and −45° at a corner from 1 + j; predicts how the curve slides when R or C changes; adds the lines of two or three factors without being told the slopes; says a pole's phase is −5.7° a decade below its corner and why the sketch spreads the turn over two decades.",
-    "L4": "Reads poles and zeros off a measured Bode plot; knows the sketch is off by 3 dB per factor at a corner and 6 dB where two coincide, that the phase sketch fails when corners are less than a decade apart, and that complex poles need a peak the straight lines cannot show.",
+    "L4": "Reads poles and zeros off a measured Bode plot; knows the sketch is off by 3 dB per factor at a corner and 6 dB where two coincide, that the errors of the phase sketch, up to about 6° per factor, add up when corners are less than a decade apart, and that complex poles need a peak the straight lines cannot show.",
     "missteps": [
       "takes the −3 dB point as half the amplitude",
       "puts −90° of phase at the corner",
@@ -13,16 +13,16 @@
     ],
     "seeds": {
       "predict": "A low-pass RC with its corner at some ω_c; the capacitor is doubled. Where does the corner go, and what is |H| in dB at the old corner?",
-      "explain": "Why the phase of one pole is −45° at its corner and needs two decades to turn by 90°.",
-      "limit": "Two poles brought closer together until they coincide: when does the straight-line sketch stop being good to 1 dB?",
-      "transfer": "An amplifier with a zero at the origin from a coupling capacitor and a high pole from a load capacitor: sketch its midband and say where its bandwidth ends."
+      "explain": "Why the phase of one pole is −45° at its corner, and turns by almost 80° in the two decades around it.",
+      "limit": "Two real poles start far apart and are brought together until they coincide: how far is the true magnitude below the straight-line sketch at the first corner, at the start and at the end?",
+      "transfer": "An amplifier has a capacitor in series with its input and another one across its load: sketch its magnitude, and say where its midband begins and where it ends."
     }
   },
   "transfer-function": {
     "L1": "States that H(s) is the ratio of the output's transform to the input's, with the system at rest.",
     "L2": "Writes H(s) of an RC, RL or op-amp circuit from impedances, or of a differential equation by replacing d/dt with s.",
-    "L3": "Reads off H(s) what a circuit does at DC and at very high frequency by letting s go to 0 and to infinity, and says which factor of H(s) each element puts there.",
-    "L4": "Chooses the form K·Π(1 + s/z)/Π(1 + s/p) to make corners visible, and knows H(s) says nothing about a circuit that was not at rest or that is not linear.",
+    "L3": "Reads off H(s) what a circuit does at DC and at very high frequency by letting s go to 0 and to infinity, and matches each limit to what the capacitors and inductors do there.",
+    "L4": "Chooses the form K·Π(1 + s/z)/Π(1 + s/p) to make corners visible, and knows H(s) leaves out what the initial state adds, and does not exist for a circuit that is not linear and time-invariant.",
     "missteps": [
       "writes the impedance of a capacitor as jωC instead of 1/(jωC)",
       "forgets the zero at the origin of a high-pass",
@@ -32,13 +32,13 @@
       "predict": "A divider of a resistor and a capacitor: which element on top makes it pass low frequencies, and what does H(s) do as s grows?",
       "explain": "Why replacing d/dt by s turns a differential equation into a ratio of polynomials.",
       "limit": "Let s go to 0 and to infinity in H(s) of a filter, and say what each limit means for the circuit.",
-      "transfer": "A two-stage circuit with a buffer between the stages: write the overall H(s) and say why the buffer lets the factors multiply."
+      "transfer": "Two identical RC low-pass sections are wired one directly after the other: is H(s) equal to 1/(1 + sRC)², and if not, what would you add to make it so?"
     }
   },
   "poles-and-zeros": {
     "L1": "States that a pole is a value of s where H blows up and a zero one where H vanishes.",
     "L2": "Finds the poles and zeros of a rational H(s) and places them in the s-plane.",
-    "L3": "Explains a pole's effect at s = jω as the vector from the pole to jω: its length sets the magnitude and its angle the phase, so the angle is 45° when ω equals the pole's distance from the origin.",
+    "L3": "Explains a pole's effect at s = jω as the vector from the pole to jω: its length sets the magnitude and its angle the phase, so for a real pole the angle is 45° when ω equals its distance from the origin.",
     "L4": "Predicts the response from the pole-zero picture alone, including what a right-half-plane zero does to the phase, and knows when a far pole can be dropped.",
     "missteps": [
       "puts the pole of 1/(1 + s/p) at +p instead of −p",
@@ -46,17 +46,17 @@
       "measures the angle from the jω axis instead of the σ axis"
     ],
     "seeds": {
-      "predict": "A pole at −1000 rad/s: what angle does its vector to j1000 make, and what is its share of |H| there?",
+      "predict": "A pole at −1000 rad/s: what angle does its vector to j1000 rad/s make with the real axis, and by how much does the pole lower |H| there, compared with ω = 0?",
       "explain": "Why a zero on the jω axis blocks a sinusoid completely, and one in the left half-plane only bends the Bode plot.",
-      "limit": "A second pole moved further and further from the first: when does it stop mattering at the first pole's corner?",
-      "transfer": "A measured phase that keeps falling where the magnitude has flattened: which pole-zero pattern does that point to?"
+      "limit": "A second real pole is moved farther and farther out from the first: how many times farther out must it be to change the phase at the first corner by less than 6°, and what does it then do to the magnitude there?",
+      "transfer": "A measured magnitude falls and then stays flat, while the phase falls all the way to −180° and stays there: which pole-zero pattern does that point to?"
     }
   },
   "feedback": {
     "L1": "States the closed-loop gain G/(1 + GH) and that a large loop gain makes it close to 1/H.",
     "L2": "Computes the closed-loop gain of a loop from G and H, and the gain of an op-amp circuit from A and β.",
     "L3": "Explains why the closed-loop gain stops depending on G when GH is large, predicts how much the gain moves when G halves, and identifies the fed-back fraction β in a circuit.",
-    "L4": "Knows the benefits (gain set by H, errors and drift divided by 1 + GH) last only where |GH| is large, that the loop must stay negative, and that a loop with too much phase lag can turn positive and oscillate.",
+    "L4": "Knows the benefits (gain set by H, errors and drift in G divided by 1 + GH) last only where |GH| is large, that the loop must stay negative, and that a loop with too much phase lag can turn positive and oscillate.",
     "missteps": [
       "writes G/(1 − GH) for negative feedback",
       "assumes the closed-loop gain halves when G halves",
@@ -64,16 +64,16 @@
     ],
     "seeds": {
       "predict": "A loop with G = 10⁴ and H = 0.01; G drops by a factor of two. By how much does the closed-loop gain change?",
-      "explain": "Why feeding back a fraction of the output makes the gain depend on the resistors and not on the amplifier.",
+      "explain": "Why, with a large loop gain, feeding back a fraction of the output makes the gain of an op-amp circuit depend on the resistors and not on the amplifier.",
       "limit": "Let GH shrink toward 1 and then below it: what is left of the benefits of feedback?",
-      "transfer": "A thermostat that heats in proportion to the temperature error: name G, H and the loop gain, and say what a larger heater does to the steady-state error."
+      "transfer": "A heater's power is proportional to how far a room is below its set temperature, and it is cold outside: why does the room settle short of the set point, and what does doubling the power per degree do?"
     }
   },
   "first-order-system": {
     "L1": "States that one energy store gives one time constant, τ = RC or L/R, and that the step response is an exponential.",
     "L2": "Computes τ for a single resistor and writes x(t) = x_final + (x_start − x_final)·e^(−t/τ) for a given start and final value.",
     "L3": "Finds the start from the continuity of v_C or i_L, the final value from the t → ∞ circuit and τ from the Thévenin resistance the store sees; says the change is 63% done after τ and 99% after 5τ; connects τ to the corner 1/τ of the frequency response.",
-    "L4": "Handles a switch that moves again before the transient settles; reads τ off a measured curve; knows the model needs a constant input after the switch and ideal parts, and what an inductor does when its current path is broken.",
+    "L4": "Handles a switch that moves again before the transient settles; reads τ off a measured curve; knows the exponential shortcut needs a constant input after the switch and ideal parts, and what an inductor does when its current path is broken.",
     "missteps": [
       "uses the nearest resistor instead of the Thévenin resistance for τ",
       "lets v_C or i_L jump at the switching moment",
@@ -85,7 +85,7 @@
       "predict": "A capacitor charged through R₁ with R₂ across it; R₂ is removed. What happens to τ and to the final voltage?",
       "explain": "Why a capacitor's voltage cannot jump but its current can.",
       "limit": "The half period of a square wave made much shorter than τ: what does the capacitor's voltage look like?",
-      "transfer": "A sensor with a known time constant read by a sampling circuit: how long after a step must it wait for the reading to be within 0.1%?"
+      "transfer": "A sensor with a known time constant is read by a sampling circuit: how long after a step must it wait until the reading is off by less than 0.1% of the step?"
     }
   },
   "step-response": {
@@ -99,10 +99,10 @@
       "adds the responses to two steps without shifting the second in time"
     ],
     "seeds": {
-      "predict": "A system with DC gain 0.5 and τ = 2 ms gets a 4 V step: where is the output after 2 ms and after 10 ms?",
+      "predict": "A first-order low-pass at rest, with DC gain 0.5 and τ = 2 ms, gets a 4 V step: if τ were doubled, what would happen to the output at 2 ms and to where it settles, and why?",
       "explain": "Why the step response is the running integral of the impulse response.",
       "limit": "A pulse made shorter and shorter than τ, with its area kept fixed: what does the response approach?",
-      "transfer": "A pulse of width 3τ into a first-order system: write its response as the difference of two step responses."
+      "transfer": "A pulse of height A and width 3τ goes into a first-order low-pass with DC gain 1 that starts at rest: write its output for all times, and say how high it gets."
     }
   },
   "region-of-convergence": {
@@ -119,9 +119,9 @@
     ],
     "seeds": {
       "predict": "Two real poles on opposite sides of the jω axis (or of the unit circle): which region is stable, is it causal, and which term runs backward?",
-      "explain": "Why the rightmost strip, or the region outside every pole, is the only causal choice for a rational transform.",
+      "explain": "Why the region to the right of every pole, or outside every pole for the z-transform, is the only one that can belong to a causal signal with a rational transform.",
       "limit": "Slide one pole onto the jω axis (or the unit circle): what happens to every region's stability, and why is the edge not enough?",
-      "transfer": "A system is known to be stable and its impulse response is not zero for negative time: from that alone, which poles must lie where?"
+      "transfer": "A continuous-time system with a rational transfer function is stable, and its impulse response is not zero for negative time: what does that say about its poles?"
     }
   }
 }

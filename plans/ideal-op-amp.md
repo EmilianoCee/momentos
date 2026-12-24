@@ -241,8 +241,10 @@ These go on the page word for word. The answer is folded away under "why".
   - predict: an inverting amplifier with a given R₁ and R₂ whose op-amp's A falls by a factor of ten; by how much does
     the gain change?
   - explain: why the − input of an inverting amplifier sits at ground although nothing connects it to ground.
-  - limit: raise v_in until the output reaches a rail; what happens to v₋, and why does the recipe stop working?
-  - transfer: a summing amplifier with two inputs through two resistors into one node; find v_out with the recipe.
+  - limit: the input of an inverting amplifier is raised until the output reaches a rail, and then further: what
+    happens to v₋, and which of the two rules of the ideal op-amp no longer holds?
+  - transfer: with one op-amp and some resistors, build a circuit whose output is −(2·v₁ + 5·v₂), for two voltages v₁
+    and v₂: why does neither input disturb the other?
 
 ## Where this shows up
 

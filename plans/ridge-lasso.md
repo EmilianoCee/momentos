@@ -273,7 +273,7 @@ The same content is in `rubrics/maths/regression.json`.
 
 - L2 looks like: gets the answer from a zero gradient, computes it for a small A, and gives the factor σ²/(σ² + λ) that each singular direction keeps of its least-squares value.
 - L3 looks like: explains which directions shrink first and why; sketches the coefficients against λ from least squares toward zero; says why the answer always exists and is unique, and why its coefficients do not settle at exactly zero.
-- L4 looks like: reaches for it when the columns are nearly dependent or there are too few equations, sets λ against the squares of the singular values, moves between the readings (a price, a budget, extra rows, a belief about x), and says what the smaller error costs.
+- L4 looks like: reaches for it when the columns are nearly dependent or there are too few equations, sets λ against the squares of the singular values, moves between the readings (a price, a budget, extra rows, a belief about x), and says what the lower sensitivity to noise costs.
 - Missteps:
   - adds λ to A, or √λ to AᵀA, where λ belongs on the diagonal of AᵀA and √λ in the extra rows below A
   - says that every direction shrinks by the same share, which holds only when the singular values are equal
@@ -283,8 +283,8 @@ The same content is in `rubrics/maths/regression.json`.
 - Seeds, to be varied and never asked word for word:
   - predict: two sensors with almost the same response get the weights 9 and −7 from least squares: what do small and then larger prices do to the two weights?
   - explain: why the ridge problem has exactly one answer even when A has more columns than rows.
-  - limit: A has the singular values 10 and 0.1, and λ goes from 10⁻⁴ through 1 to 10⁴: what is kept of each direction at each price?
-  - transfer: a deconvolution divides a measured spectrum by a frequency response that is almost zero at some frequencies: repair the division with a price, and say what happens at those frequencies.
+  - limit: A has the singular values 10 and 0.1, and λ rises from zero to very large: which direction is given up first, at about which λ, and why?
+  - transfer: a deconvolution divides a measured spectrum by a frequency response that is almost zero at some frequencies: how do you repair the division so that noise does not blow up there, and what comes out at those frequencies?
 
 ### `lasso`
 
@@ -300,7 +300,7 @@ The same content is in `rubrics/maths/regression.json`.
 - Seeds, to be varied and never asked word for word:
   - predict: two columns are near copies of each other and both help to explain y: what do ridge and LASSO do with the pair as the price goes up?
   - explain: why a coefficient that has reached zero stays there while the price rises a little, instead of changing sign.
-  - limit: the price comes down from a very large value: at which price does the first coefficient appear, and which one is it?
+  - limit: in ½|Ax − y|² + λ|x|₁ the price λ comes down from a very large value: at which λ does the first coefficient appear, and which one is it?
   - transfer: a signal is flat apart from a few sudden jumps, and it is measured with noise: say what you would put the price on so that the estimate has few jumps.
 
 ### `l1-sparsity`
@@ -314,10 +314,10 @@ The same content is in `rubrics/maths/regression.json`.
   - draws the ellipses around the origin and not around the least-squares answer
   - gives as the reason that the diamond is smaller than the disk, and not that it has corners
 - Seeds, to be varied and never asked word for word:
-  - predict: the region is a square with its sides parallel to the axes, the ball of the ∞-norm: what is special about the point that is met most often?
+  - predict: the region is a square with its sides parallel to the axes, the ball of the ∞-norm: which of its points do growing ellipses touch most often, and what do those points have in common?
   - explain: why turning the ellipses a little moves the touching point on a disk but often not on a diamond.
   - limit: the budget for the 1-norm grows from zero until it no longer matters: follow the touching point, and say when each coefficient is zero.
-  - transfer: among all the currents that satisfy one linear equation, you want one that uses as few sources as possible: which norm would you make small, and what does the picture look like?
+  - transfer: hundreds of current sources must together satisfy twenty linear equations, with as few of them switched on as possible: what would you compute, and why should it switch most of them off?
 
 ### `soft-thresholding`
 
@@ -328,12 +328,12 @@ The same content is in `rubrics/maths/regression.json`.
   - lets a number smaller than the threshold come out with the other sign
   - leaves the large numbers unchanged, which is hard thresholding
   - subtracts the threshold from a negative number, and so moves it away from zero
-  - uses the threshold λ when the column does not have length 1: x is soft(aᵀy, λ)/|a|²
+  - uses the threshold λ when the column does not have length 1: for ½|ax − y|² + λ|x|, x is soft(aᵀy, λ)/|a|²
 - Seeds, to be varied and never asked word for word:
   - predict: the same list of numbers goes through soft thresholding twice, with the thresholds 1 and 2: which single threshold does the same?
   - explain: why the output has no jump at the threshold, and what would jump if the large values were left alone.
-  - limit: the threshold goes to zero, and then to more than the largest number in the list: what comes out?
-  - transfer: a noisy sound is a few strong frequencies in weak noise at all of them: say how you would clean it with a threshold, and what happens to the loudness of the strong ones.
+  - limit: the threshold goes to zero, and then beyond the size of every number in the list: what comes out?
+  - transfer: a noisy sound is a few strong frequencies plus weak noise at every frequency: how would you clean it, and what does your way do to the loudness of the strong ones?
 
 ## Where this shows up
 

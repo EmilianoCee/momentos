@@ -1,0 +1,658 @@
+<!doctype html>
+<!--
+  Concept:      Pulses may overlap as long as each one is zero at the instants at which the others are read. In frequency: copies of the spectrum, one symbol rate apart, add up to a flat line
+  Course:       EE 121 (Nyquist criterion, raised cosine, intersymbol interference, eye diagram)
+  Play with:    Change the roll-off and the width of the pulse, read a little early or late, and flip any of the eight symbols
+  Should click: The pulses overlap wildly and every reading is still exact, as long as the copies of the spectrum add up to a flat line
+  Plan:         plans/nyquist-pulses.md
+  Checked:      All 66 of the plan's check cases pass. The reference script blurs a brick wall and adds pulses up in time, where the
+                tool uses the raised-cosine formulas and adds up tones, and the maths block agrees with it on 2,632 random calls. 677
+                numbers on the page agree with numbers worked out separately, in 70 settings. In headless Chrome, with real mouse and
+                key events: every slider and the line in the eye to both ends, pointing at a symbol and flipping it, reset, no redraw at
+                rest, no console errors. No curve leaves its axes at any of the 357 settings of the pulse, and no number leaves its
+                figure or covers another in 519 settings at 1280, 900 and 640 px. Looked at in light and dark at 1280 px and in light at
+                640 px, with every control at both of its ends.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nyquist pulses · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  var { font-style: italic; font-family: var(--serif); }
+  .c1 { color: var(--c1); } .c2 { color: var(--c2); } .c3 { color: var(--c3); } .c4 { color: var(--c4); }
+  .lede { max-width: 74ch; }
+  .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 20px; align-items: start; }      /* the band beside the eye, also in half a window */
+
+  .keys { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 10px 12px 8px; border-bottom: 1px solid var(--line); font: 11.5px/1.4 var(--mono); }
+  .keys span { display: inline-flex; align-items: center; gap: 7px; }
+  .keys span::before { content: ""; width: 20px; border-top: 3px solid currentColor; }
+  .keys .fine::before { border-top-width: 1.5px; }
+  .keys .bar-key::before { width: 5px; height: 13px; border-top: 0; background: currentColor; }
+  .keys .upright::before { width: 0; height: 14px; border-top: 0; border-left: 1.5px solid currentColor; }
+
+  .rule { stroke: var(--grid); stroke-width: 1; }
+  .rule.axis { stroke: var(--ink-3); }
+  .tick { font: 11px var(--mono); fill: var(--ink-3); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+  .instants { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 2 4; fill: none; }
+  .one { stroke: var(--c1); stroke-width: 1.2; stroke-opacity: 0.5; fill: none; stroke-linejoin: round; }
+  .one.main { stroke-width: 2.4; stroke-opacity: 1; }
+  .under { fill: var(--c1); fill-opacity: 0.12; stroke: none; }
+  .speck { fill: var(--c1); stroke: var(--surface); stroke-width: 1; }
+  .sum { stroke: var(--c2); stroke-width: 3; fill: none; stroke-linejoin: round; }
+  .dot { fill: var(--c2); stroke: var(--surface); stroke-width: 1.5; }
+  .left { stroke: var(--c3); stroke-width: 5; fill: none; }
+  .total { stroke: var(--c4); stroke-width: 3.4; fill: none; stroke-linejoin: round; }
+  .trace { stroke: var(--c2); stroke-width: 1; stroke-opacity: 0.4; fill: none; stroke-linejoin: round; }
+  .open { stroke: var(--c2); stroke-width: 4; fill: none; pointer-events: none; }
+
+  .chip { cursor: pointer; outline: none; }
+  .chip rect { fill: var(--surface); stroke: var(--line); }
+  .chip text { font: 12px var(--mono); fill: var(--ink-2); text-anchor: middle; }
+  .chip:hover rect { stroke: var(--ink-2); }
+  .chip:focus-visible rect { stroke: var(--ink); stroke-dasharray: 3 3; }
+  .chip.picked text { fill: var(--ink); } .chip.picked rect { stroke: var(--ink-2); }
+  .grip { cursor: ew-resize; outline: none; }
+  .grip .reach { stroke: transparent; stroke-width: 34; }
+  .grip .line { stroke: var(--ink); stroke-width: 1.5; }
+  .grip .ring { fill: var(--surface); stroke: var(--ink); stroke-width: 2.2; }
+  .grip .halo { fill: none; stroke: transparent; stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .grip:hover .halo, .grip:focus-visible .halo { stroke: var(--ink-2); }
+
+  .live { display: block; margin-bottom: 3px; color: var(--ink); }
+  .knobs { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin-top: 18px; }
+  .knob { display: inline-flex; align-items: center; gap: 9px; font: 12px/1 var(--mono); color: var(--ink-2); }
+  .knob var { font-size: 15px; }
+  .knob input { width: 128px; }
+  .knob output { min-width: 13ch; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .knob output.short { min-width: 4.5ch; }
+
+  .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 24px; }
+  .card { border-top: 1px solid var(--line); padding-top: 12px; font: 12px/1.6 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .card .big { font: 400 26px/1.3 var(--serif); }
+  .card p { margin: 4px 0 0; min-height: 63px; font: 15px/1.4 var(--serif); }
+
+  /* the letters in a figure grow as the figure shrinks, so that they stay 11 px or more on the screen */
+  @media (max-width: 1000px) {
+    .tick { font-size: 13px; } .twin .tick { font-size: 14px; } .chip text { font-size: 14px; }
+    .cards { grid-template-columns: 1fr 1fr; gap: 18px 28px; }
+  }
+  @media (max-width: 780px) {
+    .tick { font-size: 17px; } .twin .tick { font-size: 19px; } .chip text { font-size: 18px; }
+    .twin { gap: 18px; } .cards { gap: 18px; } .twin .keys { min-height: 51px; align-content: center; }
+    .card p { min-height: 0; }
+  }
+  @media (max-width: 560px) { .twin { grid-template-columns: 1fr; } .tick, .chip text { font-size: 24px; } .twin .tick { font-size: 15px; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#nyquist-criterion">← map</a>
+  <span>signals / symbols</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>Pulses that leave each other alone</h1>
+  <p class="lede">A symbol goes out every 1&nbsp;ms, and each one sends a pulse that lasts far longer than that. The pulses run through each other, and the wire carries only their sum.
+  Still every symbol can be read without an error. How?</p>
+
+  <figure class="stage">
+    <div class="keys"><span class="c1 fine">one pulse for each symbol</span><span class="c2">the sum of the pulses</span><span class="c3 bar-key">put in by the neighbors</span></div>
+    <svg id="train" viewBox="0 0 900 300" role="group" aria-label="Eight symbols, their pulses and the sum against time in ms, with a dot at each reading"></svg>
+    <figcaption><span class="live" id="live-train"></span>Eight symbols, one every 1&nbsp;ms. The dots are the readings, at the dotted lines. A bar beside a dot is what the <span class="c3">neighbors</span> put into that
+      reading. The <span class="c1">heavier pulse</span> is that of one symbol, at the start the third, and its small dots show what it leaves at the other instants. Point at
+      another symbol to choose it. Click it to flip it, or focus it and press Enter.</figcaption>
+  </figure>
+
+  <div class="knobs">
+    <label class="knob">roll-off <var>β</var><input type="range" id="beta" min="0" max="1" step="0.05"><output class="short" id="out-beta" for="beta"></output></label>
+    <label class="knob">width of the pulse<input type="range" id="width" min="0.7" max="1.5" step="0.05"><output class="short" id="out-width" for="width"></output></label>
+    <label class="knob">reading instant<input type="range" id="late" min="-0.5" max="0.5" step="0.02"><output id="out-late" for="late"></output></label>
+    <button type="button" id="reset">reset</button>
+  </div>
+
+  <div class="twin">
+    <figure class="stage">
+      <div class="keys"><span class="c1 fine">one pulse and its copies</span><span class="c4">the sum of the copies</span></div>
+      <svg id="band" viewBox="0 0 440 280" role="img" aria-label="The spectrum of one pulse, its copies one symbol rate apart and their sum, against frequency in kHz"></svg>
+      <figcaption><span class="live" id="live-band"></span>The spectrum of one pulse in the middle, and its copies at every whole kHz, one symbol rate apart. The heavy line is the <span class="c4">sum of the copies</span>.</figcaption>
+    </figure>
+    <figure class="stage">
+      <div class="keys"><span class="c2 fine">64 pieces of the wave</span><span class="upright">read here</span></div>
+      <svg id="eye" viewBox="0 0 440 280" role="group" aria-label="The eye: 64 pieces of the wave on top of each other, against time in ms from the middle of a symbol"></svg>
+      <figcaption><span class="live" id="live-eye"></span>The wave of 64 other symbols, sent again and again, cut into pieces of 2&nbsp;ms and laid on top of each other. Drag the line to read earlier or later, or focus it and
+      use the arrow keys. The upright bar on it, while there is one, is the opening of the <span class="c2">eye</span>.</figcaption>
+    </figure>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h2>band</h2>
+      <div class="big c1" id="n-band"></div>
+      <div id="n-rule"></div>
+      <p id="band-say"></p>
+    </div>
+    <div class="card">
+      <h2>sum of the copies</h2>
+      <div class="big c4" id="n-ripple"></div>
+      <div id="n-edges"></div>
+      <p id="copies-say"></p>
+    </div>
+    <div class="card">
+      <h2>from the neighbors</h2>
+      <div class="big c3" id="n-worst"></div>
+      <div>at most, over the 64 readings of the eye</div>
+      <p id="worst-say"></p>
+    </div>
+    <div class="card">
+      <h2>opening of the eye</h2>
+      <div class="big c2" id="n-open" aria-live="polite"></div>
+      <div id="n-low"></div>
+      <div id="n-high"></div>
+      <p id="open-say"></p>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div>
+      <h2>What should click</h2>
+      <p><b>Look only at the dots.</b> At the start the <span class="c2">sum of the pulses</span> swings up to 1.77&nbsp;V. But at each dot it is exactly +1&nbsp;V or −1&nbsp;V,
+      and nothing is read anywhere else.</p>
+      <p><b>Zero at the right places.</b> Point at a symbol and follow its pulse. It runs through all the others, and it is zero at each instant at which one of them is read.
+      That is the whole trick. Pulses may overlap as much as they like.</p>
+      <p><b>The same rule in frequency.</b> Read one pulse every 1&nbsp;ms. At a match you get a single 1 and otherwise zeros, and such a list holds every frequency equally. Its
+      spectrum is the <span class="c4">sum of the copies</span>, because reading at that rate puts a copy at every whole kHz. So that sum has to be a flat line.</p>
+      <p><b>Too wide, too narrow.</b> Keep <var>β</var> = 0.25 and set the width to 1.1. The zeros move off the instants, the <span class="c4">sum of the copies</span> dips to
+      0.45&nbsp;V/kHz, and a reading in the eye gets up to 0.45&nbsp;V from its <span class="c3">neighbors</span>. Now set it to 0.9. The pulse is narrower, and that does not help: the
+      copies pile up to 1.43&nbsp;V/kHz, and the <span class="c3">neighbors</span> still put in up to 0.4&nbsp;V.</p>
+      <p><b>What the roll-off buys.</b> Back at width 1, <var>β</var> changes nothing at the dots. It decides how fast the tails die, and so what a small error in timing costs.
+      Read 0.1&nbsp;ms late: with <var>β</var> = 0 the <span class="c3">neighbors</span> put in up to 0.39&nbsp;V in the 64 readings of the eye, and a longer message can make it worse without end. With <var>β</var> = 1 it is never more than 0.08&nbsp;V. The price is the
+      band, 1000&nbsp;Hz instead of 500&nbsp;Hz.</p>
+      <p><b>The brick wall is not the best pulse.</b> With <var>β</var> = 0 it takes the least band. But its tail falls only like 1/<var>t</var>, so many symbols add to the
+      error. Read 0.3&nbsp;ms late, and its <span class="c2">eye</span> is closed. With <var>β</var> = 1 the <span class="c2">eye</span> is still open by 1.06&nbsp;V.</p>
+      <p><b>Below 500&nbsp;Hz nothing helps.</b> Set <var>β</var> = 0 and the width to 1.05. The band is 476&nbsp;Hz, and there is a gap between the copies. A sum with a gap is
+      never flat, whatever the shape of the pulse. So 1000 symbols each second need at least 500&nbsp;Hz.</p>
+      <p><b>What the page leaves out.</b> These pulses have no beginning and no end. A real one is cut off, and the channel changes its shape on the way. The rule is about the
+      pulse that arrives, not the one that was sent.</p>
+    </div>
+    <div>
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#nyquist-criterion">Nyquist criterion for pulses</a>: the rule of this page, in time and in frequency.</li>
+        <li><a href="../../index.html#raised-cosine">Raised-cosine pulse</a>: the family of pulses used here. <var>β</var> runs from the brick wall to the softest edge.</li>
+        <li><a href="../../index.html#intersymbol-interference">Intersymbol interference</a>: what the bars beside the dots show. An echo on the way puts it there too, even when the pulse was right when it was sent.</li>
+        <li><a href="../../index.html#eye-diagram">Eye diagram</a>: the height of the opening says how much noise a decision can stand, and its width how much error in timing.</li>
+        <li><a href="../../index.html#sqrt-nyquist">Root Nyquist pulse</a>: the shaping is split between the two ends, and only both together have to meet the rule.</li>
+        <li><a href="../../index.html#symbol-timing">Symbol timing</a>: the receiver has to find the middle of the <span class="c2">eye</span>. The larger <var>β</var> is, the less it matters when it misses it by a little.</li>
+        <li><a href="../../index.html#bandwidth-occupied">Occupied bandwidth</a>: the factor 1 + <var>β</var> in the width of a channel is the price that is paid here.</li>
+        <li><a href="../../index.html#sampling-theorem">Sampling theorem</a>: the same copies. There they have to stay apart, and here they have to add up to a flat line.</li>
+        <li><a href="../../index.html#time-bandwidth">Time and bandwidth trade off</a>: make the pulse wider, and its spectrum gets narrower and higher.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. scripts/test-tools.js runs this block on its own and compares it
+// with the check cases below, so nothing in here may touch the DOM.
+// Symbols are T = 1 ms apart. Times in ms, frequencies in kHz, voltages in V. width is the pulse's own symbol time in units of
+// T, and late is how long after the middle of a symbol it is read.
+var MATHS = (function () {
+  "use strict";
+  var PI = Math.PI, ROUND = 64;
+  // the message of the eye. As a ring it holds every run of six symbols once
+  var ROW = "------+----++---+-+---+++--+--+-++--++-+--++++-+-+-+++-++-++++++";
+
+  function sinc(x) { return Math.abs(x) < 1e-9 ? 1 : Math.sin(PI * x) / (PI * x); }
+
+  // the raised-cosine pulse: sinc(x) cos(πβx) / (1 − (2βx)²) with x = t/width. The second factor is 0/0 where y = 2βx is 1.
+  // Written as a sinc about that place it is the same number, and has no such place
+  function pulse(t, beta, width) {
+    var x = t / width, y = Math.abs(2 * beta * x);
+    return sinc(x) * PI / 2 * sinc((y - 1) / 2) / (1 + y);
+  }
+
+  // its spectrum: flat, then half a period of a cosine down to nothing. Halfway down lies 1/(2 width)
+  function spectrum(f, beta, width) {
+    var a = 2 * width * Math.abs(f);
+    if (a < 1 - beta - 1e-12) return width;
+    if (a > 1 + beta + 1e-12) return 0;
+    return beta === 0 ? width / 2 : width / 2 * (1 - Math.sin(PI * (a - 1) / (2 * beta)));
+  }
+  function band(beta, width) { return 500 * (1 + beta) / width; }
+
+  // all copies of the spectrum, 1 kHz apart, added up. Two on each side of the nearest one are enough for a width above 0.5
+  function copies(f, beta, width) {
+    var near = Math.round(f), sum = 0;
+    for (var k = near - 2; k <= near + 2; k++) sum += spectrum(f - k, beta, width);
+    return sum;
+  }
+  // the lowest and the highest place of that sum: in the middle of a copy, and halfway to the next one
+  function edges(beta, width) {
+    var p = copies(0, beta, width), q = copies(0.5, beta, width);
+    return [Math.min(p, q), Math.max(p, q)];
+  }
+  function ripple(beta, width) { var e = edges(beta, width); return 100 * (e[1] - e[0]); }
+
+  // a row of symbols: the sum of their pulses, and what the others put into the reading of symbol n
+  function wave(t, symbols, beta, width) {
+    return symbols.reduce(function (sum, a, k) { return sum + a * pulse(t - k, beta, width); }, 0);
+  }
+  function leftover(n, symbols, late, beta, width) {
+    return wave(n + late, symbols, beta, width) - symbols[n] * pulse(late, beta, width);
+  }
+
+  // the message of the eye, sent again and again. A wave that repeats every 64 ms has only the tones k/64 kHz, and the pulse
+  // passes each of them with the weight that its spectrum has there
+  function message() { return ROW.split("").map(function (c) { return c === "+" ? 1 : -1; }); }
+  function tones(beta, width) {
+    var row = message(), list = [], last = Math.floor(band(beta, width) / 1000 * ROUND + 1e-9);
+    for (var k = 0; k <= last; k++) {
+      var w = spectrum(k / ROUND, beta, width) / ROUND * (k ? 2 : 1), c = 0, s = 0;
+      for (var n = 0; n < ROUND; n++) { var turn = 2 * PI * (k * n % ROUND) / ROUND; c += row[n] * Math.cos(turn); s += row[n] * Math.sin(turn); }
+      list.push([k, w * c, w * s]);
+    }
+    return list;
+  }
+  function sound(list, t) {
+    var sum = 0;
+    for (var i = 0; i < list.length; i++) { var turn = 2 * PI * list[i][0] * t / ROUND; sum += list[i][1] * Math.cos(turn) + list[i][2] * Math.sin(turn); }
+    return sum;
+  }
+  function loop(t, beta, width) { return sound(tones(beta, width), t); }
+
+  // its 64 readings, the largest leftover in them, and the two readings that come closest to each other
+  function readings(late, beta, width) {
+    var list = tones(beta, width);
+    return message().map(function (a, n) { return sound(list, n + late); });
+  }
+  function worst(late, beta, width) {
+    var row = message(), own = pulse(late, beta, width);
+    return Math.max.apply(null, readings(late, beta, width).map(function (y, n) { return Math.abs(y - row[n] * own); }));
+  }
+  function opening(late, beta, width) {
+    var row = message(), y = readings(late, beta, width);
+    return [Math.min.apply(null, y.filter(function (v, n) { return row[n] > 0; })), Math.max.apply(null, y.filter(function (v, n) { return row[n] < 0; }))];
+  }
+
+  return { pulse: pulse, spectrum: spectrum, band: band, copies: copies, edges: edges, ripple: ripple, wave: wave, leftover: leftover,
+    message: message, tones: tones, sound: sound, loop: loop, readings: readings, worst: worst, opening: opening };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  {"fn": "pulse", "args": [0, 0.25, 1], "expect": 1.0, "tol": 1e-09, "units": "V", "tag": "limit-zero", "note": "at its own middle every pulse is 1 V"},
+  {"fn": "pulse", "args": [1, 0.25, 1], "expect": 0.0, "tol": 1e-09, "units": "V", "tag": "typical", "note": "one symbol later it is zero: the next symbol is read there"},
+  {"fn": "pulse", "args": [0.5, 0.25, 1], "expect": 0.6273706428612, "tol": 1e-09, "units": "V", "tag": "typical", "note": "halfway between two symbols it is still large"},
+  {"fn": "pulse", "args": [-2.5, 0.25, 1], "expect": 0.0866218096359, "tol": 1e-09, "units": "V", "tag": "sign", "note": "it is the same before its middle as after it, so it starts before its own symbol"},
+  {"fn": "pulse", "args": [1, 0.25, 1.1], "expect": 0.0939662504935, "tol": 1e-09, "units": "V", "tag": "typical", "note": "a pulse that is 10% too wide is not zero where the next symbol is read"},
+  {"fn": "pulse", "args": [1, 0.25, 0.9], "expect": -0.0910979932045, "tol": 1e-09, "units": "V", "tag": "sign", "note": "one that is 10% too narrow leaves something of the other sign"},
+  {"fn": "pulse", "args": [2, 0.25, 1], "expect": 0.0, "tol": 1e-09, "units": "V", "tag": "breaks", "note": "the usual formula is 0/0 here, at width/(2 beta). The pulse is not: it is zero, because this is also a reading instant"},
+  {"fn": "pulse", "args": [0.75, 0.5, 0.75], "expect": 0.0, "tol": 1e-09, "units": "V", "tag": "breaks", "note": "the same 0/0 on a zero of the sinc"},
+  {"fn": "pulse", "args": [0.5, 1, 1], "expect": 0.5, "tol": 1e-09, "units": "V", "tag": "breaks", "note": "0/0 again, between two zeros: the pulse is exactly one half"},
+  {"fn": "pulse", "args": [2.5, 0, 1], "expect": 0.1273239544735, "tol": 1e-09, "units": "V", "tag": "limit-zero", "note": "roll-off 0: the pulse is a sinc, 2/(5 pi)"},
+  {"fn": "pulse", "args": [100.5, 0, 1], "expect": 0.0031672625491, "tol": 1e-09, "units": "V", "tag": "limit-infinity", "note": "100 symbols away the sinc still has 3 mV"},
+  {"fn": "pulse", "args": [100.5, 0.5, 1], "expect": -2.217583e-07, "tol": 1e-09, "units": "V", "tag": "limit-infinity", "note": "with roll-off 0.5 there is 0.2 microvolt left"},
+  {"fn": "pulse", "args": [1.2, 1, 0.7], "expect": 0.0084157900947, "tol": 1e-09, "units": "V", "tag": "typical", "note": "a narrow and soft pulse has nearly died after one symbol"},
+  {"fn": "spectrum", "args": [0, 0.25, 1], "expect": 1.0, "tol": 1e-09, "units": "V/kHz", "tag": "typical", "note": "the flat part has the height of the width"},
+  {"fn": "spectrum", "args": [0.5, 0.25, 1], "expect": 0.5, "tol": 1e-09, "units": "V/kHz", "tag": "typical", "note": "at half the symbol rate it has fallen to one half"},
+  {"fn": "spectrum", "args": [-0.45, 0.25, 1], "expect": 0.7938926261462, "tol": 1e-09, "units": "V/kHz", "tag": "sign", "note": "on the soft edge, the same on both sides"},
+  {"fn": "spectrum", "args": [0.7, 0.25, 1], "expect": 0.0, "tol": 1e-09, "units": "V/kHz", "tag": "typical", "note": "past the end of the band there is nothing"},
+  {"fn": "spectrum", "args": [0.5, 0, 1], "expect": 0.5, "tol": 1e-09, "units": "V/kHz", "tag": "limit-zero", "note": "roll-off 0, on the very edge of the brick wall: half its height"},
+  {"fn": "spectrum", "args": [0.4, 1, 1.5], "expect": 0.5182372542188, "tol": 1e-09, "units": "V/kHz", "tag": "typical", "note": "roll-off 1 has no flat part at all"},
+  {"fn": "band", "args": [0.25, 1], "expect": 625.0, "tol": 1e-09, "units": "Hz", "tag": "typical", "note": "the start: 625 Hz"},
+  {"fn": "band", "args": [0, 1], "expect": 500.0, "tol": 1e-09, "units": "Hz", "tag": "limit-zero", "note": "roll-off 0: the least band for 1000 symbols each second"},
+  {"fn": "band", "args": [1, 1], "expect": 1000.0, "tol": 1e-09, "units": "Hz", "tag": "typical", "note": "roll-off 1 takes twice the least"},
+  {"fn": "band", "args": [0, 1.05], "expect": 476.1904761904761, "tol": 1e-09, "units": "Hz", "tag": "typical", "note": "a wider pulse without a soft edge falls below 500 Hz"},
+  {"fn": "band", "args": [1, 0.7], "expect": 1428.5714285714287, "tol": 1e-09, "units": "Hz", "tag": "typical", "note": "the widest band on the page"},
+  {"fn": "copies", "args": [0.31, 0.25, 1], "expect": 1.0, "tol": 1e-09, "units": "V/kHz", "tag": "typical", "note": "at a match the sum is 1 V/kHz at every frequency"},
+  {"fn": "copies", "args": [0.5, 1, 1], "expect": 1.0, "tol": 1e-09, "units": "V/kHz", "tag": "typical", "note": "also with the softest edge"},
+  {"fn": "copies", "args": [0.5, 0, 1], "expect": 1.0, "tol": 1e-09, "units": "V/kHz", "tag": "limit-zero", "note": "two brick walls that just touch: half and half"},
+  {"fn": "copies", "args": [0.5, 0.25, 1.1], "expect": 0.4534362224783, "tol": 1e-09, "units": "V/kHz", "tag": "typical", "note": "a pulse that is too wide: the edges meet too low"},
+  {"fn": "copies", "args": [0.5, 0.25, 0.9], "expect": 1.4290067270632, "tol": 1e-09, "units": "V/kHz", "tag": "typical", "note": "one that is too narrow: they pile up"},
+  {"fn": "copies", "args": [0.5, 0, 1.05], "expect": 0.0, "tol": 1e-09, "units": "V/kHz", "tag": "breaks", "note": "less than 500 Hz of band: the copies do not meet and nothing is left between them"},
+  {"fn": "copies", "args": [0.25, 1, 0.7], "expect": 0.9976055376402, "tol": 1e-09, "units": "V/kHz", "tag": "typical", "note": "three copies overlap here"},
+  {"fn": "copies", "args": [-2.5, 0.25, 1.1], "expect": 0.4534362224783, "tol": 1e-09, "units": "V/kHz", "tag": "sign", "note": "the sum repeats every 1 kHz, to both sides"},
+  {"fn": "edges", "args": [0.25, 1], "expect": [1.0, 1.0], "tol": 1e-06, "units": "V/kHz", "tag": "typical", "note": "flat: lowest and highest are both 1"},
+  {"fn": "edges", "args": [0.25, 1.1], "expect": [0.4534362224783, 1.1], "tol": 1e-06, "units": "V/kHz", "tag": "typical", "note": "from 0.45 to 1.1"},
+  {"fn": "edges", "args": [0.25, 0.9], "expect": [0.9, 1.4290067270632], "tol": 1e-06, "units": "V/kHz", "tag": "typical", "note": "from 0.9 to 1.43"},
+  {"fn": "edges", "args": [0, 1.5], "expect": [0.0, 1.5], "tol": 1e-06, "units": "V/kHz", "tag": "limit-zero", "note": "the widest brick wall: from nothing to 1.5"},
+  {"fn": "ripple", "args": [0.5, 1], "expect": 0.0, "tol": 0.0001, "units": "%", "tag": "typical", "note": "no ripple at a match"},
+  {"fn": "ripple", "args": [0.25, 1.05], "expect": 32.4467844093695, "tol": 0.0001, "units": "%", "tag": "typical", "note": "5% too wide: the sum swings by 32% of its mean"},
+  {"fn": "ripple", "args": [1, 0.7], "expect": 2.9243026422414, "tol": 0.0001, "units": "%", "tag": "typical", "note": "far too narrow but very soft: only 3%"},
+  {"fn": "wave", "args": [3, [1, 1, -1, 1, -1, 1, 1, -1], 0.25, 1], "expect": 1.0, "tol": 1e-09, "units": "V", "tag": "typical", "note": "at the reading of symbol 3 the sum is that symbol"},
+  {"fn": "wave", "args": [5.48, [1, 1, -1, 1, -1, 1, 1, -1], 0.25, 1], "expect": 1.7667905989596, "tol": 1e-09, "units": "V", "tag": "typical", "note": "between two readings it swings to 1.77 V"},
+  {"fn": "wave", "args": [5.5, [1, 1, -1, 1, -1, 1, 1, -1], 0, 1], "expect": 1.9287833680562, "tol": 1e-09, "units": "V", "tag": "limit-zero", "note": "with roll-off 0 it goes higher still"},
+  {"fn": "wave", "args": [4.5, [1, 1, 1, 1, 1, 1, 1, 1], 1, 1], "expect": 1.0, "tol": 1e-09, "units": "V", "tag": "typical", "note": "eight equal symbols on the softest pulse: 1 V halfway between the readings as well"},
+  {"fn": "wave", "args": [1000.5, [1, 1, -1, 1, -1, 1, 1, -1], 0, 1], "expect": -0.0006369279632, "tol": 1e-09, "units": "V", "tag": "limit-infinity", "note": "a thousand symbols later the brick-wall pulses still hum along"},
+  {"fn": "leftover", "args": [4, [1, 1, -1, 1, -1, 1, 1, -1], 0, 0.25, 1], "expect": 0.0, "tol": 1e-09, "units": "V", "tag": "typical", "note": "a match read in the middle: nothing from the neighbors"},
+  {"fn": "leftover", "args": [4, [1, 1, -1, 1, -1, 1, 1, -1], 0, 0.25, 1.1], "expect": 0.1547986805206, "tol": 1e-09, "units": "V", "tag": "typical", "note": "too wide: the neighbors reach in"},
+  {"fn": "leftover", "args": [0, [1, 1, -1, 1, -1, 1, 1, -1], 0.1, 0, 1], "expect": 0.2093490093085, "tol": 1e-09, "units": "V", "tag": "typical", "note": "0.1 ms late with roll-off 0"},
+  {"fn": "leftover", "args": [0, [1, 1, -1, 1, -1, 1, 1, -1], 0.1, 1, 1], "expect": 0.0435712875453, "tol": 1e-09, "units": "V", "tag": "typical", "note": "0.1 ms late with roll-off 1"},
+  {"fn": "leftover", "args": [7, [1, 1, -1, 1, -1, 1, 1, -1], -0.1, 0.25, 1], "expect": 0.0295266262665, "tol": 1e-09, "units": "V", "tag": "sign", "note": "0.1 ms early"},
+  {"fn": "message", "args": [], "expect": [-1, -1, -1, -1, -1, -1, 1, -1, -1, -1, -1, 1, 1, -1, -1, -1, 1, -1, 1, -1, -1, -1, 1, 1, 1, -1, -1, 1, -1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1, -1, -1, 1, 1, 1, 1, -1, 1, -1, 1, -1, 1, 1, 1, -1, 1, 1, -1, 1, 1, 1, 1, 1, 1], "tol": 1e-09, "units": "V", "tag": "other", "note": "the 64 symbols of the eye: as a ring they hold every run of six once"},
+  {"fn": "loop", "args": [7, 0.25, 1], "expect": -1.0, "tol": 1e-09, "units": "V", "tag": "typical", "note": "at a reading the endless wave is the symbol itself"},
+  {"fn": "loop", "args": [7.5, 0.25, 1], "expect": -1.4270692534803, "tol": 1e-09, "units": "V", "tag": "typical", "note": "between two readings"},
+  {"fn": "loop", "args": [71.5, 0.25, 1], "expect": -1.4270692534803, "tol": 1e-09, "units": "V", "tag": "typical", "note": "64 ms later it is the same again"},
+  {"fn": "loop", "args": [34.5, 0, 1.35], "expect": -2.6595463921748, "tol": 1e-09, "units": "V", "tag": "typical", "note": "one of the highest places of all settings"},
+  {"fn": "worst", "args": [0, 0.25, 1], "expect": 0.0, "tol": 1e-09, "units": "V", "tag": "typical", "note": "a match read in the middle: every reading is clean"},
+  {"fn": "worst", "args": [0, 0.25, 1.05], "expect": 0.2328211855163, "tol": 1e-09, "units": "V", "tag": "typical", "note": "5% too wide"},
+  {"fn": "worst", "args": [0, 0.25, 1.1], "expect": 0.4519578845138, "tol": 1e-09, "units": "V", "tag": "typical", "note": "10% too wide: up to 0.45 V from the neighbors"},
+  {"fn": "worst", "args": [0, 0.25, 0.9], "expect": 0.3973654753054, "tol": 1e-09, "units": "V", "tag": "typical", "note": "10% too narrow: up to 0.4 V"},
+  {"fn": "worst", "args": [0.1, 0, 1], "expect": 0.3911640914754, "tol": 1e-09, "units": "V", "tag": "typical", "note": "0.1 ms late with the brick wall: 0.39 V"},
+  {"fn": "worst", "args": [0.1, 1, 1], "expect": 0.0780015274697, "tol": 1e-09, "units": "V", "tag": "typical", "note": "0.1 ms late with the softest edge: 0.08 V"},
+  {"fn": "worst", "args": [-0.1, 0, 1], "expect": 0.3911246882915, "tol": 1e-09, "units": "V", "tag": "sign", "note": "early is as bad as late"},
+  {"fn": "opening", "args": [0, 0.25, 1], "expect": [1.0, -1.0], "tol": 1e-09, "units": "V", "tag": "typical", "note": "the eye is 2 V high"},
+  {"fn": "opening", "args": [0.3, 1, 1], "expect": [0.5259326688792, -0.5308185790668], "tol": 1e-09, "units": "V", "tag": "typical", "note": "0.3 ms late with roll-off 1: still 1.06 V open"},
+  {"fn": "opening", "args": [0.3, 0, 1], "expect": [-0.1656284165146, -0.0474555001133], "tol": 1e-09, "units": "V", "tag": "breaks", "note": "0.3 ms late with roll-off 0: some +1 V reads lower than some -1 V, so no threshold works"},
+  {"fn": "opening", "args": [0.5, 1, 1], "expect": [0.0, 0.0], "tol": 1e-09, "units": "V", "tag": "typical", "note": "halfway to the next symbol the softest eye has just closed"},
+  {"fn": "opening", "args": [0, 0, 1.5], "expect": [-0.7507126558379, 0.3505091543485], "tol": 1e-09, "units": "V", "tag": "typical", "note": "far too wide and no soft edge: closed even in the middle"}
+]
+</script>
+<script>
+(function () {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent, text) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (text !== undefined) el.textContent = text;
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function put(el, attrs) { for (const k in attrs) el.setAttribute(k, attrs[k]); }
+  const show = (el, on) => { el.style.display = on ? "" : "none"; };
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function fmt(v, d) {
+    let s = v.toFixed(d === undefined ? 2 : d);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (s === "-0") s = "0";
+    return s.replace("-", "−");
+  }
+  // two decimals, and more for a small number that is not zero, so that it does not read as zero
+  const num = (v) => fmt(v, Math.abs(v) < 0.05 && Math.abs(v) > 1e-9 ? 4 : 2);
+  const NIL = 1e-9;
+  const line = (pts) => "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
+
+  // ---- state: the pulse, the reading instant, the eight symbols, and which of them was touched last
+  const start = () => ({ beta: 0.25, width: 1, late: 0, symbols: [1, 1, -1, 1, -1, 1, 1, -1], pick: 2 });
+  const state = start();
+
+  // ---- figure 1: the pulses of eight symbols and their sum
+  const train = $("train"), T0 = -1, T1 = 9, X = (t) => 48 + 84 * (t - T0), Y = (v) => 158 - 44 * v, PER = 50;      // 50 points for each ms
+  for (let t = T0; t <= T1; t++) S("line", { class: "rule", x1: X(t), x2: X(t), y1: Y(2.6), y2: Y(-2.6) }, train);
+  for (let v = -2; v <= 2; v++) S("line", { class: "rule" + (v ? "" : " axis"), x1: X(T0), x2: X(T1), y1: Y(v), y2: Y(v) }, train);
+  const instants = S("path", { class: "instants" }, train), pulses = [], under = S("g", {}, train), over = S("g", {}, train);
+  const heavy = S("path", { class: "one main" }, over), sum = S("path", { class: "sum" }, over), lefts = S("path", { class: "left" }, over);
+  const specks = state.symbols.map(() => S("circle", { class: "speck", r: 3.2 }, over)), dots = state.symbols.map(() => S("circle", { class: "dot", r: 5 }, over));
+  for (let t = T0; t < T1; t++) S("text", { class: "tick", x: X(t), y: 292, "text-anchor": "middle" }, train, fmt(t));
+  S("text", { class: "tick", x: 896, y: 292, "text-anchor": "end" }, train, "9 ms");
+  for (let v = -2; v <= 2; v++) S("text", { class: "tick", x: 42, y: Y(v) + 4, "text-anchor": "end" }, train, fmt(v) + (v === 2 ? " V" : ""));
+  const chips = state.symbols.map((a, k) => {
+    pulses.push(S("path", { class: "one" }, under));
+    const g = S("g", { class: "chip", tabindex: 0, role: "button" }, train);
+    S("rect", { x: X(k) - 32, y: 5, width: 64, height: 26, rx: 3 }, g);
+    const word = S("text", { x: X(k), y: 23 }, g);
+    const touch = () => { if (state.pick !== k) set({ pick: k }); };
+    const flip = () => set({ pick: k, symbols: state.symbols.map((s, n) => n === k ? -s : s) });
+    g.addEventListener("pointerenter", touch);
+    g.addEventListener("focus", touch);
+    g.addEventListener("click", flip);
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!e.repeat) flip(); } });
+    return { g: g, word: word };
+  });
+  let table = [];                                                   // the pulse on a grid from −8 to 10 ms, one for all eight symbols
+  function drawTrain() {
+    const s = state, M = MATHS, at = (k, i) => s.symbols[k] * table[(T0 - k + 8) * PER + i], n = (T1 - T0) * PER, all = Array.from({ length: n + 1 }, (_, i) => i);
+    const path = (value) => line(all.map((i) => [X(T0 + i / PER), Y(value(i))]));
+    put(instants, { d: s.symbols.map((_, k) => line([[X(k + s.late), Y(2.6)], [X(k + s.late), Y(-2.6)]])).join("") });
+    s.symbols.forEach((a, k) => {
+      const d = path((i) => at(k, i)), y = M.wave(k + s.late, s.symbols, s.beta, s.width), own = y - M.leftover(k, s.symbols, s.late, s.beta, s.width);
+      put(pulses[k], { d: d }); show(pulses[k], k !== s.pick);
+      if (k === s.pick) put(heavy, { d: d });
+      put(dots[k], { cx: X(k + s.late), cy: Y(y) });
+      put(specks[k], { cx: X(k + s.late), cy: Y(s.symbols[s.pick] * M.pulse(k + s.late - s.pick, s.beta, s.width)) }); show(specks[k], k !== s.pick);
+      chips[k].word.textContent = a > 0 ? "+1 V" : "−1 V";
+      chips[k].g.classList.toggle("picked", k === s.pick);
+      put(chips[k].g, { "aria-label": "Symbol at " + k + " ms: " + (a > 0 ? "+1 V" : "−1 V") + ". Press to flip it" });
+      chips[k].bar = Math.abs(y - own) * 44 < 0.5 ? "" : line([[X(k + s.late) + 9, Y(own)], [X(k + s.late) + 9, Y(y)]]);
+    });
+    put(sum, { d: path((i) => s.symbols.reduce((v, _, k) => v + at(k, i), 0)) });
+    put(lefts, { d: chips.map((c) => c.bar).join("") });
+  }
+
+  // ---- figure 2: the spectrum, its copies and their sum
+  const bandFig = $("band"), F = (f) => 48 + 370 / 3 * (f + 1.5), H = (h) => 246 - 110 * h;
+  for (let i = -3; i <= 3; i++) S("line", { class: "rule", x1: F(i / 2), x2: F(i / 2), y1: H(2), y2: H(0) }, bandFig);
+  for (let i = 0; i <= 4; i++) S("line", { class: "rule" + (i ? "" : " axis"), x1: F(-1.5), x2: F(1.5), y1: H(i / 2), y2: H(i / 2) }, bandFig);
+  const shade = S("path", { class: "under" }, bandFig), shifted = [-2, -1, 1, 2].map((k) => ({ k: k, el: S("path", { class: "one" }, bandFig) }));
+  const single = S("path", { class: "one main" }, bandFig), total = S("path", { class: "total" }, bandFig);
+  for (let i = -2; i <= 2; i++) S("text", { class: "tick", x: F(i / 2), y: 268, "text-anchor": "middle" }, bandFig, fmt(i / 2));
+  S("text", { class: "tick", x: 436, y: 268, "text-anchor": "end" }, bandFig, "kHz");
+  for (let i = 0; i <= 3; i++) S("text", { class: "tick", x: 42, y: H(i / 2) + 4, "text-anchor": "end" }, bandFig, fmt(i / 2));
+  S("text", { class: "tick", x: 5, y: 19 }, bandFig, "2 V/kHz");
+  function drawBand() {
+    const b = state.beta, w = state.width, corners = [(1 - b) / (2 * w), (1 + b) / (2 * w)], places = [];
+    for (let i = -150; i <= 150; i++) places.push(i / 100);
+    // a point close to each side of every corner, so that a brick wall stands upright
+    for (let k = -3; k <= 3; k++) for (const c of corners) for (const e of [-1e-7, 0, 1e-7]) places.push(k + c + e, k - c + e);
+    const across = places.filter((f) => Math.abs(f) <= 1.5).sort((p, q) => p - q), path = (value) => line(across.map((f) => [F(f), H(value(f))]));
+    const main = path((f) => MATHS.spectrum(f, b, w));
+    put(single, { d: main }); put(shade, { d: main + "L" + F(1.5) + " " + H(0) + "L" + F(-1.5) + " " + H(0) + "Z" });
+    shifted.forEach((c) => put(c.el, { d: path((f) => MATHS.spectrum(f - c.k, b, w)) }));
+    put(total, { d: path((f) => MATHS.copies(f, b, w)) });
+  }
+
+  // ---- figure 3: the eye, and the line that says where to read
+  const eye = $("eye"), E = (t) => 48 + 185 * (t + 1), V = (v) => 136 - 39 * v, FINE = 40, STEP = 0.02, FAR = 0.5;
+  for (let i = -2; i <= 2; i++) S("line", { class: "rule", x1: E(i / 2), x2: E(i / 2), y1: V(2.8), y2: V(-2.8) }, eye);
+  for (let v = -2; v <= 2; v++) S("line", { class: "rule" + (v ? "" : " axis"), x1: E(-1), x2: E(1), y1: V(v), y2: V(v) }, eye);
+  const traces = MATHS.message().map(() => S("path", { class: "trace" }, eye)), open = S("path", { class: "open" }, eye);
+  for (let i = -2; i < 2; i++) S("text", { class: "tick", x: E(i / 2), y: 270, "text-anchor": "middle" }, eye, fmt(i / 2));
+  S("text", { class: "tick", x: 436, y: 270, "text-anchor": "end" }, eye, "1 ms");
+  for (let v = -2; v <= 2; v++) S("text", { class: "tick", x: 42, y: V(v) + 4, "text-anchor": "end" }, eye, fmt(v) + (v === 2 ? " V" : ""));
+  const grip = S("g", { class: "grip", tabindex: 0, role: "slider", "aria-label": "Reading instant", "aria-valuemin": -FAR, "aria-valuemax": FAR }, eye);
+  S("line", { class: "reach", x1: 0, x2: 0, y1: V(2.8), y2: V(-2.8) + 10 }, grip);
+  S("line", { class: "line", x1: 0, x2: 0, y1: V(2.8), y2: V(-2.8) }, grip);
+  S("circle", { class: "ring", cx: 0, cy: V(-2.8), r: 7 }, grip); S("circle", { class: "halo", cx: 0, cy: V(-2.8), r: 11 }, grip);
+  eye.insertBefore(open, null);
+  function drawEye() {
+    const list = MATHS.tones(state.beta, state.width), round = traces.length * FINE, wave = Array.from({ length: round }, (_, i) => MATHS.sound(list, i / FINE));
+    traces.forEach((el, n) => {
+      const pts = [];
+      for (let i = -FINE; i <= FINE; i++) pts.push([E(i / FINE), V(wave[(n * FINE + i + round) % round])]);
+      put(el, { d: line(pts) });
+    });
+  }
+
+  // ---- drawing
+  let drawn = "";
+  const volts = (v) => num(v) + " V";
+  const say = (id, text) => { $(id).textContent = text.replace(/(\d) (?=V|Hz|ms)/g, "$1\u00a0"); };      // a number and its unit stay on one line
+  function render() {
+    const s = state, M = MATHS, shape = s.beta + " " + s.width;
+    if (shape !== drawn) {
+      table = Array.from({ length: 18 * PER + 1 }, (_, i) => M.pulse(i / PER - 8, s.beta, s.width));
+      drawBand(); drawEye();
+      drawn = shape;
+    }
+    drawTrain();
+
+    const [low, high] = M.opening(s.late, s.beta, s.width), gap = low - high, isOpen = gap > NIL, x = E(s.late);
+    put(grip, { transform: "translate(" + x.toFixed(1) + " 0)", "aria-valuenow": s.late, "aria-valuetext": when(s.late) });
+    show(open, isOpen);
+    if (isOpen) put(open, { d: line([[x - 8, V(low)], [x + 8, V(low)]]) + line([[x - 8, V(high)], [x + 8, V(high)]]) + line([[x, V(low)], [x, V(high)]]) });
+
+    $("beta").value = s.beta; $("width").value = s.width; $("late").value = s.late;
+    $("out-beta").textContent = fmt(s.beta); $("out-width").textContent = fmt(s.width); $("out-late").textContent = when(s.late);
+
+    // the first lines under the figures, and the cards
+    const [from, to] = M.edges(s.beta, s.width), flat = to - from < NIL, apart = from < NIL, hz = M.band(s.beta, s.width), worst = M.worst(s.late, s.beta, s.width);
+    const here = Math.max(...s.symbols.map((_, n) => Math.abs(M.leftover(n, s.symbols, s.late, s.beta, s.width)))), fits = Math.abs(s.width - 1) < NIL, middle = Math.abs(s.late) < NIL;
+    say("live-train", here < NIL ? "Each dot is its own symbol, exactly +1 V or −1 V." : "In this row the neighbors put up to " + volts(here) + " into a reading.");
+    say("live-band", flat ? "The copies add up to a flat line." : apart ? "The copies do not overlap." : "The sum of the copies is not flat.");
+    say("live-eye", isOpen ? "The eye is open by " + volts(gap) + " at the reading instant." : "The eye is closed at the reading instant.");
+
+    say("n-band", fmt(hz, 0) + " Hz");
+    say("n-rule", "(1 + " + fmt(s.beta) + ") / (2 × " + fmt(s.width) + " ms)");
+    say("band-say", hz < 500 - 1e-6 ? "Too little for 1000 symbols each second. That takes at least 500 Hz." : hz < 500 + 1e-6 ? "The least band for 1000 symbols each second. Only the brick wall of width 1 works in it."
+      : fmt(hz / 500) + " times the least band for 1000 symbols each second.");
+    say("n-ripple", fmt(M.ripple(s.beta, s.width), 0) + "%");
+    say("n-edges", "ripple, from " + num(from) + " to " + num(to) + " V/kHz");
+    say("copies-say", flat ? "Flat. So a reading in the middle is clean." : apart ? "The copies do not overlap, and halfway between them nothing is left." : "Not flat, so the neighbors reach into the readings.");
+    say("n-worst", volts(worst));
+    say("worst-say", worst < NIL ? "Every reading is its own symbol and nothing else." : fits ? "The pulse fits, but it is read beside its zeros."
+      : middle ? "The pulse is not zero where its neighbors are read." : "The pulse does not fit, and it is read off the middle as well.");
+    say("n-open", isOpen ? volts(gap) : "closed");
+    say("n-low", "lowest +1 V: " + volts(low));
+    say("n-high", "highest −1 V: " + volts(high));
+    say("open-say", isOpen ? "With the threshold in the middle of it, noise below " + volts(gap / 2) + " changes no decision." : "Some +1 V reads no higher than some −1 V. No threshold tells them apart.");
+  }
+  const when = (late) => Math.abs(late) < NIL ? "in the middle" : fmt(Math.abs(late)) + " ms " + (late > 0 ? "late" : "early");
+  function set(change) { Object.assign(state, change); render(); }
+
+  // ---- controls
+  ["beta", "width", "late"].forEach((id) => $(id).addEventListener("input", (e) => set({ [id]: Number(e.target.value) })));
+  $("reset").addEventListener("click", () => set(start()));
+  const toStep = (t) => clamp(Math.round(t / STEP) * 2 / 100, -FAR, FAR) + 0, read = (t) => { const late = toStep(t); if (Math.abs(late - state.late) > NIL) set({ late: late }); };
+  let held = null;                                                  // how far the pointer is from the line while it is dragged
+  const timeAt = (e) => (new DOMPoint(e.clientX, e.clientY).matrixTransform(eye.getScreenCTM().inverse()).x - 48) / 185 - 1;
+  grip.addEventListener("pointerdown", (e) => {
+    if (e.button) return;
+    e.preventDefault();
+    held = state.late - timeAt(e);
+    try { grip.setPointerCapture(e.pointerId); } catch (_) { /* fine without capture */ }
+    grip.focus({ preventScroll: true });
+  });
+  grip.addEventListener("pointermove", (e) => { if (held === null) return; if (!e.buttons) { held = null; return; } read(timeAt(e) + held); });
+  grip.addEventListener("pointerup", () => { held = null; });
+  grip.addEventListener("pointercancel", () => { held = null; });
+  grip.addEventListener("keydown", (e) => {
+    const to = { ArrowRight: state.late + STEP, ArrowUp: state.late + STEP, ArrowLeft: state.late - STEP, ArrowDown: state.late - STEP, Home: -FAR, End: FAR }[e.key];
+    if (to === undefined || e.metaKey || e.ctrlKey || e.altKey) return;
+    e.preventDefault();
+    read(to);
+  });
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: state, set: set };
+  render();
+})();
+</script>
+</body>
+</html>

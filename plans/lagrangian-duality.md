@@ -315,7 +315,7 @@ The same content is in `rubrics/maths/optimization.json`.
   - predict: at the present price, which is above zero, every point that the priced problem can pick has room to spare: is the best price higher or lower, and how do you know without computing another floor?
   - explain: why the floor as a function of the price has no false tops, even when the cost has several dips.
   - limit: the cost and the one limit are straight lines in x, and x may be any number: for which prices is the floor finite, and what becomes of the other prices in the dual problem?
-  - transfer: a hundred machines share one supply of cooling water, and nobody knows all the machines: how can one number, sent to every operator, steer them to the best total?
+  - transfer: a hundred machines share one supply of cooling water, each gains less from every further liter, and nobody knows all the machines: how can one number, sent to every operator, steer them to the best total?
 
 ### `weak-duality`
 
@@ -336,7 +336,7 @@ The same content is in `rubrics/maths/optimization.json`.
 ### `strong-duality`
 
 - L2 looks like: computes the answer and the highest floor of a small problem and compares them; or shows that the problem is convex and finds a point with room to spare inside its curved limits.
-- L3 looks like: shows with a sketch why a bowl has a straight line that touches it at the wall and stays below it, and why a bulge need not; measures the gap from the line that touches twice.
+- L3 looks like: shows with a sketch why a bowl whose bottom is cut off by the wall has a straight line that touches it at the wall and stays below it, and why a bulge need not; measures the gap from the line that touches twice.
 - L4 looks like: says what a zero gap buys: a check for a guessed point, the price as the slope of the answer, a second problem to solve instead. Knows the exceptions: a convex problem with a gap because there is no room to spare, and a problem that is not convex and has none.
 - Missteps:
   - says that every convex problem has no gap
@@ -345,10 +345,10 @@ The same content is in `rubrics/maths/optimization.json`.
   - asks for room to spare in straight limits too
   - compares the answer with the floor at some price instead of the highest floor
 - Seeds, to be varied and never asked word for word:
-  - predict: the wall stands on the rising side of a bowl, and there is no gap. Far behind the wall, among the forbidden points, the cost is now pressed down into a deeper and deeper dip: what happens to the answer, and when does a gap open?
-  - explain: why a straight line that touches the cost at the wall and stays below it everywhere proves that there is no gap.
-  - limit: the wall moves slowly from the first to the second point where one straight line touches the cost from below: how does the gap begin, grow and end?
-  - transfer: a colleague sends a plan and calls it the cheapest there is, with one number for each limit and nothing else: how do you check the claim without solving the problem again, and how can the check fail although the claim is right?
+  - predict: a wall keeps you away from the bottom of a bowl, so the best point stands at the wall, and there is no gap. Far behind the wall, among the forbidden points, the cost is now pressed down into a deeper and deeper dip: what happens to the answer, and when does a gap open?
+  - explain: why a straight line that touches the cost at the wall, stays below it everywhere, and does not rise toward the forbidden side proves that there is no gap.
+  - limit: only the points left of a wall are allowed, and one straight line that falls to the right touches the cost from below at two points. The wall moves from the first to the second: how does the gap begin, grow and end?
+  - transfer: a colleague sends a plan and calls it the cheapest there is, and says for each limit what one more unit of it would save: how do you check the claim without solving the problem again, and how can the check fail although the claim is right?
 
 ## Where this shows up
 

@@ -12,15 +12,15 @@ The order is fixed by the curricula: course tier first, then how heavily the pla
 | 3 | [Duality: a wall or a price](lagrangian-duality.md) | built | tool | EECS 127 | 45.796 | M |
 | 4 | [A symmetric matrix as a bowl](quadratic-form.md) | built | tool | EECS 127, EE 128 | 44.214 | L |
 | 5 | [The pn junction: charge, field and potential](pn-junction.md) | built | tool | EE 105 | 36.838 | L |
-| 6 | [What a matrix can reach, and what it loses](range-nullspace.md) | stub | tool | EECS 127, EE 128 | 34.614 | M |
-| 7 | [The flow of a state-space system](state-flow.md) | stub | tool | EE 128, EE 120 | 32.835 | L |
+| 6 | [What a matrix can reach, and what it loses](range-nullspace.md) | built | tool | EECS 127, EE 128 | 34.614 | M |
+| 7 | [The flow of a state-space system](state-flow.md) | built | tool | EE 128, EE 120 | 32.835 | L |
 | 8 | [Ideal op-amp and the virtual short](ideal-op-amp.md) | built | tool | EE 105, EE 120 | 30.626 | M |
 | 9 | [A linear program and its shadow prices](linear-program.md) | built | tool | EECS 127 | 30.373 | M |
 | 10 | [RC and RL step response](rc-rl-step-response.md) | built | tool | EE 105, EE 120 | 28.211 | M |
 | 11 | [Ridge against LASSO](ridge-lasso.md) | built | tool | EECS 127 | 23.009 | M |
 | 12 | [Gradient descent on a bowl](gradient-descent.md) | built | tool | EECS 127 | 20.331 | M |
 | 13 | [Least squares](least-squares.md) | built | tool | EECS 127 | 19.852 | M |
-| 14 | [Riding along with the carrier](complex-envelope.md) | stub | tool | EE 121 | 15.458 | L |
+| 14 | [Riding along with the carrier](complex-envelope.md) | built | tool | EE 121 | 15.458 | L |
 | 15 | [Drift and mobility](drift-and-mobility.md) | built | tool | EE 105 | 13.48 | L |
 | 16 | [The diode: injection, diffusion and the exponential](diode-current.md) | built | tool | EE 105 | 13.42 | L |
 | 17 | [Carriers and doping](carriers-and-doping.md) | built | tool | EE 105 | 13.285 | M |
@@ -34,7 +34,7 @@ The order is fixed by the curricula: course tier first, then how heavily the pla
 | 25 | [Amplifier as a two-port, and loading](amplifier-two-port.md) | stub | tool | EE 105 | 1.028 | S |
 | 26 | [Thévenin and Norton equivalents](thevenin-norton.md) | stub | tool | EE 105 | 0.5 | S |
 | 27 | [Nearest point wins: decisions in noise](decision-regions.md) | built | tool | EE 121 | 11.861 | L |
-| 28 | [Pulses that leave each other alone](nyquist-pulses.md) | stub | tool | EE 121 | 11.088 | L |
+| 28 | [Pulses that leave each other alone](nyquist-pulses.md) | built | tool | EE 121 | 11.088 | L |
 
 ## Concepts with no plan yet
 

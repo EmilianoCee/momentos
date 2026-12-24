@@ -31,7 +31,8 @@
       "id": "linear-systems",
       "title": "linear systems",
       "essence": "Ax = b asks which mix of the columns of A lands on b.",
-      "check": "The two columns of A point along the same line and b is off that line. How many solutions does Ax = b have, and why?"
+      "check": "The two columns of A point along the same line and b is off that line. How many solutions does Ax = b have, and why?",
+      "tools": ["maths/linear-algebra/range-and-null-space.html"]
     },
     {
       "id": "eigenvectors",
@@ -83,13 +84,15 @@
       "id": "range-nullspace",
       "title": "range and null space",
       "essence": "The range is everything a matrix can produce. The null space is everything it sends to zero, so two inputs that differ by a null-space vector give the same output.",
-      "check": "Ax = b has two different solutions. What does that say about the null space, and how many solutions are there in all?"
+      "check": "Ax = b has two different solutions. What does that say about the null space, and how many solutions are there in all?",
+      "tools": ["maths/linear-algebra/range-and-null-space.html"]
     },
     {
       "id": "rank-nullity",
       "title": "rank and nullity",
       "essence": "Every input dimension is either kept or lost. The number kept is the rank, the number lost is the size of the null space, and together they count the columns.",
-      "check": "A matrix has 3 rows and 5 columns. At least how many independent directions must it send to zero, and why?"
+      "check": "A matrix has 3 rows and 5 columns. At least how many independent directions must it send to zero, and why?",
+      "tools": ["maths/linear-algebra/range-and-null-space.html"]
     },
     {
       "id": "orthogonal-complement",

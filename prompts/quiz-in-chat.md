@@ -34,7 +34,8 @@ two `predict`, one `explain`, one `transfer`.
 
 Rules for every question: write it fresh, with new numbers and units; never copy from a textbook or an exam; ask
 one question at a time and wait; use `j` for the imaginary unit; if an item has `open_misstep`, write the question
-so that the same wrong step gives a wrong answer.
+so that the same wrong step gives a wrong answer. Answer it yourself first, from its own words alone: what you had
+to assume belongs in the question.
 
 ## The loop
 

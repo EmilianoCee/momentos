@@ -74,7 +74,7 @@
       "id": "diffusion-capacitance",
       "title": "diffusion capacitance",
       "essence": "A forward-biased diode stores minority charge in its neutral regions, about I_D·τ. Change the voltage and that charge must change too, which looks like a capacitance C_d ≈ I_D·τ/(kT/q) that grows with the bias current.",
-      "check": "Why does a forward-biased diode have a much larger capacitance than the same diode under reverse bias?",
+      "check": "Why does a diode that carries 10 mA have a much larger capacitance than the same diode under reverse bias?",
       "tools": ["devices/pn-junction/diode-current.html"]
     },
     {

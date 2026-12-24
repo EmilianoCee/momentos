@@ -72,6 +72,7 @@ A **full tool plan** has these sections, in this order.
 6. **Misconceptions.** The wrong ideas the tool targets, each with what the learner sees that contradicts it.
 7. **Quiz hooks.** For this concept: what an L2, an L3 and an L4 answer looks like, known missteps, and seeds for
    `predict`, `explain`, `limit` and `transfer` questions. The same content goes into `rubrics/<folder>.json`.
+   Answer each seed from its own words first: see "The topic's rubric" in `docs/quiz-protocol.md`.
 8. **Where this shows up.** The map topics to link to, each with its one sentence, and the later courses where
    the idea returns.
 9. **Page text.** The exact words: the header comment's `Concept`, `Course`, `Play with` and `Should click`

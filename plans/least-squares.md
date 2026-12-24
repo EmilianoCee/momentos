@@ -292,8 +292,8 @@ Computed by `plans/checks/least-squares.py`. Copy this block into the tool uncha
 - Seeds, to be varied and never asked word for word:
   - predict: a fit gets one more column, which happens to be a mix of the columns it has; what happens to the residual, and to x?
   - explain: why solving AᵀAx = Aᵀy gives the smallest residual, using a picture and no derivatives.
-  - limit: two columns made more and more alike; what happens to the best Ax, and what happens to x?
-  - transfer: a curved law that becomes a line after a change of variables; write A, x and y, and say what is no longer being minimized.
+  - limit: two columns turn toward each other in the plane that they span, and y carries a little noise: what happens to the best Ax, and what happens to x?
+  - transfer: a decay v = V₀·e^(−t/τ) is measured, with v in volts and t in seconds: how do you find V₀ and τ by linear least squares (give A, x and y), and what does the fit no longer minimize?
 
 ### `projection`
 
@@ -307,10 +307,10 @@ Computed by `plans/checks/least-squares.py`. Copy this block into the tool uncha
   - forgets to divide by the squared length of the column
   - gives the leftover when asked for the projection
 - Seeds, to be varied and never asked word for word:
-  - predict: a vector is projected on a plane, and the result is projected on the same plane again; what changes?
+  - predict: a vector is projected on a plane, and the result on a second plane that stands at right angles to the first: where does it end up, and what changes when the two planes are not at right angles?
   - explain: why no other point of the plane can be closer than the foot of the perpendicular.
   - limit: a vector slowly turned until it is at right angles to the plane; what happens to its projection and to its leftover?
-  - transfer: the constant that is closest to a list of numbers, seen as a projection on the vector of ones.
+  - transfer: one number has to stand for a list of readings in volts, with the smallest sum of squared errors: which one is it, and how would you show that with a picture of vectors?
 
 ### `orthogonal-complement`
 
@@ -327,7 +327,7 @@ Computed by `plans/checks/least-squares.py`. Copy this block into the tool uncha
   - predict: a plane in three dimensions gets a third independent column; what is left of its complement?
   - explain: why a vector that is at right angles to each column is at right angles to everything the columns can reach.
   - limit: a subspace that grows one dimension at a time until it is the whole space; what happens to its complement?
-  - transfer: show that a residual carries no information that the columns could still use.
+  - transfer: you fit y by least squares, and then fit what is left over with the same columns: what comes out, and why?
 
 ## Where this shows up
 

@@ -278,8 +278,8 @@ These go on the page word for word. The answer is folded away under "why".
     voltage?
   - explain: why a capacitor's voltage cannot jump but its current can.
   - limit: the half period of a square wave made much shorter than τ; what does the capacitor's voltage look like?
-  - transfer: a sensor with a time constant read by a sampling circuit: how long after a step must it wait for the
-    reading to be within 0.1%?
+  - transfer: a sensor with a known time constant is read by a sampling circuit: how long after a step must it wait
+    until the reading is off by less than 0.1% of the step?
 
 ## Where this shows up
 

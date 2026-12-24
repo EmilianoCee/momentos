@@ -1,0 +1,761 @@
+<!doctype html>
+<!--
+  Concept:      A matrix mixes its columns. When they point in different directions the mixes fill the plane and every b has one x. When they line up, the outputs fold onto a line and a whole line of inputs goes to zero
+  Course:       EECS 127 (range, null space, rank, linear systems), EE 128 (reachable and hidden states)
+  Play with:    Drag the two columns, the input x and the target b. Tick the box to keep the columns on one line
+  Should click: Turn one column onto the line of the other: the outputs fold flat, and at that moment a line of inputs appears that all go to the same place
+  Plan:         plans/range-nullspace.md
+  Checked:      All 73 of the plan's check cases pass. The reference script works by elimination on exact fractions, where the tool uses
+                formulas, and the maths block agrees with it on 7,427 random calls. 1,429 numbers on the page agree with numbers worked
+                out separately, in 160 settings. In headless Chrome, with real mouse and key events: every handle and button, each
+                limit, handles that overlap, no redraw at rest, no console errors. In 1,647 settings at 1280, 900 and 640 px no name
+                leaves its figure or covers another; one name touches a line, in one setting at 640 px. Looked at in light and dark at
+                1280 px and in light at 640 px, with every control at both of its ends.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>range and null space · momentos</title>
+<script>
+  // apply a saved light/dark choice before anything is painted
+  try {
+    var saved = localStorage.getItem("momentos-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  } catch (e) { /* no storage in some previews: follow the system setting */ }
+</script>
+<style>
+  /* ---- momentos house style: begin (the same block in every tool. Change it only in
+     templates/tool-template.html, then run scripts/sync-house-style.py) ---- */
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#f6f4ee, #131312);          /* the page */
+    --surface: light-dark(#fbfaf6, #1b1b19);     /* figures and inputs */
+    --ink: light-dark(#1d1c1a, #ebe8e1);         /* text and the main strokes */
+    --ink-2: light-dark(#5f5c55, #b1ada3);       /* secondary text */
+    --ink-3: light-dark(#77736b, #8a867d);       /* labels, axis numbers */
+    --line: light-dark(rgba(29, 28, 26, 0.16), rgba(235, 232, 225, 0.18));   /* hairlines and borders */
+    --grid: light-dark(rgba(29, 28, 26, 0.07), rgba(235, 232, 225, 0.08));   /* grid lines */
+    --accent: light-dark(#c2410c, #ff8f5a);      /* the one thing being pointed at */
+    /* Color is for quantities, never for decoration. Give each quantity one of these and keep it
+       the same in the figure, the numbers and the prose. */
+    --c1: light-dark(#2458c4, #7aa7ff);          /* blue */
+    --c2: light-dark(#c2410c, #ff9a62);          /* orange */
+    --c3: light-dark(#0f7f6b, #4fd3b4);          /* teal */
+    --c4: light-dark(#9d3fb0, #d78be6);          /* purple */
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.55 var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 22px;
+    font: 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-3);
+  }
+  .bar a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .bar a:hover { color: var(--accent); border-color: var(--accent); }
+  .bar .grow { flex: 1; }
+  button {
+    font: 12px/1 var(--mono);
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 7px 10px;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink); border-color: var(--ink-2); }
+  button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  :focus-visible { outline: 1px dashed var(--ink); outline-offset: 2px; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 4px 22px 72px; }
+  h1 { font: 400 clamp(30px, 4.6vw, 44px)/1.08 var(--serif); letter-spacing: -0.015em; margin: 14px 0 10px; }
+  .lede { max-width: 62ch; margin: 0 0 26px; color: var(--ink-2); font-size: 18px; }
+  h2 {
+    font: 500 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0 0 10px;
+  }
+  .bench { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 28px; align-items: start; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 28px; }
+  figure { margin: 0; }
+  .stage { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); overflow: hidden; }
+  .stage svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+  figcaption { padding: 9px 12px; border-top: 1px solid var(--line); font: 11.5px/1.5 var(--mono); color: var(--ink-3); }
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 12px; }
+  .controls label { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; }
+  input[type="range"] { accent-color: var(--ink); }
+  input[type="checkbox"] { accent-color: var(--ink); }
+
+  .notes { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px; margin-top: 46px; padding-top: 28px; border-top: 1px solid var(--line); }
+  .notes p { margin: 0 0 14px; max-width: 62ch; }
+  .notes p b { font-weight: 600; }
+  .notes ul { margin: 0 0 26px; padding: 0; list-style: none; }
+  .notes li { margin: 0 0 12px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 16px; line-height: 1.45; }
+  .notes li a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+  .notes li a:hover { color: var(--accent); border-color: var(--accent); }
+  details { margin-top: 4px; }
+  summary { font: 11.5px/1.4 var(--mono); color: var(--ink-3); cursor: pointer; }
+  details span { color: var(--ink-2); font-size: 15px; }
+  sup, sub { font-size: 0.72em; line-height: 0; }
+
+  @media (max-width: 860px) {
+    .bench, .pair, .notes { grid-template-columns: 1fr; }
+    .notes { gap: 28px; }
+  }
+  /* ---- momentos house style: end ---- */
+
+  /* ---- this tool ---- */
+  .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }      /* inputs beside outputs, also in half a window */
+  var { font-style: italic; font-family: var(--serif); }
+  .c1 { color: var(--c1); } .c2 { color: var(--c2); } .c3 { color: var(--c3); } .c4 { color: var(--c4); }
+  .f0 { fill: var(--ink); } .f1 { fill: var(--c1); } .f2 { fill: var(--c2); } .f3 { fill: var(--c3); } .f4 { fill: var(--c4); }
+  .s0 { stroke: var(--ink); } .s1 { stroke: var(--c1); } .s2 { stroke: var(--c2); } .s3 { stroke: var(--c3); } .s4 { stroke: var(--c4); }
+  .lede { max-width: 74ch; }
+
+  .rule { stroke: var(--grid); stroke-width: 1; }
+  .rule.axis { stroke: var(--ink-3); }
+  .tick { font: 12px var(--mono); fill: var(--ink-3); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+  .lbl { font: italic 17px var(--serif); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+  .lbl.word { font: 12px var(--mono); }
+  .dots { fill: none; stroke: var(--ink-3); stroke-width: 3.6; stroke-linecap: round; stroke-opacity: 0.75; }
+  .tint { stroke: none; }
+  .band { fill: none; }
+  .thin { fill: none; stroke-width: 2; }
+  .thin.dash { stroke-dasharray: 7 5; }
+  .arrow { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .part { fill: none; stroke-width: 7; stroke-opacity: 0.35; stroke-linejoin: round; }
+  .gap { stroke-width: 1.6; stroke-dasharray: 4 4; }
+  .ring { fill: var(--surface); stroke-width: 2.4; }
+  .halo { fill: none; stroke-width: 2.4; }
+
+  .handle { fill: transparent; stroke: transparent; stroke-width: 1.5; cursor: grab; outline: none; }
+  .handle:hover, .handle:focus-visible { stroke: var(--ink-2); stroke-dasharray: 3 3; }
+  .handle.held { cursor: grabbing; }
+
+  .live { display: block; margin-bottom: 3px; color: var(--ink); }
+  .knobs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; margin-top: 20px; }
+  .matrix { display: inline-flex; align-items: center; gap: 8px; margin-right: 14px; font: 14px/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+  .matrix .cells { display: grid; grid-template-columns: 6ch 6ch; text-align: center; border: 1px solid var(--ink-2); border-width: 0 1px; border-radius: 6px; padding: 2px 4px; }
+  .check { font: 12px/1 var(--mono); color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; margin: 0 8px; }
+  .check var { font-size: 15px; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 24px; }
+  .card { border-top: 1px solid var(--line); padding-top: 12px; font: 13px/1.6 var(--mono); font-variant-numeric: tabular-nums; }
+  .card .big { font: 400 26px/1.3 var(--serif); }
+  .card p { margin: 4px 0 0; min-height: 63px; font: 15px/1.4 var(--serif); color: var(--ink-2); }
+  .as-is { text-transform: none; }
+  .sum { display: grid; grid-template-columns: auto auto auto auto auto; justify-content: start; gap: 0 14px; font: 11.5px/1.4 var(--mono); }
+  .sum b, .sum i { font: 400 26px/1.3 var(--serif); }
+
+  /* the letters in a figure grow as the figure shrinks, so that they stay 11 px or more on the screen */
+  @media (max-width: 1000px) {
+    .twin .tick { font-size: 15px; } .twin .lbl { font-size: 20px; } .twin .lbl.word { font-size: 14px; }
+  }
+  @media (max-width: 780px) {
+    .twin { gap: 18px; }
+    .twin .tick { font-size: 21.5px; } .twin .lbl { font-size: 27px; } .twin .lbl.word { font-size: 21px; } .twin .handle { r: 24px; }
+    .cards { grid-template-columns: 1fr; gap: 18px; }
+    .card p { min-height: 0; }
+  }
+  @media (max-width: 680px) { .twin .live { min-height: 3em; } }                               /* room for its second line, so the buttons below stay put */
+  @media (max-width: 560px) { .twin { grid-template-columns: 1fr; } .twin .live { min-height: 0; } .twin .tick, .twin .lbl.word { font-size: 15px; } .twin .lbl { font-size: 20px; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a href="../../index.html#range-nullspace">← map</a>
+  <span>maths / linear algebra</span>
+  <span class="grow"></span>
+  <button type="button" id="theme" aria-label="Switch between light and dark">◐</button>
+</header>
+
+<main>
+  <h1>What a matrix can reach, and what it loses</h1>
+  <p class="lede"><var>Ax</var> is a mix of the columns of <var>A</var>: <var>x₁</var> steps of <var class="c1">a₁</var>, then <var>x₂</var> steps of <var class="c2">a₂</var>. With the
+  two in different directions, the mixes reach every point of the plane. Turn <var class="c2">a₂</var> onto the line of <var class="c1">a₁</var>, and the plane of outputs
+  folds flat. What happens to the inputs at that moment?</p>
+
+  <div class="twin">
+    <figure class="stage">
+      <svg id="inputs" viewBox="-32 0 472 466" role="group" aria-label="The plane of inputs: the arrow x on a grid of dots, the solutions of Ax = b, and with rank 1 the null space as a line"></svg>
+      <figcaption><span class="live" id="live-inputs"></span>The inputs <var>x</var>, with dots on a grid of them: <var>x₁</var> to the right, <var>x₂</var> up. Drag <var>x</var>, or focus it and use the arrow keys. With rank 1
+      the solid line is the <span class="c4">null space</span>. When <var>x</var> is off it, the <span class="c4">dashed line</span> holds the inputs with the same
+      <var>Ax</var> as <var>x</var>. A ring marks the <span class="c3">solution</span> of <var>Ax</var> = <var class="c3">b</var>, a wide band a whole line of them. When the
+      <span class="c3">solution</span> lies outside, a small triangle at the edge points to it.</figcaption>
+    </figure>
+    <figure class="stage">
+      <svg id="outputs" viewBox="-32 0 472 466" role="group" aria-label="The plane of outputs: the columns a₁ and a₂, their mix Ax, the target b, the range, and the same dots after A"></svg>
+      <figcaption><span class="live" id="live-outputs"></span>The outputs <var>Ax</var>, with the same dots after <var>A</var>: the first part to the right, the second up. The pale arrows are <var class="c1">x₁a₁</var> and
+      <var class="c2">x₂a₂</var>, tip to tail: they end at <var>Ax</var>. The gray tint is the range: all of the plane, or a band, or the origin alone. When
+      <var class="c3">b</var> is off the range, a dashed line joins it to the closest point of the range. Drag <var class="c1">a₁</var>, <var class="c2">a₂</var> and
+      <var class="c3">b</var>, or focus one and use the arrow keys.</figcaption>
+    </figure>
+  </div>
+
+  <div class="knobs">
+    <span class="matrix"><var>A</var> = <span class="cells"><span class="c1" id="m-11"></span><span class="c2" id="m-12"></span><span class="c1" id="m-21"></span><span class="c2" id="m-22"></span></span></span>
+    <button type="button" data-matrix="[[1,0],[0,1],null]">identity</button>
+    <button type="button" data-matrix="[[1,0],[1,1],null]">shear</button>
+    <button type="button" data-matrix="[[1,0.5],[2,1],2]">rank 1</button>
+    <label class="check"><input type="checkbox" id="lined"><span><var class="c2">a₂</var> on the line of <var class="c1">a₁</var></span></label>
+    <button type="button" id="to-solution">put x on a solution</button>
+    <button type="button" id="reset">reset</button>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <h2>what the matrix keeps</h2>
+      <div class="sum"><b id="n-rank"></b><i>+</i><b class="c4" id="n-null"></b><i>=</i><b>2</b><span>kept: rank</span><span></span><span class="c4">lost: null space</span><span></span><span>columns</span></div>
+      <div>determinant = <span id="n-det"></span></div>
+      <p id="keep-say"></p>
+    </div>
+    <div class="card">
+      <h2>what <span class="as-is">x</span> gives</h2>
+      <div class="big"><var>Ax</var> = <span id="n-ax"></span></div>
+      <div>= <span class="c1" id="n-one"></span> <span class="c2" id="n-two"></span></div>
+      <div><var>x</var> = <span id="n-x"></span></div>
+      <p id="x-say"></p>
+    </div>
+    <div class="card">
+      <h2>solutions of <span class="as-is">Ax = b</span></h2>
+      <div class="big c3" id="n-count" aria-live="polite"></div>
+      <div id="n-solution"></div>
+      <div><var class="c3">b</var> = <span id="n-b"></span>, <span id="n-gap"></span> from the range</div>
+      <p id="b-say"></p>
+    </div>
+  </div>
+
+  <section class="notes">
+    <div id="click">
+      <h2>What should click</h2>
+      <p><b>A recipe and its result.</b> <var>x</var> is a recipe: <var>x₁</var> steps of <var class="c1">a₁</var>, then <var>x₂</var> steps of <var class="c2">a₂</var>. The
+      pale arrows on the right walk it and end at <var>Ax</var>. The equation <var>Ax</var> = <var class="c3">b</var> asks for the recipe that ends at
+      <var class="c3">b</var>.</p>
+      <p><b>Two directions reach everything.</b> With <var class="c1">a₁</var> and <var class="c2">a₂</var> in different directions the walk can end anywhere, so the range is
+      the whole plane. There is only one way to each place. So every <var class="c3">b</var> has exactly one <span class="c3">solution</span>.</p>
+      <p><b>Fold the outputs, and the inputs open up.</b> Press “rank 1”. The dots on the right lie flat on one line now, and that line is the range. At the same moment a line
+      appears on the left. Here <var class="c2">a₂</var> is 2 <var class="c1">a₁</var>, so two steps back along <var class="c1">a₁</var> undo one step along
+      <var class="c2">a₂</var>. <var>x</var> = (−2, 1) goes to 0, and so does every multiple of it. That line is the <span class="c4">null space</span>.</p>
+      <p><b>Kept and lost add up.</b> The inputs have two dimensions, one for each column. A dimension is either kept, and counts in the rank, or lost, and counts in the
+      <span class="c4">null space</span>. So the two numbers add up to 2, the number of columns, whatever the matrix.</p>
+      <p><b>Same output, shifted input.</b> With the same matrix, move <var>x</var> two steps to the left and one step up with the arrow keys. That runs along the
+      <span class="c4">dashed line</span>, and <var>Ax</var> is back where it was. Two inputs give the same output exactly when they differ by a step in the
+      <span class="c4">null space</span>. So one <span class="c3">solution</span> of <var>Ax</var> = <var class="c3">b</var>, plus the <span class="c4">null space</span>,
+      gives all of them.</p>
+      <p><b>No x, one x, or a whole line.</b> Two equations in two unknowns need not have one <span class="c3">solution</span>. With rank 1 it depends on
+      <var class="c3">b</var>. Off the range no mix of the columns gets there, and there is none. On the range there is a whole line of them. There are never exactly two.</p>
+      <p><b>The <span class="c4">null space</span> lives on the left.</b> It is a set of inputs, not the place where they land. They all land on one point of the right figure,
+      the origin.</p>
+      <p><b>Nearly on one line.</b> Untick the box and set <var class="c1">a₁</var> = (2, 1) and <var class="c2">a₂</var> = (1.9, 1). The determinant is 0.1, and still every
+      <var class="c3">b</var> has exactly one <span class="c3">solution</span>. For <var class="c3">b</var> = (2, 1) it is <var>x</var> = (1, 0). Move <var class="c3">b</var>
+      up by 0.1, and it jumps to (−0.9, 2). Columns that nearly line up do not take the <span class="c3">solution</span> away. They make it shaky.</p>
+      <p><b>Zero, or nearly zero.</b> With computed numbers a determinant is hardly ever exactly zero. This page takes one smaller than 0.000000001 for zero. For the columns (2,
+      1) and (1, 0.5000000001) it would say rank 1, and the truth is 2. The columns you can set here never come that close: their smallest determinant other than zero is
+      0.001.</p>
+    </div>
+    <div id="where">
+      <h2>Where this shows up</h2>
+      <ul>
+        <li><a href="../../index.html#linear-systems">Linear systems</a>: the range says whether <var>Ax</var> = <var class="c3">b</var> has a <span class="c3">solution</span>, and the <span class="c4">null space</span> says whether it has more than one.</li>
+        <li><a href="../../index.html#rank-nullity">Rank and nullity</a>: the same count for any matrix. Kept plus lost is the number of columns.</li>
+        <li><a href="../../index.html#least-squares">Least squares</a>: when <var class="c3">b</var> is off the range, ask for the closest point that <var>A</var> reaches. It is where the dashed line on the right ends.</li>
+        <li><a href="../../index.html#orthogonal-complement">Orthogonal complement</a>: the <span class="c4">null space</span> stands at right angles to the rows of <var>A</var>, and the shortest <span class="c3">solution</span> at right angles to the <span class="c4">null space</span>.</li>
+        <li><a href="../../index.html#condition-number">Condition number</a>: how far the <span class="c3">solution</span> can move when <var class="c3">b</var> moves, measured against their sizes.</li>
+        <li><a href="../../index.html#nodal-analysis">Nodal analysis</a>: a circuit with no ground lets all node voltages rise together and no current changes. That shift is the <span class="c4">null space</span> of its matrix.</li>
+        <li><a href="../../index.html#unconstrained-quadratic">Shapes of a quadratic</a>: the flat line of a trough is the <span class="c4">null space</span> of its matrix.</li>
+        <li><a href="../../index.html#controllability">Controllability</a>: the states that an input can reach are the range of a matrix built from <var>A</var> and <var>B</var>.</li>
+        <li><a href="../../index.html#observability">Observability</a>: a state in the <span class="c4">null space</span> of a matrix built from <var>A</var> and <var>C</var> never shows at the output.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script id="maths">
+// ---- the maths: plain functions with no page behind them. a1 and a2 are the columns of A, x an input, b a target:
+// lists of two plain numbers.
+var MATHS = (function () {
+  "use strict";
+  var EPS = 1e-9;                                    // a determinant, an entry or a distance closer to zero counts as zero
+  var BOX = 4;                                       // the columns and b stay within this distance of the axes
+  var NEAR = 0.1;                                    // a drag of b this close to the range lands on it
+  function dot(p, q) { return p[0] * q[0] + p[1] * q[1]; }
+  function size(v) { return Math.max(Math.abs(v[0]), Math.abs(v[1])); }
+  function clamp(v, edge) { return Math.max(-edge, Math.min(edge, v)); }
+  function tenths(v) { return Math.round(v * 10) / 10 + 0; }
+
+  function det(a1, a2) { return a1[0] * a2[1] - a1[1] * a2[0]; }
+  function rank(a1, a2) { return Math.abs(det(a1, a2)) > EPS ? 2 : size(a1) > EPS || size(a2) > EPS ? 1 : 0; }
+  function mix(a1, a2, x) { return [x[0] * a1[0] + x[1] * a2[0], x[0] * a1[1] + x[1] * a2[1]]; }
+
+  // rank 1: an input that goes to 0, and the column that spans the range. Otherwise null
+  function nullLine(a1, a2) {
+    if (rank(a1, a2) !== 1) return null;
+    return size(a1) > EPS ? [-dot(a1, a2) / dot(a1, a1), 1] : [1, 0];
+  }
+  function rangeLine(a1, a2) {
+    if (rank(a1, a2) !== 1) return null;
+    return (size(a1) > EPS ? a1 : a2).slice();
+  }
+
+  // the point of the range nearest to b, and how far it is
+  function closest(a1, a2, b) {
+    var r = rank(a1, a2), v = rangeLine(a1, a2);
+    if (r !== 1) return r ? b.slice() : [0, 0];
+    var s = dot(b, v) / dot(v, v);
+    return [s * v[0], s * v[1]];
+  }
+  function gap(a1, a2, b) { var p = closest(a1, a2, b); return Math.hypot(b[0] - p[0], b[1] - p[1]); }
+
+  // how many x solve Ax = b, and the solution, or the shortest one of many
+  function count(a1, a2, b) { return gap(a1, a2, b) > EPS ? "none" : ["plane", "line", "one"][rank(a1, a2)]; }
+  function solve(a1, a2, b) {
+    var how = count(a1, a2, b), d = det(a1, a2), all = dot(a1, a1) + dot(a2, a2);
+    if (how === "none") return null;
+    if (how === "plane") return [0, 0];
+    if (how === "one") return [(b[0] * a2[1] - b[1] * a2[0]) / d, (a1[0] * b[1] - a1[1] * b[0]) / d];
+    return [dot(a1, b) / all, dot(a2, b) / all];
+  }
+  // how far the solution moves at most when b moves by 1: one over the smaller singular value
+  function swing(a1, a2) {
+    if (rank(a1, a2) < 2) return null;
+    var p = dot(a1, a1), q = dot(a2, a2);
+    return Math.sqrt((p + q + Math.hypot(p - q, 2 * dot(a1, a2))) / 2) / Math.abs(det(a1, a2));
+  }
+
+  // a2 = t a1, with t in tenths: the largest t that fits, the column itself, the t that turning a2 onto the line gives,
+  // the t nearest to a point, and the t after a key press toward (dx, dy)
+  function limit(a1) { return size(a1) > EPS ? Math.floor(BOX / size(a1) * 10 + 1e-6) / 10 : null; }
+  function times(a1, t) { return a1.map(function (c) { return Math.round(c * t * 100) / 100 + 0; }); }
+  function multiple(a1, a2) {
+    if (limit(a1) === null) return null;
+    var t = size(a2) < EPS ? 0 : Math.min(limit(a1), Math.max(0.1, tenths(Math.hypot(a2[0], a2[1]) / Math.hypot(a1[0], a1[1]))));
+    return dot(a1, a2) < 0 ? 0 - t : t;
+  }
+  function aim(a1, p) { return limit(a1) === null ? null : clamp(tenths(dot(p, a1) / dot(a1, a1)), limit(a1)); }
+  function slide(a1, t, dx, dy) {
+    var way = Math.sign(dx * a1[0] + dy * a1[1]);
+    return way ? clamp(tenths(t + way / 10), limit(a1)) : t;
+  }
+
+  // the next tenth above v (way 1) or below it (way -1), at most edge from zero
+  function step(v, way, edge) {
+    var n = way > 0 ? Math.floor(v * 10 + 1e-6) + 1 : Math.ceil(v * 10 - 1e-6) - 1;
+    return clamp(n / 10, edge) + 0;
+  }
+  // where a drag of b to p ends: on the range when that is a line and near, else on tenths
+  function land(a1, a2, p) {
+    p = [clamp(p[0], BOX), clamp(p[1], BOX)];
+    if (rank(a1, a2) !== 1 || gap(a1, a2, p) > NEAR) return p.map(tenths);
+    var q = closest(a1, a2, p), out = Math.max(1, size(q) / BOX);
+    return [q[0] / out, q[1] / out];
+  }
+  // where a key takes b: to the next tenth, or to the range when that is a line and comes first
+  function press(a1, a2, b, dx, dy) {
+    var k = dx ? 0 : 1, way = dx || dy, v = rangeLine(a1, a2), to = b.slice();
+    to[k] = step(b[k], way, BOX);
+    if (v && Math.abs(v[1 - k]) > EPS) {
+      var meet = b[1 - k] * v[k] / v[1 - k];
+      if ((meet - b[k]) * way > 1e-6 && (to[k] - meet) * way > 0) to[k] = meet;
+    }
+    return to;
+  }
+
+  // the ends of the line through p along d inside the square from -half to half, or null
+  function chord(p, d, half) {
+    var from = -Infinity, to = Infinity;
+    for (var k = 0; k < 2; k++) {
+      if (Math.abs(d[k]) < EPS) { if (Math.abs(p[k]) > half) return null; continue; }
+      var u = (-half - p[k]) / d[k], w = (half - p[k]) / d[k];
+      from = Math.max(from, Math.min(u, w)); to = Math.min(to, Math.max(u, w));
+    }
+    if (to - from < EPS) return null;
+    return [from, to].map(function (s) { return [p[0] + s * d[0], p[1] + s * d[1]]; });
+  }
+
+  // the solution that x is put on: s itself when x can reach it, else the nearest one on its line, along n, that x can reach. Or null
+  function reachable(s, n, edge) {
+    if (size(s) <= edge + EPS) return s;
+    var ends = n && chord(s, n, edge), far = function (p) { return Math.hypot(p[0] - s[0], p[1] - s[1]); };
+    return ends ? (far(ends[0]) < far(ends[1]) ? ends[0] : ends[1]) : null;
+  }
+
+  return { det: det, rank: rank, mix: mix, nullLine: nullLine, rangeLine: rangeLine, closest: closest, gap: gap, count: count, solve: solve,
+    swing: swing, limit: limit, times: times, multiple: multiple, aim: aim, slide: slide, step: step, land: land, press: press, chord: chord, reachable: reachable };
+})();
+</script>
+<script type="application/json" id="check-cases">
+[
+  {"fn": "det", "args": [[1, 0], [1, 1]], "expect": 1.0, "tol": 1e-09, "units": "", "tag": "typical", "note": "the shear keeps areas: 1"},
+  {"fn": "det", "args": [[0, 1], [1, 0]], "expect": -1.0, "tol": 1e-09, "units": "", "tag": "sign", "note": "the columns of the identity swapped: below zero"},
+  {"fn": "det", "args": [[2, 1], [1, 0.5]], "expect": 0.0, "tol": 1e-09, "units": "", "tag": "limit-zero", "note": "a2 is half of a1: exactly 0"},
+  {"fn": "det", "args": [[2, 1], [1.9, 1]], "expect": 0.1, "tol": 1e-09, "units": "", "tag": "typical", "note": "two columns in nearly the same direction: 0.1"},
+  {"fn": "rank", "args": [[1, 0], [0, 1]], "expect": 2, "tol": 1e-09, "units": "", "tag": "typical", "note": "the identity keeps both dimensions"},
+  {"fn": "rank", "args": [[2, 1], [1, 0.5]], "expect": 1, "tol": 1e-09, "units": "", "tag": "typical", "note": "a2 is half of a1: one dimension is left"},
+  {"fn": "rank", "args": [[1.3, 0.7], [0.91, 0.49]], "expect": 1, "tol": 1e-09, "units": "", "tag": "typical", "note": "a2 is 0.7 times a1, with products that a computer does not hold exactly: still 1"},
+  {"fn": "rank", "args": [[0, 0], [1, 2]], "expect": 1, "tol": 1e-09, "units": "", "tag": "limit-zero", "note": "a1 is zero: whatever a2 is, the rank is 1 at most"},
+  {"fn": "rank", "args": [[0, 0], [0, 0]], "expect": 0, "tol": 1e-09, "units": "", "tag": "limit-zero", "note": "the zero matrix keeps nothing"},
+  {"fn": "rank", "args": [[2, 1], [1.9, 1]], "expect": 2, "tol": 1e-09, "units": "", "tag": "typical", "note": "nearly the same direction is still two directions"},
+  {"fn": "rank", "args": [[2, 1], [1, 0.5000000001]], "expect": 1, "tol": 1e-09, "units": "", "tag": "breaks", "note": "the determinant is 0.0000000002, so the true rank is 2. The tool takes a determinant under 0.000000001 for zero and says 1. On the page no determinant other than zero comes below 0.001"},
+  {"fn": "mix", "args": [[1, 0], [1, 1], [1, 1.5]], "expect": [2.5, 1.5], "tol": 1e-09, "units": "", "tag": "typical", "note": "1 of a1 and 1.5 of a2"},
+  {"fn": "mix", "args": [[2, 1], [1, 0.5], [-0.5, 1]], "expect": [0.0, 0.0], "tol": 1e-09, "units": "", "tag": "limit-zero", "note": "half a step back along a1 cancels a step along a2: 0"},
+  {"fn": "nullLine", "args": [[2, 1], [1, 0.5]], "expect": [-0.5, 1.0], "tol": 1e-09, "units": "", "tag": "typical", "note": "a2 = 0.5 a1: half a step back along a1 undoes a step along a2"},
+  {"fn": "nullLine", "args": [[1, 0.5], [2, 1]], "expect": [-2.0, 1.0], "tol": 1e-09, "units": "", "tag": "typical", "note": "a2 = 2 a1: two steps back along a1 undo a step along a2"},
+  {"fn": "nullLine", "args": [[1, 1], [-1, -1]], "expect": [1.0, 1.0], "tol": 1e-09, "units": "", "tag": "sign", "note": "a2 = -a1: equal parts of both cancel"},
+  {"fn": "nullLine", "args": [[1, 2], [0, 0]], "expect": [0.0, 1.0], "tol": 1e-09, "units": "", "tag": "limit-zero", "note": "a2 is zero: x2 has no effect, so the x2 axis goes to 0"},
+  {"fn": "nullLine", "args": [[0, 0], [1, 2]], "expect": [1.0, 0.0], "tol": 1e-09, "units": "", "tag": "limit-zero", "note": "a1 is zero: the x1 axis goes to 0"},
+  {"fn": "nullLine", "args": [[1, 0], [1, 1]], "expect": null, "tol": 1e-09, "units": "", "tag": "typical", "note": "rank 2: only the origin goes to 0, so there is no line"},
+  {"fn": "rangeLine", "args": [[2, 1], [1, 0.5]], "expect": [2.0, 1.0], "tol": 1e-09, "units": "", "tag": "typical", "note": "every output lies along a1"},
+  {"fn": "rangeLine", "args": [[0, 0], [-1, 1]], "expect": [-1.0, 1.0], "tol": 1e-09, "units": "", "tag": "sign", "note": "a1 is zero: every output lies along a2"},
+  {"fn": "rangeLine", "args": [[1, 0], [1, 1]], "expect": null, "tol": 1e-09, "units": "", "tag": "typical", "note": "rank 2: the range is the plane, not a line"},
+  {"fn": "closest", "args": [[2, 1], [1, 0.5], [1, 3]], "expect": [1.9999999999999998, 0.9999999999999999], "tol": 1e-09, "units": "", "tag": "typical", "note": "the point of the range nearest to b = (1, 3)"},
+  {"fn": "gap", "args": [[2, 1], [1, 0.5], [1, 3]], "expect": 2.23606797749979, "tol": 1e-09, "units": "", "tag": "typical", "note": "b = (1, 3) is this far from the range"},
+  {"fn": "gap", "args": [[2, 1], [1, 0.5], [-2, -1]], "expect": 0.0, "tol": 1e-09, "units": "", "tag": "typical", "note": "b = (-2, -1) is on the range"},
+  {"fn": "gap", "args": [[0, 0], [0, 0], [3, 4]], "expect": 5.0, "tol": 1e-09, "units": "", "tag": "limit-zero", "note": "the zero matrix reaches only the origin, 5 away from (3, 4)"},
+  {"fn": "count", "args": [[1, 0], [1, 1], [-2, -1]], "expect": "one", "tol": 1e-09, "units": "", "tag": "typical", "note": "columns in two directions: one x for every b"},
+  {"fn": "solve", "args": [[1, 0], [1, 1], [-2, -1]], "expect": [-1.0, -1.0], "tol": 1e-09, "units": "", "tag": "typical", "note": "the solution"},
+  {"fn": "count", "args": [[2, 1], [1, 0.5], [-2, -1]], "expect": "line", "tol": 1e-09, "units": "", "tag": "typical", "note": "b on the range: a whole line of x"},
+  {"fn": "solve", "args": [[2, 1], [1, 0.5], [-2, -1]], "expect": [-0.8, -0.4], "tol": 1e-09, "units": "", "tag": "typical", "note": "the shortest of the solutions"},
+  {"fn": "count", "args": [[2, 1], [1, 0.5], [1, 3]], "expect": "none", "tol": 1e-09, "units": "", "tag": "typical", "note": "b off the range: no x at all"},
+  {"fn": "solve", "args": [[2, 1], [1, 0.5], [1, 3]], "expect": null, "tol": 1e-09, "units": "", "tag": "typical", "note": "nothing to return"},
+  {"fn": "count", "args": [[0, 0], [0, 0], [0, 0]], "expect": "plane", "tol": 1e-09, "units": "", "tag": "typical", "note": "the zero matrix and b = 0: every x"},
+  {"fn": "solve", "args": [[0, 0], [0, 0], [0, 0]], "expect": [0.0, 0.0], "tol": 1e-09, "units": "", "tag": "typical", "note": "the shortest is the origin"},
+  {"fn": "count", "args": [[0, 0], [0, 0], [1, 0]], "expect": "none", "tol": 1e-09, "units": "", "tag": "typical", "note": "the zero matrix and any other b: no x"},
+  {"fn": "solve", "args": [[0, 0], [0, 0], [1, 0]], "expect": null, "tol": 1e-09, "units": "", "tag": "typical", "note": "nothing to return"},
+  {"fn": "solve", "args": [[2, 1], [1.9, 1], [2, 1]], "expect": [1.0, 0.0], "tol": 1e-09, "units": "", "tag": "typical", "note": "b = a1, so x = (1, 0)"},
+  {"fn": "solve", "args": [[2, 1], [1.9, 1], [2, 1.1]], "expect": [-0.9, 2.0], "tol": 1e-09, "units": "", "tag": "typical", "note": "b moved up by 0.1 with columns that nearly line up: x jumps to (-0.9, 2)"},
+  {"fn": "swing", "args": [[1, 0], [0, 1]], "expect": 1.0, "tol": 1e-09, "units": "", "tag": "typical", "note": "the identity: the solution moves exactly as far as b"},
+  {"fn": "swing", "args": [[1, 0], [1, 1]], "expect": 1.6180339887498947, "tol": 1e-09, "units": "", "tag": "typical", "note": "the shear: at most 1.62 times as far"},
+  {"fn": "swing", "args": [[2, 1], [1.9, 1]], "expect": 30.99832141354379, "tol": 1e-09, "units": "", "tag": "typical", "note": "nearly the same direction: up to 31 times as far"},
+  {"fn": "swing", "args": [[2, 1], [1.999999, 1]], "expect": 3162277.027712926, "tol": 1e-06, "units": "", "tag": "limit-infinity", "note": "a2 closer and closer to a1: the solution moves millions of times as far"},
+  {"fn": "swing", "args": [[2, 1], [1, 0.5]], "expect": null, "tol": 1e-09, "units": "", "tag": "limit-infinity", "note": "a2 on the line of a1: there is no single solution to follow"},
+  {"fn": "limit", "args": [[1.3, 0.7]], "expect": 3.0, "tol": 1e-09, "units": "", "tag": "typical", "note": "3 times 1.3 is 3.9 and 3.1 times 1.3 is above 4"},
+  {"fn": "limit", "args": [[0, 0]], "expect": null, "tol": 1e-09, "units": "", "tag": "limit-zero", "note": "a zero column has no line"},
+  {"fn": "multiple", "args": [[2, 1], [-1, 2]], "expect": 1.0, "tol": 1e-09, "units": "", "tag": "typical", "note": "two columns of the same length at right angles: a2 is turned onto a1 itself"},
+  {"fn": "multiple", "args": [[2, 1], [-2, 0]], "expect": -0.9, "tol": 1e-09, "units": "", "tag": "sign", "note": "a2 leans away from a1: it is turned onto the far side"},
+  {"fn": "multiple", "args": [[2, 1], [4, 4]], "expect": 2.0, "tol": 1e-09, "units": "", "tag": "typical", "note": "a2 is longer than the box allows: the largest multiple that fits"},
+  {"fn": "multiple", "args": [[4, 4], [0.1, 0]], "expect": 0.1, "tol": 1e-09, "units": "", "tag": "typical", "note": "a2 is very short: it takes the smallest multiple, and does not vanish"},
+  {"fn": "times", "args": [[1.3, 0.7], 0.7], "expect": [0.91, 0.49], "tol": 1e-09, "units": "", "tag": "typical", "note": "0.7 times a1, without a stray last digit"},
+  {"fn": "aim", "args": [[1, 0.5], [2.1, 0.7]], "expect": 2.0, "tol": 1e-09, "units": "", "tag": "typical", "note": "the point of the line of a1 nearest to (2.1, 0.7) is 1.96 times a1, and the nearest tenth is 2"},
+  {"fn": "aim", "args": [[1, 0.5], [-9, -9]], "expect": -4.0, "tol": 1e-09, "units": "", "tag": "limit-infinity", "note": "far outside, the last multiple that fits: -4"},
+  {"fn": "aim", "args": [[0, 0], [1, 1]], "expect": null, "tol": 1e-09, "units": "", "tag": "limit-zero", "note": "a zero column has no line to aim at"},
+  {"fn": "slide", "args": [[-1, 0.5], 2, 1, 0], "expect": 1.9, "tol": 1e-09, "units": "", "tag": "sign", "note": "a1 points to the left, so the right arrow key makes the multiple smaller"},
+  {"fn": "slide", "args": [[1, 0], 2, 0, 1], "expect": 2, "tol": 1e-09, "units": "", "tag": "typical", "note": "a key at right angles to the line does nothing"},
+  {"fn": "slide", "args": [[1, 0], 4, 1, 0], "expect": 4.0, "tol": 1e-09, "units": "", "tag": "typical", "note": "at the last multiple that fits it stays"},
+  {"fn": "step", "args": [0.3, 1, 3], "expect": 0.4, "tol": 1e-09, "units": "", "tag": "typical", "note": "from a tenth to the next one"},
+  {"fn": "step", "args": [-0.8571, -1, 3], "expect": -0.9, "tol": 1e-09, "units": "", "tag": "sign", "note": "from between two tenths down to the lower one"},
+  {"fn": "step", "args": [3, 1, 3], "expect": 3.0, "tol": 1e-09, "units": "", "tag": "limit-infinity", "note": "at the edge it stays"},
+  {"fn": "land", "args": [[2, 1], [1, 0.5], [1.03, 0.55]], "expect": [1.0439999999999998, 0.5219999999999999], "tol": 1e-09, "units": "", "tag": "typical", "note": "a drag within 0.1 of the range lands on it"},
+  {"fn": "land", "args": [[2, 1], [1, 0.5], [1.03, 0.75]], "expect": [1.0, 0.8], "tol": 1e-09, "units": "", "tag": "typical", "note": "farther away it lands on tenths"},
+  {"fn": "land", "args": [[2, 1], [1, 0.5], [4.2, 2.05]], "expect": [4.0, 2.0], "tol": 1e-09, "units": "", "tag": "typical", "note": "outside the box it is brought back to the edge"},
+  {"fn": "land", "args": [[1, 0], [1, 1], [-0.26, 9]], "expect": [-0.3, 4.0], "tol": 1e-09, "units": "", "tag": "typical", "note": "rank 2: every place can be reached, so there is nothing to land on"},
+  {"fn": "press", "args": [[2, 1], [1, 0.5], [1, 0.6], 1, 0], "expect": [1.1, 0.6], "tol": 1e-09, "units": "", "tag": "typical", "note": "a key takes b to the next tenth"},
+  {"fn": "press", "args": [[2, 1], [1, 0.5], [1.1, 0.6], 0, -1], "expect": [1.1, 0.5500000000000002], "tol": 1e-09, "units": "", "tag": "typical", "note": "the range lies on the way: b stops on it"},
+  {"fn": "press", "args": [[2, 1], [1, 0.5], [1.1, 0.55], 0, -1], "expect": [1.1, 0.5], "tol": 1e-09, "units": "", "tag": "typical", "note": "from the range it goes on to the next tenth"},
+  {"fn": "press", "args": [[2, 1], [1, 0.5], [4, 1], 1, 0], "expect": [4.0, 1.0], "tol": 1e-09, "units": "", "tag": "typical", "note": "at the edge it stays"},
+  {"fn": "chord", "args": [[1, 1.5], [-0.5, 1], 3], "expect": [[3.0, -2.5], [0.25, 3.0]], "tol": 1e-09, "units": "", "tag": "typical", "note": "the line through x = (1, 1.5) along the null space, cut off at 3"},
+  {"fn": "chord", "args": [[0, 5], [1, 0], 3], "expect": null, "tol": 1e-09, "units": "", "tag": "typical", "note": "a line that passes the square by"},
+  {"fn": "reachable", "args": [[-0.4, -0.8], [-2, 1], 3], "expect": [-0.4, -0.8], "tol": 1e-09, "units": "", "tag": "typical", "note": "x can reach the shortest solution"},
+  {"fn": "reachable", "args": [[3.2, 1.6], [-0.5, 1], 3], "expect": [3.0, 2.0000000000000004], "tol": 1e-09, "units": "", "tag": "typical", "note": "the shortest is out of reach, and (3, 2) is the nearest one that is not"},
+  {"fn": "reachable", "args": [[3.2, 0], null, 3], "expect": null, "tol": 1e-09, "units": "", "tag": "typical", "note": "the only solution is out of reach"},
+  {"fn": "reachable", "args": [[3.5, 3.5], [1, -1], 3], "expect": null, "tol": 1e-09, "units": "", "tag": "typical", "note": "a whole line of solutions, and x can reach none"}
+]
+</script>
+<script>
+(function () {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  function S(name, attrs, parent, text) {
+    const el = document.createElementNS(NS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (text !== undefined) el.textContent = text;
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function put(el, attrs) { for (const k in attrs) el.setAttribute(k, attrs[k]); }
+  const show = (el, on) => { el.style.display = on ? "" : "none"; };
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function fmt(v, d) {
+    let s = v.toFixed(d === undefined ? 2 : d);
+    if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+    if (s === "-0") s = "0";
+    return s.replace("-", "−");
+  }
+  // two decimals, and more for a small number that is not zero, so that it does not read as zero
+  const num = (v) => fmt(v, Math.abs(v) < 0.05 && Math.abs(v) > 1e-9 ? 4 : 2);
+  const pair = (v) => "(" + num(v[0]) + ", " + num(v[1]) + ")";
+  const same = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-9;
+
+  // ---- state: the two columns, the input x, the target b, and t while the box keeps a₂ = t a₁
+  const start = () => ({ a1: [1, 0], a2: [1, 1], x: [1.5, 1], b: [-2, -1], t: null });
+  const state = start();
+  const REACH = 3, BOX = 4;                                         // how far x, and the columns and b, go from the axes
+
+  // ---- drawing helpers. A plane knows its svg and its scale; P turns numbers into px
+  function planeOf(id, unit, edge) {
+    const svg = $(id), o = 220, P = (p) => [o + unit * p[0], o - unit * p[1]];
+    for (let i = -edge; i <= edge; i++) {
+      S("line", { class: "rule" + (i ? "" : " axis"), x1: o + unit * i, x2: o + unit * i, y1: 0, y2: 440 }, svg);
+      S("line", { class: "rule" + (i ? "" : " axis"), y1: o + unit * i, y2: o + unit * i, x1: 0, x2: 440 }, svg);
+    }
+    // the numbers stand in a margin that no point reaches, and what is drawn in the group "plot" ends at the margin
+    for (let i = -edge; i <= edge; i++) {
+      S("text", { class: "tick", x: o + unit * i, y: 460, "text-anchor": "middle" }, svg, fmt(i));
+      S("text", { class: "tick", x: -5, y: o - unit * i + 5, "text-anchor": "end" }, svg, fmt(i));
+    }
+    S("rect", { width: 440, height: 440 }, S("clipPath", { id: "cut-" + id }, svg));
+    const plot = S("g", { "clip-path": "url(#cut-" + id + ")" }, svg);
+    return { svg: svg, plot: plot, unit: unit, half: 220 / unit, P: P, back: (x, y) => [(x - o) / unit, (o - y) / unit] };
+  }
+  const line = (pts) => "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
+  function arrow(from, to, size) {
+    const dx = to[0] - from[0], dy = to[1] - from[1], n = Math.hypot(dx, dy);
+    if (n < 0.5) return "";
+    const s = Math.min(size, n * 0.6), ux = dx / n * s, uy = dy / n * s;
+    return line([from, to]) + line([[to[0] - ux + uy * 0.5, to[1] - uy - ux * 0.5], to, [to[0] - ux - uy * 0.5, to[1] - uy + ux * 0.5]]);
+  }
+  // a small triangle at the edge that points to a place outside. Returns where it stands, or null when p is inside
+  function pointer(el, plane, p) {
+    const out = Math.max(Math.abs(p[0]), Math.abs(p[1])) > plane.half;
+    show(el, out);
+    if (!out) return null;
+    const n = Math.hypot(p[0], p[1]), u = [p[0] / n, -p[1] / n], at = (far) => [220 + far * u[0], 220 + far * u[1]], far = 218 / Math.max(Math.abs(u[0]), Math.abs(u[1]));
+    const tip = at(far), end = at(far - 15);
+    el.setAttribute("d", line([tip, [end[0] + 7 * u[1], end[1] - 7 * u[0]], [end[0] - 7 * u[1], end[1] + 7 * u[0]]]) + "Z");
+    return at(far - 8);
+  }
+
+  // ---- names find their own place: of the spots round their points, the one that covers the least.
+  // names: { el, at: px points, gap, first: the angle to try first }. lines: [from, to, px between two samples]. rings: px points
+  function settle(svg, names, lines, rings) {
+    const dots = [], taken = rings.map((p) => [p[0], p[1], 9, 9]);
+    for (const [p, q, every] of lines) {
+      const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / (every || 5)) || 1;
+      for (let k = 0; k <= n; k++) dots.push([p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]);
+    }
+    svg.querySelectorAll(".tick").forEach((el) => { const b = el.getBBox(); taken.push([b.x + b.width / 2, b.y + b.height / 2, b.width / 2, b.height * 0.35]); });
+    for (const name of names) {
+      const b = name.el.getBBox(), w = b.width / 2, h = b.height * 0.36, down = Number(name.el.getAttribute("y")) - b.y - b.height / 2;
+      let best = null;
+      name.at.forEach((p, i) => [0, 9, 20, 34, 52, 74].forEach((more, j) => {
+        for (let k = 0; k < 16; k++) {
+          const a = name.first + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 8, c = Math.cos(a), s = Math.sin(a);
+          const r = name.gap + more + w * Math.abs(c) + h * Math.abs(s), x = p[0] + c * r, y = p[1] - s * r;
+          if (x - w < 4 || x + w > 436 || y - h < 4 || y + h > 436) continue;
+          let cost = i + 3 * j + 0.25 * k;
+          for (const t of taken) if (Math.abs(t[0] - x) < t[2] + w + 2 && Math.abs(t[1] - y) < t[3] + h + 2) cost += 200;
+          for (const d of dots) if (Math.abs(d[0] - x) < w + 3 && Math.abs(d[1] - y) < h + 3) cost += 5;
+          if (!best || cost < best.cost) best = { cost: cost, x: x, y: y };
+        }
+      }));
+      if (!best) continue;
+      put(name.el, { x: best.x.toFixed(1), y: (best.y + down).toFixed(1) });
+      taken.push([best.x, best.y, w, h]);
+    }
+  }
+  const name = (svg, cls, text) => S("text", { class: "lbl " + cls, x: 220, y: 220, "text-anchor": "middle" }, svg, text);
+
+  // ---- figure 1: the inputs
+  const one = planeOf("inputs", 66, 3), I = one.svg;
+  const grid = [];
+  for (let i = -5; i <= 5; i++) for (let k = -5; k <= 5; k++) grid.push([i / 2, k / 2]);
+  const spots = (plane, pts) => pts.map((p) => { const q = plane.P(p); return "M" + q[0].toFixed(1) + " " + q[1].toFixed(1) + "h0"; }).join("");
+  S("path", { class: "dots", d: spots(one, grid) }, one.plot);
+  const allLost = S("rect", { class: "tint f4", width: 440, height: 440, "fill-opacity": 0.12 }, one.plot), allSolve = S("rect", { class: "tint f3", width: 440, height: 440, "fill-opacity": 0.12 }, one.plot);
+  const solving = S("path", { class: "band s3", "stroke-width": 9, "stroke-opacity": 0.3 }, one.plot);
+  const lost = S("path", { class: "thin s4" }, one.plot), alike = S("path", { class: "thin dash s4" }, one.plot);
+  const answer = S("circle", { class: "halo s3", r: 8 }, I), answerOut = S("path", { "data-out": "", class: "f3" }, I);
+  const arrowX = S("path", { class: "arrow s0" }, I), ringX = S("circle", { class: "ring s0", r: 6 }, I);
+  const nameX = name(I, "f0", "x"), nameAnswer = name(I, "word f3", ""), nameLost = name(I, "word f4", "null space"), nameAlike = name(I, "word f4", "same Ax");
+
+  // ---- figure 2: the outputs
+  const two = planeOf("outputs", 52, 4), O = two.svg;
+  const whole = S("rect", { class: "tint f0", width: 440, height: 440, "fill-opacity": 0.05 }, two.plot), none = S("circle", { class: "tint f0", cx: 220, cy: 220, r: 9, "fill-opacity": 0.2 }, two.plot);
+  const range = S("path", { class: "band s0", "stroke-width": 12, "stroke-opacity": 0.13 }, two.plot);
+  const after = S("path", { class: "dots" }, two.plot);
+  const part1 = S("path", { class: "part s1" }, two.plot), part2 = S("path", { class: "part s2" }, two.plot);
+  const arrow1 = S("path", { class: "arrow s1" }, two.plot), arrow2 = S("path", { class: "arrow s2" }, two.plot);
+  const miss = S("line", { class: "gap s3" }, two.plot), foot = S("circle", { class: "f3", r: 4 }, two.plot);
+  const ring1 = S("circle", { class: "ring s1", r: 6 }, O), ring2 = S("circle", { class: "ring s2", r: 6 }, O), ringB = S("circle", { class: "ring s3", r: 8 }, O);
+  const dotAx = S("circle", { class: "f0", r: 5 }, O), axOut = S("path", { "data-out": "", class: "f0" }, O);
+  const name1 = name(O, "f1", "a₁"), name2 = name(O, "f2", "a₂"), nameB = name(O, "f3", "b"), nameAx = name(O, "f0", "Ax"), nameRange = name(O, "word f0", "range");
+
+  const handle = (svg, what, reach) => S("circle", { class: "handle", r: 17, tabindex: 0, role: "slider", "aria-label": what, "aria-valuemin": -reach, "aria-valuemax": reach }, svg);
+  const handles = { x: handle(I, "The input x", REACH), a1: handle(O, "The first column a₁", BOX), a2: handle(O, "The second column a₂", BOX), b: handle(O, "The target b", BOX) };
+
+  // where the button takes x
+  const goal = () => {
+    const { a1, a2, b } = state, s = MATHS.solve(a1, a2, b);
+    return s && MATHS.reachable(s, MATHS.count(a1, a2, b) === "line" ? MATHS.nullLine(a1, a2) : null, REACH);
+  };
+
+  function render() {
+    const { a1, a2, x, b, t } = state, M = MATHS, r = M.rank(a1, a2), ax = M.mix(a1, a2, x), n = M.nullLine(a1, a2), v = M.rangeLine(a1, a2);
+    const how = M.count(a1, a2, b), s = M.solve(a1, a2, b), p = M.closest(a1, a2, b), gap = M.gap(a1, a2, b), solved = same(ax, b);
+    const outside = s && Math.max(Math.abs(s[0]), Math.abs(s[1])) > REACH + 1e-9;
+
+    // figure 1
+    const at = one.P(x), O1 = one.P([0, 0]), px = (ends) => ends.map(one.P), cut = (q, d) => { const c = M.chord(q, d, one.half); return c && px(c); };
+    const nil = n && cut([0, 0], n), twin = n && Math.abs(x[0] * n[1] - x[1] * n[0]) > 1e-9 ? cut(x, n) : null, all = how === "line" ? cut(s, n) : null;
+    show(allLost, r === 0); show(allSolve, how === "plane");
+    lost.setAttribute("d", nil ? line(nil) : ""); alike.setAttribute("d", twin ? line(twin) : ""); solving.setAttribute("d", all ? line(all) : "");
+    const sAt = s && one.P(s), sOut = s ? pointer(answerOut, one, s) : (show(answerOut, false), null);
+    show(answer, s && !sOut);
+    if (s) put(answer, { cx: sAt[0], cy: sAt[1] });
+    arrowX.setAttribute("d", arrow(O1, at, 11));
+    put(ringX, { cx: at[0], cy: at[1] });
+    nameAnswer.textContent = how === "line" || how === "plane" ? "solutions" : "solution";
+    show(nameAnswer, s); show(nameLost, nil); show(nameAlike, twin);
+    const along = (c) => [0.86, 0.14, 0.72, 0.28, 0.6, 0.4].map((k) => [c[0][0] + k * (c[1][0] - c[0][0]), c[0][1] + k * (c[1][1] - c[0][1])]);
+    const angle = (d) => Math.atan2(d[1], d[0]), across = (d) => angle(d) + Math.PI / 2;
+    const names1 = [{ el: nameX, at: [at], gap: 10, first: angle(x[0] || x[1] ? x : [1, 1]) }];
+    if (s) names1.push({ el: nameAnswer, at: sOut ? [sOut] : [sAt].concat(all ? along(all) : []), gap: sOut ? 14 : 12, first: sOut ? Math.PI + angle(s) : angle(s[0] || s[1] ? s : [-1, 1]) });
+    if (nil) names1.push({ el: nameLost, at: along(nil), gap: 6, first: across(n) });
+    if (twin) names1.push({ el: nameAlike, at: along(twin), gap: 6, first: across(n) });
+    settle(I, names1, [[O1, at], [[0, 220], [440, 220], 24], [[220, 0], [220, 440], 24]].concat([nil, twin, all].filter(Boolean)), [at].concat(s && !sOut ? [sAt] : sOut ? [sOut] : []));
+
+    // figure 2
+    const Q = two.P, O2 = Q([0, 0]), mid = Q([x[0] * a1[0], x[0] * a1[1]]), end = Q(ax), tip1 = Q(a1), tip2 = Q(a2), tipB = Q(b), low = Q(p);
+    const band = v && M.chord([0, 0], v, two.half).map(Q), off = gap > 1e-9;
+    show(whole, r === 2); show(none, r === 0);
+    range.setAttribute("d", band ? line(band) : "");
+    after.setAttribute("d", spots(two, grid.map((g) => M.mix(a1, a2, g)).filter((g) => Math.max(Math.abs(g[0]), Math.abs(g[1])) < two.half + 0.1)));
+    part1.setAttribute("d", arrow(O2, mid, 16)); part2.setAttribute("d", arrow(mid, end, 16));
+    arrow1.setAttribute("d", arrow(O2, tip1, 11)); arrow2.setAttribute("d", arrow(O2, tip2, 11));
+    [[ring1, tip1], [ring2, tip2], [ringB, tipB], [foot, low], [dotAx, end]].forEach(([el, q]) => put(el, { cx: q[0], cy: q[1] }));
+    show(miss, off); show(foot, off);
+    put(miss, { x1: tipB[0], y1: tipB[1], x2: low[0], y2: low[1] });
+    const axAt = pointer(axOut, two, ax); show(dotAx, !axAt);
+    show(nameRange, band);
+    const names2 = [{ el: name1, at: [tip1], gap: 9, first: angle(a1[0] || a1[1] ? a1 : [-1, 1]) }, { el: name2, at: [tip2], gap: 9, first: angle(a2[0] || a2[1] ? a2 : [1, 1]) },
+      { el: nameB, at: [tipB], gap: 11, first: angle(b[0] || b[1] ? b : [-1, -1]) }, { el: nameAx, at: [axAt || end], gap: axAt ? 14 : 8, first: axAt ? Math.PI + angle(ax) : ax[0] || ax[1] ? angle(ax) : -Math.PI / 4 }];
+    if (band) names2.push({ el: nameRange, at: along(band), gap: 9, first: across(v) });
+    settle(O, names2, [[O2, tip1], [O2, tip2], [O2, mid, 3], [mid, end, 3], [[0, 220], [440, 220], 24], [[220, 0], [220, 440], 24]].concat(off ? [[tipB, low]] : [], band ? [band] : []),
+      [tip1, tip2, tipB, axAt || end].concat(off ? [low] : []));
+    for (const k in handles) {
+      const q = k === "x" ? at : Q(state[k]);
+      put(handles[k], { cx: q[0], cy: q[1], "aria-valuenow": state[k][0], "aria-valuetext": pair(state[k]) });
+    }
+
+    // the controls and the numbers
+    const say = (id, text) => { $(id).textContent = text; };
+    say("m-11", num(a1[0])); say("m-21", num(a1[1])); say("m-12", num(a2[0])); say("m-22", num(a2[1]));
+    document.querySelectorAll("[data-matrix]").forEach((el) => { const m = JSON.parse(el.dataset.matrix); el.setAttribute("aria-pressed", String(same(m[0], a1) && same(m[1], a2))); });
+    $("lined").checked = t !== null; $("lined").disabled = t === null && M.limit(a1) === null;
+    const to = goal();
+    $("to-solution").disabled = !to || same(to, x);
+    say("live-inputs", "Null space: " + (r === 2 ? "only the origin." : r ? "the line through " + pair(n) + "." : "every input."));
+    say("live-outputs", "Range: " + (r === 2 ? "the whole plane." : r ? "the line through " + (M.limit(a1) === null ? "a₂." : "a₁.") : "only the origin."));
+    say("n-rank", r); say("n-null", 2 - r); say("n-det", num(r === 2 ? M.det(a1, a2) : 0));
+    say("keep-say", ["Both columns are zero. Every input ends at the origin.", "The columns lie on one line. One dimension of output is gone, and one dimension of input is free.",
+      "The columns point in different directions, so nothing is lost."][r]);
+    say("n-ax", pair(ax)); say("n-one", num(x[0]) + " a₁"); say("n-two", (x[1] < 0 ? "− " : "+ ") + num(Math.abs(x[1])) + " a₂"); say("n-x", pair(x));
+    say("x-say", solved ? "This is b, so x is a solution." : r === 2 ? "Not b. No other x ends here." : r === 0 ? "Not b. Every x ends here."
+      : twin ? "Not b. Every x on the dashed line ends here." : "The null space ends at 0, wherever on it x is.");
+    const away = outside ? ", beyond the reach of x" : "";
+    say("n-count", { one: "one", none: "none", line: "a whole line", plane: "every x" }[how]);
+    $("n-solution").innerHTML = how === "none" ? "the closest that <var>A</var> reaches: " + pair(p) : (how === "one" ? "" : "the shortest: ") + "<var>x</var> = " + pair(s) + away;
+    say("n-b", pair(b)); say("n-gap", num(off ? gap : 0));
+    say("b-say", how === "one" ? "When b moves by 0.1, the solution moves by up to " + num(0.1 * M.swing(a1, a2)) + "." : how === "line" ? "Add any step along the null space, and it is still a solution."
+      : how === "plane" ? "The zero matrix sends every x to 0, and b is 0." : r ? "b is off the range, so no mix of the columns ends there." : "The zero matrix reaches only the origin.");
+  }
+
+  // ---- changes. Nothing is drawn when nothing changed
+  function set(next) {
+    const was = JSON.stringify(state);
+    Object.assign(state, next);
+    if (JSON.stringify(state) !== was) render();
+  }
+  // a₁ takes a₂ along while the box is ticked. A zero a₁ leaves no line, and t waits
+  function setFirst(a1) {
+    if (state.t === null) return set({ a1: a1 });
+    const top = MATHS.limit(a1), t = top === null ? state.t : clamp(state.t, -top, top);
+    set({ a1: a1, t: t, a2: MATHS.times(a1, t) });
+  }
+  const setMultiple = (t) => { if (t !== null) set({ t: t, a2: MATHS.times(state.a1, t) }); };
+  const tenths = (p, edge) => p.map((c) => clamp(Math.round(c * 10) / 10, -edge, edge) + 0);
+  const drop = {
+    x: (p) => set({ x: tenths(p, REACH) }), a1: (p) => setFirst(tenths(p, BOX)), b: (p) => set({ b: MATHS.land(state.a1, state.a2, p) }),
+    a2: (p) => state.t === null ? set({ a2: tenths(p, BOX) }) : setMultiple(MATHS.aim(state.a1, p))
+  };
+  const next = (v, d, edge) => [d[0] ? MATHS.step(v[0], d[0], edge) : v[0], d[1] ? MATHS.step(v[1], d[1], edge) : v[1]];
+  const nudge = {
+    x: (d) => set({ x: next(state.x, d, REACH) }), a1: (d) => setFirst(next(state.a1, d, BOX)), b: (d) => set({ b: MATHS.press(state.a1, state.a2, state.b, d[0], d[1]) }),
+    a2: (d) => state.t === null ? set({ a2: next(state.a2, d, BOX) }) : MATHS.limit(state.a1) !== null && setMultiple(MATHS.slide(state.a1, state.t, d[0], d[1]))
+  };
+
+  // rings may overlap, so a press takes the nearest one, whichever circle caught it
+  [[one, ["x"]], [two, ["a1", "a2", "b"]]].forEach(([plane, keys]) => {
+    let held = null;                                                // { key, off: from the pointer to the point, from: where the press was }
+    const where = (e) => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(plane.svg.getScreenCTM().inverse()); return plane.back(q.x, q.y); };
+    const stuck = (key) => key === "a2" && state.t !== null && MATHS.limit(state.a1) === null;      // a₂ waits at zero for a₁, so a press there means a₁
+    const far = (key, p) => stuck(key) ? Infinity : Math.hypot(state[key][0] - p[0], state[key][1] - p[1]) - (document.activeElement === handles[key] ? 1e-6 : 0);
+    keys.forEach((key) => {
+      const el = handles[key];
+      const release = () => { held = null; el.classList.remove("held"); };
+      el.addEventListener("pointerdown", (e) => {
+        if (e.button) return;
+        e.preventDefault();
+        const p = where(e), pick = keys.reduce((a, k) => far(k, p) <= far(a, p) ? k : a);
+        held = { key: pick, off: [state[pick][0] - p[0], state[pick][1] - p[1]], from: [e.clientX, e.clientY], moved: false };
+        try { el.setPointerCapture(e.pointerId); } catch (_) { /* fine without capture */ }
+        el.classList.add("held");
+        handles[pick].focus({ preventScroll: true });
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (!held) return;
+        if (!e.buttons) return release();
+        if (!held.moved && e.clientX === held.from[0] && e.clientY === held.from[1]) return;
+        held.moved = true;
+        const p = where(e);
+        drop[held.key]([p[0] + held.off[0], p[1] + held.off[1]]);
+      });
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointercancel", release);
+      el.addEventListener("keydown", (e) => {
+        const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+        if (!d || e.metaKey || e.ctrlKey || e.altKey) return;
+        e.preventDefault();
+        nudge[key](d);
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-matrix]").forEach((el) => el.addEventListener("click", () => { const m = JSON.parse(el.dataset.matrix); set({ a1: m[0], a2: m[1], t: m[2] }); }));
+  $("lined").addEventListener("change", () => $("lined").checked ? setMultiple(MATHS.multiple(state.a1, state.a2)) : set({ t: null }));
+  $("to-solution").addEventListener("click", () => set({ x: goal() }));
+  $("reset").addEventListener("click", () => set(start()));
+  ["(max-width: 1000px)", "(max-width: 780px)"].forEach((q) => window.matchMedia(q).addEventListener("change", render));      // the letters change their size there
+
+  $("theme").addEventListener("click", () => {
+    const root = document.documentElement;
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("momentos-theme", root.dataset.theme); } catch (_) { /* switched, just not remembered */ }
+  });
+
+  window.TOOL = { state: state, set: set };
+  render();
+})();
+</script>
+</body>
+</html>

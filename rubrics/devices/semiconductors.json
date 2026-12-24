@@ -10,9 +10,9 @@
       "treats μ as the same for electrons and holes"
     ],
     "seeds": {
-      "predict": "A bar's doping goes up a hundredfold. By roughly how much does its resistance fall, and why less than a hundred?",
+      "predict": "The doping of an n-type bar goes up from 10¹⁶ to 10¹⁸ cm⁻³: by roughly how much does its resistance fall, and why by less than a hundred?",
       "explain": "Why a carrier with a heavier effective mass, or a crystal with more ions in it, has a lower mobility.",
-      "limit": "Doping pushed toward 10²⁰ cm⁻³: what does the mobility approach, and what sets that floor?",
+      "limit": "Doping is pushed toward 10²⁰ cm⁻³: what happens to the electron mobility, and which kind of scattering decides it there?",
       "transfer": "Two transistors, one NMOS and one PMOS, must carry the same current at the same overdrive: what must differ between them, and by about how much?"
     }
   },
@@ -27,7 +27,7 @@
       "includes the minority carriers as if they mattered"
     ],
     "seeds": {
-      "predict": "Two bars carry the same current; one has twice the electron density. Compare their drift velocities.",
+      "predict": "Two n-type bars of the same cross-section carry the same current, and one has twice the electron density: compare their drift velocities.",
       "explain": "Why the electron and hole drift currents add although the carriers move in opposite directions.",
       "limit": "The field raised by decades: where does J = σE stop being true, and what replaces it?",
       "transfer": "A MOSFET channel carries a fixed current while its electron sheet thins toward the drain: what must the field do along it?"
@@ -47,23 +47,23 @@
       "predict": "A layer's thickness is halved at the same doping: what happens to R_□ and to a 10-square resistor?",
       "explain": "Why the holes can be ignored in the resistance of an n-type bar.",
       "limit": "Doping lowered toward n_i: what sets the resistivity then?",
-      "transfer": "A 20 kΩ resistor is needed from a 1 kΩ/□ layer, 2 µm wide: how long is it, and how does it change if the implant is 10% light?"
+      "transfer": "A 20 kΩ resistor is needed from a 1 kΩ/□ layer, 2 µm wide: how long must it be, and what does its resistance become if the implant leaves 10% less doping?"
     }
   },
   "velocity-saturation": {
     "L1": "States that drift velocity stops growing near 10⁷ cm/s in silicon at high fields.",
     "L2": "Finds the field above which μE would exceed v_sat for a given mobility.",
-    "L3": "Explains saturation as carriers losing energy to the lattice as fast as the field gives it; predicts that a shorter channel at the same voltage gains less current than 1/L.",
-    "L4": "Knows a velocity-saturated MOSFET's current grows about linearly with V_GS − V_T instead of its square, and lowers g_m per unit current.",
+    "L3": "Explains saturation by collisions: a carrier with enough energy hands it to the lattice at once (an optical phonon), so more field brings more collisions and not more drift; predicts that a shorter channel at the same voltage gains less current than 1/L.",
+    "L4": "Knows that the current of a velocity-saturated MOSFET grows about linearly with V_GS − V_T instead of with its square, and that this lowers g_m per unit current.",
     "missteps": [
       "keeps v = μE at fields above 10⁴ V/cm",
       "expects a channel ten times shorter to carry ten times the current"
     ],
     "seeds": {
-      "predict": "A field of 50 kV/cm across a short silicon region: compare μE with the real drift speed.",
-      "explain": "Why the drift speed saturates close to the thermal speed.",
+      "predict": "Electrons with a low-field mobility of 1000 cm²/(V·s) cross a silicon region in a field of 50 kV/cm: compare μE with their real drift speed.",
+      "explain": "Why the drift speed in silicon stops rising at high fields, at about 10⁷ cm/s.",
       "limit": "A transistor's length shrunk at fixed voltages: what limits the current growth?",
-      "transfer": "A modern short-channel transistor's current against V_GS looks straight instead of a parabola: why?"
+      "transfer": "The current of a short-channel transistor in saturation rises with V_GS in a straight line and not in a parabola: why?"
     }
   },
   "doping": {
@@ -79,7 +79,7 @@
     "seeds": {
       "predict": "A p-type sample receives donors at half its acceptor density: what happens to its hole and electron densities?",
       "explain": "Why a crystal full of dopant ions can still have n = p = n_i.",
-      "limit": "The doping raised toward 10²⁰ cm⁻³: which formula fails first, and why?",
+      "limit": "The donor doping is raised toward 10²⁰ cm⁻³: from about where on is p = n_i²/N_D no longer right, and why?",
       "transfer": "A resistor is made by counter-doping an n-type well with boron: what sets its sheet resistance?"
     }
   },
@@ -94,15 +94,15 @@
     ],
     "seeds": {
       "predict": "The electron density is raised a thousandfold by doping: what happens to the hole density?",
-      "explain": "Why adding electrons removes holes, though no hole was touched.",
+      "explain": "Why adding donors lowers the number of holes, although donors bring only electrons.",
       "limit": "Light shining on the sample makes extra pairs: does np = n_i² still hold?",
-      "transfer": "A diode's minority density at its depletion edge, from the majority density on the other side and the barrier height."
+      "transfer": "The n side of a pn junction at equilibrium holds 10¹⁷ electrons per cm³, and the barrier is 0.72 V high: how many electrons per cm³ are left at the edge of the p side, and what is the doping there?"
     }
   },
   "intrinsic-carriers": {
     "L1": "States that pure silicon has n = p = n_i, about 10¹⁰ cm⁻³ at 300 K.",
     "L2": "Uses n_i in np = n_i²; knows that n_i rises with temperature.",
-    "L3": "Explains n_i as a Boltzmann factor in E_g/2kT, so it roughly doubles every 9 K near room temperature, and why a semiconductor conducts better when hot while a metal conducts worse.",
+    "L3": "Explains n_i as a Boltzmann factor in E_g/2kT, so it roughly doubles every 9 K near room temperature, and why pure silicon conducts better when hot while a metal conducts worse.",
     "L4": "Knows that a doped device stops working once n_i approaches its doping, which sets silicon's upper operating temperature, and that a wider gap raises it.",
     "missteps": [
       "treats n_i as fixed when the temperature changes",
@@ -118,7 +118,7 @@
   "energy-bands": {
     "L1": "States that electrons in a crystal sit in bands, with a gap E_g = 1.12 eV in silicon between the full valence band and the empty conduction band.",
     "L2": "Draws E_c, E_v, E_i and E_F for a doped sample and places E_F from the doping.",
-    "L3": "Explains that only electrons in the conduction band and holes in the valence band carry current; reads the position of E_F as a density, about 60 mV per decade; says doping moves E_F and not the bands.",
+    "L3": "Explains that only electrons in the conduction band and holes in the valence band carry current; reads the position of E_F as a density, about 60 meV per decade; says that in a uniform piece doping moves E_F and not the bands.",
     "L4": "Uses band diagrams to read junctions and MOS structures, where the bands bend with the potential and E_F stays flat in equilibrium.",
     "missteps": [
       "moves the bands instead of E_F when the doping changes",
@@ -128,23 +128,23 @@
       "predict": "A sample's donor doping is raised a hundredfold: how far does E_F move, and which way?",
       "explain": "Why a full band carries no current.",
       "limit": "E_F pushed to within kT of the conduction band: what assumption fails?",
-      "transfer": "The band diagram across a pn junction in equilibrium, from the two separate diagrams."
+      "transfer": "An n-type and a p-type piece are joined: draw the bands across the junction at equilibrium, starting from the two separate diagrams, and say what sets the height of the step."
     }
   },
   "potential-vs-doping": {
     "L1": "States φ = (kT/q)·ln(n/n_i) for n-type and −(kT/q)·ln(p/n_i) for p-type, measured from intrinsic silicon.",
     "L2": "Computes the potential of a doped region, using 60 mV per decade at 300 K.",
     "L3": "Explains the potential as E_F − E_i in volts, and every built-in step as the difference of two of them.",
-    "L4": "Builds φ_bi, φ_p in V_T and the flatband voltage from these potentials, including a degenerately doped gate taken as ±0.55 V.",
+    "L4": "Builds φ_bi, the −2φ_p in the threshold voltage, and the flatband voltage from these potentials, including a degenerately doped gate taken as ±0.55 V.",
     "missteps": [
       "uses log₁₀ with 26 mV, or ln with 60 mV",
       "gives a p-type region a positive potential"
     ],
     "seeds": {
-      "predict": "A region's doping rises from 10¹⁵ to 10¹⁸ cm⁻³: how much does its potential change?",
+      "predict": "The doping of an n-type region rises from 10¹⁵ to 10¹⁸ cm⁻³: how much does its potential change, and which way?",
       "explain": "Why the potential follows the logarithm of the density.",
-      "limit": "The doping toward 10²⁰ cm⁻³: why does the potential stop near 0.55 V?",
-      "transfer": "The potential step between an n+ poly gate and a p-type body at 10¹⁶ cm⁻³."
+      "limit": "The doping goes toward 10²⁰ cm⁻³: why does (kT/q)·ln(N/n_i) stop being right, and why is about 0.55 V, half the gap, a sensible value to take instead?",
+      "transfer": "An n+ poly gate and a p-type body with 10¹⁶ acceptors per cm³ are joined by a wire: how big is the step of potential between them, and across which parts does it drop?"
     }
   },
   "diffusion-current": {
@@ -159,8 +159,8 @@
     "seeds": {
       "predict": "Electrons are piled up at the left end of a bar: which way do they move, and which way does their current point?",
       "explain": "Why the diffusion current in a junction at equilibrium does not charge anything up.",
-      "limit": "The gradient made very steep, over a few nanometers: what else becomes large?",
-      "transfer": "The current of a diode from the shape of its minority-carrier profiles."
+      "limit": "The doping step in an n-type bar is made steeper and steeper, until it is abrupt: does the diffusion current at the step grow without limit, and why does the bar carry no current all the while?",
+      "transfer": "A forward-biased diode has a p region 1 µm long that ends in a metal contact, with 10¹⁴ electrons per cm³ at the edge of the junction: what current density do these electrons add, with D = 35 cm²/s, and which way does it point?"
     }
   },
   "einstein-relation": {
@@ -173,10 +173,10 @@
       "takes D and μ as independent quantities"
     ],
     "seeds": {
-      "predict": "Electron mobility in a sample halves: what happens to the electron diffusion constant?",
+      "predict": "More doping halves the electron mobility of a sample, at the same temperature: what happens to its electron diffusion constant?",
       "explain": "Why the ratio D/μ depends only on temperature.",
       "limit": "Carriers in a field near velocity saturation: does D/μ = kT/q still hold?",
-      "transfer": "A junction where D/μ were 30 mV instead of 26 mV: what would flow with nothing connected?"
+      "transfer": "Suppose D/μ were 30 mV instead of 26 mV inside one junction at 300 K, while everything around it is normal: what would happen to its barrier, what would flow through a wire from one end to the other, and why can that not be?"
     }
   },
   "recombination-and-lifetime": {
@@ -189,10 +189,10 @@
       "thinks the majority density changes by the same relative amount as the minority"
     ],
     "seeds": {
-      "predict": "A diode's lifetime falls a hundredfold: what happens to its diffusion length?",
+      "predict": "The minority carriers of a diode live a hundred times shorter: what happens to their diffusion length?",
       "explain": "Why a short region's minority profile is a straight line.",
       "limit": "The lifetime made very long: what then sets a diode's current?",
-      "transfer": "Why a BJT's base must be much thinner than the diffusion length of its minority carriers."
+      "transfer": "What goes wrong in a BJT whose base is as thick as the diffusion length of its minority carriers?"
     }
   }
 }

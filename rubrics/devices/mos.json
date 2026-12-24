@@ -2,8 +2,8 @@
   "mos-small-signal-model": {
     "L1": "Draws the saturated MOSFET model: a current source g_m·v_gs from drain to source, r_o across it, and no gate current.",
     "L2": "Substitutes the model into a single-transistor circuit and solves it, with g_m and r_o computed from the bias.",
-    "L3": "Explains each part: g_m·v_gs is the tangent's slope, r_o = 1/(λI_D) the slope of i_D against v_DS, and the open gate the insulating oxide; says why the model is the same for every circuit while its numbers change with the bias.",
-    "L4": "Adds g_mb for a source not at the body potential and the capacitances for high frequency; knows the model holds only in saturation and for v_gs ≪ V_OV.",
+    "L3": "Explains each part: g_m is the slope of i_D against v_GS, 1/r_o = λI_D the slope of i_D against v_DS, and the open gate the insulating oxide; says why the model is the same for every circuit while its numbers change with the bias.",
+    "L4": "Adds g_mb when the voltage between body and source moves with the signal, and the capacitances for high frequency; knows the model holds only in saturation and for v_gs ≪ V_OV.",
     "missteps": [
       "adds a resistor between gate and source in the MOSFET model",
       "uses the small-signal model without checking that the transistor is in saturation",
@@ -11,7 +11,7 @@
       "uses r_o = 1/(λI_D) with λ = 0 and gets zero instead of infinity"
     ],
     "seeds": {
-      "predict": "Two transistors carry the same current, one at twice the V_OV of the other. Compare their g_m and r_o.",
+      "predict": "Two transistors of the same length carry the same current, one at twice the V_OV of the other: compare their g_m and r_o.",
       "explain": "Why there is no resistor between gate and source in the MOSFET model.",
       "limit": "λ made smaller and smaller: what does r_o become, and what is the transistor then?",
       "transfer": "A PMOS common-source stage with its source on V_DD: draw its small-signal circuit and compare it with the NMOS one."
@@ -31,14 +31,14 @@
       "predict": "A gate is raised from just above V_FB to just below V_T: where does the new body charge appear?",
       "explain": "Why the body answers the gate in three different ways depending on its voltage.",
       "limit": "The oxide made very thick: what happens to C_ox, to V_T, and to the share of the voltage across the body?",
-      "transfer": "A capacitor on a chip must be linear over a wide voltage range: which region of a MOS capacitor would you bias it in, and why?"
+      "transfer": "A MOS capacitor with no source or drain beside it must be large and linear for a signal of 1 MHz: in which region would you bias it, and why?"
     }
   },
   "accumulation-depletion-inversion": {
     "L1": "Names the three regimes in order of gate voltage and the body charge in each.",
     "L2": "Decides the regime from V_GB, V_FB and V_T, and computes the charge in accumulation and inversion from C_ox.",
     "L3": "Sketches charge and potential through the stack in each regime; explains why the depletion stops widening at V_T (the electron sheet takes any extra charge, at the surface); computes ψ_s and x_d in depletion.",
-    "L4": "Knows the electron density grows exponentially in weak inversion, below V_T, which the charge-sheet model ignores, and why that matters for leakage.",
+    "L4": "Knows the electron density grows exponentially in weak inversion, below V_T, which the model with a sharp threshold ignores, and why that matters for leakage.",
     "missteps": [
       "keeps widening the depletion region above V_T",
       "puts minority carriers in the depletion region",
@@ -48,7 +48,7 @@
       "predict": "V_GB is raised by 1 V above V_T: how much does x_d change, and how much does Q_inv change?",
       "explain": "Why the depletion region stops growing once the inversion layer forms.",
       "limit": "V_GB far below V_FB: what is the body charge, and where does all the voltage sit?",
-      "transfer": "A PMOS capacitor on an n body: describe its three regimes with the signs of the voltages and charges."
+      "transfer": "A PMOS capacitor on an n body: describe its three regimes, saying where V_GB lies relative to V_FB and V_T, and what sign the charge in the body has in each."
     }
   },
   "threshold-voltage": {
@@ -81,7 +81,7 @@
     "seeds": {
       "predict": "An n+ gate is replaced by a p+ gate on the same body: how does V_FB move, and by how much?",
       "explain": "Why there is charge on a MOS capacitor even with the gate shorted to the body.",
-      "limit": "Body doping raised toward degenerate: what happens to φ_p and to V_FB?",
+      "limit": "Under an n+ poly gate, the acceptor doping of the body is raised toward degenerate: what happens to φ_p and to V_FB?",
       "transfer": "A metal gate with a work function midway in the gap: estimate V_FB on a given p body."
     }
   },
@@ -113,9 +113,9 @@
       "uses a formula before checking the region"
     ],
     "seeds": {
-      "predict": "A transistor with V_OV = 0.4 V has its drain lowered from 1 V to 0.2 V: which region is it in, and what happens to I_D?",
+      "predict": "A transistor with V_OV = 0.4 V has its V_DS lowered from 1 V to 0.2 V: which region is it in then, and what happens to I_D?",
       "explain": "Why the boundary between triode and saturation is V_DS = V_GS − V_T and not V_DS = V_GS.",
-      "limit": "V_GS lowered toward V_T at fixed V_DS: which region does the transistor end in, and how does it get there?",
+      "limit": "A transistor starts in triode, with V_DS held at 0.2 V, and V_GS is lowered until it turns off: which regions does it pass through, and why in that order?",
       "transfer": "A circuit's transistor is assumed saturated, and the solution gives V_DS = 0.1 V with V_OV = 0.3 V: what was wrong, and what do you do next?"
     }
   },
@@ -130,10 +130,10 @@
       "uses the triode formula past V_DS = V_OV"
     ],
     "seeds": {
-      "predict": "A transistor in deep triode has its V_GS raised by 0.2 V: what happens to its resistance, roughly?",
+      "predict": "A transistor in deep triode has V_OV = 0.2 V, and its V_GS is raised by 0.2 V: what happens to its resistance, roughly?",
       "explain": "Why the triode current bends over as V_DS grows.",
       "limit": "V_DS made much smaller than V_OV: what does the transistor become, and what sets its value?",
-      "transfer": "A transistor used as an analog switch carries a 0.3 V signal with V_OV = 1 V: how far from constant is its resistance across the swing?"
+      "transfer": "An analog switch is an NMOS transistor with its gate held at a fixed voltage and almost no voltage across it. The signal that it passes rises from 0 V to 0.3 V, and at 0 V its overdrive is 1 V: by how much does its resistance change, without the body effect?"
     }
   },
   "pinch-off": {
@@ -150,7 +150,7 @@
       "predict": "V_DS is raised past V_OV by 1 V: where does that extra volt drop, and what happens to I_D?",
       "explain": "Why the drain current keeps flowing through a region with no channel charge.",
       "limit": "The channel made very short: why does the long-channel picture of pinch-off fail?",
-      "transfer": "Why does a saturated transistor look like a current source to the drain circuit, and what spoils that?"
+      "transfer": "A transistor with its source at ground must hold a current steady while the voltage at its drain moves between 0.5 V and 2 V: what must hold for its overdrive, and why does the current still change a little?"
     }
   },
   "square-law": {
@@ -167,7 +167,7 @@
       "predict": "A saturated transistor carries 100 µA at V_OV = 0.2 V: what at 0.3 V, and what at 0.2 V with W doubled?",
       "explain": "Why the saturated current goes as the square of the overdrive.",
       "limit": "V_OV made very small: what does the square law predict, and what really happens near threshold?",
-      "transfer": "Two transistors must carry currents in a ratio of 4 to 1 at the same V_GS: what ratio of W/L do you choose?"
+      "transfer": "Two transistors of the same size must carry currents in the ratio of 4 to 1: how do their overdrives differ, and which of them needs more voltage at its drain to stay saturated?"
     }
   },
   "channel-length-modulation": {
@@ -183,8 +183,8 @@
     "seeds": {
       "predict": "Two transistors carry the same current, one twice as long: which has the larger r_o, and by roughly how much?",
       "explain": "Why the saturated current still grows a little with V_DS.",
-      "limit": "λ set to zero: what does a saturated transistor become, and which gains become infinite?",
-      "transfer": "A current mirror's output must stay within 1 % over a 1 V swing: what λ does that need?"
+      "limit": "λ is set to zero: what does a saturated transistor become, and what happens to the gain of a common-source stage with a resistor as its load, and with an ideal current source?",
+      "transfer": "A current mirror's output must stay within 1% while its voltage moves by 1 V, and a transistor 0.5 µm long has λ = 0.1 /V: what do you change, and what does it cost?"
     }
   }
 }
