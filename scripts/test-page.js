@@ -4,6 +4,7 @@
 //
 //     node scripts/test-page.js                    run the cases
 //     node scripts/test-page.js --corpus <folder>  read the .md files in a folder and count the TeX commands it cannot draw
+//     node scripts/test-page.js --ladders <folder> name the TeX commands in each ladder of a folder that the page cannot draw
 //
 // No packages. The formulas here were written for these tests.
 "use strict";
@@ -137,23 +138,36 @@ for (const file of fs.readdirSync(PAGE).filter((f) => f.endsWith(".js") && f !==
   cases.push([file + " never writes markup from text", !/innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/.test(text), "it uses innerHTML, eval or the like"]);
 }
 
+const files = (dir, ending) => fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1)).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name), ending) : e.name.endsWith(ending) ? [path.join(dir, e.name)] : []));
+
+// One line for each ladder with something the page cannot draw: the file, a tab, the commands. A file that is not JSON is left to sheet.py.
+function ladders(folder) {
+  const texts = (x) => (typeof x === "string" ? [x] : x && typeof x === "object" ? Object.values(x).flatMap(texts) : []);
+  for (const file of files(folder, ".json")) {
+    let data = null;
+    try { data = JSON.parse(fs.readFileSync(file, "utf8")); } catch (err) { continue; }
+    const missing = [...new Set(texts(data).flatMap((text) => Maths.unknown(text)))];
+    if (missing.length) console.log(path.relative(folder, file) + "\t" + missing.join(" "));
+  }
+}
+
 function corpus(folder) {
-  const files = [], seen = {};
-  (function walk(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) walk(p); else if (e.name.endsWith(".md")) files.push(p); } })(folder);
+  const all = files(folder, ".md"), seen = {};
   let formulas = 0, bad = 0;
-  for (const file of files)
+  for (const file of all)
     for (const piece of fs.readFileSync(file, "utf8").match(/\$\$[\s\S]+?\$\$|\$[^$\n]+\$/g) || []) {
       formulas++;
       const missing = Maths.unknown(piece);
       if (missing.length) bad++;
       for (const name of missing) seen[name] = (seen[name] || 0) + 1;
     }
-  console.log(files.length + " files, " + formulas + " formulas, " + bad + " with a command that is not known");
+  console.log(all.length + " files, " + formulas + " formulas, " + bad + " with a command that is not known");
   for (const [name, n] of Object.entries(seen).sort((a, b) => b[1] - a[1]).slice(0, 40)) console.log("  " + n + "  " + name);
 }
 
-const at = process.argv.indexOf("--corpus");
-if (at > 0) corpus(process.argv[at + 1]);
+const after = (option) => { const at = process.argv.indexOf(option); return at > 0 ? process.argv[at + 1] : null; };
+if (after("--corpus")) corpus(after("--corpus"));
+else if (after("--ladders")) ladders(after("--ladders"));
 else {
   const failed = cases.filter((c) => !c[1]);
   for (const [name, , why] of failed) console.log("FAILED: " + name + "\n      " + why);

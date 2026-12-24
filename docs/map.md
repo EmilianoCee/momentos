@@ -59,7 +59,7 @@ File a topic under the kind of thing it is a statement about, never under the co
 |---|---|---|
 | `maths` | something that needs no physical quantity to state | `linear-algebra`, `complex-numbers`, `calculus`, `multivariable`, `convexity`, `optimization`, `regression`, `discrete`, `probability` |
 | `physics` | a law of nature | `mechanics`, `thermodynamics`, `electromagnetism`, `waves-optics`, `modern` |
-| `signals` | functions of time or of an index, and ways to represent them | `fourier`, `sampling` |
+| `signals` | functions of time or of an index, and ways to represent them | `fourier`, `sampling`, `modulation`, `symbols` |
 | `systems` | things that turn signals into signals | `control` |
 | `circuits` | what connected components do, given how each behaves at its terminals | `amplifiers` |
 | `devices` | what happens inside a component to give it that behaviour | `semiconductors`, `pn-junction`, `mos`, `bjt` |

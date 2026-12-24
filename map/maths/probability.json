@@ -1,0 +1,56 @@
+{
+  "topics": [
+    {
+      "id": "gaussian-random-variable",
+      "title": "Gaussian random variable",
+      "essence": "The bell curve. Two numbers fix it: where it is centred and how wide it is. Shift it, scale it, or add an independent Gaussian, and the result is Gaussian again.",
+      "check": "You add two independent Gaussian noises of the same spread. Is the sum twice as wide?",
+      "later": [
+        { "course": "EECS 126", "how": "Sums of many small independent effects tend to it, which is the central limit theorem." }
+      ]
+    },
+    {
+      "id": "q-function",
+      "title": "Q function",
+      "essence": "Q(x) is the area under the bell curve's tail, beyond x standard deviations. Measure any distance in units of σ, and every Gaussian tail is the same Q.",
+      "check": "The threshold is 3σ away, and the noise power halves. Does the tail shrink a little, by half, or by far more?"
+    },
+    {
+      "id": "ml-decision",
+      "title": "maximum likelihood decision",
+      "essence": "Ask how likely each possibility makes what you saw, and pick the one that explains it best. With Gaussian noise of equal spread, that is the nearest point.",
+      "check": "Two cases have the same mean, one with narrow noise and one with wide noise. Which observations point to the wide one?",
+      "later": [
+        { "course": "EECS 126", "how": "Hypothesis testing compares the same two likelihoods, and asks which kind of mistake you would rather make." }
+      ]
+    },
+    {
+      "id": "log-likelihood-ratio",
+      "title": "log-likelihood ratio",
+      "essence": "One number for the evidence. Its sign says which of two cases is favoured, and its size says how strongly. The evidence of independent observations adds.",
+      "check": "Two independent samples give +2 and −0.5. What do they say together, and why do you add them instead of averaging?"
+    },
+    {
+      "id": "map-decision",
+      "title": "MAP decision",
+      "essence": "Weigh each likelihood by how common that case is. The boundary moves toward the rarer case, and further when the noise is strong.",
+      "check": "The noise becomes very small. How much do the prior probabilities still matter, and why?"
+    },
+    {
+      "id": "error-probability",
+      "title": "probability of error",
+      "essence": "Draw the density for each case. The part on the wrong side of the threshold is the chance of a mistake. Average the parts by how often each case is sent.",
+      "check": "You move the best threshold a tiny step to one side. One kind of mistake falls and the other rises. Why does the average hardly change?"
+    }
+  ],
+  "links": [
+    { "from": "gaussian-random-variable", "to": "q-function", "why": "It is the tail area of the standard bell curve, with mean 0 and spread 1." },
+    { "from": "gaussian-random-variable", "to": "ml-decision", "why": "The likelihoods are two bell curves, and they cross halfway between their centres." },
+    { "from": "mle-map-regression", "to": "ml-decision", "why": "It is the same rule with a few candidates instead of a continuous unknown." },
+    { "from": "ml-decision", "to": "log-likelihood-ratio", "why": "It is the comparison of two likelihoods written as one number, with the decision at zero." },
+    { "from": "ml-decision", "to": "map-decision", "why": "MAP is maximum likelihood with each likelihood multiplied by its prior." },
+    { "from": "log-likelihood-ratio", "to": "map-decision", "why": "The priors only move the threshold on the ratio away from zero." },
+    { "from": "q-function", "to": "error-probability", "why": "With Gaussian noise each wrong-side area is a Q of a distance over σ." },
+    { "from": "ml-decision", "to": "error-probability", "why": "The decision regions say which parts of each density count as mistakes." }
+  ]
+}

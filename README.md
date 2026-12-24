@@ -76,12 +76,17 @@ to L2. After that the questions ask for reasons, and those need a reader.
 
 The climb from L2 to L4 is done by hand. The game deals a sheet of real past questions from the exams, homework and
 discussions you have collected. You work them on paper or a tablet with the clock running, lock each answer, and open the
-cue, the hint and the solution one at a time if you are stuck. Then you drop in a scan and an agent grades it.
+cue, the hint and the solution one at a time if you are stuck. When the answer was written beforehand, the lock shows it, you
+mark yourself, and the page says at once whether the question is won. Then you drop in a scan and an agent grades it.
+
+**Ranked** is the other kind of sheet: past exam questions that the program picks, no help before the lock, and one number that
+moves after each of them. It is the points out of 100 that you would earn on a past final today.
 
 | Say | What happens |
 |---|---|
 | `give me a sheet, 50 minutes` | questions that fit the time and what you need, with a cue, a hint and a solution for each part |
 | `grade my sheet` | points, level and the first wrong step for every part, recorded as evidence |
+| `write the ladders for my next ranked questions` | their answers are written beforehand, so you see each result at once |
 | `load the questions of EE 121` | your new files become questions that can be dealt |
 
 Your papers stay on your machine: git ignores them. How it works is in [docs/sheets.md](docs/sheets.md).

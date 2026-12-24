@@ -24,7 +24,8 @@ whole history is counted again by the new rule. Nothing has to be migrated, and 
         └───────────────┬────────────────────────────┘
                         ▼
  scripts/quests.py   what can be counted (measures), what is dealt (supplies, picks), from the tables in game/*.json
- scripts/sheet.py    paper sheets: which past questions, their ladder, their scans, their grades
+ scripts/sheet.py    paper sheets: which past questions, their ladder, their scans, their grades, the learner's own marks
+ scripts/ranked.py   the ranked number of a course, and which question it asks next
  scripts/drill.py    drills: questions a script writes and marks
  scripts/game.py     XP, ranks, bosses, the state for the page, the server
                         │  GET /api/state
@@ -38,16 +39,19 @@ whole history is counted again by the new rule. Nothing has to be migrated, and 
 | what can be counted | the measures in `scripts/quests.py` |
 | what gets dealt, and when | `SUPPLIES`, `PICKS`, `deal_day` and `deal_week` in `scripts/quests.py` |
 | what pays, and how much | the constants at the top of `scripts/game.py`, and `replay` |
-| which past question comes next | `choose` in `scripts/sheet.py` |
+| which past question comes next | `choose` in `scripts/sheet.py`, and `draw` in `scripts/ranked.py` for a ranked sheet |
+| how the ranked number moves | the constants at the top of `scripts/ranked.py`, `form` and `number` |
 | what the log may hold | `LINES` in `scripts/gamebase.py` |
 | what the page is told | `Game.state` in `scripts/game.py`, and [game-page.md](game-page.md) |
 | how it looks | `game/page/`, one file for each view |
 
 ## Rules that every feature keeps
 
-1. **No result in the game's log.** `learner/game.jsonl` says what was dealt, opened, locked or timed. What an answer showed goes
-   into `learner/evidence.jsonl`, through `scripts/learner.py`.
-2. **Worked out, never stored.** No total, no badge and no streak is written to a file.
+1. **No graded result in the game's log.** `learner/game.jsonl` says what was dealt, opened, locked or timed, and what the learner said of an answer. What an
+   answer showed goes into `learner/evidence.jsonl`, through `scripts/learner.py`. A mark by the learner is a claim: nothing that pays or moves a level reads it
+   ([0020](decisions/0020-the-learners-own-mark-is-a-claim.md)).
+2. **Worked out, never stored.** No total, no badge and no streak is written to a file. The one exception is the best tier that a ranked sheet was dealt with
+   ([0021](decisions/0021-a-ranked-number-may-go-down.md)).
 3. **A row that has been dealt keeps its meaning.** Do not change what it counts. Set `"retired": true` and add a new row with
    a new id. Old weeks then still read as they did. A badge is never dealt, but an earned tier must not vanish: change what a badge
    counts only if everything that counted before still counts. Otherwise retire it too, and give the new one a new name.
@@ -184,6 +188,7 @@ What was taken from other games, and the ideas that wait, are in [game-design.md
 
 - **Coins, a shop, or paid skips.** They reward spending, and there is nothing to buy that helps.
 - **A leaderboard.** There is one learner. The opponent worth beating is a paper from last year, and your last try at it.
-- **Losing XP or badges.** A wrong answer already moves the level it concerns. A second punishment teaches hiding.
+- **Losing XP or badges.** A wrong answer already moves the level it concerns. A second punishment teaches hiding. The ranked number does fall: it is an
+  estimate, as a level is, and the best tier stays ([0021](decisions/0021-a-ranked-number-may-go-down.md)).
 - **Reminders and countdowns that pressure.** One missed day is a rest day. The game never says otherwise.
 - **Points for time spent.** Time is recorded to learn pacing. Paying for it would pay for being slow.

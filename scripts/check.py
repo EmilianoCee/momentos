@@ -16,7 +16,7 @@ Sections:
   rubrics    rubrics/<folder>.json
   drills     drills/*.py: both routes to every answer agree, over many random questions
   skills     .claude/skills/*/SKILL.md, and the paths that instruction files point at
-  docs       links between markdown files resolve
+  docs       links between markdown files resolve, and their JSON samples parse
   learner    templates/learner/, and learner/ if this checkout has one
   personal   no email address or git user name in a tracked file
   leaks      no long run of words from course-materials/ in a tracked file (only where that folder exists)
@@ -616,11 +616,29 @@ def check_skills(r):
     r.note(f"{count} skills")
 
 
+def json_fails(sample):
+    """Why a JSON sample does not parse, or None. One value, or one on each line, as in a log."""
+    try:
+        json.loads(sample)
+    except ValueError as err:
+        try:
+            [json.loads(line) for line in sample.splitlines() if line.strip()]
+        except ValueError:
+            return str(err)
+    return None
+
+
 def check_docs(r):
     link = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
-    count = 0
+    count = samples = 0
     for path in instruction_files():
-        text = strip_fences(path.read_text(encoding="utf-8"))
+        whole = path.read_text(encoding="utf-8")
+        for hit in re.finditer(r"^ *```json[^\n]*\n(.*?)^ *```", whole, re.S | re.M):
+            samples += 1
+            why = json_fails(hit.group(1))
+            if why:
+                r.error(f"{m.rel(path)}: the JSON sample that begins with {' '.join(hit.group(1).split())[:50]!r} does not parse: {why}.")
+        text = strip_fences(whole)
         for hit in link.finditer(text):
             target = hit.group(1)
             if re.match(r"^(https?:|mailto:|#)", target) or target.startswith("<"):
@@ -629,7 +647,7 @@ def check_docs(r):
             file_part = target.split("#")[0]
             if file_part and not (path.parent / file_part).exists():
                 r.error(f"{m.rel(path)}: links to {target}, which does not exist.")
-    r.note(f"{count} links between files")
+    r.note(f"{count} links between files, {samples} JSON samples")
 
 
 # ----------------------------------------------------------------------------------------- learner
@@ -816,7 +834,7 @@ def check_game(r):
         r.error(message)
     check_features(r)
     node = shutil.which("node")
-    jobs = [(name, [sys.executable, str(ROOT / "scripts" / name), "selftest"]) for name in ("game.py", "quests.py", "sheet.py", "materials.py")]
+    jobs = [(name, [sys.executable, str(ROOT / "scripts" / name), "selftest"]) for name in ("game.py", "quests.py", "sheet.py", "ranked.py", "materials.py")]
     if node:
         jobs.append(("test-page.js", [node, str(ROOT / "scripts" / "test-page.js")]))
     else:

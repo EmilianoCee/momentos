@@ -12,22 +12,20 @@ Each feature has a page that says what it is for, its rules, its data, the steps
 | # | Feature | Size | Still needs | What it is for |
 |---|---|---|---|---|
 | 1 | [The Play button](features/play-button.md) | M | nothing | Start with one click. |
-| 2 | [The result at once](features/result-at-once.md) | M | nothing | Know within seconds whether you have it. |
-| 3 | [A session that ends](features/session-end.md) | M | play-button, result-at-once | Stop while it still goes well, and make the next start easy. |
-| 4 | [Two courses in one day](features/two-courses.md) | M | play-button | A term has more than one course. |
-| 5 | [Name the move](features/name-the-move.md) | M | nothing | Train the first ten seconds of a problem. |
-| 6 | [Pacing report](features/pacing-report.md) | M | nothing | Learn pacing from what really happened. |
-| 7 | [The mistake log](features/mistake-log.md) | M | nothing | Keep the mistakes in one place, in the words they were graded in. |
-| 8 | [Fresh questions in the style of past ones](features/fresh-questions.md) | L | nothing | Never run out of practice. |
-| 9 | [The route to the exam](features/route-to-the-exam.md) | L | nothing | Answer "am I on time?" weeks before the exam and not the night before. |
-| 10 | [The week in review](features/week-in-review.md) | M | nothing | Look back once a week, for two minutes. |
+| 2 | [A session that ends](features/session-end.md) | M | play-button | Stop while it still goes well, and make the next start easy. |
+| 3 | [Two courses in one day](features/two-courses.md) | M | play-button | A term has more than one course. |
+| 4 | [Name the move](features/name-the-move.md) | M | nothing | Train the first ten seconds of a problem. |
+| 5 | [Pacing report](features/pacing-report.md) | M | nothing | Learn pacing from what really happened. |
+| 6 | [The mistake log](features/mistake-log.md) | M | nothing | Keep the mistakes in one place, in the words they were graded in. |
+| 7 | [Fresh questions in the style of past ones](features/fresh-questions.md) | L | nothing | Never run out of practice. |
+| 8 | [The route to the exam](features/route-to-the-exam.md) | L | nothing | Answer "am I on time?" weeks before the exam and not the night before. |
+| 9 | [The week in review](features/week-in-review.md) | M | nothing | Look back once a week, for two minutes. |
 
 ## Waiting for an answer from the learner
 
 | Feature | Size | What it is for |
 |---|---|---|
 | [Claude without the copy and paste](features/ask-claude.md) | M | Take the waiting out of the loop. |
-| [Ranked](features/ranked.md) | L | One number that moves after every question and means something outside the game: the points you would get on a past final today. |
 
 ## Not now
 
@@ -52,6 +50,8 @@ Their steps say how to change them.
 | [Ladders: cue, hint, solution](features/ladders.md) | Help that comes in the right size. |
 | [Paper sheets](features/paper-sheets.md) | The main way to climb past L2. |
 | [Loading past questions](features/question-pictures.md) | Get past papers into the game. |
+| [Ranked](features/ranked.md) | One number that moves after every question and means something outside the game: the points out of 100 that you would earn on a past final today. |
+| [The result at once](features/result-at-once.md) | Know within seconds whether you have it. |
 | [The page](features/the-page.md) | One place to open each day that says what to do next, and shows the climb as a landscape and not as a table. |
 | [Weekly challenges](features/weekly-challenges.md) | Give the week a shape that a day cannot. |
 | [XP, ranks and the streak](features/xp-and-ranks.md) | Make steady work visible. |

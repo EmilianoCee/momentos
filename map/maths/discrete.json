@@ -1,0 +1,59 @@
+{
+  "topics": [
+    {
+      "id": "parity-check",
+      "title": "parity check",
+      "essence": "Add one bit that makes the number of ones even. Any single flip is noticed, but not where it happened, and two flips hide each other.",
+      "check": "A fault turns over every bit of a word. When does the parity check notice?"
+    },
+    {
+      "id": "hamming-distance",
+      "title": "Hamming distance",
+      "essence": "Count the positions where two words differ. If codewords sit at least d apart, up to d − 1 flips are always noticed, and fewer than d/2 can always be repaired.",
+      "check": "A code has distance 4. What can it promise about two flips, and what about three?"
+    },
+    {
+      "id": "code-rate",
+      "title": "code rate",
+      "essence": "The share of the sent bits that are data. The rest protects them. A lower rate leaves room for more protection and needs more bandwidth. Puncturing raises the rate by leaving out some coded bits.",
+      "check": "You add a rate 1/2 code and keep the data rate and the power. What happens to the bandwidth, and to the energy in each sent bit?"
+    },
+    {
+      "id": "repetition-code",
+      "title": "repetition code",
+      "essence": "Send each bit several times and let the copies vote. Mistakes must win the vote to do harm, and the price is the rate.",
+      "check": "Each bit is sent three times with a third of the energy each. If the receiver adds the three samples before deciding, has the code gained anything?"
+    },
+    {
+      "id": "hamming-code",
+      "title": "Hamming code",
+      "essence": "Several parity checks overlap so that every position fails its own pattern of them. Read the failed checks as a binary number, and it names the flipped bit.",
+      "check": "Two bits flip instead of one. What does the decoder do?"
+    },
+    {
+      "id": "convolutional-code",
+      "title": "convolutional code",
+      "essence": "A shift register slides along the data, and each output is the parity of a few of the bits inside. So every data bit leaves its mark on several outputs.",
+      "check": "The register gets longer at the same rate. Why can that protect better, and what does it cost the decoder?"
+    },
+    {
+      "id": "viterbi-algorithm",
+      "title": "Viterbi algorithm",
+      "essence": "Every possible message is a path through a trellis of states. Where two paths meet, the one with more errors can never win, so drop it. The work grows with the length of the message, not with the number of messages.",
+      "check": "Two paths meet in one state with 2 and 4 errors so far. Why is it safe to forget the second for good?"
+    }
+  ],
+  "links": [
+    { "from": "parity-check", "to": "hamming-distance", "why": "One parity bit makes every two codewords differ in at least two places, which is why one flip is always noticed." },
+    { "from": "hamming-distance", "to": "code-rate", "why": "Moving codewords further apart takes extra bits, and the rate counts them." },
+    { "from": "hamming-distance", "to": "repetition-code", "why": "Its two codewords differ everywhere, so n copies give a distance of n." },
+    { "from": "code-rate", "to": "repetition-code", "why": "Sending n copies gives the rate 1/n, which is what the protection costs." },
+    { "from": "parity-check", "to": "hamming-code", "why": "It is several parity checks, each over a different set of positions." },
+    { "from": "hamming-distance", "to": "hamming-code", "why": "Its codewords are at least three apart, so one flip still leaves the right one nearest." },
+    { "from": "parity-check", "to": "convolutional-code", "why": "Each output bit is a parity over a sliding window of the data." },
+    { "from": "convolution", "to": "convolutional-code", "why": "The outputs are the data convolved with short binary patterns, with sums taken modulo 2." },
+    { "from": "convolutional-code", "to": "viterbi-algorithm", "why": "The contents of the shift register are the states of the trellis." },
+    { "from": "hamming-distance", "to": "viterbi-algorithm", "why": "The length of a path is the number of received bits that it disagrees with." },
+    { "from": "ml-decision", "to": "viterbi-algorithm", "why": "When flips are independent, equally likely and rarer than one in two, the path with the fewest is the likeliest message." }
+  ]
+}

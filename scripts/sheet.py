@@ -9,7 +9,7 @@
     python3 scripts/sheet.py grade 2a --points 4 --shows 3 --note "..." --misstep "..."     grade one part
     python3 scripts/sheet.py grade --from grades.json             grade many parts at once, or none if one of them is wrong
     python3 scripts/sheet.py close                                put the sheet away without grading
-    python3 scripts/sheet.py ladders                              check every ladder written so far
+    python3 scripts/sheet.py ladders                              check every ladder written so far, and run their check scripts
     python3 scripts/sheet.py selftest                             run the built-in scenarios
 
 The names of the questions and the topics they ask about are in curricula/*.json, which is shared. The questions, their
@@ -20,6 +20,7 @@ was used come from the log. Standard library only.
 """
 
 import argparse
+import concurrent.futures
 import csv
 import datetime
 import json
@@ -30,6 +31,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -50,10 +52,13 @@ PLAIN = ("compute", 2, 6)             # a question that the survey says nothing 
 SORTS = {"MT": "exam", "FINAL": "exam", "QUIZ": "quiz", "HW": "homework", "PSET": "homework", "DIS": "discussion"}
 LENGTHS = {"FINAL": 170, "MT": 80, "QUIZ": 20}     # minutes, when the paper does not say
 DEFAULT_POINTS = 4                    # a part with no printed points
+CHECK_SECONDS = 60                    # the longest that the check script of a ladder may take
 WHOLE_MINUTES = 10                    # a question this long, or longer, is a whole problem
 OWN = 0.7                             # below this share of the points, earned with no help, a question beat the learner
 REMATCH_DAYS = 3                      # and can be tried again after this many days
 FRESH_DAYS = 30                       # a question is not dealt twice inside this many days
+TOUCHED = 60                          # seconds on the clock before a question counts as started
+EYE = 30                              # how many of the last marks are compared with their grades
 MAX_QUESTIONS = 12
 TWISTS = {"predict": 3, "limit": 4}   # the extra question at the end: L3 needs predictions, L4 needs a limit
 RUNG_HELP = {"cue": "hint", "hint": "hint", "solution": "worked"}
@@ -245,15 +250,68 @@ def ladder(folder, course, question):
     return data if isinstance(data, dict) and isinstance(data.get("parts"), dict) else None
 
 
+def run_check(script):
+    """What went wrong when the check script of a ladder ran, or None when it passed."""
+    try:
+        done = subprocess.run([sys.executable, str(script)], cwd=script.parent, capture_output=True, text=True, timeout=CHECK_SECONDS)
+    except subprocess.TimeoutExpired:
+        return f"its check took more than {CHECK_SECONDS} seconds"
+    said = (done.stderr.strip() or done.stdout.strip() or "it says nothing").splitlines()[-1]
+    return f"its check fails: {said}" if done.returncode else None
+
+
+def check_ladders(rec, folder):
+    """Try every ladder in a folder: ({its name: what is wrong with it}, how many check scripts ran, whether the TeX was tried).
+    The page's own renderer says which TeX commands it cannot draw, so that needs node."""
+    root, wrong, checks = Path(folder) / "ladders", {}, {}
+    for path in sorted(root.glob("*/*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as err:
+            wrong[f"{path.parent.name}/{path.name}"] = [f"is not valid JSON ({err})"]
+            continue
+        name = str(data.get("question", "")) if isinstance(data, dict) else ""
+        course = next((c for c in rec.curricula if name.startswith(c + " ")), None)
+        known = pool(rec, course).get(name) if course else None
+        found = wrong[f"{path.parent.name}/{path.name}"] = ladder_problems(data, name, [p["part"] for p in known["parts"]] if known else None)
+        if course and ladder_file(folder, course, name) != path:
+            found.append(f"should be called {ladder_file(folder, course, name).name}")
+        check = str(data.get("check") or "") if isinstance(data, dict) else ""
+        script = (root / check).resolve()
+        if check and (root / "checks").resolve() not in script.parents:
+            found.append("check must be a script in checks/")
+        elif check and not script.is_file():
+            found.append(f"there is no {check}")
+        elif check:
+            checks.setdefault(script, []).append(found)
+    with concurrent.futures.ThreadPoolExecutor(4) as several:
+        for lists, problem in zip(checks.values(), several.map(run_check, checks)):
+            for found in lists if problem else ():
+                found.append(problem)
+    node = shutil.which("node")
+    done = subprocess.run([node, str(m.ROOT / "scripts" / "test-page.js"), "--ladders", str(root)], capture_output=True, text=True) if node and wrong else None
+    for line in done.stdout.splitlines() if done else ():
+        name, _, commands = line.partition("\t")
+        if name in wrong:
+            wrong[name].append(f"uses TeX that the page cannot draw: {commands}")
+    return wrong, len(checks), bool(done) and done.returncode == 0
+
+
 def ladder_problems(data, question, parts=None):
     """What is wrong with a ladder, as a list of sentences. parts: the names of the question's parts, if they are known."""
     if not isinstance(data, dict) or data.get("schema") != 1 or not isinstance(data.get("parts"), dict) or not data["parts"]:
         return ["needs schema 1 and its parts"]
-    out = []
+    out, due = [], data.get("credit_until")
+    if due is not None and not L.is_date(due):
+        out.append("credit_until must be a date, YYYY-MM-DD")
     if data.get("question") != question:
         out.append(f"question must be {question!r}")
     for name, p in data["parts"].items():
         for field in ("cue", "hint", "solution", "answer", "move"):
+            if due and field in ("solution", "answer"):
+                if isinstance(p, dict) and p.get(field):
+                    out.append(f"part {name or '(whole)'} has its {field}, and the homework is open for credit until {due}")
+                continue
             if not isinstance(p, dict) or not isinstance(p.get(field), str) or not p[field].strip():
                 out.append(f"part {name or '(whole)'} has no {field}")
         extra = set(p) - {"cue", "hint", "solution", "answer", "move"} if isinstance(p, dict) else ()
@@ -268,7 +326,7 @@ def ladder_problems(data, question, parts=None):
             out.append(f"the {kind} twist needs its topic, what to ask, and a solution")
     if not data.get("check") and not data.get("why_no_check"):
         out.append("needs the name of its check script, or why there is none")
-    extra = set(data) - {"schema", "question", "parts", "twist", "check", "why_no_check"}
+    extra = set(data) - {"schema", "question", "parts", "twist", "check", "why_no_check", "credit_until"}
     if extra:
         out.append(f"has fields that nothing reads: {', '.join(sorted(extra))}")
     return out
@@ -279,32 +337,38 @@ def ladder_problems(data, question, parts=None):
 def sheets_of(log, events):
     """Every sheet in the log, oldest first, with what has happened to it. The help a part had is what the page saw."""
     out, by_id = [], {}
-    for e in log:
+    for at, e in enumerate(log):
         if e["type"] == "sheet":
             s = {k: e[k] for k in ("id", "date", "course", "mode", "minutes")}
-            s.update(handed=None, closed=None, questions=[])
+            s.update(handed=None, handed_at=None, closed=None, best=e.get("best"), questions=[])
             for n, q in enumerate(e["questions"], 1):
                 source = q["question"].rsplit(" ", 1)[0]
                 p = m.parse_assessed(q["question"][len(e["course"]) + 1:]) or {"kind": ""}
-                s["questions"].append({"n": n, "question": q["question"], "source": source, "sort": SORTS.get(p["kind"].rstrip("0123456789"), "exam"), "seconds": 0,
+                s["questions"].append({"n": n, "question": q["question"], "source": source, "sort": SORTS.get(p["kind"].rstrip("0123456789"), "exam"), "seconds": 0, "worked": None, "called_at": None,
                                        "minutes": q.get("minutes") or B.rounded(sum(x["minutes"] for x in q["parts"])) or 1,
-                                       "parts": [dict(x, label=f"{n}{x['part']}", rungs=[], looked=[], locked=False, confidence=None, blank=False, result=None) for x in q["parts"]]})
+                                       "parts": [dict(x, label=f"{n}{x['part']}", rungs=[], looked=[], locked=False, confidence=None, mark=None, marked=None, blank=False, blanked=None, result=None) for x in q["parts"]]})
             out.append(s)
             by_id[s["id"]] = s
         elif e.get("sheet") in by_id:
             s = by_id[e["sheet"]]
             q = next((q for q in s["questions"] if q["question"] == e.get("question")), None)
             p = next((p for p in q["parts"] if p["part"] == e.get("part")), None) if q else None
-            if e["type"] == "rung":
+            if not s["handed"] and (e["type"] == "lock" or e["type"] == "rung" and not p["locked"] or e["type"] == "lap" and not all(x["locked"] for x in printed(q))):
+                q["worked"] = e["date"]                                  # the last day on which it was worked. To look at what is locked is not work
+            if e["type"] == "mark":
+                p.update(mark=e["mark"], marked=e["date"])
+                if q["called_at"] is None and all(x["mark"] for x in printed(q)):
+                    q["called_at"] = at                                  # its place in the log: when the learner first had a result
+            elif e["type"] == "rung":
                 (p["looked"] if p["locked"] or s["handed"] else p["rungs"]).append(e["rung"])
             elif e["type"] == "lock":
                 p.update(locked=True, confidence=e.get("confidence"))
             elif e["type"] == "lap":
                 q["seconds"] += e["seconds"]
             elif e["type"] == "blank":
-                p["blank"] = True
+                p.update(blank=True, blanked=e["date"])
             elif e["type"] == "handin":
-                s["handed"] = e["date"]
+                s.update(handed=e["date"], handed_at=at)
             elif e["type"] == "close":
                 s["closed"] = e["date"]
     for e in events:
@@ -312,7 +376,7 @@ def sheets_of(log, events):
             for p in q["parts"]:
                 if e.get("item") == item_name(q["question"], p["part"]) and p["result"] is None:
                     p["result"] = {k: e.get(k) for k in ("date", "points", "shows", "note", "misstep")}
-    before = {}                                                          # question -> the share earned with no help, last time
+    before = {}                                                          # question -> the share earned with no help, last time, and the seconds it took
     for s in out:
         for q in s["questions"]:
             for p in q["parts"]:
@@ -320,22 +384,56 @@ def sheets_of(log, events):
             q["graded"] = all(p["result"] or p["blank"] for p in q["parts"])
             q["tried"] = any(p["result"] for p in q["parts"])
             q["helped"] = any(p["rungs"] for p in q["parts"])
-            real = [p for p in q["parts"] if p["part"] != "twist"] or q["parts"]          # the twist is ours, not the paper's: it does not count in the score
+            real = printed(q)
             q["of"] = sum(p["of"] for p in real)
             q["points"] = sum((p["result"] or {}).get("points") or 0 for p in real)
             q["own"] = sum((p["result"] or {}).get("points") or 0 for p in real if p["help"] == "none") / q["of"]
             q["share"] = q["points"] / q["of"]
             q["on_pace"] = 0 < q["seconds"] <= 60 * q["minutes"]
-            last = before.get(q["question"])
+            last, took = before.get(q["question"], (None, 0))
             q["better"] = bool(q["graded"] and last is not None and last < OWN - 1e-9 <= q["own"])
-            q["last_own"] = last
+            q["last_own"], q["last_seconds"] = last, took
             if q["graded"] and q["tried"]:
-                before[q["question"]] = q["own"]
+                before[q["question"]] = (q["own"], q["seconds"])
         s["of"], s["points"] = sum(q["of"] for q in s["questions"]), sum(q["points"] for q in s["questions"])
         s["share"] = s["points"] / s["of"]
         s["seconds"] = sum(q["seconds"] for q in s["questions"])
         s["status"] = "graded" if all(q["graded"] for q in s["questions"]) else "closed" if s["closed"] else "handed" if s["handed"] else "open"
     return out
+
+
+def printed(q):
+    """The parts of a question that were on the paper. The twist is ours: it counts in no score."""
+    return [p for p in q["parts"] if p["part"] != "twist"] or q["parts"]
+
+
+def started(s, q):
+    """Whether the learner has started a question: a rung, a lock, or a minute on its clock. Handing the sheet in starts them all, since it opens every ladder."""
+    return bool(s["handed"]) or q["seconds"] >= TOUCHED or any(p["locked"] or p["rungs"] or p["looked"] for p in q["parts"])
+
+
+def call(q):
+    """The result of a question by the learner's own marks, or None until every printed part has one. A claim, not a grade.
+    A part that has its grade already counts with the grade."""
+    real = printed(q)
+    if any(not (p["mark"] or p["result"] or p["blank"]) for p in real):
+        return None
+    worth = lambda p: (p["result"].get("points") or 0) if p["result"] else 0 if p["blank"] else B.MARKS[p["mark"]] * p["of"]  # noqa: E731
+    points = sum(worth(p) for p in real if p["help"] == "none")
+    return {"won": points / q["of"] >= OWN - 1e-9, "points": round(points, 2), "of": q["of"], "share": points / q["of"], "helped": any(p["help"] != "none" for p in real),
+            "date": max(p["result"]["date"] if p["result"] else p["marked"] or "" for p in real)}
+
+
+def agrees(p):
+    """Whether the grade of a part fell where the learner's mark said it would."""
+    share = 0.0 if p["blank"] or not p["result"] else (p["result"].get("points") or 0) / p["of"]
+    return {"right": share >= 1 - 1e-9, "slip": 0.5 - 1e-9 <= share < 1 - 1e-9, "wrong": share < 0.5 - 1e-9 and not p["blank"], "blank": share <= 1e-9}[p["mark"]]
+
+
+def eye(sheets, course=None):
+    """How often the learner's own marks agreed with the grade, over the last marked and graded parts."""
+    both = [p for s in sheets if course in (None, s["course"]) for q in s["questions"] for p in q["parts"] if p["mark"] and (p["result"] or p["blank"])][-EYE:]
+    return {"right": sum(agrees(p) for p in both), "of": len(both)} if both else None
 
 
 def beaten_by(sheets, today):
@@ -570,13 +668,19 @@ def view(rec, folder, s):
     out = {k: s[k] for k in ("id", "date", "course", "mode", "minutes", "status", "handed", "seconds")}
     out.update(scans=[p.name for p in scans(folder, s["id"])], questions=[])
     if over:
-        out.update(points=s["points"], of=s["of"], share=s["share"])
+        out.update(points=s["points"], of=s["of"], share=s["share"], called=eye([s]))
     for q in s["questions"]:
         src, rungs = questions.get(q["question"]) or {}, ladder(folder, s["course"], q["question"]) or {}
         row = {k: q[k] for k in ("n", "question", "source", "sort", "minutes", "seconds", "of")}
         row.update(pictures=["/course/" + p for p in src.get("pictures") or []], text=question_text(src), figure_missing=src.get("figure_missing", False),
                    paper=f"/paper/{slug(q['source'])}.pdf#page={src['page']}" if src.get("page") and str(src.get("file", "")).endswith(".pdf") else None,
-                   ladder=bool(rungs), rematch=q["last_own"] is not None and q["last_own"] < OWN - 1e-9, parts=[])
+                   ladder=bool(rungs), rematch=q["last_own"] is not None and q["last_own"] < OWN - 1e-9, parts=[], call=None)
+        own = call(q)
+        if own:
+            real = printed(q)
+            low = any(rec.state(p["topic"])["level"] < 2 for p in real)      # below L2 the time is shown, with nothing to compare it with
+            row["call"] = dict({k: own[k] for k in ("won", "points", "of", "helped")}, seconds=q["seconds"], minutes=None if low else B.rounded(sum(p["minutes"] for p in real)) or 1,
+                               printed=q["sort"] in ("exam", "quiz"), last=None if q["last_own"] is None else {"won": q["last_own"] >= OWN - 1e-9, "seconds": q["last_seconds"]})
         if q["graded"]:
             row.update(points=q["points"], share=q["share"], own=q["own"], on_pace=q["on_pace"], better=q["better"])
         for p in q["parts"]:
@@ -584,13 +688,14 @@ def view(rec, folder, s):
             steps = {"solution": twist["solution"]} if twist else (rungs.get("parts") or {}).get(p["part"]) or {}
             done = bool(p["result"] or p["blank"])
             opened = list(rungs_in(steps)) if done else [r for r in B.RUNGS if r in p["rungs"] + p["looked"]]
-            shut = s["mode"] == "exam" and not s["handed"]
+            locked = p["locked"] or bool(s["handed"])
+            shut = s["mode"] == "exam" and not s["handed"] or s["mode"] == "ranked" and not locked
             row["parts"].append({
-                "part": p["part"], "label": p["label"], "of": p["of"], "minutes": p["minutes"], "locked": p["locked"] or bool(s["handed"]), "confidence": p["confidence"],
+                "part": p["part"], "label": p["label"], "of": p["of"], "minutes": p["minutes"], "locked": locked, "confidence": p["confidence"], "mark": p["mark"],
                 "help": p["help"], "ask": twist["ask"] if twist else None, "steps": [] if shut else rungs_in(steps), "opened": {r: steps[r] for r in opened if steps.get(r)},
                 "next": None if shut or done else next((r for r in rungs_in(steps) if r not in opened), None), "blank": p["blank"], "result": p["result"],
                 "topic": {"id": p["topic"], "title": rec.topics[p["topic"]].get("title"), "level": rec.state(p["topic"])["level"]} if done else None,
-                "kind": p["kind"] if done else None, "aim": p["aim"] if done else None, "move": steps.get("move") if done else None, "answer": steps.get("answer") if done else None})
+                "kind": p["kind"] if done else None, "aim": p["aim"] if done else None, "move": steps.get("move") if done else None, "answer": steps.get("answer") if locked and not shut or done else None})
         out["questions"].append(row)
     return out
 
@@ -616,11 +721,11 @@ def briefing(rec, folder, s):
         for p in q["parts"]:
             st, topic = rec.state(p["topic"]), rec.topics[p["topic"]]
             twist = ((rungs or {}).get("twist") or {}).get(p["kind"]) if p["part"] == "twist" else None
+            steps = twist or ((rungs or {}).get("parts") or {}).get(p["part"]) or {}
             row["parts"].append({"label": p["label"], "part": p["part"], "about": twist["ask"] if twist else about.get(p["part"], {}).get("about"), "of": p["of"], "minutes": p["minutes"],
                                  "topic": p["topic"], "title": topic.get("title"), "essence": topic.get("essence"), "level": st["level"], "kind": p["kind"], "aim": p["aim"],
                                  "help": p["help"], "confidence": p["confidence"], "open_misstep": (st["misstep"] or {}).get("text"), "rubric": rec.rubric(p["topic"]),
-                                 "answer": (twist or {}).get("solution") or (((rungs or {}).get("parts") or {}).get(p["part"]) or {}).get("answer"),
-                                 "graded": p["result"], "blank": p["blank"]})
+                                 "answer": steps.get("answer"), "solution": steps.get("solution"), "graded": p["result"], "blank": p["blank"]})
         out["questions"].append(row)
     return out
 
@@ -803,9 +908,16 @@ def cmd_deal(args, folder):
         print(f"No ladder yet for: {', '.join(left)}. The sheet skill writes them." if left else "Every question has its ladder.")
 
 
+def to_grade(game):
+    """The sheet that the next grades belong to: the oldest that waits for its grade, or else the one in hand."""
+    return next((s for s in game.sheets if s["status"] == "handed"), None) or the_sheet(game)
+
+
 def cmd_show(args, folder):
     game = the_game(args, folder)
-    print(json.dumps(briefing(game.rec, folder, the_sheet(game, args.sheet)), indent=1, ensure_ascii=False))
+    s = to_grade(game) if args.waiting and not args.sheet else the_sheet(game, args.sheet)
+    others = [x["id"] for x in game.sheets if x["status"] == "handed" and x["id"] != s["id"]]
+    print(json.dumps(dict(briefing(game.rec, folder, s), also_waiting=others), indent=1, ensure_ascii=False))
 
 
 def cmd_handin(args, folder):
@@ -825,7 +937,7 @@ def cmd_close(args, folder):
 def cmd_grade(args, folder):
     game = the_game(args, folder)
     game.can_write()
-    s = the_sheet(game, args.sheet) if args.sheet else next((x for x in game.sheets if x["status"] == "handed"), None) or the_sheet(game)
+    s = the_sheet(game, args.sheet) if args.sheet else to_grade(game)
     if args.source:
         try:
             rows = json.loads(sys.stdin.read() if args.source == "-" else Path(args.source).read_text(encoding="utf-8"))
@@ -839,36 +951,24 @@ def cmd_grade(args, folder):
     else:
         raise B.GameError("Say which part, as in: python3 scripts/sheet.py grade 2a --points 4 --shows 3 --note \"...\"")
     before, after = write_grades(folder, args.today, s, rows, args.by)
-    now = next(x for x in the_game(args, folder).sheets if x["id"] == s["id"])
+    then = the_game(args, folder)
+    now = next(x for x in then.sheets if x["id"] == s["id"])
     moved = [t for t in after.states if after.state(t)["level"] != before.state(t)["level"]]
     left = [p["label"] for q in now["questions"] for p in q["parts"] if not p["result"] and not p["blank"]]
     print(f"{s['id']}: {len(rows)} recorded. " + (f"Still to grade: {', '.join(left)}." if left else f"Finished: {now['points']:g} of {now['of']:g} points, {now['share']:.0%}."))
     for t in moved:
         print(f"  {after.topics[t].get('title')}: L{before.state(t)['level']} to L{after.state(t)['level']}")
+    if s["mode"] == "ranked":
+        print("  " + then.ranked_line(s["course"], game))
 
 
 def cmd_ladders(args, folder):
-    rec, bad, n = L.Record(folder, args.today), 0, 0
-    for path in sorted((Path(folder) / "ladders").glob("*/*.json")):
-        n += 1
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except ValueError as err:
-            found = [f"is not valid JSON ({err})"]
-        else:
-            name = str(data.get("question", "")) if isinstance(data, dict) else ""
-            course = next((c for c in rec.curricula if name.startswith(c + " ")), None)
-            known = pool(rec, course).get(name) if course else None
-            found = ladder_problems(data, name, [p["part"] for p in known["parts"]] if known else None)
-            if course and ladder_file(folder, course, name) != path:
-                found.append(f"should be called {ladder_file(folder, course, name).name}")
-            check = data.get("check") if isinstance(data, dict) else None
-            if check and not (Path(folder) / "ladders" / check).is_file():
-                found.append(f"there is no {check}")
+    wrong, ran, tex = check_ladders(L.Record(folder, args.today), folder)
+    for name, found in wrong.items():
         for text in found:
-            print(f"  ERROR    {path.parent.name}/{path.name}: {text}.")
-        bad += bool(found)
-    print(f"{n - bad} of {n} ladders are in order.")
+            print(f"  ERROR    {name}: {text}.")
+    bad = sum(bool(found) for found in wrong.values())
+    print(f"{len(wrong) - bad} of {len(wrong)} ladders are in order. {ran} check script{'s' if ran != 1 else ''} ran." + ("" if tex or not wrong else " The TeX was not tried: that needs node."))
     return 1 if bad else 0
 
 
@@ -893,6 +993,17 @@ def cmd_selftest(args, folder):
     again = dict(dealt, id="s2", date=d[10], questions=dealt["questions"][:1])
     better = sheets_of(log + [again, dict(end, sheet="s2", date=d[10])], done + [ev("X SP20 MT Q1", "a", 4, 4, "s2"), ev("X SP20 MT Q1", "b", 4, 6, "s2")])
     states = lambda lines, evs=(): sheets_of(lines, list(evs))[0]["status"]  # noqa: E731
+
+    def said(a, b, *before, twist=None):
+        """The first question by the learner's marks on its two parts, of 4 and of 6 points."""
+        parts = dealt["questions"][0]["parts"] + ([part("twist", 4)] if twist else [])
+        lines = [dict(dealt, questions=[dict(dealt["questions"][0], parts=parts)])] + list(before) + [on("mark", p=p, mark=x) for p, x in (("a", a), ("b", b), ("twist", twist)) if x]
+        c = call(sheets_of(lines, [])[0]["questions"][0])
+        return c and (c["won"], c["points"], c["helped"])
+
+    marked = sheets_of(log[:1] + [on("mark", mark="right"), on("mark", p="b", mark="wrong"), on("mark", "X SP20 HW2 Q3", "", mark="slip"), end], done)
+    homework = {"schema": 1, "question": "X SP20 MT Q1", "check": None, "why_no_check": "no number", "credit_until": "2026-02-01",
+                "parts": {"a": {"cue": "c", "hint": "h", "move": "m"}}}
     cases = [
         ("a cue opened before the answer is help", first["parts"][0]["help"], "hint"),
         ("a rung opened after the answer is locked is not", (first["parts"][0]["rungs"], first["parts"][0]["looked"]), (["cue"], ["hint"])),
@@ -905,6 +1016,17 @@ def cmd_selftest(args, folder):
         ("a sheet goes from open to handed in to graded", (states(log[:1]), states(log), states(log, done)), ("open", "handed", "graded")),
         ("a blank part needs no grade", states(log[:1] + [end, on("blank", "X SP20 HW2 Q3", "")], done[:2]), "graded"),
         ("a sheet can be put away", states(log[:1] + [on("close", None)]), "closed"),
+        ("a right answer and a slip win: 4 and 4.5 of 10 points", said("right", "slip"), (True, 8.5, False)),
+        ("a right answer and a wrong step do not: 4 and 1.5", said("right", "wrong"), (False, 5.5, False)),
+        ("a part with no mark leaves the question open", said("right", None), None),
+        ("a cue before the lock takes the points of that part", said("right", "right", on("rung", p="b", rung="cue")), (False, 4.0, True)),
+        ("a rung after the lock does not", said("right", "right", on("lock", p="b"), on("rung", p="b", rung="solution")), (True, 10.0, False)),
+        ("the twist changes nothing", said("right", "slip", twist="blank"), (True, 8.5, False)),
+        ("the last mark counts", said("right", "right", on("mark", p="a", mark="blank")), (True, 10.0, False)),
+        ("a mark agrees with its grade, or does not: 4 of 4, 6 of 6 and 2 of 4", ([agrees(p) for q in marked[0]["questions"] for p in q["parts"]], eye(marked)), ([True, False, True], {"right": 2, "of": 3})),
+        ("a sheet with no marks says nothing about the eye", eye([s]), None),
+        ("a ladder for homework that is open for credit has no solution and no answer", ladder_problems(homework, "X SP20 MT Q1", ["a"]), []),
+        ("and is refused if it has one", len(ladder_problems(dict(homework, parts={"a": {"cue": "c", "hint": "h", "move": "m", "answer": "4"}}), "X SP20 MT Q1", ["a"])), 1),
         ("a question done with help beat the learner", beaten_by([s], d[9]), {"X SP20 MT Q1": (d[4], 0.0), "X SP20 HW2 Q3": (d[4], 0.5)}),
         ("and rests three days before the rematch", beaten_by([s], d[6]), {}),
         ("a rematch with 70% of the points and no help settles it", (better[1]["questions"][0]["better"], "X SP20 MT Q1" in beaten_by(better, d[20])), (True, False)),
@@ -919,6 +1041,19 @@ def cmd_selftest(args, folder):
         ("a file that is not what it says is refused", looks_like("image/png", b"<html>"), False),
         ("a ladder with a rung missing is caught", len(ladder_problems({"schema": 1, "question": "q", "check": "c", "parts": {"a": {"cue": "x", "hint": "x", "solution": "x", "answer": "x"}}}, "q")), 1),
     ]
+    cases.append(("a wrong step that earned nothing is still what the learner said, and a blank is not",
+                  [agrees({"blank": b, "result": None if b else {"points": 0}, "of": 4, "mark": k}) for k, b in (("wrong", False), ("wrong", True), ("blank", True), ("blank", False))], [True, False, True, True]))
+    with tempfile.TemporaryDirectory() as tmp:
+        place = Path(tmp) / "ladders"
+        (place / "x").mkdir(parents=True)
+        (place / "checks").mkdir()
+        (place / "checks" / "good.py").write_text("print('all good')\n", encoding="utf-8")
+        (place / "checks" / "bad.py").write_text("raise SystemExit('3 is not 4')\n", encoding="utf-8")
+        for name, check, tex in (("a", "checks/good.py", "$\\frac{1}{2}$"), ("b", "checks/bad.py", "x"), ("c", "checks/none.py", "x"), ("d", "../../x.py", "x"), ("e", "checks/good.py", "$\\nosuchthing{x}$")):
+            (place / "x" / f"{name}.json").write_text(json.dumps({"schema": 1, "question": name, "check": check, "parts": {"": dict({k: "x" for k in ("cue", "hint", "answer", "move")}, solution=tex)}}), encoding="utf-8")
+        wrong, ran, tex = check_ladders(types.SimpleNamespace(curricula={}), tmp)
+        cases += [("the check scripts run, each one once, and only from their own folder", (ran, [wrong[f"x/{n}.json"] for n in "abcd"]), (2, [[], ["its check fails: 3 is not 4"], ["there is no checks/none.py"], ["check must be a script in checks/"]])),
+                  ("TeX that the page cannot draw is named, when there is node to try it", (wrong["x/e.json"], tex), (["uses TeX that the page cannot draw: \\nosuchthing"], True) if shutil.which("node") else ([], False))]
     # dealing, on an empty record in a temporary folder, from the curricula alone and from whatever this machine has
     course = next((c["course"] for c in m.load_curricula([]) if c.get("concepts") and any(m.parse_assessed(a) for x in c["concepts"] for a in x.get("assessed", []))), None)
     if course:
@@ -953,6 +1088,8 @@ def main():
     s.add_argument("--unit"); s.add_argument("--topic"); s.add_argument("--exam", help='a whole paper, as in "EECS 127 SP24 MT"')
     for name in ("show", "handin", "close"):
         s = sub.add_parser(name); s.add_argument("--sheet")
+        if name == "show":
+            s.add_argument("--waiting", action="store_true", help="the oldest sheet that waits for its grade, also when another one is open")
     s = sub.add_parser("grade"); s.add_argument("part", nargs="?"); s.add_argument("--points", type=float); s.add_argument("--shows", type=int)
     s.add_argument("--note"); s.add_argument("--misstep"); s.add_argument("--blank", action="store_true", help="the learner wrote nothing")
     s.add_argument("--from", dest="source", help="a JSON file with a list of grades, or - for standard input")

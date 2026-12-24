@@ -1,8 +1,9 @@
 """What the parts of the game share: its log, its dates, and the learner's courses.
 
 learner/game.jsonl is append-only, one JSON object a line, oldest first. It says what the game dealt and what the page
-saw happen on a sheet: a rung opened, an answer locked, a clock stopped. It never holds a result. What an answer showed
-is in learner/evidence.jsonl, and everything on the scoreboard is worked out from the two files. Every type of line is
+saw happen on a sheet: a rung opened, an answer locked, a clock stopped. It never holds a graded result. What an answer
+showed is in learner/evidence.jsonl, and everything on the scoreboard is worked out from the two files. A mark is what the
+learner says of their own answer: nothing that pays, and nothing that moves a level, reads it (decision 0020). Every type of line is
 described in docs/game.md. Used by scripts/quests.py, scripts/sheet.py and scripts/game.py. Standard library only.
 """
 
@@ -20,7 +21,8 @@ LOG = "game.jsonl"
 READY_LEVEL = 2                       # a concept opens when its foundations in the course hold this
 RUNGS = ("cue", "hint", "solution")   # the ladder on a paper sheet, in the order it opens
 FIGHT_SORTS = ("unit", "exam")
-SHEET_MODES = ("practice", "exam")
+MARKS = {"right": 1.0, "slip": 0.75, "wrong": 0.25, "blank": 0.0}     # what the learner says of a part after the lock, and the share of its points that it stands for
+SHEET_MODES = ("practice", "ranked", "exam")
 
 
 class GameError(Exception):
@@ -64,13 +66,13 @@ def area_of(rec, tid):
 
 
 def courses_of(rec):
-    """The learner's courses that have a curriculum: the one being taken first, a finished one last."""
+    """The learner's courses that have a curriculum: the one being taken first, a finished one last, and among equals the one whose final comes first."""
     order = {"now": 0, "next": 1, "done": 3}
-    over = {e.get("course") for e in rec.profile.get("exams", []) or []
-            if e.get("name") == "FINAL" and str(e.get("date", "9999")) < rec.today}
-    mine = [(2 if status == "now" and c in over else order.get(status, 3), c)
+    finals = [(e.get("course"), str(e.get("date", "9999"))) for e in rec.profile.get("exams", []) or [] if e.get("name") == "FINAL"]
+    over = {c for c, day in finals if day < rec.today}
+    mine = [(2 if status == "now" and c in over else order.get(status, 3), min((day for x, day in finals if x == c and day >= rec.today), default="9999"), c)
             for c, status in rec.profile.get("courses", {}).items() if c in rec.curricula]
-    return [c for _, c in sorted(mine)]
+    return [c for _, _, c in sorted(mine)]
 
 
 def pick_course(rec, course):
@@ -169,6 +171,8 @@ def check_drill(e, topics, renames, names):
 def check_sheet(e, topics, renames, names):
     if not line(e.get("id")) or not line(e.get("course")) or e.get("mode") not in SHEET_MODES or not whole(e.get("minutes"), 1):
         return [f"a sheet needs an id, a course, minutes, and a mode: {' or '.join(SHEET_MODES)}"]
+    if e.get("best") is not None and (e["mode"] != "ranked" or not amount(e["best"])):
+        return ["best is the number at which a ranked tier begins, on a ranked sheet only"]
     rows, out = e.get("questions"), []
     if not isinstance(rows, list) or not rows:
         return ["a sheet needs its questions"]
@@ -196,6 +200,10 @@ def check_lock(e, topics, renames, names):
     return on_a_sheet(e, "question", "part") + ([] if sure is None or amount(sure) and sure <= 100 else ["confidence must be a number from 0 to 100, or null"])
 
 
+def check_mark(e, topics, renames, names):
+    return on_a_sheet(e, "question", "part") + ([] if e.get("mark") in list(MARKS) else [f"mark must be one of {', '.join(MARKS)}"])
+
+
 def check_lap(e, topics, renames, names):
     return on_a_sheet(e, "question") + ([] if whole(e.get("seconds"), 1) else ["seconds must be a whole number, 1 or more"])
 
@@ -210,6 +218,7 @@ LINES = {
     "rung": (check_rung, lambda e: (e["sheet"], e["question"], e["part"], e["rung"])),
     "lock": (check_lock, lambda e: (e["sheet"], e["question"], e["part"])),
     "lap": (check_lap, None),
+    "mark": (check_mark, None),                                          # a later one takes the place of an earlier one
     "blank": (lambda e, *_: on_a_sheet(e, "question", "part"), lambda e: (e["sheet"], e["question"], e["part"])),
     "handin": (lambda e, *_: on_a_sheet(e), lambda e: e["sheet"]),
     "close": (lambda e, *_: on_a_sheet(e), lambda e: e["sheet"]),

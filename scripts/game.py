@@ -33,6 +33,7 @@ import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import parse_qs, unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -41,6 +42,7 @@ import gamebase as B  # noqa: E402
 import learner as L  # noqa: E402
 import momentos as m  # noqa: E402
 import quests as Q  # noqa: E402
+import ranked as R  # noqa: E402
 import sheet as S  # noqa: E402
 from gamebase import GameError, courses_of, days_between, foundations, iso_week, pick_course, rounded, valid_events, weak_foundations  # noqa: E402
 
@@ -313,8 +315,9 @@ class Game:
         self.rec = rec = L.Record(folder, today)
         self.problems = []
         self.log = B.read_log(folder, set(rec.topics), rec.renames, Q.names(), self.problems)
-        self.play = replay(valid_events(rec), self.log, today, lambda t: B.area_of(rec, t), lambda facts: cleared_units(rec, facts), real_exams(rec))
-        self.sheets = self.play["sheets"]
+        self.events = valid_events(rec)
+        self.play = replay(self.events, self.log, today, lambda t: B.area_of(rec, t), lambda facts: cleared_units(rec, facts), real_exams(rec))
+        self.sheets, self.stands = self.play["sheets"], {}
         self.drills = D.load()
 
     def entry(self, kind):
@@ -362,13 +365,41 @@ class Game:
         B.append_log(self.folder, [{"type": "fight", "date": self.today, "boss": boss_id, "title": found["title"], "sort": found["sort"],
                                     "minutes": Q.MINUTES["transfer"] * len(topics), "topics": topics}], f"game: fight {boss_id}")
 
-    # ---- paper sheets: dealt here, and everything the page sees while one is worked. The rules are in sheet.py
+    # ---- paper sheets: dealt here, and everything the page sees while one is worked. The rules are in sheet.py and ranked.py
 
-    def deal_sheet(self, course=None, minutes=50, sorts=None, unit=None, topic=None, exam=None):
+    def standing(self, course):
+        """Where the learner stands in the ranked questions of a course."""
+        if course not in self.stands:
+            self.stands[course] = R.Standing(self.rec, self.folder, course, self.sheets, self.events)
+        return self.stands[course]
+
+    def ranked_line(self, course, before):
+        """What the ranked number of a course is now, and what it was in an earlier state of the game."""
+        now, was = self.standing(course).state(), before.standing(course).state()
+        if now["number"] is None:
+            return f"Ranked: {now['placed']} of the {now['place']} questions that place the learner have a result."
+        best = R.words(now["best"]) if now["best"] else ""
+        return (f"Ranked: {now['number']:g} of 100, {R.words(now['tier'])}" + ("" if was["number"] is None else f". It was {was['number']:g}" + (", by the learner's count" if was["counted"] else ""))
+                + (f". Best tier: {best}" + (", new" if not was["best"] or was["best"]["from"] < now["best"]["from"] else "") if best else "") + ".")
+
+    def view(self, s):
+        """A sheet for the page. A ranked one says what each question did to the number."""
+        seen = S.view(self.rec, self.folder, s)
+        return self.standing(s["course"]).dress(seen) if s["mode"] == "ranked" and s["course"] in self.rec.curricula else seen
+
+    def deal_sheet(self, course=None, minutes=50, sorts=None, unit=None, topic=None, exam=None, mode=None):
         self.can_write()
+        if mode not in (None, "practice", "ranked"):
+            raise GameError("A sheet is dealt for practice or ranked. A whole paper is dealt by its name.")
         if exam and not course:
             course = next((c for c in courses_of(self.rec) if str(exam).startswith(c + " ")), None)
-        entry = S.deal(self.rec, self.sheets, self.folder, pick_course(self.rec, course), minutes, sorts, unit, topic, exam)
+        course = pick_course(self.rec, course)
+        if mode == "ranked":
+            if sorts or unit or topic or exam:
+                raise GameError("A ranked sheet draws its own questions. Only its length can be chosen.")
+            entry = self.standing(course).deal(minutes)
+        else:
+            entry = S.deal(self.rec, self.sheets, self.folder, course, minutes, sorts, unit, topic, exam)
         B.append_log(self.folder, [entry], f"game: {entry['id']}")
 
     def part_in_hand(self, sheet_id, question, part=None, status=("open",)):
@@ -393,6 +424,8 @@ class Game:
         s, q, p = self.part_in_hand(sheet_id, question, part, ("open", "handed"))
         if s["mode"] == "exam" and s["status"] == "open":
             raise GameError("The ladder stays closed until the paper is handed in.")
+        if s["mode"] == "ranked" and s["status"] == "open" and not p["locked"]:
+            raise GameError("In a ranked question the ladder opens once the answer is locked.")
         there = next(x for x in S.view(self.rec, self.folder, s)["questions"][q["n"] - 1]["parts"] if x["part"] == part)
         if rung not in there["steps"]:
             raise GameError("That rung has not been written yet. Ask Claude for the ladder of this sheet.")
@@ -409,6 +442,27 @@ class Game:
         if confidence is not None and (not B.amount(confidence) or confidence > 100):
             raise GameError("Confidence must be a number from 0 to 100.")
         self.note("lock", s, q, p, confidence=confidence)
+
+    def mark(self, sheet_id, question, part, mark):
+        """What the learner says of a locked answer. A claim: only the ranked number reads it, and only until the grade is there."""
+        s, q, p = self.part_in_hand(sheet_id, question, part, ("open", "handed"))
+        if not p:
+            raise GameError("Say which part.")
+        if mark not in list(B.MARKS):
+            raise GameError(f"A mark is one of: {', '.join(B.MARKS)}.")
+        if p["part"] == "twist":
+            raise GameError("A twist has no mark. The grade says how it went.")
+        if p["result"] or p["blank"]:
+            raise GameError("That part has its grade already.")
+        if s["mode"] == "exam" and not s["handed"]:
+            raise GameError("The answers stay closed until the paper is handed in.")
+        if not p["locked"] and not s["handed"]:
+            raise GameError("Lock the answer first.")
+        there = next(x for x in S.view(self.rec, self.folder, s)["questions"][q["n"] - 1]["parts"] if x["part"] == part)
+        if not there["answer"]:
+            raise GameError("The answer to that part has not been written yet. Claude writes it with the ladder, or grades your work.")
+        if mark != p["mark"]:
+            self.note("mark", s, q, p, mark=mark)
 
     def lap(self, sheet_id, question, seconds):
         s, q, _ = self.part_in_hand(sheet_id, question)
@@ -578,7 +632,7 @@ class Game:
         for p in play["pay"]:
             if first <= p["date"] <= self.today:
                 days[p["date"]] = days.get(p["date"], 0) + p["xp"]
-        mine = [s for s in self.sheets if s["status"] in ("graded", "closed")]
+        mine = [s for s in self.sheets if s["status"] != "open"]
         in_hand = S.current(self.sheets) or next((s for s in reversed(self.sheets) if s["status"] == "graded" and s["handed"] >= L.add_days(self.today, -2)), None)
         return {
             "today": self.today, "handle": rec.profile.get("handle"), "problems": self.problems + rec.problems,
@@ -594,7 +648,8 @@ class Game:
             "fight": dict({k: fight[k] for k in ("boss", "title", "minutes", "points", "need", "total", "status")},
                           questions=[{"title": title(t), "points": fight["answered"].get(t)} for t in fight["topics"]]) if fight else None,
             "bosses": listed, "units": units, "badges": play["badges"],
-            "sheet": S.view(rec, self.folder, in_hand) if in_hand else None,
+            "ranked": self.standing(course).state(self.drillable), "eye": S.eye(self.sheets),
+            "sheet": self.view(in_hand) if in_hand else None,
             "waiting": [s["id"] for s in self.sheets if s["status"] == "handed"],
             "sheets": [{"id": s["id"], "date": s["handed"] or s["date"], "course": s["course"], "mode": s["mode"], "status": s["status"], "minutes": s["minutes"], "seconds": s["seconds"],
                         "points": s["points"], "of": s["of"], "share": s["share"], "questions": [q["question"] for q in s["questions"]]} for s in reversed(mine)][:20],
@@ -608,7 +663,7 @@ class Game:
         s = next((s for s in self.sheets if s["id"] == sheet_id), None)
         if not s:
             raise GameError("There is no such sheet.")
-        return S.view(self.rec, self.folder, s)
+        return self.view(s)
 
 
 def fields(value):
@@ -753,14 +808,16 @@ class Handler(BaseHTTPRequestHandler):
                     raise GameError("The answer must be text.")
                 result = game.answer(get("text"), get("confidence"))
             elif url.path == "/api/sheet":
-                if not isinstance(get("sorts"), (list, type(None))) or any(not isinstance(get(k), (str, type(None))) for k in ("course", "unit", "topic", "exam")) \
+                if not isinstance(get("sorts"), (list, type(None))) or any(not isinstance(get(k), (str, type(None))) for k in ("course", "unit", "topic", "exam", "mode")) \
                         or any(not isinstance(x, str) for x in get("sorts") or []):
                     raise GameError("That is not a sheet that can be dealt.")
-                game.deal_sheet(get("course"), get("minutes", 50), get("sorts"), get("unit"), get("topic"), get("exam"))
+                game.deal_sheet(get("course"), get("minutes", 50), get("sorts"), get("unit"), get("topic"), get("exam"), get("mode"))
             elif url.path == "/api/rung":
                 game.open_rung(get("sheet"), get("question"), get("part"), get("rung"))
             elif url.path == "/api/lock":
                 game.lock(get("sheet"), get("question"), get("part"), get("confidence"))
+            elif url.path == "/api/mark":
+                game.mark(get("sheet"), get("question"), get("part"), get("mark"))
             elif url.path == "/api/lap":
                 game.lap(get("sheet"), get("question"), get("seconds"))
             elif url.path == "/api/handin":
@@ -816,6 +873,8 @@ def cmd_status(args, folder):
             print(f"  [{'x' if w['done'] else ' '}] {w['name']}. {w['text']} ({w['have']} of {w['goal']})")
     if s["sheet"]:
         print(f"\nSheet: {s['sheet']['id']}, {len(s['sheet']['questions'])} questions, {s['sheet']['minutes']} minutes ({s['sheet']['status']}).")
+    if s["ranked"]:
+        print("\n" + R.report(s["course"], s["ranked"]).split("\n")[0])
     got = [(b["name"], sum(bool(t["on"]) for t in b["tiers"])) for b in s["badges"]]
     print(f"\nBadges: {sum(n for _, n in got)} earned. " + ", ".join(f"{name} {n}" for name, n in got if n))
     if s["fight"]:
@@ -933,6 +992,9 @@ def cmd_selftest(args, folder):
         ("sure and right is a good call", good_call(ev(d1, "compute", 2, 2, confidence=80)), True),
         ("sure and wrong is not", good_call(ev(d1, "predict", 3, 1, confidence=80)), False),
         ("an empty answer is no call at all", good_call(ev(d1, "predict", 3, 0, confidence=0)), False),
+        ("the course that is taken comes first, then the one whose final is nearest, and a finished one last", courses_of(SimpleNamespace(
+            curricula=dict.fromkeys("ABCDEF"), today=d1, profile={"courses": {"A": "next", "B": "done", "C": "next", "D": "now", "E": "now", "G": "now"},
+                                                                  "exams": [{"course": "C", "name": "FINAL", "date": d2}, {"course": "E", "name": "FINAL", "date": "2025-12-01"}]})), ["D", "C", "A", "E", "B"]),
         ("a perfect paper pays in full", paper(4, "exam"), 200 + 25),
         ("half the points pay half, and the second sitting pays no exam XP", (paper(2, "exam"), paper(4, "exam", twice=True) - paper(4, "exam")), (100 + 25, 25)),
         ("a practice sheet pays for being finished", paper(4, "practice"), 25),
@@ -1009,18 +1071,35 @@ def cmd_selftest(args, folder):
             s = g.sheets[0]
             q = s["questions"][0]
             name, parts = q["question"], [p["part"] for p in q["parts"]]
-            path = S.ladder_file(tmp, course, name)
-            path.parent.mkdir(parents=True)
-            path.write_text(json.dumps({"schema": 1, "question": name, "check": None, "why_no_check": "made up", "parts": {
-                x: {"cue": "the cue", "hint": "the hint", "solution": "SECRET", "answer": "SECRET", "move": "SECRET"} for x in parts}}), encoding="utf-8")
+
+            def made_up(question, names):
+                path = S.ladder_file(tmp, course, question)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps({"schema": 1, "question": question, "check": None, "why_no_check": "made up", "parts": {
+                    x: {"cue": "the cue", "hint": "the hint", "solution": "SECRET", "answer": "ANSWER", "move": "SECRET"} for x in names}}), encoding="utf-8")
+
+            def without(log):
+                """The scoreboard as it would be with this log."""
+                p = replay(g.events, log, d2, lambda t: B.area_of(g.rec, t), lambda facts: cleared_units(g.rec, facts))
+                return p["xp"], p["weeks"], p["badges"], p["streak"], p["fights"]
+
+            made_up(name, parts)
             first = lambda day=d1: Game(tmp, day).state()["sheet"]["questions"][0]["parts"][0]  # noqa: E731
             cases += [
-                ("a rung that is still closed never leaves the server", "SECRET" in json.dumps(Game(tmp, d1).state()), False),
+                ("a rung that is still closed never leaves the server, and neither does the answer", [x in json.dumps(Game(tmp, d1).state()) for x in ("SECRET", "ANSWER")], [False, False]),
+                ("an answer that is not locked cannot be marked", refused(lambda: Game(tmp, d1).mark(s["id"], name, parts[0], "right")), "refused"),
                 ("the solution cannot be opened first", refused(lambda: Game(tmp, d1).open_rung(s["id"], name, parts[0], "solution")), "refused"),
             ]
             Game(tmp, d1).open_rung(s["id"], name, parts[0], "cue")
             cases.append(("a cue opens, and counts as help", (first()["opened"], first()["help"], first()["next"]), ({"cue": "the cue"}, "hint", "hint")))
             Game(tmp, d1).lock(s["id"], name, parts[0], 70)
+            locked = Game(tmp, d1).state()
+            Game(tmp, d1).mark(s["id"], name, parts[0], "wrong")
+            cases += [
+                ("the lock shows the answer, and nothing more", ("ANSWER" in json.dumps(locked), "SECRET" in json.dumps(locked)), (True, False)),
+                ("the learner's mark is there", first()["mark"], "wrong"),
+                ("the grader is not told of it", "mark" in fields(S.briefing(g.rec, tmp, Game(tmp, d1).sheets[0])), False),
+            ]
             Game(tmp, d1).open_rung(s["id"], name, parts[0], "hint")
             Game(tmp, d1).open_rung(s["id"], name, parts[0], "solution")
             Game(tmp, d1).lap(s["id"], name, 300)
@@ -1030,6 +1109,7 @@ def cmd_selftest(args, folder):
                 ("a sheet is not graded before it is handed in", refused(lambda: S.write_grades(tmp, d1, Game(tmp, d1).sheets[0], [{"part": "1" + parts[0], "blank": True}], "x")), "refused"),
             ]
             Game(tmp, d1).hand_in(s["id"])
+            cases.append(("a sheet that waits for its grade is in the list of old sheets", [(x["id"], x["status"]) for x in Game(tmp, d1).state()["sheets"]], [(s["id"], "handed")]))
             labels = [(p["label"], p["of"], p["aim"]) for x in Game(tmp, d1).sheets[0]["questions"] for p in x["parts"]]
             rows = [{"part": label, "points": of, "shows": aim if aim != 4 else 4, "note": "n"} for label, of, aim in labels]
             cases.append(("one bad grade stops them all", (refused(lambda: S.write_grades(tmp, d2, Game(tmp, d2).sheets[0], rows[:-1] + [dict(rows[-1], points=99)], "x")),
@@ -1043,6 +1123,9 @@ def cmd_selftest(args, folder):
                 ("the help comes from the log and not from the grader", graded[0]["help"], "hint"),
                 ("a graded part shows its topic", bool(first(d2)["topic"]), True),
                 ("the log is valid after all that", (g.problems, g.rec.problems), ([], [])),
+                ("a part with its grade cannot be marked", refused(lambda: Game(tmp, d2).mark(s["id"], name, parts[0], "right")), "refused"),
+                ("twenty marks move no XP, no challenge, no badge and no streak",
+                 without([e for e in g.log if e["type"] != "mark"]) == without(g.log + [{"type": "mark", "date": d2, "sheet": s["id"], "question": name, "part": parts[0], "mark": "right"}] * 20), True),
             ]
 
             # an exam keeps its ladder closed until it is handed in
@@ -1050,10 +1133,20 @@ def cmd_selftest(args, folder):
             Game(tmp, d2).deal_sheet(exam=paper_)
             g = Game(tmp, d2)
             s, q = g.sheets[-1], g.sheets[-1]["questions"][0]
-            cases.append(("in an exam no rung opens before the hand-in", refused(lambda: Game(tmp, d2).open_rung(s["id"], q["question"], q["parts"][0]["part"], "cue")), "refused"))
+            at = (s["id"], q["question"], q["parts"][0]["part"])
+            made_up(q["question"], [p["part"] for p in q["parts"]])
+            Game(tmp, d2).lock(*at, 50)
+            cases += [
+                ("in an exam no rung opens before the hand-in", refused(lambda: Game(tmp, d2).open_rung(*at, "cue")), "refused"),
+                ("no answer is shown, though it is locked", "ANSWER" in json.dumps(Game(tmp, d2).view(Game(tmp, d2).sheets[-1])), False),
+                ("and nothing can be marked", refused(lambda: Game(tmp, d2).mark(*at, "right")), "refused"),
+            ]
+            in_hand = Game(tmp, d2).state()
+            Game(tmp, d2).close_sheet(s["id"])
+            cases.append(("a paper that was put away keeps its answers: it can still be sat", "ANSWER" in json.dumps(Game(tmp, d2).past_sheet(s["id"])), False))
 
             told = set(re.findall(r"[a-z_]+", (m.ROOT / "docs" / "game-page.md").read_text(encoding="utf-8")))
-            cases.append(("docs/game-page.md names every field of the state", sorted((fields(Game(tmp, d1).state()) | fields(Game(tmp, d2).state())) - told), []))
+            cases.append(("docs/game-page.md names every field of the state", sorted((fields(Game(tmp, d1).state()) | fields(in_hand) | fields(Game(tmp, d2).state())) - told), []))
 
             Handler.folder = tmp
             serve = lambda path: Handler.file_for(Handler.__new__(Handler), path)  # noqa: E731

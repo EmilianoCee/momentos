@@ -10,8 +10,9 @@ together. Read [game-framework.md](game-framework.md) first.
 | `game.html` | the frame: the menu, the places where views go, and the house-style block, which is the template's |
 | `game/page/core.js` | making elements, talking to the program, the menu, the strip of numbers, the messages |
 | `game/page/today.js` | the range, the check-in, the day's cards, a drill, the week, the badges that are close |
-| `game/page/practice.js` | taking a sheet, sitting a whole paper, old sheets |
-| `game/page/desk.js` | one sheet: the question, the clock, the locks, the ladder, the scans, the grade, the worksheet to print |
+| `game/page/practice.js` | taking a sheet, normal or ranked, sitting a whole paper, old sheets |
+| `game/page/ranked.js` | the ranked number, what it is made of, its line over the season, what raises it, and the choice of a ranked sheet |
+| `game/page/desk.js` | one sheet: the question, the clock, the locks, the learner's own marks, the ladder, the scans, the grade, the worksheet to print |
 | `game/page/bosses.js` | the walls |
 | `game/page/badges.js` | the discs |
 | `game/page/climb.js` | the calendar, and every topic of the course |
@@ -72,6 +73,8 @@ and `store` remembers a choice in this browser.
 
   sheet: SHEET,                              // the sheet in hand: open, or waiting for a grade, or graded in the last two days
   waiting: ["sheet-2027-01-20-1"],           // sheets handed in and not graded
+  eye: { right, of },                        // how many of the last marked and graded parts were graded as the learner had marked them, or null
+  ranked: RANKED,                            // where the learner stands in the course shown, or null when it has no past exams
   sheets: [{ id, date, course, mode, status, minutes, seconds, points, of, share, questions: ["EECS 127 SP24 MT Q1"] }],
   stock: { ready, rematches,                 // questions that can be dealt, and those that beat the learner and can come back
     sorts: [{ sort, questions, parts, minutes, shown, ladders, done }],
@@ -82,25 +85,58 @@ and `store` remembers a choice in this browser.
 }
 ```
 
+### Ranked
+
+The rules are in [game/features/ranked.md](../game/features/ranked.md).
+
+```js
+RANKED = { status,                           // open. shut: too few questions can come. wait: the last sheet has a question with no result.
+                                             // rest: two lost in a row today. dry: every question was asked in the last month. over: the final is past
+  number, give, change,                      // of 100, with one decimal. give: give or take. change: what the last question did, or null when there was no number before it
+  counted,                                   // how many results are the learner's own count, with no grade yet
+  placed, place,                             // questions with a result, up to the number that places the learner
+  bands: [{ name, from }],                   // the four tiers, and the number at which each begins
+  tier: { name, division, from, to, above: { name, division } },      // where the number is now. above: the next one up, or null
+  best,                                      // the best tier of the season, in the same shape
+  met, form,                                 // the two shares that the number is made of
+  pace,                                      // the printed time as 1, over those of the last ten questions that were timed, or null
+  come, opens,                               // questions that can come now, and how many there must be before Ranked opens
+  deals: [{ minutes, questions, takes, ready }],         // what a sheet of each length would be. takes: its minutes. ready: with all answers written
+  rows: [{ sheet, question, date, share, won, by, change, after }],   // the last ten questions. by: grade, count (the learner's own), away (put away)
+  history: [{ date, number, peak }],         // the number at the end of each day that moved it, and the highest of that day. It ends before the first question that waits for its grade
+  lifts: [{ id, title, weight, gain, lets_in, drill }],  // up to three topics not met yet, and none once the season is over. gain: points on the number. lets_in: more questions to ask
+  papers: [{ exam, date, share, number }],   // whole papers that were sat. number: the ranked number of the day before
+  until, score,                              // the day of the final, and the score that the profile has for it
+  waits, markable,                           // the sheet that holds up the next one, or null. markable: its marks alone would settle it, since every answer is written
+  back }                                     // the day on which waiting alone opens Ranked again, after a rest or when it is dry. null: it does not, or the season is over by then
+```
+
 ### A sheet
 
 The same shape comes from `GET /api/sheet?id=sheet-2027-01-20-1`.
 
 ```js
-SHEET = { id, date, course, mode, minutes, status, handed, seconds, scans: ["01.pdf"],    // mode: practice, exam. status: open, handed, graded, closed
+SHEET = { id, date, course, mode, minutes, status, handed, seconds, scans: ["01.pdf"],    // mode: practice, ranked, exam. status: open, handed, graded, closed
   points, of, share,                         // once it is graded
+  called: { right, of },                     // once it is graded: how many of its parts were graded as the learner had marked them, or null
+  ranked: { number, tier, placed, place, over },               // on a ranked sheet only: where the learner stands now. over: the season has ended
   questions: [{ n, question, source, sort, minutes, seconds, of,
     pictures: ["/course/eecs-127/sp26-hw3/q1-1.png"], text, figure_missing, paper,        // text: markdown, when there are no pictures
     ladder, rematch,                         // ladder: one is written. rematch: it beat the learner last time
     points, share, own, on_pace, better,     // once it is graded. own: the share earned with no help
-    parts: [{ part, label, of, minutes, locked, confidence, help,
+    call: { won, points, of, helped, seconds, minutes, printed, last: { won, seconds } },      // the result by the learner's own marks, or by the grade
+                                             // where there is one, once every printed part has either. minutes: null below L2. printed: the paper gave the time. last: the last try at it, or null
+    rated: { by, won, share, change, after },                    // on a ranked sheet: what the question did to the number, or null
+    stakes: { up, down, even },              // on a ranked sheet: what it can still do. even: the points at which the number stays
+    parts: [{ part, label, of, minutes, locked, confidence, help, mark,               // mark: right, slip, wrong, blank, or null
       ask,                                   // the words of a twist
       steps: ["cue", "hint", "solution"], opened: { cue: "..." }, next, blank,            // a rung that is not open is not sent
       result: { date, points, shows, note, misstep },
-      topic: { id, title, level }, kind, aim, move, answer }] }] }                         // null until the part has its grade
+      answer,                                // from the lock on. On a whole paper, from the hand-in on
+      topic: { id, title, level }, kind, aim, move }] }] }                                 // null until the part has its grade
 ```
 
-What an exam-like question is about is a hint, so the topic is sent only with the grade.
+What an exam-like question is about is a hint, so the topic is sent only with the grade. On a ranked sheet no rung can be opened, and none is sent, before the part is locked.
 
 ## What can be asked for
 
@@ -112,9 +148,10 @@ Each is a `POST` with a JSON body, and returns the new state. The body may name 
 | `/api/drill` | `topic` | deals a drill |
 | `/api/answer` | `text` (or `null` for "I do not know"), `confidence` | marks it. The answer has a `result` |
 | `/api/fight` | `boss` | starts a boss fight |
-| `/api/sheet` | `minutes`, and `sorts`, `unit` or `topic`; or only `exam` | deals a sheet |
+| `/api/sheet` | `minutes`, and `sorts`, `unit` or `topic`; or only `exam`; or `mode: "ranked"` with `minutes` | deals a sheet |
 | `/api/rung` | `sheet`, `question`, `part`, `rung` | opens the next rung |
 | `/api/lock` | `sheet`, `question`, `part`, `confidence` | locks an answer |
+| `/api/mark` | `sheet`, `question`, `part`, `mark`: `right`, `slip`, `wrong` or `blank` | keeps what the learner says of a locked answer |
 | `/api/lap` | `sheet`, `question`, `seconds` | adds a lap of the clock |
 | `/api/handin`, `/api/close` | `sheet` | hands a sheet in, or puts it away |
 | `/api/scan?sheet=ID` | the file itself: PDF, PNG, JPEG, HEIC or WebP, up to 40 MB | adds a page of the learner's work |
@@ -128,6 +165,6 @@ files that `file_for` in `scripts/game.py` names.
 
 - `python3 scripts/check.py style game` passes.
 - Every view draws with a record that has nothing in it, and with a full one, in light and in dark, at 1280 and at 640 pixels wide.
-- Everything can be done from the keyboard. The menu is on the keys 1 to 5. On a sheet, the arrows change the question and T runs the clock.
+- Everything can be done from the keyboard. The menu is on the keys 1 to 5. On a sheet, the arrows change the question and T runs the clock. After a lock or a mark the focus moves on by itself.
 - Colour only for a quantity: XP blue, a boss's health orange, a level teal, time purple. A control is ink.
 - Nothing moves when the system asks for less motion, and nothing is drawn again when nothing changed.

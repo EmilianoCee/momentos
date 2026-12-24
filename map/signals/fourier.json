@@ -149,6 +149,15 @@
           "how": "A lens forms the two-dimensional Fourier transform of the light in its front focal plane."
         }
       ]
+    },
+    {
+      "id": "autocorrelation-psd",
+      "title": "autocorrelation and power spectrum",
+      "essence": "Compare a signal with shifted copies of itself. The transform of the result says how its energy or power is spread over frequency. It is a squared magnitude, so the phase is lost and many signals share one spectrum.",
+      "check": "You delay a signal by 1 ms. What happens to its autocorrelation, and to its power spectrum?",
+      "later": [
+        { "course": "EECS 126", "how": "A random process is described by its autocorrelation, and its transform is the power spectral density." }
+      ]
     }
   ],
   "links": [
@@ -184,6 +193,9 @@
     { "from": "windowing", "to": "dft", "why": "Taking N samples is windowing, so every DFT shows a smeared spectrum." },
     { "from": "fourier-transform", "to": "fourier-transform-2d", "why": "The same decomposition, with a wave vector in place of a single frequency." },
     { "from": "least-squares", "to": "fourier-series", "why": "Cutting a Fourier series short gives the closest signal that uses only those harmonics, because each coefficient is a projection." },
-    { "from": "orthonormal-matrix", "to": "parseval", "why": "Parseval is the same fact for signals: changing to orthonormal axes does not change the length." }
+    { "from": "orthonormal-matrix", "to": "parseval", "why": "Parseval is the same fact for signals: changing to orthonormal axes does not change the length." },
+    { "from": "correlation", "to": "autocorrelation-psd", "why": "It is the correlation of a signal with itself." },
+    { "from": "fourier-transform", "to": "autocorrelation-psd", "why": "Transforming the autocorrelation gives |X(f)|²." },
+    { "from": "parseval", "to": "autocorrelation-psd", "why": "At zero shift the autocorrelation is the total energy, which is the area under the spectrum." }
   ]
 }

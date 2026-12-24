@@ -1,0 +1,152 @@
+{
+  "course": "EE 121",
+  "tier": 2,
+  "scope_term": "FA26",
+  "built_from": [
+    "Homework 1 to 12 of Fall 2026, which define the current scope. Homework 12 was optional",
+    "Discussions 1 to 10 of Fall 2026, from the blank slides",
+    "No exam papers, no solutions, no lab sheets and no textbook were available"
+  ],
+  "notes": [
+    "The course measures frequency in hertz, f, and writes X(f). EE 120 used ω = 2πf in radians per second. In hertz the factor 1/(2π) leaves the inverse transform, and the first zeros of a sinc sit at 1/T instead of 2π/T.",
+    "sinc(x) means sin(πx)/(πx) here, so sinc(t/T) is zero at every whole multiple of T except t = 0.",
+    "A passband signal is written I(t) cos(2πf_c t) − Q(t) sin(2πf_c t). The minus sign comes from the real part of (I + jQ) e^(j2πf_c t).",
+    "Two rules carry the name Nyquist. The sampling theorem wants the shifted copies of a spectrum not to overlap. The criterion for pulses wants them to overlap and add up to a constant.",
+    "The catalog lists no final exam. The homework sets reuse problems 1 to 5 of Fall 2025 midterm 1 (in homework 1, 3, 4 and 5) and problems 1 to 7 of Fall 2025 midterm 2 (in homework 11 and 12), so expect two midterms in that style. Midterm 1 covered units 1 to 3, and midterm 2 covered units 5 to 8.",
+    "There are no exam items below, because the exam papers themselves were not available. Every weight comes from homework and discussions, and the exam weight is zero throughout. Past exams would change the priority order.",
+    "20 homework problems are set from the textbook by number only: Madhow, Introduction to Communication Systems, chapters 2 to 6. Their topics were not checked, so they are not listed below. 18 of the 20 come from chapters 2 to 4 (signals, analog modulation, digital modulation), so units 1 to 6 are practised more than their weights show.",
+    "The labs use software radios. They are not covered here."
+  ],
+  "sources": [
+    {
+      "title": "Course page of the department",
+      "url": "https://www2.eecs.berkeley.edu/Courses/EE121/",
+      "accessed": "2026-12-21"
+    },
+    {
+      "title": "Catalog entry",
+      "url": "https://undergraduate.catalog.berkeley.edu/courses/1062961",
+      "accessed": "2026-11-15"
+    }
+  ],
+  "outline": [
+    "Homework 1 to 2: signals, convolution and Fourier transforms, in hertz",
+    "Homework 3: autocorrelation and power spectra, amplitude modulation, envelope detection, single sideband",
+    "Homework 4 to 5: the complex envelope and the I-Q plane, carrier offset, phase and frequency modulation",
+    "Homework 6: sampling, the zero-order hold, pulse-width modulation, line codes and timing",
+    "Homework 7: random symbols, the spectrum of a line code, the Nyquist criterion for pulses",
+    "Homework 8: pulse shaping, eye diagrams, constellations",
+    "Homework 9: Gaussian noise, the Q function, maximum likelihood and MAP decisions, the matched filter",
+    "Homework 10: the correlation receiver, soft decisions, parity checks",
+    "Homework 11: Hamming codes, convolutional codes and the Viterbi algorithm",
+    "Homework 12, optional: review for the second midterm"
+  ],
+  "units": [
+    {
+      "id": "u1",
+      "title": "Signals and spectra, in hertz"
+    },
+    {
+      "id": "u2",
+      "title": "Amplitude modulation and the complex envelope"
+    },
+    {
+      "id": "u3",
+      "title": "Phase and frequency modulation"
+    },
+    {
+      "id": "u4",
+      "title": "From samples to line signals"
+    },
+    {
+      "id": "u5",
+      "title": "Random symbols and pulse shaping"
+    },
+    {
+      "id": "u6",
+      "title": "Constellations, bandwidth and power"
+    },
+    {
+      "id": "u7",
+      "title": "Noise and decisions"
+    },
+    {
+      "id": "u8",
+      "title": "Error-correcting codes"
+    }
+  ],
+  "concepts": [
+    {"topic": "signal-operations", "unit": "u1", "target": 4, "assessed": ["FA26 DIS1 Q1a", "FA26 DIS1 Q1b", "FA26 DIS2 Q1a"]},
+    {"topic": "even-odd-parts", "unit": "u1", "target": 3, "assessed": ["FA26 DIS1 Q1b"]},
+    {"topic": "unit-impulse", "unit": "u1", "target": 3, "assessed": ["FA26 DIS1 Q4"]},
+    {"topic": "impulse-response", "unit": "u1", "target": 3, "assessed": ["FA26 DIS1 Q5"]},
+    {"topic": "convolution", "unit": "u1", "target": 4, "assessed": ["FA26 DIS1 Q4", "FA26 DIS2 Q1b", "FA26 HW1 Q5"]},
+    {"topic": "fourier-transform", "unit": "u1", "target": 4, "assessed": ["FA26 DIS1 Q2a", "FA26 HW7 Q2b"]},
+    {"topic": "rect-and-sinc", "unit": "u1", "target": 4, "assessed": ["FA26 DIS1 Q2a", "FA26 DIS1 Q2b", "FA26 DIS2 Q1c", "FA26 DIS2 Q1d", "FA26 HW1 Q5", "FA26 HW12 Q2b", "FA26 HW3 Q3a", "FA26 HW6 Q3a", "FA26 HW7 Q2c", "FA26 HW7 Q3c", "FA26 HW7 Q4"]},
+    {"topic": "ft-time-shift", "unit": "u1", "target": 4, "assessed": ["FA26 DIS1 Q2a", "FA26 DIS4 Q1a", "FA26 HW1 Q5"]},
+    {"topic": "ft-frequency-shift", "unit": "u1", "target": 3, "assessed": ["FA26 DIS1 Q3a"]},
+    {"topic": "magnitude-and-phase", "unit": "u1", "target": 4, "assessed": ["FA26 DIS1 Q2b", "FA26 DIS2 Q1d"]},
+    {"topic": "fourier-symmetry", "unit": "u1", "target": 3, "assessed": ["FA26 DIS1 Q2c"]},
+    {"topic": "ft-convolution-property", "unit": "u1", "target": 4, "assessed": ["FA26 DIS2 Q1c", "FA26 HW1 Q5"]},
+    {"topic": "energy-and-power", "unit": "u1", "target": 4, "assessed": ["FA26 DIS3 Q3b", "FA26 DIS7 Q3c", "FA26 HW10 Q3a", "FA26 HW3 Q2c"]},
+    {"topic": "time-bandwidth", "unit": "u1", "target": 3, "assessed": ["FA26 HW3 Q2b"]},
+    {"topic": "ideal-filters", "unit": "u1", "target": 4, "assessed": ["FA26 HW3 Q2b", "FA26 HW6 Q3b"]},
+    {"topic": "windowing", "unit": "u1", "target": 3, "assessed": ["FA26 HW3 Q2b"]},
+    {"topic": "autocorrelation-psd", "unit": "u1", "target": 4, "assessed": ["FA26 DIS4 Q1a", "FA26 DIS4 Q1b", "FA26 DIS4 Q1c", "FA26 DIS7 Q2c", "FA26 HW12 Q2c", "FA26 HW3 Q2c", "FA26 HW7 Q2a"]},
+    {"topic": "amplitude-modulation", "unit": "u2", "target": 4, "assessed": ["FA26 DIS1 Q3a", "FA26 DIS1 Q3b", "FA26 DIS3 Q3a", "FA26 DIS3 Q3c", "FA26 HW3 Q3a", "FA26 HW3 Q3b", "FA26 HW4 Q5a"]},
+    {"topic": "synchronous-demodulation", "unit": "u2", "target": 4, "assessed": ["FA26 HW4 Q5a", "FA26 HW4 Q5b"]},
+    {"topic": "envelope-detection", "unit": "u2", "target": 4, "assessed": ["FA26 DIS3 Q3a", "FA26 DIS3 Q3b", "FA26 HW3 Q3b", "FA26 HW3 Q3c"]},
+    {"topic": "hilbert-transform", "unit": "u2", "target": 4, "assessed": ["FA26 DIS4 Q2a", "FA26 DIS4 Q2b"]},
+    {"topic": "single-sideband", "unit": "u2", "target": 4, "assessed": ["FA26 DIS4 Q2b", "FA26 DIS4 Q2c"]},
+    {"topic": "quadrature-modulation", "unit": "u2", "target": 4, "assessed": ["FA26 DIS3 Q1", "FA26 DIS3 Q2a", "FA26 DIS3 Q2b"]},
+    {"topic": "complex-envelope", "unit": "u2", "target": 4, "assessed": ["FA26 DIS3 Q1", "FA26 DIS3 Q2a", "FA26 DIS3 Q2b", "FA26 DIS5 Q1a", "FA26 DIS5 Q1b", "FA26 DIS5 Q1c", "FA26 HW4 Q2a", "FA26 HW5 Q2b", "FA26 HW5 Q2c"]},
+    {"topic": "carrier-offset", "unit": "u2", "target": 4, "assessed": ["FA26 DIS3 Q2b", "FA26 HW4 Q5a", "FA26 HW4 Q5b", "FA26 HW5 Q2c"]},
+    {"topic": "instantaneous-frequency", "unit": "u3", "target": 4, "assessed": ["FA26 DIS5 Q2a", "FA26 DIS5 Q2b", "FA26 DIS5 Q3a"]},
+    {"topic": "phase-modulation", "unit": "u3", "target": 4, "assessed": ["FA26 DIS5 Q1a", "FA26 DIS5 Q1b", "FA26 DIS5 Q1c", "FA26 DIS5 Q2c", "FA26 HW5 Q2b", "FA26 HW5 Q3a"]},
+    {"topic": "frequency-modulation", "unit": "u3", "target": 4, "assessed": ["FA26 DIS5 Q2b", "FA26 DIS5 Q3c", "FA26 HW5 Q3a", "FA26 HW5 Q3b"]},
+    {"topic": "fm-demodulation", "unit": "u3", "target": 4, "assessed": ["FA26 DIS5 Q3a", "FA26 DIS5 Q3b", "FA26 HW5 Q3a"]},
+    {"topic": "carsons-rule", "unit": "u3", "target": 4, "assessed": ["FA26 DIS5 Q3c", "FA26 HW5 Q3b"]},
+    {"topic": "sampling-theorem", "unit": "u4", "target": 4, "assessed": ["FA26 DIS6 Q1a", "FA26 DIS6 Q1b", "FA26 HW6 Q3a", "FA26 HW6 Q3b", "FA26 HW6 Q3c", "FA26 HW7 Q3a"]},
+    {"topic": "reconstruction", "unit": "u4", "target": 4, "assessed": ["FA26 DIS6 Q1b", "FA26 DIS6 Q2b", "FA26 HW6 Q3b", "FA26 HW6 Q4c"]},
+    {"topic": "aliasing", "unit": "u4", "target": 4, "assessed": ["FA26 DIS6 Q1c", "FA26 DIS6 Q1d", "FA26 HW6 Q3c"]},
+    {"topic": "zero-order-hold", "unit": "u4", "target": 4, "assessed": ["FA26 DIS6 Q2a", "FA26 DIS6 Q2b", "FA26 HW6 Q4a", "FA26 HW6 Q4b", "FA26 HW6 Q4c"]},
+    {"topic": "frequency-response", "unit": "u4", "target": 3, "assessed": ["FA26 HW6 Q4b"]},
+    {"topic": "pulse-width-modulation", "unit": "u4", "target": 4, "assessed": ["FA26 HW6 Q5a", "FA26 HW6 Q5b", "FA26 HW6 Q5c"]},
+    {"topic": "line-codes", "unit": "u4", "target": 4, "assessed": ["FA26 DIS7 Q1", "FA26 HW11 Q2", "FA26 HW11 Q3d", "FA26 HW6 Q6a", "FA26 HW7 Q2b", "FA26 HW8 Q3a"]},
+    {"topic": "symbol-timing", "unit": "u4", "target": 4, "assessed": ["FA26 DIS8 Q3a", "FA26 HW6 Q6a", "FA26 HW6 Q6b"]},
+    {"topic": "random-symbols", "unit": "u5", "target": 4, "assessed": ["FA26 DIS7 Q2a", "FA26 DIS7 Q2b", "FA26 DIS7 Q2c", "FA26 DIS7 Q3a", "FA26 HW7 Q2a"]},
+    {"topic": "psd-of-line-codes", "unit": "u5", "target": 4, "assessed": ["FA26 DIS7 Q3a", "FA26 DIS7 Q3b", "FA26 DIS7 Q3c", "FA26 DIS8 Q2c", "FA26 HW11 Q2", "FA26 HW7 Q2b", "FA26 HW7 Q2c"]},
+    {"topic": "pulse-shaping", "unit": "u5", "target": 4, "assessed": ["FA26 DIS8 Q1a", "FA26 HW8 Q3a"]},
+    {"topic": "intersymbol-interference", "unit": "u5", "target": 4, "assessed": ["FA26 HW12 Q1a", "FA26 HW7 Q3b", "FA26 HW8 Q3b"]},
+    {"topic": "impulse-train", "unit": "u5", "target": 3, "assessed": ["FA26 HW7 Q3a"]},
+    {"topic": "nyquist-criterion", "unit": "u5", "target": 4, "assessed": ["FA26 DIS8 Q2a", "FA26 HW12 Q2b", "FA26 HW12 Q2c", "FA26 HW7 Q3a", "FA26 HW7 Q3b", "FA26 HW7 Q3c", "FA26 HW7 Q4"]},
+    {"topic": "raised-cosine", "unit": "u5", "target": 4, "assessed": ["FA26 DIS8 Q1a", "FA26 DIS8 Q1b", "FA26 DIS8 Q3b", "FA26 DIS9 Q2a", "FA26 HW12 Q2a", "FA26 HW12 Q2b", "FA26 HW7 Q4"]},
+    {"topic": "sqrt-nyquist", "unit": "u5", "target": 4, "assessed": ["FA26 DIS8 Q2b", "FA26 HW12 Q2c"]},
+    {"topic": "eye-diagram", "unit": "u5", "target": 4, "assessed": ["FA26 DIS8 Q3a", "FA26 DIS8 Q3b", "FA26 HW12 Q1a", "FA26 HW12 Q1b", "FA26 HW8 Q3b"]},
+    {"topic": "constellation", "unit": "u6", "target": 4, "assessed": ["FA26 DIS10 Q1a", "FA26 DIS9 Q1a", "FA26 DIS9 Q1b", "FA26 HW12 Q1b", "FA26 HW12 Q3a", "FA26 HW12 Q3b", "FA26 HW8 Q3d"]},
+    {"topic": "pam", "unit": "u6", "target": 4, "assessed": ["FA26 DIS10 Q1a", "FA26 DIS8 Q1a", "FA26 DIS8 Q1c", "FA26 DIS9 Q1a", "FA26 HW12 Q1b"]},
+    {"topic": "psk", "unit": "u6", "target": 4, "assessed": ["FA26 DIS9 Q1a", "FA26 DIS9 Q2b", "FA26 DIS9 Q2c", "FA26 HW12 Q1b"]},
+    {"topic": "qam", "unit": "u6", "target": 4, "assessed": ["FA26 DIS9 Q2a", "FA26 HW12 Q1b", "FA26 HW12 Q2a"]},
+    {"topic": "symbol-energy", "unit": "u6", "target": 4, "assessed": ["FA26 DIS10 Q2b", "FA26 DIS9 Q1c", "FA26 HW12 Q3b"]},
+    {"topic": "power-efficiency", "unit": "u6", "target": 4, "assessed": ["FA26 DIS9 Q1d", "FA26 DIS9 Q2b", "FA26 DIS9 Q2c", "FA26 DIS9 Q2d", "FA26 HW12 Q3b"]},
+    {"topic": "bandwidth-occupied", "unit": "u6", "target": 4, "assessed": ["FA26 DIS8 Q1b", "FA26 DIS8 Q1c", "FA26 DIS9 Q2a", "FA26 DIS9 Q2b", "FA26 DIS9 Q2c", "FA26 HW12 Q2a"]},
+    {"topic": "gaussian-random-variable", "unit": "u7", "target": 4, "assessed": ["FA26 DIS9 Q3a", "FA26 DIS9 Q3b", "FA26 HW9 Q3a", "FA26 HW9 Q3b", "FA26 HW9 Q4a"]},
+    {"topic": "q-function", "unit": "u7", "target": 4, "assessed": ["FA26 DIS9 Q3b", "FA26 HW9 Q3b", "FA26 HW9 Q4b", "FA26 HW9 Q4d"]},
+    {"topic": "ml-decision", "unit": "u7", "target": 4, "assessed": ["FA26 DIS10 Q1a", "FA26 DIS10 Q2a", "FA26 HW10 Q3b", "FA26 HW12 Q3a", "FA26 HW12 Q4a", "FA26 HW12 Q4b", "FA26 HW9 Q4a"]},
+    {"topic": "log-likelihood-ratio", "unit": "u7", "target": 4, "assessed": ["FA26 DIS10 Q3b", "FA26 HW9 Q4a", "FA26 HW9 Q4c"]},
+    {"topic": "map-decision", "unit": "u7", "target": 4, "assessed": ["FA26 DIS10 Q1b", "FA26 HW9 Q4c", "FA26 HW9 Q4d"]},
+    {"topic": "error-probability", "unit": "u7", "target": 4, "assessed": ["FA26 DIS9 Q2d", "FA26 HW12 Q4b", "FA26 HW9 Q4b", "FA26 HW9 Q4d"]},
+    {"topic": "signal-inner-product", "unit": "u7", "target": 4, "assessed": ["FA26 HW10 Q3a", "FA26 HW9 Q5b"]},
+    {"topic": "matched-filter", "unit": "u7", "target": 4, "assessed": ["FA26 HW9 Q5a", "FA26 HW9 Q5b"]},
+    {"topic": "orthogonal-signaling", "unit": "u7", "target": 3, "assessed": ["FA26 HW10 Q3a"]},
+    {"topic": "correlation-receiver", "unit": "u7", "target": 4, "assessed": ["FA26 DIS10 Q2a", "FA26 DIS10 Q2b", "FA26 HW10 Q3b", "FA26 HW10 Q3c"]},
+    {"topic": "soft-decision", "unit": "u7", "target": 4, "assessed": ["FA26 DIS10 Q1b", "FA26 DIS10 Q1c", "FA26 DIS10 Q3a", "FA26 DIS10 Q3b"]},
+    {"topic": "parity-check", "unit": "u8", "target": 4, "assessed": ["FA26 HW10 Q4a", "FA26 HW10 Q4b", "FA26 HW10 Q4c", "FA26 HW10 Q4d", "FA26 HW11 Q6b", "FA26 HW11 Q6c"]},
+    {"topic": "hamming-distance", "unit": "u8", "target": 4, "assessed": ["FA26 HW10 Q4c", "FA26 HW11 Q3a", "FA26 HW11 Q3b", "FA26 HW11 Q3c", "FA26 HW11 Q3d", "FA26 HW11 Q4c", "FA26 HW11 Q6d"]},
+    {"topic": "code-rate", "unit": "u8", "target": 4, "assessed": ["FA26 HW11 Q3a", "FA26 HW11 Q5b", "FA26 HW11 Q6a"]},
+    {"topic": "repetition-code", "unit": "u8", "target": 4, "assessed": ["FA26 DIS10 Q3a", "FA26 DIS10 Q3b"]},
+    {"topic": "hamming-code", "unit": "u8", "target": 4, "assessed": ["FA26 HW11 Q6a", "FA26 HW11 Q6b", "FA26 HW11 Q6c", "FA26 HW11 Q6d"]},
+    {"topic": "convolutional-code", "unit": "u8", "target": 4, "assessed": ["FA26 HW11 Q4a", "FA26 HW11 Q4b", "FA26 HW11 Q4c", "FA26 HW11 Q5a", "FA26 HW11 Q5b", "FA26 HW11 Q5c"]},
+    {"topic": "viterbi-algorithm", "unit": "u8", "target": 3, "assessed": ["FA26 HW11 Q4c"]}
+  ]
+}

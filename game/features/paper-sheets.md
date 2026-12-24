@@ -27,10 +27,12 @@ The main way to climb past L2. Real questions from past exams, homework and disc
 ## What the learner sees
 
 Practice asks how long, from where, and about what, and deals whole questions that fit. The desk shows one question as it was printed, with its own clock. For each part: lock the
-answer with a confidence, then open the cue, the hint and the solution, one at a time. At the end: drop the scan, hand in, and read the grade under each part. "Worksheet" prints the sheet, one
+answer with a confidence, [mark it against the answer](result-at-once.md), then open the cue, the hint and the solution, one at a time. At the end: drop the scan, hand in, and read the grade under each part. "Worksheet" prints the sheet, one
 question to a page, or saves it as a PDF for a tablet.
 
 ## Rules
+
+These are the rules of a practice sheet. A [ranked](ranked.md) sheet picks its questions in another way and opens no rung before the lock, and [a whole paper](exam-sittings.md) keeps its ladders shut to the end.
 
 - The deal weighs what each topic needs, how ready the learner is for it, how heavily it is examined, how new the paper is, and how it mixes with what is already on the sheet.
 - The newest midterm and the newest final are never dealt in pieces. They are kept for a timed run.
@@ -41,7 +43,7 @@ question to a page, or saves it as a PDF for a tablet.
 
 ## Data
 
-Reads the curriculum (which topic each past question tests), `course-survey/` (the pictures and points) and `learner/ladders/`. Writes `sheet`, `rung`, `lock`, `lap`,
+Reads the curriculum (which topic each past question tests), `course-survey/` (the pictures and points) and `learner/ladders/`. Writes `sheet`, `rung`, `lock`, `mark`, `lap`,
 `handin`, `close` and `blank` lines. Scans go to `learner/scans/<sheet>/`, which git ignores.
 
 ## Steps

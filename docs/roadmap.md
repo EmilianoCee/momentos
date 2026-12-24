@@ -205,13 +205,15 @@ what done means. **What is left to build is in `game/BACKLOG.md`,** in order. "B
   cases in the self-test of `scripts/learner.py`.
 - [x] **18. The framework, more challenges, badges, paper sheets and a new page.** Done 2026-12-22: decisions 0017 and 0018,
   `docs/game-framework.md`, `docs/sheets.md`, `docs/game-page.md`.
+- [x] **20. The result at once, and Ranked.** Done 2026-12-23: decisions 0020 and 0021, `scripts/ranked.py`,
+  `game/features/result-at-once.md` and `game/features/ranked.md`.
 - [ ] **16. More drills.** Model: Sonnet. Read `docs/drills.md`. Take the heaviest topics of a course that have none
   (`python3 scripts/drill.py missing "EE 120"` lists them), two forms each. EE 120 has five and EE 105 has one.
   - Done: the ten heaviest topics of EE 120 that have a number for an answer have a drill.
-- [ ] **19. EE 121: a curriculum, and its questions.** Model: Opus for the curriculum, Sonnet for the reading. Skills:
-  `add-course`, then `load-questions`. Local inputs: yes. The local folder holds homework and discussions, and no
-  exams.
-  - Done: `python3 scripts/sheet.py pool "EE 121"` counts the questions of every local paper.
+- [x] **19. EE 121: a curriculum, and its questions.** Done 2026-12-23: `curricula/ee-121.json` with 72 concepts, and
+  `python3 scripts/sheet.py pool "EE 121"` counts 57 questions from homework and discussions.
+  - Left out: 20 homework problems that are set from the textbook by number, since their text is not on disk.
+  - Still missing: past exams. Until some are loaded, the course has no exam weights, no ranked number and no paper to sit.
 
 ## Tool updates
 

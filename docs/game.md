@@ -1,6 +1,6 @@
 # The game
 
-A scoreboard on top of the learner's record: XP, a rank, daily and weekly challenges, badges, sheets of real past questions, and a boss
+A scoreboard on top of the learner's record: XP, a rank, daily and weekly challenges, badges, sheets of real past questions, a ranked number, and a boss
 for every unit and exam. The goal it pulls toward is the course target, L4 on every concept that carries exam weight.
 
 This page is the rules. How to build more of it is in [game-framework.md](game-framework.md). Why it is built this way is in
@@ -18,12 +18,15 @@ python3 scripts/game.py play
 | Ask a question and grade the answer | an LLM, by the anchors in [quiz-protocol.md](quiz-protocol.md) | one line of `learner/evidence.jsonl`, through `scripts/learner.py` |
 | The same, for a number question up to L2 | a drill, by [drills.md](drills.md) | the same line, through the same code |
 | Deal real past questions, and time them | `scripts/sheet.py`, by [sheets.md](sheets.md) | what was dealt, opened, locked and timed, in `learner/game.jsonl` |
+| Say how a locked answer went | the learner, on the page | a mark, in `learner/game.jsonl`. It pays nothing and moves no level |
 | Grade a scan of that work | an LLM, by the `grade` skill | one line of evidence for each part |
 | Levels, reviews, fall-backs | `scripts/learner.py`, by [levels.md](levels.md) | generated files |
 | XP, rank, streak, challenges, badges, boss health | `scripts/game.py` and `scripts/quests.py`, by this page | what they dealt, in `learner/game.jsonl` |
+| The ranked number, and which question it asks next | `scripts/ranked.py`, by this page | the ranked sheets that it deals, in `learner/game.jsonl` |
 | Show it | `game.html` | nothing: it asks `scripts/game.py` |
 
-The LLM's judgement enters in one place, the grade of one answer, and a drill does not need even that. Everything after that is arithmetic, and gives the
+The LLM's judgement enters in one place, the grade of one answer, and a drill does not need even that. The learner's own judgement enters in one place too, the mark. Only two things use it, and
+only until the grade is there: the result that the page shows at once, and the ranked number. Everything after that is arithmetic, and gives the
 same score every time. `python3 scripts/check.py game` runs the rules on this page against made-up records.
 
 **Typed or on paper.** A question up to L2 can be answered in the chat, or as a drill. From L3 on it is worked by hand and sent as a photo or a scan: a reason, a sketch and a derivation do not fit in one line.
@@ -106,6 +109,25 @@ A badge is worked out from the evidence, so one that is invented later is dated 
 Real questions from past exams, homework and discussions, worked on paper or a tablet, with a clock, a ladder of help and a grade for each part. The rules are in [sheets.md](sheets.md). In short: lock an answer before you look at its ladder, hand in a scan, and
 a question that beat you comes back.
 
+When the answer to a part was written beforehand, the lock shows it. You mark yourself, right, slip, wrong step or nothing there, and the page says at once whether the question is won: 70% of its points, with no help. The mark is yours, and so it pays
+nothing. The grade comes later and counts.
+
+## Ranked
+
+One number for each course: **the points out of 100 that you would earn on a past final today.** Practice asks what you need. Ranked asks what the exam asks, and shows where you stand.
+
+- **How it is made.** 100 × met × form. *Met* is the share of what past exams asked, the newer ones counting more, that is on topics you have met: one graded answer that showed L1 or more. *Form* is the share of the points that you earn on ranked questions, the newest counting
+  most. So the number grows in two ways: meet a new topic, or do better on the old ones.
+- **A ranked sheet** has past exam questions only, on topics that you have all met. The program picks them, in the mix of units that past exams have. No cue, hint or solution opens before you lock.
+- **It opens** when five such questions can come. **The first five place you:** until then there is no number.
+- **It moves at once,** up or down, when you have marked a question. It then says "by your count", until the grade takes the place of your marks.
+- **The best tier stays** until the day of the final: Foothill from 0, Ridge from 40, High camp from 60, Summit from 80. The first three have four divisions, from IV up to I. Only grades make a best tier, and a sheet that waits for its grade holds up the ones after it: a bad one cannot be left out.
+- **Leaving costs.** A question that you have started, by a lock or a minute on its clock, and then put away counts as 0 points. Handing a sheet in starts all of it, since that opens every answer. A part with nothing on the page counts as 0 points as well.
+- **Two lost in a row** on one day, and there is no new ranked sheet until the next day. The one in hand can be finished, and practice stays open. Days away cost nothing.
+- It pays no XP and changes no level. The answers do: they are ordinary evidence, like any others.
+
+The reasons, and the numbers behind them, are in [game/features/ranked.md](../game/features/ranked.md). From the command line: `python3 scripts/ranked.py show`.
+
 ## Bosses
 
 There is a boss for each unit of a course, and one for each exam: those in `learner/profile.md`, the final, and the
@@ -121,7 +143,7 @@ kinds of exam in the newest term the curriculum lists.
 
 ## The files
 
-`learner/game.jsonl` is append-only, one line per thing dealt or seen. It never holds a result.
+`learner/game.jsonl` is append-only, one line per thing dealt or seen. It never holds a graded result.
 
 ```json
 {"type": "checkin", "date": "2027-01-20", "minutes": 45, "course": "EECS 127", "daily": [{"type": "climb", "topic": "norm", "kind": "compute", "aim": 2, "mode": "grow", "minutes": 6, "learn": false, "why": "..."}, {"type": "problem", "goal": 1, "minutes": 15, "why": "..."}]}
@@ -131,18 +153,20 @@ kinds of exam in the newest term the curriculum lists.
 {"type": "sheet", "date": "2027-01-20", "id": "sheet-2027-01-20-1", "course": "EECS 127", "mode": "practice", "minutes": 18, "questions": [{"question": "EECS 127 SP26 HW3 Q1", "minutes": 18, "parts": [{"part": "a", "topic": "norm", "kind": "transfer", "aim": 4, "of": 4, "minutes": 9}]}]}
 {"type": "rung", "date": "2027-01-20", "sheet": "sheet-2027-01-20-1", "question": "EECS 127 SP26 HW3 Q1", "part": "a", "rung": "cue"}
 {"type": "lock", "date": "2027-01-20", "sheet": "sheet-2027-01-20-1", "question": "EECS 127 SP26 HW3 Q1", "part": "a", "confidence": 60}
+{"type": "mark", "date": "2027-01-20", "sheet": "sheet-2027-01-20-1", "question": "EECS 127 SP26 HW3 Q1", "part": "a", "mark": "slip"}
 {"type": "lap", "date": "2027-01-20", "sheet": "sheet-2027-01-20-1", "question": "EECS 127 SP26 HW3 Q1", "seconds": 840}
 {"type": "handin", "date": "2027-01-20", "sheet": "sheet-2027-01-20-1"}
 {"type": "blank", "date": "2027-01-20", "sheet": "sheet-2027-01-20-1", "question": "EECS 127 SP26 HW3 Q1", "part": "a"}
 {"type": "close", "date": "2027-01-20", "sheet": "sheet-2027-01-20-1"}
 ```
 
-`blank` says that a part had nothing written on it when it was graded. `close` puts a sheet away with no grade. The order of the lines matters: a `rung` before the `lock` of the same part is help, and one after it is not.
+The `mode` of a sheet is `practice`, `ranked` or `exam`, a whole paper. A ranked one can carry `best`: the number at which the best tier began that stood when it was dealt. `mark` is what the learner said of a locked part: `right`, `slip`, `wrong` or
+`blank`. The newest one counts. `blank` as a line of its own says that a part had nothing written on it when it was graded. `close` puts a sheet away with no grade. The order of the lines matters: a `rung` before the `lock` of the same part is help, and one after it is not.
 
 The page is served to this machine only. The server hands out the map, the tools, the scoreboard, and the pictures of the questions on this machine, never the record itself, and refuses requests that come from another site.
 
 ## Changing a rule
 
-The numbers are constants at the top of `scripts/game.py`. Change one there and on this page, add a case to
-`selftest`, and all XP is recomputed from the same evidence. A challenge or a badge is a row in `game/`.
+The numbers are constants at the top of `scripts/game.py`, and those of Ranked at the top of `scripts/ranked.py`. Change one there and on this page, add a case to
+`selftest`, and everything is recomputed from the same evidence. A challenge or a badge is a row in `game/`.
 [game-framework.md](game-framework.md) says how to add one, and what never changes.

@@ -305,6 +305,12 @@
       "title": "right-half-plane zero",
       "essence": "A zero at s = +z raises the magnitude just as a zero at −z does, but its phase goes the wrong way: it lags, like a pole. It appears when a signal sneaks forward through a side path and arrives with the opposite sign to the main one.",
       "check": "A common-source stage has a zero at +g_m/C_gd. Far above that frequency, how does the phase compare with what the poles alone predict?"
+    },
+    {
+      "id": "hilbert-transform",
+      "title": "Hilbert transform",
+      "essence": "An all-pass filter that holds every sinusoid back by a quarter turn, whatever its frequency. A cosine becomes a sine.",
+      "check": "Apply the Hilbert transform twice. What does any sinusoid turn into, and why?"
     }
   ],
   "links": [
@@ -370,6 +376,8 @@
     { "from": "bode-plot", "to": "dominant-pole", "why": "On the plot, the first corner is the bandwidth when the next one is a decade or more away." },
     { "from": "poles-and-zeros", "to": "rhp-zero", "why": "It is an ordinary zero placed in the right half of the s-plane." },
     { "from": "bode-plot", "to": "rhp-zero", "why": "Its magnitude line is drawn like any zero's; only its phase line flips sign." },
-    { "from": "common-source", "to": "rhp-zero", "why": "In a common-source stage C_gd carries the input straight to the output with the wrong sign, which puts a zero at +g_m/C_gd." }
+    { "from": "common-source", "to": "rhp-zero", "why": "In a common-source stage C_gd carries the input straight to the output with the wrong sign, which puts a zero at +g_m/C_gd." },
+    { "from": "all-pass", "to": "hilbert-transform", "why": "Every magnitude stays as it is, and only the phase moves." },
+    { "from": "frequency-response", "to": "hilbert-transform", "why": "Its response is −j at positive frequencies and +j at negative ones." }
   ]
 }

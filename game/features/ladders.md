@@ -23,7 +23,7 @@ whole answer is what makes the next problem easier.
 
 ## What the learner sees
 
-Three buttons under each part, opened in order. After the grade: the move, one line that says "when you see this, do that".
+Three buttons under each part, opened in order. The answer, in one line, as soon as the part is locked. After the grade: the move, one line that says "when you see this, do that".
 
 ## Rules
 
@@ -31,6 +31,8 @@ Three buttons under each part, opened in order. After the grade: the move, one l
   picture, then the steps, then a check.
 - Every number in a solution is computed by a script in `learner/ladders/checks/`, or the file says why it cannot be.
 - A question with new numbers is a new question, with its own ladder.
+- The `answer` of a part holds all that a full answer must have, in one line: the learner marks their own work against it.
+- Homework that is still open for credit has a cue and a hint, and no solution and no answer. Its ladder says so with `credit_until`.
 - A ladder may hold a **twist**: a `predict` question (what changes when this moves?) and a `limit` question (what happens at zero, or at infinity?), each with its solution.
 
 ## Data
@@ -47,8 +49,7 @@ Follow the `sheet` skill. In short:
 
 ## Checks
 
-- `python3 scripts/sheet.py ladders` says that every ladder is in order, and its check scripts pass.
-- `node scripts/test-page.js` passes: every TeX command in a ladder can be drawn.
+- `python3 scripts/sheet.py ladders` says that every ladder is in order. It runs the check scripts, and names every TeX command that the page cannot draw.
 
 ## Done means
 

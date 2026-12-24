@@ -1,0 +1,136 @@
+{
+  "topics": [
+    {
+      "id": "amplitude-modulation",
+      "title": "amplitude modulation",
+      "essence": "Multiply a message by a carrier cos(ω_c t) and its spectrum moves from around zero to around ±ω_c, where an antenna or a shared cable can carry it.",
+      "check": "A message 4 kHz wide is modulated onto a 100 kHz carrier. Which band of frequencies does the result occupy?",
+      "later": [
+        {
+          "course": "EE 121",
+          "how": "Digital communication moves a stream of symbols up to a carrier in the same way."
+        }
+      ]
+    },
+    {
+      "id": "synchronous-demodulation",
+      "title": "synchronous demodulation",
+      "essence": "Multiply the received signal by the same carrier again and low-pass filter: one copy of the message lands back at zero frequency. A phase error φ in the local carrier scales the result by cos φ.",
+      "check": "The receiver's carrier is 90° out of phase with the transmitter's. What comes out of the demodulator?"
+    },
+    {
+      "id": "quadrature-modulation",
+      "title": "quadrature modulation",
+      "essence": "A cosine carrier and a sine carrier at the same frequency are orthogonal, so two messages can share one band and still be separated.",
+      "check": "Two messages ride on cosine and sine carriers of the same frequency. What does the receiver multiply by to get each one alone, and what must be accurate for that to work?",
+      "later": [
+        {
+          "course": "EE 121",
+          "how": "QAM sends two symbol streams at once on cosine and sine carriers."
+        },
+        {
+          "course": "EE 142",
+          "how": "The I and Q mixers of a radio front end are this multiplication, built from transistors."
+        }
+      ]
+    },
+    {
+      "id": "frequency-division-multiplexing",
+      "title": "frequency-division multiplexing",
+      "essence": "Give each message its own carrier frequency and the spectra sit side by side without overlapping. A band-pass filter picks one out.",
+      "check": "Ten messages, each 4 kHz wide, share a cable using ordinary AM. What is the least total bandwidth they need?"
+    },
+    {
+      "id": "envelope-detection",
+      "title": "envelope detection",
+      "essence": "A diode and a capacitor follow the tops of the carrier, with no copy of the carrier needed. It works only if the envelope never crosses zero, so AM adds a carrier larger than the message's deepest dip. The modulation index says how close the dip comes.",
+      "check": "The message swings between −1 V and +1 V. What does an envelope detector give if no carrier is added, and how much carrier is enough?"
+    },
+    {
+      "id": "single-sideband",
+      "title": "single sideband",
+      "essence": "The two halves of a real message's spectrum are mirror images, so sending one is enough. Dropping the other halves the bandwidth.",
+      "check": "Speech fills 300 Hz to 3.4 kHz. Which frequencies does its upper sideband on a 1 MHz carrier take up, and why can an envelope detector not read it?"
+    },
+    {
+      "id": "complex-envelope",
+      "title": "complex envelope",
+      "essence": "Ride along with the carrier, and a passband signal becomes a slow point I(t) + jQ(t) moving in a plane. Its distance from the centre is the amplitude and its angle is the phase. The carrier is gone.",
+      "check": "A carrier's amplitude halves and its phase jumps ahead by 90°. Where does its point in the I-Q plane go?",
+      "later": [
+        { "course": "EE 142", "how": "A radio chip works on I and Q at low frequency, and only its mixers ever see the carrier." }
+      ]
+    },
+    {
+      "id": "carrier-offset",
+      "title": "carrier offset",
+      "essence": "If the receiver's carrier is off by Δf, the complex envelope spins Δf times a second. A receiver that reads only one axis hears the message fade in and out, and sees its spectrum split into two copies, Δf to either side.",
+      "check": "The receiver is tuned 50 Hz too low. What does one steady symbol do in the I-Q plane, and what would you multiply by to stop it?"
+    },
+    {
+      "id": "instantaneous-frequency",
+      "title": "instantaneous frequency",
+      "essence": "The frequency of a wave at one moment is how fast its phase is turning: the slope of the phase, divided by 2π.",
+      "check": "The phase deviation rises in a straight line, holds still, then falls twice as fast. Sketch the frequency deviation."
+    },
+    {
+      "id": "phase-modulation",
+      "title": "phase modulation",
+      "essence": "The message swings the carrier's angle and leaves its length alone. In the I-Q plane the point slides to and fro along an arc of a circle.",
+      "check": "The message settles at a constant value. What does the PM signal look like from then on, and could you tell it from the bare carrier?"
+    },
+    {
+      "id": "frequency-modulation",
+      "title": "frequency modulation",
+      "essence": "The message sets how fast the phase turns. A steady message sends the I-Q point round at a steady rate, so FM is phase modulation by the message's running total.",
+      "check": "A message jumps from 0 to 1 and stays there. What does the phase do under FM, and what does it do under PM?"
+    },
+    {
+      "id": "fm-demodulation",
+      "title": "FM demodulation",
+      "essence": "Flatten the amplitude, then measure how fast the phase turns. A limiter removes the amplitude changes that noise and fading add, and a discriminator turns frequency into voltage.",
+      "check": "The limiter is left out and the signal fades to half its strength. What happens to the sound?"
+    },
+    {
+      "id": "carsons-rule",
+      "title": "Carson's rule",
+      "essence": "An FM signal takes up about 2(Δf + B): twice the peak frequency deviation plus twice the message bandwidth. With a tiny deviation it is as wide as AM. With a large one, the deviation decides.",
+      "check": "The message gets twice as loud. When does the FM bandwidth nearly double, and when does it hardly change?"
+    },
+    {
+      "id": "pulse-width-modulation",
+      "title": "pulse-width modulation",
+      "essence": "A two-level wave carries a value in how long it stays high. Its average over one period follows the value, so a low-pass filter is enough to read it.",
+      "check": "A wave switches between 0 V and 3.3 V and is high for 40% of each period. What does a slow low-pass filter give, and how slowly must the message change for that to work?"
+    }
+  ],
+  "links": [
+    { "from": "ft-frequency-shift", "to": "amplitude-modulation", "why": "Multiplying by a cosine is the frequency-shift property used twice, once up and once down." },
+    { "from": "amplitude-modulation", "to": "synchronous-demodulation", "why": "Shifting again by the same frequency puts one copy back at zero and another at twice the carrier." },
+    { "from": "filter-types", "to": "synchronous-demodulation", "why": "A low-pass filter keeps the copy at zero and removes the one at twice the carrier." },
+    { "from": "amplitude-modulation", "to": "quadrature-modulation", "why": "It is amplitude modulation done twice in the same band, on two carriers." },
+    { "from": "signal-inner-product", "to": "quadrature-modulation", "why": "Cosine and sine at the same frequency have zero inner product over a period, which is what keeps the messages apart." },
+    { "from": "amplitude-modulation", "to": "frequency-division-multiplexing", "why": "Each message is moved to its own carrier." },
+    { "from": "filter-types", "to": "frequency-division-multiplexing", "why": "A band-pass filter selects one of the side-by-side spectra." },
+    { "from": "amplitude-modulation", "to": "envelope-detection", "why": "The message rides as the envelope of the carrier, so following the envelope gives it back." },
+    { "from": "synchronous-demodulation", "to": "envelope-detection", "why": "Adding a strong carrier at the transmitter replaces the receiver's need for an exact copy of it." },
+    { "from": "amplitude-modulation", "to": "single-sideband", "why": "Modulation makes two mirror-image sidebands, and one of them is enough." },
+    { "from": "fourier-symmetry", "to": "single-sideband", "why": "A real message has a spectrum whose two halves are conjugate mirror images, so one half fixes the other." },
+    { "from": "hilbert-transform", "to": "single-sideband", "why": "Send the message on the cosine and its Hilbert transform on the sine, and one sideband cancels." },
+    { "from": "quadrature-modulation", "to": "complex-envelope", "why": "I and Q are the two messages on the cosine and the sine carrier, read as one complex number." },
+    { "from": "complex-plane", "to": "complex-envelope", "why": "The envelope is a point in the plane, with a length and an angle." },
+    { "from": "ft-frequency-shift", "to": "complex-envelope", "why": "Multiplying by e^(−j2πf_c t) slides the band around the carrier down to zero." },
+    { "from": "complex-envelope", "to": "carrier-offset", "why": "A wrong carrier frequency multiplies the envelope by a turning phasor." },
+    { "from": "synchronous-demodulation", "to": "carrier-offset", "why": "The phase error φ now grows with time, so the cos φ loss becomes a slow beat." },
+    { "from": "complex-exponential", "to": "instantaneous-frequency", "why": "For a phasor that turns steadily, the slope of the phase is its frequency. Here the slope may change." },
+    { "from": "complex-envelope", "to": "phase-modulation", "why": "The angle of the envelope is the message, and its length stays fixed." },
+    { "from": "instantaneous-frequency", "to": "frequency-modulation", "why": "The message sets the slope of the phase." },
+    { "from": "phase-modulation", "to": "frequency-modulation", "why": "FM is PM with the message integrated first, so one kind of modulator can make both." },
+    { "from": "frequency-modulation", "to": "fm-demodulation", "why": "The message was written into the slope of the phase, so the receiver has to measure that slope." },
+    { "from": "envelope-detection", "to": "fm-demodulation", "why": "Differentiating turns frequency changes into amplitude changes, and an envelope detector then reads them." },
+    { "from": "frequency-modulation", "to": "carsons-rule", "why": "The peak deviation Δf is how far the message pushes the frequency from the carrier." },
+    { "from": "amplitude-modulation", "to": "carsons-rule", "why": "When the deviation is small, the rule falls back to the 2B of ordinary AM." },
+    { "from": "sampling-theorem", "to": "pulse-width-modulation", "why": "Each period carries one sample, so the switching rate must be at least the Nyquist rate of the message." },
+    { "from": "ideal-filters", "to": "pulse-width-modulation", "why": "A low-pass filter keeps the average and removes the switching." }
+  ]
+}

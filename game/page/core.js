@@ -26,7 +26,7 @@ const Game = (function () {
 
   const icon = (name, size) => s("svg", { class: "icon", viewBox: "0 0 24 24", width: size || 24, height: size || 24, "aria-hidden": "true" }, s("path", { d: Icons[name] || Icons.star }));
   const button = (text, click, more) => h("button", Object.assign({ type: "button", onclick: click }, more), text);
-  const count = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
+  const count = (n, one, many) => num(n) + " " + (num(n) === "1" ? one : many || one + "s");
   const pct = (x) => Math.round(100 * x) + "%";
   const cap = (text) => text.charAt(0).toUpperCase() + text.slice(1);
   const num = (x) => (Math.round(10 * x) / 10).toString();
@@ -130,6 +130,8 @@ const Game = (function () {
     if (old && old.handle === got.handle) {
       const more = got.rank.xp - old.rank.xp, had = tiers(old), has = tiers(got);
       if (more > 0) toast(h("span", {}, h("b", { class: "num" }, "+" + more + " XP"), got.rank.rank > old.rank.rank ? ". Rank " + got.rank.rank + "." : ""), got.rank.rank > old.rank.rank);
+      const best = got.ranked && got.ranked.best, was = old.ranked && old.ranked.best;
+      if (best && old.course === got.course && (!was || best.from > was.from)) toast([icon("peak", 26), h("span", {}, h("b", {}, got.course + " ranked. "), "Your best tier is now " + (best.name + " " + best.division).trim() + ".")], true);
       for (const key in has) if (!had[key]) toast([icon("laurel", 26), h("span", {}, h("b", {}, "Badge earned. "), has[key])], true);
     }
     draw();
@@ -139,10 +141,16 @@ const Game = (function () {
   function view(name, title, icon_, paint) { views[name] = { title, icon: icon_, paint }; order.push(name); }
   const here = () => { const [name, more] = location.hash.slice(1).split("/"); return views[name] ? [name, more] : ["today", null]; };
   function go(name, more) { location.hash = more ? name + "/" + more : name; }
+  // where the hand goes when what it held is gone: to a control, or else to the start of the view
+  function land(id) { const el = (id && $(id)) || $("view-" + here()[0]); el.focus({ preventScroll: el.id.startsWith("view-") }); }
+  // be somewhere at once, from the top, with the hand on one control
+  function arrive(id, name, more) { history.pushState(null, "", "#" + (more ? name + "/" + more : name)); draw(); scrollTo(0, 0); land(id); }
+  // take a sheet, and sit down at it
+  async function deal(body) { const got = await act("/api/sheet", body); if (got) arrive("clock-button", "practice"); return got; }
 
   function draw() {
     if (!state) return;
-    const [name, more] = here(), kept = document.activeElement && document.activeElement.id;
+    const [name, more] = here(), held = document.activeElement, kept = held && held.id;
     put("nav", order.map((n, i) => h("a", { href: "#" + n, "aria-current": n === name ? "page" : null, title: "key " + (i + 1) }, icon(views[n].icon, 18), views[n].title,
       n === "practice" && state.sheet && state.sheet.status === "open" ? h("i", { class: "dot", title: "a sheet is open" }) : null)));
     put("course", state.courses.map((c) => h("option", { value: c, selected: c === state.course }, c)));
@@ -156,6 +164,7 @@ const Game = (function () {
       put("view-" + name, h("p", {}, "This view could not be drawn. If the program in the terminal is older than the page, stop it with Ctrl-C and start it again."), h("p", { class: "small" }, String(err)));
     }
     if (kept && $(kept)) $(kept).focus({ preventScroll: true });
+    else if (held && held !== document.body && !held.isConnected) land();
   }
 
   function strip() {
@@ -193,6 +202,6 @@ const Game = (function () {
     addEventListener("focus", refresh);
   }
 
-  return { $, h, s, put, icon, button, count, pct, cap, num, clock, day, topic, paperName, bar, ring, rich, prose, say, toast, store, act, call, refresh, view, go, start, draw,
+  return { $, h, s, put, icon, button, count, pct, cap, num, clock, day, topic, paperName, bar, ring, rich, prose, say, toast, store, act, call, refresh, view, go, land, arrive, deal, start, draw,
     get state() { return state; }, get course() { return course; } };
 })();

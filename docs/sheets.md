@@ -6,11 +6,13 @@ It is how most of the climb from L2 to L4 happens. Drills ([drills.md](drills.md
 ```bash
 python3 scripts/sheet.py deal --course "EECS 127" --minutes 50   # also --from exam,homework, --unit u3, --topic svd
 python3 scripts/sheet.py deal --exam "EECS 127 SP24 MT"          # a whole paper, against the clock
-python3 scripts/sheet.py show                                    # the sheet in hand, with everything a grader needs, as JSON
+python3 scripts/sheet.py show                                    # the sheet in hand, with all that its ladders need, as JSON
+python3 scripts/sheet.py show --waiting                          # the oldest sheet that waits for its grade, with all that a grader needs
 python3 scripts/sheet.py handin                                  # also: close, to put it away without a grade
 python3 scripts/sheet.py grade --from grades.json                # every part at once
-python3 scripts/sheet.py ladders                                 # validate the ladders, and run their check scripts
+python3 scripts/sheet.py ladders                                 # validate the ladders, run their check scripts, and name the TeX that the page cannot draw
 python3 scripts/sheet.py pool "EECS 127"                         # what there is to deal from
+python3 scripts/ranked.py deal --course "EECS 127" --minutes 25  # a ranked sheet. Also show, and next
 ```
 
 ## The loop
@@ -21,11 +23,14 @@ python3 scripts/sheet.py pool "EECS 127"                         # what there is
 | 2. Ladder | an agent, by the `sheet` skill | writes a cue, a hint and a solution for each part that has none yet |
 | 3. Work | the learner | on paper, with the clock running. The page shows each question as it was printed |
 | 4. Lock, then look | the page | the learner locks an answer with a confidence. Then the ladder is free. Before the lock, a rung is help, and the log says so |
-| 5. Hand in | the learner | drops the scan on the page, or attaches it in the chat |
-| 6. Grade | an agent, by the `grade` skill | one decision per part: points, the level it showed, and the first wrong step |
-| 7. Score | `scripts/game.py` | XP, badges, and the questions that come back as a rematch |
+| 5. Mark | the learner | the lock shows the answer, if the ladder has it. The learner calls the part right, a slip, a wrong step, or blank, and the page says at once whether the question is won. A claim, not a grade ([decision 0020](decisions/0020-the-learners-own-mark-is-a-claim.md)) |
+| 6. Hand in | the learner | drops the scan on the page, or attaches it in the chat |
+| 7. Grade | an agent, by the `grade` skill | one decision per part: points, the level it showed, and the first wrong step |
+| 8. Score | `scripts/game.py` | XP, badges, and the questions that come back as a rematch |
 
-The agent decides only step 6. It never says how much help was used: the log does.
+The agent decides only step 7. It never says how much help was used: the log does.
+
+What the learner writes after the lock goes in a colour that the page does not have yet. The grader leaves it out.
 
 ## What is dealt
 
@@ -39,6 +44,12 @@ The agent decides only step 6. It never says how much help was used: the log doe
 
 The kind of question, its level and its minutes come from the task in the survey (`TASKS` in `scripts/sheet.py`): to compute is `compute` at L2, to sketch is `sketch` at L3, to explain is
 `explain` at L3, and to derive, prove, formulate or design is `transfer` at L4. On an exam the minutes are its printed length, shared out by points. A part with no printed points is worth 4.
+
+## A ranked sheet
+
+Practice deals what the learner needs. A ranked sheet deals what the exam asks, to see where the learner stands: whole questions from past exams, on topics that were all met, in the mix of units that past exams have. The learner
+chooses the length and nothing else. No rung opens before the lock, and there is no twist. A question that was started and then put away counts as 0 points. How the number is worked out is in [game.md](game.md), and every rule is in
+[game/features/ranked.md](../game/features/ranked.md).
 
 ## Sitting a whole paper
 
@@ -117,13 +128,15 @@ One file a question, `learner/ladders/<course>/<source>-<question>.json`, all lo
 ```
 
 - A question with no parts has one part, named `""`.
+- `answer` is one line. The learner compares their own with it as soon as the part is locked, so it says all that a full answer must have, as in "$\lambda_1$, because the variance along $u$ is $u^\top C u$". A question with a part that has no `answer` has no result
+  before the grade.
 - Text is markdown: paragraphs, **bold**, lists, tables, `$…$` and `$$…$$`. The page draws the maths itself.
 - `move` is one line, cue → move. It is what should stay in the head after the question is forgotten.
 - `twist` is optional, and so is each of its two questions. See below.
-- `check` is a script beside the ladder that works out every number by a second route. What no script can check, as in a
+- `check` is a script in `learner/ladders/checks/` that works out every number by a second route, in less than a minute. What no script can check, as in a
   proof, `why_no_check` names in one line. A question that has both kinds of part fills both.
 - The question's own text is not copied into the ladder. Use `j` for the imaginary unit, and a unit on every number.
-- **A question that is set for credit right now gets a cue and a hint, and no solution, until it has been handed in.**
+- **A question that is set for credit right now gets a cue and a hint, and no solution and no answer, until it has been handed in.** Its ladder says `"credit_until": "2027-02-03"`, the day after which the two are added and the line goes.
 
 ### The twist
 

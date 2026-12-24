@@ -34,12 +34,13 @@ screen, with its ladder ready and the clock running.
 
 - In the folder of the repo, a file `Play.command`. A double click opens the game in the browser. When it is running already, the same double click brings its page back. A Terminal window stays open
   behind it: closing that one stops the game.
-- At the top of Today, above the range, one large button, also on the key P. Beside it, three lengths: 15, 25 and 50 minutes. The last one used is kept, and it starts at 25.
+- At the top of Today, above the range, one large button, also on the key P. Beside it, three lengths, 15, 25 and 50 minutes, and the kind, Normal or Ranked. What was used last is kept. It starts at 25 minutes, Normal.
 - With no sheet open it says "Play", and under it "25 minutes of EECS 127". With one open it says "Go on", and under it "question 2 of 3, 12:40 used": the question whose clock runs, or else the first one
   with a part that is not locked. The press opens that one.
 - After the press, the desk is on question 1 with the clock running. Above its parts stands one line: "First two minutes: write what is given, what is asked, and the name of the method." The line goes away
   with the first lock or rung.
-- Under the button: "6 questions are ready." With fewer than three ready, also the words to copy for Claude: "fill the shelf for EECS 127".
+- Under the button: "6 questions are ready." With fewer than three ready, also the words to copy for Claude: "fill the shelf for EECS 127". With Ranked chosen, it says what the panel of Ranked says for that length: how many questions, how many minutes, and how many
+  results can be seen at once.
 
 ## Rules
 
@@ -50,25 +51,26 @@ screen, with its ladder ready and the clock running.
 5. A question that was never touched is free again as soon as its sheet is put away. Never touched means: no rung, no lock, and less than 60 seconds on its clock, because Play starts the clock by itself. Today every
    question of the sheet waits 30 days, and one wrong press would use up good questions.
 6. Pressing Play pays nothing.
+7. With Ranked chosen, the press deals a ranked sheet of that length, by the rules of [Ranked](ranked.md). When Ranked is not open, the choice cannot be made, and the page says why: `Game.ranked.why(state)`.
 
 ## Data
 
-No new line in the log: a press writes a `checkin` line when the day has none, and a `sheet` line. New in the state: `stock.shelf: {questions, minutes}`. New address: `POST /api/play` with `minutes`. The page adds the course, as it does to every
+No new line in the log: a press writes a `checkin` line when the day has none, and a `sheet` line. New in the state: `stock.shelf: {questions, minutes}`. New address: `POST /api/play` with `minutes` and `mode`. The page adds the course, as it does to every
 request.
 
-`python3 scripts/sheet.py next --course "EECS 127" --count 6` prints, as JSON, the questions that the deal would take first and that are not on the shelf, each in the shape that `show` uses.
+`python3 scripts/sheet.py next --course "EECS 127" --count 6` prints, as JSON, the questions with the highest score in `weighed` that are not on the shelf, each in the shape that `show` uses. A deal also looks at the time and at the mix, so it may take them in another order.
 
 ## Steps
 
-1. In `scripts/sheet.py`, take the part of `choose` that scores the questions out into `ranked(rec, course, sheets, folder, sorts, focus, spin)`. It returns the list of `[score, name]`. The picking stays in `choose`. Before and
+1. In `scripts/sheet.py`, take the part of `choose` that scores the questions out into `weighed(rec, course, sheets, folder, sorts, focus, spin)`. It returns the list of `[score, name]`. The picking stays in `choose`. Before and
    after, print the deals of nine days for two courses: they must be the same.
-2. In `ranked`, leave out of `seen` a question of a sheet with the status `closed` that has fewer than 60 `seconds` and no part with a rung, a look or a lock. Add a case to the self-test.
-3. Add `shelf(rec, course, sheets, folder)`: the names in `ranked` whose ladder has an `answer` for every part. Add `ready=False` to `choose` and `deal`. When it is true, only the shelf is used, and if what was picked
+2. `last_seen` in `scripts/ranked.py` leaves out a question that was never started (`started` in `scripts/sheet.py`) on a sheet that was put away. Move it to `scripts/sheet.py`, let both files use it, and use it for `seen` in `weighed`. Add a case to the self-test.
+3. Add `shelf(rec, course, sheets, folder)`: the names in `weighed` whose ladder has an `answer` for every part. Add `ready=False` to `choose` and `deal`. When it is true, only the shelf is used, and if what was picked
    takes less than half of the minutes, choose again without it.
 4. Add `shelf` to `stock`, and describe it in `docs/game-page.md`.
-5. Take the code that describes one question for an agent out of `briefing` into a function of its own, and add the command `next` with it.
-6. In the `sheet` skill, add "fill the shelf": run `next`, and write each ladder by its steps 4 to 8, the first one first. At most six at a time, because each one is solved, and checked by a script.
-7. In `scripts/game.py`, add `Game.play(minutes, course)` by rules 2, 3 and 4, and the address. Cases for the self-test: a first press writes a check-in and a sheet, a press with a sheet open writes nothing,
+5. Add the command `next`. `Standing.to_write` in `scripts/ranked.py` does the same for ranked questions: it makes a sheet that is in no log, and gives it to `briefing`.
+6. In the `sheet` skill, add "fill the shelf": run `next`, and write each ladder by its steps 5 to 9, the first one first. At most six at a time, because each one is solved, and checked by a script.
+7. In `scripts/game.py`, add `Game.play(minutes, course, mode)` by rules 2, 3, 4 and 7, and the address. Cases for the self-test: a first press writes a check-in and a sheet, a press with a sheet open writes nothing,
    and a course with nothing to deal writes nothing.
 8. In `cmd_play`, when the port is taken, ask `http://127.0.0.1:PORT/api/state` with `urllib.request`, for one second at most. If the answer is JSON with a `stamp`, open the page and stop. Otherwise, stop with the message that is
    there now.

@@ -117,6 +117,6 @@
   Game.view("today", "Today", "calendar", (box, state) => {
     const units = state.units.filter((u) => u.concepts.length), at = units.flatMap((u) => u.concepts).filter((c) => c.level >= c.target).length, all = units.flatMap((u) => u.concepts).length;
     Game.put(box, h("div", { class: "head" }, h("h2", {}, state.course + ": the range"), h("p", { class: "small num" }, at + " of " + all + " topics at target. A peak is a unit, and its green is the mean level you hold.")), range(state),
-      h("div", { class: "columns" }, h("div", {}, fight(state), drill(state), state.day.checked_in ? challenges(state) : checkin(state)), h("aside", {}, week(state), near(state), recent(state))));
+      h("div", { class: "columns" }, h("div", {}, fight(state), drill(state), state.day.checked_in ? challenges(state) : checkin(state)), h("aside", {}, Game.ranked.small(state), week(state), near(state), recent(state))));
   });
 })();

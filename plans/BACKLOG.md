@@ -214,3 +214,49 @@ Each needs a plan or a quiz-only plan. Heaviest first within each tier.
 | EE 105 | transit frequency (`transit-frequency`) | 0 |
 | EECS 127 | Fenchel conjugate (`fenchel-conjugate`) | 0 |
 | EECS 127 | projected gradient descent (`projected-gradient-descent`) | 0 |
+| EE 121 | complex envelope (`complex-envelope`) | 4.5 |
+| EE 121 | autocorrelation and power spectrum (`autocorrelation-psd`) | 3.5 |
+| EE 121 | constellation (`constellation`) | 3.5 |
+| EE 121 | Hamming distance (`hamming-distance`) | 3.5 |
+| EE 121 | maximum likelihood decision (`ml-decision`) | 3.5 |
+| EE 121 | Nyquist criterion for pulses (`nyquist-criterion`) | 3.5 |
+| EE 121 | spectrum of a line code (`psd-of-line-codes`) | 3.5 |
+| EE 121 | raised-cosine pulse (`raised-cosine`) | 3.5 |
+| EE 121 | occupied bandwidth (`bandwidth-occupied`) | 3 |
+| EE 121 | convolutional code (`convolutional-code`) | 3 |
+| EE 121 | line codes (`line-codes`) | 3 |
+| EE 121 | parity check (`parity-check`) | 3 |
+| EE 121 | phase modulation (`phase-modulation`) | 3 |
+| EE 121 | eye diagram (`eye-diagram`) | 2.5 |
+| EE 121 | Gaussian random variable (`gaussian-random-variable`) | 2.5 |
+| EE 121 | pulse amplitude modulation (`pam`) | 2.5 |
+| EE 121 | power efficiency (`power-efficiency`) | 2.5 |
+| EE 121 | random symbols (`random-symbols`) | 2.5 |
+| EE 121 | carrier offset (`carrier-offset`) | 2 |
+| EE 121 | correlation receiver (`correlation-receiver`) | 2 |
+| EE 121 | envelope detection (`envelope-detection`) | 2 |
+| EE 121 | probability of error (`error-probability`) | 2 |
+| EE 121 | frequency modulation (`frequency-modulation`) | 2 |
+| EE 121 | Hamming code (`hamming-code`) | 2 |
+| EE 121 | phase-shift keying (`psk`) | 2 |
+| EE 121 | Q function (`q-function`) | 2 |
+| EE 121 | soft decisions (`soft-decision`) | 2 |
+| EE 121 | code rate (`code-rate`) | 1.5 |
+| EE 121 | FM demodulation (`fm-demodulation`) | 1.5 |
+| EE 121 | instantaneous frequency (`instantaneous-frequency`) | 1.5 |
+| EE 121 | intersymbol interference (`intersymbol-interference`) | 1.5 |
+| EE 121 | log-likelihood ratio (`log-likelihood-ratio`) | 1.5 |
+| EE 121 | MAP decision (`map-decision`) | 1.5 |
+| EE 121 | pulse-width modulation (`pulse-width-modulation`) | 1.5 |
+| EE 121 | QAM (`qam`) | 1.5 |
+| EE 121 | energy per symbol and bit (`symbol-energy`) | 1.5 |
+| EE 121 | symbol timing (`symbol-timing`) | 1.5 |
+| EE 121 | Carson's rule (`carsons-rule`) | 1 |
+| EE 121 | Hilbert transform (`hilbert-transform`) | 1 |
+| EE 121 | matched filter (`matched-filter`) | 1 |
+| EE 121 | pulse shaping (`pulse-shaping`) | 1 |
+| EE 121 | repetition code (`repetition-code`) | 1 |
+| EE 121 | single sideband (`single-sideband`) | 1 |
+| EE 121 | root Nyquist pulse (`sqrt-nyquist`) | 1 |
+| EE 121 | orthogonal signalling (`orthogonal-signaling`) | 0.5 |
+| EE 121 | Viterbi algorithm (`viterbi-algorithm`) | 0.5 |

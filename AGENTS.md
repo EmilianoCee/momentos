@@ -17,7 +17,7 @@ of the rules. `CLAUDE.md` only imports it.
 | write a study chapter: "write a chapter on sampling" | `templates/chapter.md`, `docs/learner-record.md` | `write-chapter` |
 | report progress: "where am I" | `docs/levels.md` | `where-am-i` |
 | play: "check in", "play my challenges", "boss fight" | `docs/game.md`, `docs/quiz-protocol.md` | `play` |
-| give practice problems on paper: "give me a sheet", "write the ladders" | `docs/sheets.md` | `sheet` |
+| give practice problems on paper: "give me a sheet", "write the ladders", "my next ranked questions" | `docs/sheets.md` | `sheet` |
 | grade handwritten work: "grade my sheet", or a scan | `docs/sheets.md`, `docs/quiz-protocol.md` | `grade` |
 | load past exams, homework or discussions into the pool | `docs/sheets.md`, `docs/curricula.md` | `load-questions` |
 | build or change a part of the game: "build the next game feature", "add a badge" | `docs/game-framework.md`, the feature's page in `game/features/` | `build-game-feature` |
@@ -56,7 +56,7 @@ looks like. An agent that cannot load skills reads the file and follows it.
 10. **No personal details in tracked files.** A learner is a handle. Everything about one learner lives in `learner/`.
 11. **Never set a level by hand.** Grade one answer against the anchors and record it with
     `python3 scripts/learner.py add`. The script works out the level. XP is the same: `scripts/game.py` works it out
-    from the evidence. Never award it, promise it, or write to `learner/game.jsonl`.
+    from the evidence. Never award it, promise it, or write to `learner/game.jsonl`. The same holds for the ranked number (`scripts/ranked.py`).
 12. **Never edit a generated file:** the `map-data` block of `index.html`, the tool index in `README.md`,
     `curricula/*.md`, `plans/BACKLOG.md`, `game/BACKLOG.md`, `game/CATALOGUE.md`, and `state.json`, `levels.js`,
     `progress.md` in `learner/`.
@@ -80,7 +80,7 @@ looks like. An agent that cannot load skills reads the file and follows it.
 | `plans/` | one plan per tool, a reference script per plan in `plans/checks/`, and the generated backlog |
 | `prompts/` | the learning pre-prompt, and the quiz protocol for a chat with no repo access |
 | `templates/` | the starting point for a tool, a game feature, a chapter, and a learner's record |
-| `scripts/` | `build.py`, `check.py`, `learner.py`, `drill.py`, `assessed.py`, `sync-house-style.py`, `test-tools.js`, and the game: `game.py`, `gamebase.py`, `quests.py`, `sheet.py`, `materials.py`, `test-page.js` |
+| `scripts/` | `build.py`, `check.py`, `learner.py`, `drill.py`, `assessed.py`, `sync-house-style.py`, `test-tools.js`, and the game: `game.py`, `gamebase.py`, `quests.py`, `sheet.py`, `ranked.py`, `materials.py`, `test-page.js` |
 | `docs/` | the charter, the conventions, the decision records, and the roadmap of work left |
 | `learner/` | **not in the shared repo.** This checkout's learner record. |
 | `course-materials/`, `course-survey/` | **not in the shared repo.** Local course files and notes about them. |

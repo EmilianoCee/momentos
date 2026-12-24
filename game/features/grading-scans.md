@@ -30,6 +30,7 @@ Drop a PDF or photos on the sheet, or attach them in the chat, and say "grade my
 
 - All the parts of a sheet are graded together, or none.
 - The topic, the kind of question, the aim, the confidence and the help come from the log. The grader cannot change them.
+- The grader does not learn how the learner marked the work. What was added after the lock, in a new colour, is left out.
 - The level shown follows the anchors in [docs/quiz-protocol.md](../../docs/quiz-protocol.md), not the points: a right number with no reason shows L2 at most.
 - A part with nothing on the page is `blank`. It earns no points, and it is not evidence: not having had the time shows nothing about the level.
 - The grade is dated by the day the sheet was handed in.

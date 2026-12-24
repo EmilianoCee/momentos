@@ -83,46 +83,6 @@
           "how": "The autocorrelation describes a random process, and its transform is the power spectrum."
         }
       ]
-    },
-    {
-      "id": "amplitude-modulation",
-      "title": "amplitude modulation",
-      "essence": "Multiply a message by a carrier cos(ω_c t) and its spectrum moves from around zero to around ±ω_c, where an antenna or a shared cable can carry it.",
-      "check": "A message 4 kHz wide is modulated onto a 100 kHz carrier. Which band of frequencies does the result occupy?",
-      "later": [
-        {
-          "course": "EE 121",
-          "how": "Digital communication moves a stream of symbols up to a carrier in the same way."
-        }
-      ]
-    },
-    {
-      "id": "synchronous-demodulation",
-      "title": "synchronous demodulation",
-      "essence": "Multiply the received signal by the same carrier again and low-pass filter: one copy of the message lands back at zero frequency. A phase error φ in the local carrier scales the result by cos φ.",
-      "check": "The receiver's carrier is 90° out of phase with the transmitter's. What comes out of the demodulator?"
-    },
-    {
-      "id": "quadrature-modulation",
-      "title": "quadrature modulation",
-      "essence": "A cosine carrier and a sine carrier at the same frequency are orthogonal, so two messages can share one band and still be separated.",
-      "check": "Two messages ride on cosine and sine carriers of the same frequency. What does the receiver multiply by to get each one alone, and what must be accurate for that to work?",
-      "later": [
-        {
-          "course": "EE 121",
-          "how": "QAM sends two symbol streams at once on cosine and sine carriers."
-        },
-        {
-          "course": "EE 142",
-          "how": "The I and Q mixers of a radio front end are this multiplication, built from transistors."
-        }
-      ]
-    },
-    {
-      "id": "frequency-division-multiplexing",
-      "title": "frequency-division multiplexing",
-      "essence": "Give each message its own carrier frequency and the spectra sit side by side without overlapping. A band-pass filter picks one out.",
-      "check": "Ten messages, each 4 kHz wide, share a cable using ordinary AM. What is the least total bandwidth they need?"
     }
   ],
   "links": [
@@ -138,13 +98,6 @@
     { "from": "signal-inner-product", "to": "correlation", "why": "Correlation is the inner product of one signal with a shifted copy of the other, as a function of the shift." },
     { "from": "signal-operations", "to": "even-odd-parts", "why": "The even and odd parts are built from x(t) and its flipped copy x(−t)." },
     { "from": "signal-operations", "to": "energy-and-power", "why": "Shifting and flipping leave the energy alone. Squeezing in time by a changes it by 1/a." },
-    { "from": "ft-frequency-shift", "to": "amplitude-modulation", "why": "Multiplying by a cosine is the frequency-shift property used twice, once up and once down." },
-    { "from": "amplitude-modulation", "to": "synchronous-demodulation", "why": "Shifting again by the same frequency puts one copy back at zero and another at twice the carrier." },
-    { "from": "filter-types", "to": "synchronous-demodulation", "why": "A low-pass filter keeps the copy at zero and removes the one at twice the carrier." },
-    { "from": "amplitude-modulation", "to": "quadrature-modulation", "why": "It is amplitude modulation done twice in the same band, on two carriers." },
-    { "from": "signal-inner-product", "to": "quadrature-modulation", "why": "Cosine and sine at the same frequency have zero inner product over a period, which is what keeps the messages apart." },
-    { "from": "amplitude-modulation", "to": "frequency-division-multiplexing", "why": "Each message is moved to its own carrier." },
-    { "from": "filter-types", "to": "frequency-division-multiplexing", "why": "A band-pass filter selects one of the side-by-side spectra." },
     { "from": "cauchy-schwarz", "to": "correlation", "why": "It is why a signal matches itself best: no shifted copy can give a larger correlation than the unshifted one." },
     { "from": "orthonormal-matrix", "to": "orthogonal-expansion", "why": "An orthogonal expansion reads off coordinates the way Qᵀ does: one inner product per direction." }
   ]

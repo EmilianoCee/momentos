@@ -1,7 +1,7 @@
 // Bosses: one for each exam and each unit of the course. A boss is a wall with a brick for each topic it covers.
 (function () {
   "use strict";
-  const { h, s, button, count, pct, day, bar, act, icon } = Game;
+  const { h, s, button, count, pct, num, day, bar, act, icon } = Game;
 
   // the wall: a brick is solid while its topic is at L0, and hollow once the topic is at its target
   function wall(b, names) {
@@ -17,6 +17,7 @@
     const fight = b.open && !b.beaten && button([icon("swords", 14), "Fight it"], () => { if (confirm(b.title + "\n\nUp to five unfamiliar problems, 10 minutes each, no help. One fight a day. Start?")) act("/api/fight", { boss: b.id }).then((ok) => ok && Game.go("today")); }, { disabled: !!state.fight, class: "go" });
     return h("article", { class: "boss" + (b.beaten ? " beaten" : "") }, h("h3", {}, b.title, b.beaten && icon("flag", 20)), wall(b, names), bar(b.health, "health", "health of " + b.title),
       h("p", { class: "small num", style: "margin:0" }, h("span", { class: "hp" }, pct(b.health)), " health, " + b.at_target + " of " + count(b.concepts, "topic") + " at target" + (b.date ? ", " + day(b.date) : "")),
+      state.ranked && state.ranked.number != null && b.title === state.course + " FINAL" && h("p", { class: "small num", style: "margin:0" }, "Your ranked number: ", h("a", { class: "topic", href: "#practice/ranked" }, num(state.ranked.number) + " of 100")),
       h("div", { class: "foot" }, h("span", { class: "small" }, foot), fight || h("span", { class: "small num" }, "+" + b.xp + " XP")));
   }
   Game.view("bosses", "Bosses", "swords", (box, state) => {

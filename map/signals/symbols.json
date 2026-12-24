@@ -1,0 +1,177 @@
+{
+  "topics": [
+    {
+      "id": "line-codes",
+      "title": "line codes",
+      "essence": "A line code is the rule that turns bits into voltages: on and off, plus and minus, or a jump in the middle of every bit. The rule decides whether the wave has a DC level, shows its clock, and needs a wide band.",
+      "check": "A long run of ones is sent in polar NRZ, then in Manchester. In which can the receiver still count the bits, and what does that cost?"
+    },
+    {
+      "id": "symbol-timing",
+      "title": "symbol timing",
+      "essence": "No wire carries the clock. The receiver finds the instants to sample from the transitions in the wave, so a long run without any lets its own clock drift. Bit stuffing puts transitions back.",
+      "check": "Two clocks differ by 100 parts per million. How many bits can pass without a transition before the sampling instant has slipped by a tenth of a bit?"
+    },
+    {
+      "id": "random-symbols",
+      "title": "random symbols",
+      "essence": "A stream of data is a list of random amplitudes. Its mean, its power, and how each symbol relates to its neighbours are all that the power spectrum needs to know about it.",
+      "check": "The symbols are ±1 and independent, but +1 becomes more common. What happens to the mean, to the power, and to the average product of two different symbols?"
+    },
+    {
+      "id": "psd-of-line-codes",
+      "title": "spectrum of a line code",
+      "essence": "Two things shape the spectrum of a data signal: one pulse, through |P(f)|², and the pattern among the symbols. If the symbols have a mean, lines appear at multiples of the symbol rate, wherever P(f) is not zero.",
+      "check": "The pulses are made half as long at the same bit rate. Where does the first null of the spectrum go?"
+    },
+    {
+      "id": "pulse-shaping",
+      "title": "pulse shaping",
+      "essence": "Each symbol sends one copy of a pulse, scaled by its amplitude, and the copies add up. The symbols carry the data. The shape of the pulse decides how much band they take.",
+      "check": "The pulses are stretched until each one overlaps its neighbours. What gets better, and what may go wrong?"
+    },
+    {
+      "id": "intersymbol-interference",
+      "title": "intersymbol interference",
+      "essence": "The tails of neighbouring pulses add to the one being sampled. What you read is the symbol you want plus leftovers of the symbols around it.",
+      "check": "A channel adds an echo half as strong and one symbol late. The symbols are ±1. Which values can a sample take?"
+    },
+    {
+      "id": "nyquist-criterion",
+      "title": "Nyquist criterion for pulses",
+      "essence": "Pulses may overlap as long as each one is zero at every other symbol's sampling instant. In frequency: copies of the pulse's spectrum, one symbol rate apart, add up to a constant.",
+      "check": "Symbols go out at the rate 1/T. Can a pulse with less than 1/(2T) of one-sided bandwidth avoid interference? Answer from the shifted copies."
+    },
+    {
+      "id": "raised-cosine",
+      "title": "raised-cosine pulse",
+      "essence": "A brick-wall spectrum with softened edges. The softer the edge, the wider the band, by the factor 1 + β, and the faster the pulse's tails die away.",
+      "check": "The roll-off β goes from 0.2 to 1 at the same symbol rate. What happens to the bandwidth, and to a receiver that samples a little early?"
+    },
+    {
+      "id": "sqrt-nyquist",
+      "title": "root Nyquist pulse",
+      "essence": "Share the shaping between the two ends: one pulse shapes the signal at the transmitter, and the same pulse filters it at the receiver. Alone, either may leave interference. Together they leave none.",
+      "check": "A full raised cosine at the transmitter also removes the interference. Why split it between the two ends?"
+    },
+    {
+      "id": "eye-diagram",
+      "title": "eye diagram",
+      "essence": "Cut the received wave into pieces a symbol or two long and lay them on top of each other. The height of the opening is the noise the decision can stand. Its width is how wrong the timing may be.",
+      "check": "The interference between symbols gets worse. What happens to the eye's height and to its width?"
+    },
+    {
+      "id": "constellation",
+      "title": "constellation",
+      "essence": "Each symbol is a point in the I-Q plane. Noise blurs every point into a cloud, so what counts is how far apart the points are.",
+      "check": "Every point is turned by 45°. What happens to the chance of an error, and to the energy? What if every point is moved to the right instead?"
+    },
+    {
+      "id": "pam",
+      "title": "pulse amplitude modulation",
+      "essence": "The symbol is one of M heights on a line. Each doubling of M adds one bit, and at the same spacing it costs about four times the energy.",
+      "check": "You go from 2 levels to 4 with the same peak voltage and the same symbol rate. What happens to the bit rate, and to the gap between levels?"
+    },
+    {
+      "id": "psk",
+      "title": "phase-shift keying",
+      "essence": "All the points lie on one circle, so every symbol has the same energy and only the angle carries data. More points crowd together along the rim.",
+      "check": "You keep adding points at the same energy. Which gets crowded sooner, a circle or a square grid, and why?"
+    },
+    {
+      "id": "qam",
+      "title": "QAM",
+      "essence": "Send one PAM signal on the cosine carrier and another on the sine, and the points fill a square grid. That doubles the bits per symbol in the same band.",
+      "check": "The receiver's carrier phase is wrong by a few degrees. Which points of a 64-QAM grid are misread first, the inner or the outer ones?"
+    },
+    {
+      "id": "symbol-energy",
+      "title": "energy per symbol and bit",
+      "essence": "A symbol's energy is its squared distance from the origin. Average it over the points, then divide by the bits each symbol carries, and schemes can be compared fairly.",
+      "check": "Two constellations have the same smallest distance, one with 4 points and one with 16. Which needs more energy per symbol, and why is energy per bit the fairer comparison?"
+    },
+    {
+      "id": "power-efficiency",
+      "title": "power efficiency",
+      "essence": "How much separation a unit of energy per bit buys: the smallest squared distance divided by the energy per bit. The larger it is, the less power a link needs for the same error rate.",
+      "check": "BPSK and QPSK have the same power efficiency, yet QPSK sends twice the bits per symbol. Where does the extra bit come from?"
+    },
+    {
+      "id": "bandwidth-occupied",
+      "title": "occupied bandwidth",
+      "essence": "The bit rate over the bits per symbol is the symbol rate. The symbol rate times 1 + β is the width of the band around the carrier.",
+      "check": "The bit rate must double and the band is fixed. Name two things you could change, and what each one costs."
+    },
+    {
+      "id": "matched-filter",
+      "title": "matched filter",
+      "essence": "Multiply what arrives by the pulse you expect, and add up. All of the pulse's energy lines up while the noise mostly cancels, so in white noise no other filter gives a better signal-to-noise ratio.",
+      "check": "The pulse is made twice as long at the same height. What happens to the signal-to-noise ratio after its matched filter? Would another shape of the same energy do better?"
+    },
+    {
+      "id": "orthogonal-signaling",
+      "title": "orthogonal signalling",
+      "essence": "Give each symbol its own waveform, with no inner product between any two. Each correlator then hears only its own symbol, and the points sit on separate axes.",
+      "check": "Compare sending p or −p with sending one of two orthogonal pulses of the same energy. Which two points are further apart, and by what factor?"
+    },
+    {
+      "id": "correlation-receiver",
+      "title": "correlation receiver",
+      "essence": "Compare the received wave with every waveform that could have been sent, and choose the best match. A waveform with more energy scores higher anyway, so take off half its energy before you compare.",
+      "check": "One of two waveforms has four times the energy of the other. Which is chosen too often if you simply take the larger output?"
+    },
+    {
+      "id": "soft-decision",
+      "title": "soft decisions",
+      "essence": "A sample just past the threshold and one far past it give the same bit, with very different confidence. A soft decision keeps the confidence, so that a decoder can weigh it.",
+      "check": "A decoder gets bare bits, then gets a confidence with each bit. Which received words would it now decode differently?"
+    }
+  ],
+  "links": [
+    { "from": "rect-and-sinc", "to": "line-codes", "why": "Most line codes are built from rectangles, one or two for each bit." },
+    { "from": "energy-and-power", "to": "line-codes", "why": "The DC level of a line code is power that carries no data." },
+    { "from": "line-codes", "to": "symbol-timing", "why": "Whether the clock can be recovered depends on how often the line code makes a transition." },
+    { "from": "energy-and-power", "to": "random-symbols", "why": "The power of the stream is the average of the squared symbol, and a mean that is not zero is power at DC." },
+    { "from": "autocorrelation-psd", "to": "random-symbols", "why": "For random data, the comparison with a shifted copy becomes the average product of two symbols." },
+    { "from": "random-symbols", "to": "psd-of-line-codes", "why": "The transform of the symbols' autocorrelation is one of the two factors of the spectrum." },
+    { "from": "autocorrelation-psd", "to": "psd-of-line-codes", "why": "The power spectrum is the transform of the signal's autocorrelation." },
+    { "from": "line-codes", "to": "psd-of-line-codes", "why": "The pulse of the code gives the factor |P(f)|², such as a squared sinc for a rectangle." },
+    { "from": "rect-and-sinc", "to": "psd-of-line-codes", "why": "A rectangle one bit long puts the nulls at multiples of the bit rate." },
+    { "from": "psd-of-line-codes", "to": "pulse-shaping", "why": "The spectrum follows |P(f)|², so a smoother pulse gives a narrower one." },
+    { "from": "time-bandwidth", "to": "pulse-shaping", "why": "A pulse kept inside one symbol needs a wide band, so a narrow band forces pulses to overlap." },
+    { "from": "pulse-shaping", "to": "intersymbol-interference", "why": "Once pulses are longer than a symbol, each sample can contain more than one of them." },
+    { "from": "convolution", "to": "intersymbol-interference", "why": "The channel's impulse response smears each symbol over the ones that follow." },
+    { "from": "intersymbol-interference", "to": "nyquist-criterion", "why": "It is the condition for the interference to be zero at the sampling instants." },
+    { "from": "sampling-theorem", "to": "nyquist-criterion", "why": "Sampling the pulse once a symbol makes shifted copies of its spectrum. Here the copies should overlap and add to a constant." },
+    { "from": "impulse-train", "to": "nyquist-criterion", "why": "Sampling is multiplying by an impulse train, which is what turns zeros in time into a flat sum in frequency." },
+    { "from": "nyquist-criterion", "to": "raised-cosine", "why": "Its edges are odd-symmetric about half the symbol rate, so the shifted copies add to a constant." },
+    { "from": "rect-and-sinc", "to": "raised-cosine", "why": "With β = 0 it is the rectangle in frequency and the sinc in time." },
+    { "from": "nyquist-criterion", "to": "sqrt-nyquist", "why": "The transmit and receive pulses together must meet the criterion, so each takes a square root of the spectrum." },
+    { "from": "matched-filter", "to": "sqrt-nyquist", "why": "The receiver's best filter has the shape of the pulse itself, so the spectrum gets squared on the way." },
+    { "from": "intersymbol-interference", "to": "eye-diagram", "why": "The leftovers of neighbouring symbols are what close the eye." },
+    { "from": "symbol-timing", "to": "eye-diagram", "why": "The place where the eye is most open is where the receiver should sample." },
+    { "from": "complex-envelope", "to": "constellation", "why": "Sample the envelope once a symbol, and the points it lands on are the constellation." },
+    { "from": "norm", "to": "constellation", "why": "Noise turns one symbol into another according to the distance between their points." },
+    { "from": "constellation", "to": "pam", "why": "PAM is the constellation whose points all lie on one line." },
+    { "from": "pulse-shaping", "to": "pam", "why": "Each pulse is scaled by one of M heights." },
+    { "from": "constellation", "to": "psk", "why": "PSK puts all the points at one distance from the origin." },
+    { "from": "phase-modulation", "to": "psk", "why": "It is phase modulation by a message that takes only M values." },
+    { "from": "pam", "to": "qam", "why": "Each axis of a square QAM grid is a PAM constellation." },
+    { "from": "quadrature-modulation", "to": "qam", "why": "The two carriers are orthogonal, so each can carry its own amplitudes." },
+    { "from": "energy-and-power", "to": "symbol-energy", "why": "A symbol's energy is the energy of the pulse it sends, which goes as the squared amplitude." },
+    { "from": "constellation", "to": "symbol-energy", "why": "Energy is read off the picture as squared distance from the origin." },
+    { "from": "symbol-energy", "to": "power-efficiency", "why": "It is the smallest squared distance, counted in units of the energy per bit." },
+    { "from": "error-probability", "to": "power-efficiency", "why": "At high signal-to-noise ratio, the error rate depends mainly on the smallest distance." },
+    { "from": "raised-cosine", "to": "bandwidth-occupied", "why": "The roll-off β sets how far the band extends past the symbol rate." },
+    { "from": "qam", "to": "bandwidth-occupied", "why": "More points carry more bits per symbol, so the same bit rate needs fewer symbols a second." },
+    { "from": "correlation", "to": "matched-filter", "why": "Its output is the correlation of what arrived with the pulse, read at the instant they line up." },
+    { "from": "projection", "to": "matched-filter", "why": "The sample at the right instant is the projection of the received signal onto the pulse." },
+    { "from": "cauchy-schwarz", "to": "matched-filter", "why": "The inner product is largest when the filter is parallel to the pulse, which is why no other filter does better." },
+    { "from": "signal-inner-product", "to": "orthogonal-signaling", "why": "Two waveforms are orthogonal when their inner product over a symbol is zero." },
+    { "from": "orthogonal-expansion", "to": "orthogonal-signaling", "why": "The waveforms act as axes, and each coordinate is found by one correlation." },
+    { "from": "matched-filter", "to": "correlation-receiver", "why": "It is one matched filter for each possible waveform, sampled at the end of the symbol." },
+    { "from": "ml-decision", "to": "correlation-receiver", "why": "In white Gaussian noise, the likeliest waveform is the one with the largest correlation once half its energy is taken off." },
+    { "from": "ml-decision", "to": "soft-decision", "why": "A hard decision keeps only which side of the boundary the sample fell on. A soft one keeps how far." },
+    { "from": "log-likelihood-ratio", "to": "soft-decision", "why": "The log-likelihood ratio is the confidence that a soft decision passes on." }
+  ]
+}
